@@ -18,7 +18,8 @@ internal sealed class NetworkingFeature : IFeature
     internal NetworkingFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Sending, List, Order, Window,
-            Upload, Delivery, Hits, Stations, Joining, Broadcast, Ownership, Passengers);
+            Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
+            Joining, Broadcast, Ownership, Passengers);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -61,6 +62,29 @@ internal sealed class NetworkingFeature : IFeature
     internal static FeatureUnit Upload { get; } = FeatureUnits.Make("NET-04", UploadRates.Forget,
         new HarmonyPatchPart("NET-04", typeof(UploadRatesPatch), "a player never gets more than 150 KB per second",
             "ZDOMan.UpdateStats"));
+
+    /// <summary>NET-08: a record is turned into bytes once for all players.</summary>
+    internal static FeatureUnit Encoding { get; } = FeatureUnits.Make("NET-08", EncodeOnce.Forget,
+        new HarmonyPatchPart("NET-08", typeof(EncodeOncePatch), "the server writes every record again for every player",
+            "ZDO.Serialize"));
+
+    /// <summary>NET-07: what only trembles or floats is told less often.</summary>
+    internal static FeatureUnit Movers { get; } = FeatureUnits.Make("NET-07", QuietMovers.Forget,
+        new HarmonyPatchPart("NET-07", typeof(QuietMoverPatch), "every trembling is sent", "ZSyncTransform." +
+            "CustomLateUpdate"),
+        new HarmonyPatchPart("NET-07", typeof(SpeedNoisePatch), "every trembling is sent", "Character.SyncVelocity"));
+
+    /// <summary>NET-07: fires store their fuel less often.</summary>
+    internal static FeatureUnit Fires { get; } = FeatureUnits.Make("NET-07b", SlowFires.Forget,
+        new HarmonyPatchPart("NET-07b", typeof(SlowFirePatch), "every fire is sent every two seconds",
+            "Fireplace.UpdateFireplace"));
+
+    /// <summary>NET-07: changed ground is stored once per frame.</summary>
+    internal static FeatureUnit Ground { get; } = FeatureUnits.Make("NET-07c", GroundSaves.Forget,
+        new HarmonyPatchPart("NET-07c", typeof(GroundSavePatch), "ground is stored for every single change",
+            "TerrainComp.Save"),
+        new HarmonyPatchPart("NET-07c", typeof(GroundFlushPatch), "ground is stored for every single change",
+            "TerrainComp.Update"));
 
     /// <summary>OWN-06: a message for the owner of an object always reaches him.</summary>
     internal static FeatureUnit Delivery { get; } = FeatureUnits.Make("OWN-06",
