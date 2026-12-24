@@ -115,7 +115,7 @@ public class PatchClaimsTests
     // patch class -> what its attributes name; empty for a class that finds its method in code (TargetMethod)
     private static Dictionary<string, string[]> PatchedMethods()
     {
-        using ModuleDefinition mod = ModuleDefinition.ReadModule(TestPaths.ModDll);
+        using var mod = ModuleDefinition.ReadModule(TestPaths.ModDll);
         return mod.Types.Where(type => Attributes(type).Any()).ToDictionary(type => type.Name, type =>
         {
             string[] own = Attributes(type).Select(NameOf).Where(name => name != null).ToArray();

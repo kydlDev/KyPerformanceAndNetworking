@@ -16,7 +16,8 @@ internal static class ServerSetsLongPatch
         if (RuleLog.Due("ServerSetsLongPatch.Prefix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ServerSetsLongPatch.Prefix", RuleLog.DetailSeconds, $"ServerSetsLongPatch.Prefix: " +
-                $"{__instance.m_uid}, field={hash}, value={value}");
+                                                                               $"{__instance.m_uid}, field={hash}, " +
+                                                                               $"value={value}");
         }
     }
 }

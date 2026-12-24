@@ -74,7 +74,7 @@ internal static class RecordFields
         if (RuleLog.Due("RecordFields.Write", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecordFields.Write", RuleLog.DetailSeconds, $"RecordFields.Write: kind={field.Kind}, " +
-                $"field={field.Hash}");
+                                                                       $"field={field.Hash}");
         }
     }
 
@@ -101,7 +101,8 @@ internal static class RecordFields
 
     private static object Get<T>(Getter<T> getter, ZDOID id, int hash)
     {
-        return RuleLog.Decision("RecordFields.Get", getter(id, hash, out T value) ? (object)value : null);
+        object result = getter(id, hash, out T value) ? value : null;
+        return RuleLog.Decision("RecordFields.Get", result);
     }
 
     private delegate bool Getter<T>(ZDOID id, int hash, out T value);

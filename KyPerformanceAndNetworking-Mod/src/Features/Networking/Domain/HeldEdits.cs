@@ -108,7 +108,7 @@ internal sealed class HeldEdits<TRecord>
         if (RuleLog.Due("HeldEdits.Of", RuleLog.DetailSeconds))
         {
             RuleLog.Every("HeldEdits.Of", RuleLog.DetailSeconds, $"HeldEdits.Of: {_held[record].Fields.Count} " +
-                $"field(s) held");
+                                                                 $"field(s) held");
         }
 
         return _held[record].Fields.Select(one => (one.Key, one.Value.Value)).ToList();

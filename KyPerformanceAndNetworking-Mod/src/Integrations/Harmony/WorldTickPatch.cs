@@ -17,7 +17,7 @@ internal static class WorldTickPatch
         if (RuleLog.Due("WorldTickPatch.Postfix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("WorldTickPatch.Postfix", RuleLog.DetailSeconds, $"WorldTickPatch.Postfix: at " +
-                $"{Time.unscaledTime:0.0}s");
+                                                                           $"{Time.unscaledTime:0.0}s");
         }
     }
 }

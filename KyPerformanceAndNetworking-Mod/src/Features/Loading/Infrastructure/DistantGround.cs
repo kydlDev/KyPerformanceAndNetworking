@@ -142,7 +142,7 @@ internal static class DistantGround
     private static bool Has(Heightmap ground, Vector3 place)
     {
         bool result = Ready.TryGetValue(ground, out (Vector3 Place, Mesh Mesh, List<float> Heights) ready) &&
-            ready.Place == place;
+                      ready.Place == place;
         return RuleLog.Decision("DistantGround.Has", result);
     }
 

@@ -17,7 +17,7 @@ internal static class RecipeChosenPatch
         if (RuleLog.Due("RecipeChosenPatch.Postfix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecipeChosenPatch.Postfix", RuleLog.DetailSeconds, $"RecipeChosenPatch.Postfix: at " +
-                $"{Time.unscaledTime:0.0}s");
+                                                                              $"{Time.unscaledTime:0.0}s");
         }
     }
 }

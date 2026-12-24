@@ -34,7 +34,7 @@ internal static class HarvestPatch
         if (RuleLog.Due("HarvestPatch.Finalizer", RuleLog.DetailSeconds))
         {
             RuleLog.Every("HarvestPatch.Finalizer", RuleLog.DetailSeconds, $"HarvestPatch.Finalizer: at " +
-                $"{Time.unscaledTime:0.0}s");
+                                                                           $"{Time.unscaledTime:0.0}s");
         }
     }
 }

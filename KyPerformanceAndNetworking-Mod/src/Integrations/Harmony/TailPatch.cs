@@ -29,7 +29,7 @@ internal static class TailPatch
         if (RuleLog.Due("TailPatch.Finalizer", RuleLog.DetailSeconds))
         {
             RuleLog.Every("TailPatch.Finalizer", RuleLog.DetailSeconds, $"TailPatch.Finalizer: smoothness " +
-                $"{__state:0.000}");
+                                                                        $"{__state:0.000}");
         }
     }
 }

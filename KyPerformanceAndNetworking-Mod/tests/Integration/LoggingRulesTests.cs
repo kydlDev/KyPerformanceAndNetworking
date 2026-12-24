@@ -33,12 +33,12 @@ public class LoggingRulesTests
         new(
             @"^\s*(?:\[[^\]]*\]\s*)*(?:(?:public|internal|private|protected|static|override|virtual|sealed|unsafe|new" +
             @"|extern)\s+)*([\w<>\[\],\.\?]+(?:\s*<[^>]*>)?|\([^()]*\)\??)\s+(\w+)\s*(<[^>]*>)?\s*\(.*\)\s*(?:where\s" +
-                @"+[^{]*)?$");
+            @"+[^{]*)?$");
 
     private static readonly Regex Return = new(@"(?<![\w.])return(\s+[^;]*)?;");
 
     private static readonly Regex LogCall =
-        new(@"\b(?:ModLog|RuleLog)\.(Verbose|Info|Warn|Error|State|Decision|Check|CheckRange|Every)\(");
+        new(@"\b(?:ModLog|RuleLog|ThreadNotes)\.(Verbose|Info|Warn|Error|State|Decision|Check|CheckRange|Every)\(");
 
     private static readonly Regex Catch = new(@"\bcatch\b\s*(?:\(\s*([\w\.]+)(?:\s+(\w+))?\s*\))?");
 
@@ -62,6 +62,18 @@ public class LoggingRulesTests
         "OwedRecords.cs: GetHashCode"
     };
 
+    // these run on other threads: their lines go to ThreadNotes, and the main thread writes them (PROJECT_RULES 38)
+    private static readonly HashSet<string> OnOtherThreads = new()
+    {
+        "CrossplayPacking.cs: TryTake",
+        "CrossplayPacking.cs: HandOn",
+        "CrossplayPacking.cs: Work",
+        "CrossplayPacking.cs: PutBack",
+        "CrossplayPacking.cs: Change",
+        "CrossplayPackingPatch.cs: Prefix",
+        "CloudBlock.cs: Size"
+    };
+
     private sealed class Method
     {
         public int Close;
@@ -83,7 +95,7 @@ public class LoggingRulesTests
     {
         return Directory.GetFiles(TestPaths.Src, "*.cs", SearchOption.AllDirectories)
             .Where(f => !IsLogListener(f) && !f.Replace('\\', '/').Contains("/src/Testing/") &&
-                        Path.GetFileName(f) != "RuleLog.cs");
+                        Path.GetFileName(f) != "RuleLog.cs" && Path.GetFileName(f) != "ThreadNotes.cs");
     }
 
     // code that receives every log line (a BepInEx ILogListener, Unity's logMessageReceived) must never log: each of
@@ -291,6 +303,29 @@ public class LoggingRulesTests
         Assert.That(silent.Except(NeverLog), Is.Empty,
             "methods without a ModLog / RuleLog CALL (IsDue / IsOn / Due are only conditions; PROJECT_RULES 8; " +
             "Claude/lessons/scripts/add_method_logging.py adds them)");
+    }
+
+    [Test]
+    public void OtherThreads_LeaveTheirLinesToTheMainThread()
+    {
+        var found = new List<string>();
+        var writing = new List<string>();
+        foreach (string f in SourceFiles())
+        {
+            string[] lines = File.ReadAllLines(f);
+            foreach (Method m in Methods(f, lines).Where(m => OnOtherThreads.Contains(NameOf(m))))
+            {
+                found.Add(NameOf(m));
+                string code = string.Join("\n", lines.Skip(m.Open).Take(m.Close - m.Open + 1).Select(Code));
+                if (Regex.IsMatch(code, @"\bModLog\.|\bRuleLog\.(?!Take\(|DetailSeconds)"))
+                {
+                    writing.Add(NameOf(m));
+                }
+            }
+        }
+
+        Assert.That(OnOtherThreads.Except(found), Is.Empty, "methods that do not exist any more: take them out");
+        Assert.That(writing, Is.Empty, "a log line from another thread can stop the game: use ThreadNotes");
     }
 
     [Test]

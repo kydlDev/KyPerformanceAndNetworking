@@ -107,7 +107,7 @@ public class LineEstimateTests
         (double game, double gameWait) = Simulate(carries, ping, false);
         (double ours, double ourWait) = Simulate(carries, ping, true);
         TestContext.Out.WriteLine($"{carries:0} B/s, {ping} ms: the game {game:0} B/s waiting {gameWait:0} ms, ours " +
-                              $"{ours:0} B/s waiting {ourWait:0} ms");
+                                  $"{ours:0} B/s waiting {ourWait:0} ms");
         Assert.That(ours, Is.GreaterThan(carries * 0.8d));
         Assert.That(ourWait, Is.LessThan(Math.Max(75d, gameWait * 1.1d)));
     }

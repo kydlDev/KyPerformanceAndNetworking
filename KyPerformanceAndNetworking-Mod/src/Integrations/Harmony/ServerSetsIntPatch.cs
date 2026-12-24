@@ -16,7 +16,8 @@ internal static class ServerSetsIntPatch
         if (RuleLog.Due("ServerSetsIntPatch.Prefix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ServerSetsIntPatch.Prefix", RuleLog.DetailSeconds, $"ServerSetsIntPatch.Prefix: " +
-                $"{__instance.m_uid}, field={hash}, value={value}");
+                                                                              $"{__instance.m_uid}, field={hash}, " +
+                                                                              $"value={value}");
         }
     }
 }

@@ -17,7 +17,8 @@ internal static class CatchUpLimitPatch
         if (RuleLog.Due("CatchUpLimitPatch.Postfix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("CatchUpLimitPatch.Postfix", RuleLog.DetailSeconds, $"CatchUpLimitPatch.Postfix: frame of " +
-                $"{Time.unscaledDeltaTime * 1000f:0.0} ms");
+                                                                              $"{Time.unscaledDeltaTime * 1000f:0.0} " +
+                                                                              $"ms");
         }
     }
 }

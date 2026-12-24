@@ -24,7 +24,7 @@ internal sealed class FrameTimes
         if (RuleLog.Due("FrameTimes.Add", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FrameTimes.Add", RuleLog.DetailSeconds, $"FrameTimes.Add: {milliseconds:0.0} ms, {_count} " +
-                $"frame(s)");
+                                                                   $"frame(s)");
         }
     }
 

@@ -56,7 +56,7 @@ internal static class EqualThings
     private static bool Knows(Material material)
     {
         bool result = material.shader != null && material.shader.isSupported &&
-            material.shader.keywordSpace.keywordNames.Contains(Together);
+                      material.shader.keywordSpace.keywordNames.Contains(Together);
         return RuleLog.Decision("EqualThings.Knows", result);
     }
 

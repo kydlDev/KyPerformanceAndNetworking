@@ -143,7 +143,7 @@ internal static class RoomsByTime
         if (RuleLog.Due("RoomsByTime.RoomsOf", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RoomsByTime.RoomsOf", RuleLog.DetailSeconds, $"RoomsByTime.RoomsOf: rooms of " +
-                $"{dungeon.name}");
+                                                                        $"{dungeon.name}");
         }
 
         return (Array)Rooms.GetValue(dungeon);

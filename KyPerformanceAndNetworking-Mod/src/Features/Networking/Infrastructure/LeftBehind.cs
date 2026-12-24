@@ -163,7 +163,8 @@ internal static class LeftBehind
         if (RuleLog.Due("LeftBehind.PlayersHere", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LeftBehind.PlayersHere", RuleLog.DetailSeconds, $"LeftBehind.PlayersHere: " +
-                $"{ZNet.instance.GetPeers().Count} other player(s)");
+                                                                           $"{ZNet.instance.GetPeers().Count} other " +
+                                                                           $"player(s)");
         }
 
         return new HashSet<long>(ZNet.instance.GetPeers().Select(peer => peer.m_uid)) { ZDOMan.GetSessionID() };

@@ -16,7 +16,8 @@ internal static class ServerSetsTextPatch
         if (RuleLog.Due("ServerSetsTextPatch.Prefix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ServerSetsTextPatch.Prefix", RuleLog.DetailSeconds, $"ServerSetsTextPatch.Prefix: " +
-                $"{__instance.m_uid}, field={hash}, {value?.Length} characters");
+                                                                               $"{__instance.m_uid}, field={hash}, " +
+                                                                               $"{value?.Length} characters");
         }
     }
 }

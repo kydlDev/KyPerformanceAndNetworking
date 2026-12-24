@@ -144,10 +144,26 @@ internal static class FeatureBook
 
         Frames.Add(Time.unscaledDeltaTime * 1000f);
         FrameWatch.Frame(now);
+        WriteThreadNotes();
         RunRounds(now);
         if (now >= _nextReport)
         {
             Report(now);
+        }
+    }
+
+    private static void WriteThreadNotes()
+    {
+        while (ThreadNotes.TryTake(out (bool Warns, string Line) note))
+        {
+            if (note.Warns)
+            {
+                ModLog.Warn(note.Line);
+            }
+            else
+            {
+                ModLog.Verbose(note.Line);
+            }
         }
     }
 

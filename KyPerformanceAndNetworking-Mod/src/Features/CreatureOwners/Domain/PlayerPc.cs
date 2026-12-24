@@ -19,8 +19,9 @@ internal readonly struct PlayerPc
         if (RuleLog.Due("PlayerPc.PlayerPc", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PlayerPc.PlayerPc", RuleLog.DetailSeconds, $"PlayerPc.PlayerPc: {id}, " +
-                $"delay={delay:0.000}, penalty={penalty:0.0}, silent={silent}, runs={runs}, {distance:0}m, may " +
-                $"run={canRun}");
+                                                                      $"delay={delay:0.000}, penalty={penalty:0.0}, " +
+                                                                      $"silent={silent}, runs={runs}, {distance:0}m, " +
+                                                                      $"may run={canRun}");
         }
     }
 

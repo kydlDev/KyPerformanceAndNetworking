@@ -16,7 +16,7 @@ internal static class WalkingPickupPatch
         if (RuleLog.Due("WalkingPickupPatch.Prefix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("WalkingPickupPatch.Prefix", RuleLog.DetailSeconds, $"WalkingPickupPatch.Prefix: " +
-                $"walking={BagRoom.Walking}");
+                                                                              $"walking={BagRoom.Walking}");
         }
     }
 

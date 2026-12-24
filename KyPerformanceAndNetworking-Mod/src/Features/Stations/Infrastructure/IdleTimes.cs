@@ -22,7 +22,7 @@ internal static class IdleTimes
         if (RuleLog.Due("IdleTimes.Note", RuleLog.DetailSeconds))
         {
             RuleLog.Every("IdleTimes.Note", RuleLog.DetailSeconds, $"IdleTimes.Note: {record.m_uid}, {Until.Count} " +
-                $"known");
+                                                                   $"known");
         }
     }
 

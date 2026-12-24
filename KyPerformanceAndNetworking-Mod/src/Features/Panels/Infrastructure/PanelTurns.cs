@@ -98,7 +98,7 @@ internal static class PanelTurns
         if (RuleLog.Due("PanelTurns.RecipeChosen", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PanelTurns.RecipeChosen", RuleLog.DetailSeconds, $"PanelTurns.RecipeChosen: due again at " +
-                $"{Time.unscaledTime:0.0}s");
+                                                                            $"{Time.unscaledTime:0.0}s");
         }
     }
 

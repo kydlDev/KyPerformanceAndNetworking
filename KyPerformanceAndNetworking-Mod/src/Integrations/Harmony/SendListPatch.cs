@@ -28,7 +28,7 @@ internal static class SendListPatch
         if (RuleLog.Due("SendListPatch.Finalizer", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SendListPatch.Finalizer", RuleLog.DetailSeconds, $"SendListPatch.Finalizer: at " +
-                $"{Time.unscaledTime:0.0}s");
+                                                                            $"{Time.unscaledTime:0.0}s");
         }
     }
 }

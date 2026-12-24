@@ -164,14 +164,14 @@ internal static class NeighbourSupport
     private static bool IsSame(Touch touch)
     {
         bool result = touch.Thing != null && touch.Thing.enabled && touch.Thing.gameObject.activeInHierarchy &&
-            touch.Thing.transform.position == touch.Place && (!touch.IsPiece || IsSamePiece(touch));
+                      touch.Thing.transform.position == touch.Place && (!touch.IsPiece || IsSamePiece(touch));
         return RuleLog.Decision("NeighbourSupport.IsSame", result);
     }
 
     private static bool IsSamePiece(Touch touch)
     {
         bool result = touch.Piece != null && touch.Piece.m_supports == touch.Supports &&
-            SupportOf(touch.Piece).Equals(touch.Support);
+                      SupportOf(touch.Piece).Equals(touch.Support);
         return RuleLog.Decision("NeighbourSupport.IsSamePiece", result);
     }
 

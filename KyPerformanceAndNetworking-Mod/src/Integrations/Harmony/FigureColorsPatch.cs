@@ -101,7 +101,8 @@ internal static class FigureColorsPatch
         internal bool Matches(Colours other)
         {
             bool result = _skin.Equals(other._skin) && _hair.Equals(other._hair) &&
-                ReferenceEquals(_beardObject, other._beardObject) && ReferenceEquals(_hairObject, other._hairObject);
+                          ReferenceEquals(_beardObject, other._beardObject) &&
+                          ReferenceEquals(_hairObject, other._hairObject);
             return RuleLog.Decision("FigureColorsPatch.Matches", result);
         }
     }

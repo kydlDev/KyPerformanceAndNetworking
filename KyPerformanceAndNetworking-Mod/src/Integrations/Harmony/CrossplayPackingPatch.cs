@@ -2,7 +2,7 @@
 
 using System;
 using HarmonyLib;
-using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
@@ -25,12 +25,12 @@ internal static class CrossplayPackingPatch
         {
             // a feature may only be switched off on the main thread; the game's own way goes on
             run = true;
-            ModLog.Warn($"CrossplayPackingPatch: {ex.GetType().FullName}: {ex.Message}");
+            ThreadNotes.Warn($"CrossplayPackingPatch: {ex.GetType().FullName}: {ex.Message}");
         }
 
-        if (RuleLog.Due("CrossplayPackingPatch", RuleLog.DetailSeconds))
+        if (RuleLog.Take("CrossplayPackingPatch", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("CrossplayPackingPatch", RuleLog.DetailSeconds, $"CrossplayPackingPatch: returns {run}");
+            ThreadNotes.Verbose($"CrossplayPackingPatch: returns {run}");
         }
 
         return run;

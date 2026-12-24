@@ -81,8 +81,8 @@ internal static class BuildingDust
     private static bool Spreads(SmokeSpawner fire)
     {
         bool result = Fire.s_fires.Exists(one => one != null &&
-            Vector3.Distance(one.transform.position, fire.transform.position) <
-            SmokeReach);
+                                                 Vector3.Distance(one.transform.position, fire.transform.position) <
+                                                 SmokeReach);
         return RuleLog.Decision("BuildingDust.Spreads", result);
     }
 

@@ -16,7 +16,7 @@ internal static class ContentChangedPatch
         if (RuleLog.Due("ContentChangedPatch.Prefix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ContentChangedPatch.Prefix", RuleLog.DetailSeconds, $"ContentChangedPatch.Prefix: " +
-                $"{__instance.name}");
+                                                                               $"{__instance.name}");
         }
     }
 }

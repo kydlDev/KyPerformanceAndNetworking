@@ -33,7 +33,7 @@ internal sealed class Echoes<TConnection>
         if (RuleLog.Due("Echoes.Back", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Echoes.Back", RuleLog.DetailSeconds, $"Echoes.Back: {_counts[side].Back} of " +
-                $"{_counts[side].Sent} came back");
+                                                                $"{_counts[side].Sent} came back");
         }
     }
 

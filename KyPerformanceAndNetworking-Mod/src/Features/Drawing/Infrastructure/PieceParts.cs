@@ -101,8 +101,8 @@ internal static class PieceParts
     private static bool IsPieceMaterial(Material material)
     {
         bool result = material != null && material.shader.name == PieceShader &&
-            material.renderQueue <= (int)RenderQueue.GeometryLast &&
-            (!material.HasProperty(OwnPlace) || material.GetFloat(OwnPlace) <= 0f);
+                      material.renderQueue <= (int)RenderQueue.GeometryLast &&
+                      (!material.HasProperty(OwnPlace) || material.GetFloat(OwnPlace) <= 0f);
         return RuleLog.Decision("PieceParts.IsPieceMaterial", result);
     }
 

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using HarmonyLib;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
@@ -84,10 +85,9 @@ internal static class CrossplayPacking
             HandOn(connection, true, ToPack(connection));
         }
 
-        if (RuleLog.Due("CrossplayPacking.TryTake", RuleLog.DetailSeconds))
+        if (RuleLog.Take("CrossplayPacking.TryTake", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("CrossplayPacking.TryTake", RuleLog.DetailSeconds, $"CrossplayPacking.TryTake: {_open} " +
-                                                                             $"message(s) open, returns {takes}");
+            ThreadNotes.Verbose($"CrossplayPacking.TryTake: {_open} message(s) open, returns {takes}");
         }
 
         return takes;
@@ -112,17 +112,16 @@ internal static class CrossplayPacking
             Monitor.Pulse(Jobs);
         }
 
-        if (RuleLog.Due("CrossplayPacking.HandOn", RuleLog.DetailSeconds))
+        if (RuleLog.Take("CrossplayPacking.HandOn", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("CrossplayPacking.HandOn", RuleLog.DetailSeconds, $"CrossplayPacking.HandOn: " +
-                                                                            $"packs={packs}, {_open} message(s) open");
+            ThreadNotes.Verbose($"CrossplayPacking.HandOn: packs={packs}, {_open} message(s) open");
         }
     }
 
     // a background thread: it ends with the game
     private static void Work()
     {
-        ModLog.Verbose($"CrossplayPacking.Work: begins, {_open} message(s) open");
+        ThreadNotes.Verbose($"CrossplayPacking.Work: begins, {_open} message(s) open");
         while (_thread != null)
         {
             (PlayFabZLibWorkQueue Connection, bool Packs, byte[] Message) job;
@@ -136,7 +135,7 @@ internal static class CrossplayPacking
                 job = Jobs.Dequeue();
             }
 
-            byte[] done = Change(job.Connection, job.Message, job.Packs ? Pack : Unpack);
+            byte[] done = Change(job.Connection, job.Message, job.Packs);
             if (done != null)
             {
                 PutBack(job.Packs ? Packed(job.Connection) : Unpacked(job.Connection), done);
@@ -167,32 +166,29 @@ internal static class CrossplayPacking
             }
         }
 
-        if (RuleLog.Due("CrossplayPacking.PutBack", RuleLog.DetailSeconds))
+        if (RuleLog.Take("CrossplayPacking.PutBack", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("CrossplayPacking.PutBack", RuleLog.DetailSeconds, $"CrossplayPacking.PutBack: " +
-                                                                             $"{done.Length} bytes, held={held}");
+            ThreadNotes.Verbose($"CrossplayPacking.PutBack: {done.Length} bytes, held={held}");
         }
     }
 
     // the game drops a message it cannot unpack too
-    private static byte[] Change(PlayFabZLibWorkQueue connection, byte[] message,
-        Func<PlayFabZLibWorkQueue, byte[], byte[]> change)
+    private static byte[] Change(PlayFabZLibWorkQueue connection, byte[] message, bool packs)
     {
         byte[] done = null;
         try
         {
-            done = change(connection, message);
+            done = packs ? Pack(connection, message) : Unpack(connection, message);
         }
         catch (Exception ex)
         {
-            ModLog.Verbose($"CrossplayPacking.Change: {message.Length} bytes - {ex.GetType().FullName}: {ex.Message}");
+            ThreadNotes.Verbose($"CrossplayPacking.Change: {message.Length} bytes - {ex.GetType().FullName}: " +
+                $"{ex.Message}");
         }
 
-        if (RuleLog.Due("CrossplayPacking.Change", RuleLog.DetailSeconds))
+        if (RuleLog.Take("CrossplayPacking.Change", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("CrossplayPacking.Change", RuleLog.DetailSeconds, $"CrossplayPacking.Change: " +
-                                                                            $"{message.Length} -> {done?.Length} " +
-                                                                            $"bytes");
+            ThreadNotes.Verbose($"CrossplayPacking.Change: {message.Length} -> {done?.Length} bytes");
         }
 
         return done;

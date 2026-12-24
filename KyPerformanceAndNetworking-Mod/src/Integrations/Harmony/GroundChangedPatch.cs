@@ -16,7 +16,7 @@ internal static class GroundChangedPatch
         if (RuleLog.Due("GroundChangedPatch.Postfix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GroundChangedPatch.Postfix", RuleLog.DetailSeconds, $"GroundChangedPatch.Postfix: " +
-                $"{__instance.transform.position}");
+                                                                               $"{__instance.transform.position}");
         }
     }
 }

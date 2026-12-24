@@ -43,7 +43,7 @@ internal sealed class Agreement<TPeer>
     internal bool Both(TPeer peer, string ability)
     {
         bool result = _own.Contains(ability) && _theirs.TryGetValue(peer, out HashSet<string> theirs) &&
-            theirs.Contains(ability);
+                      theirs.Contains(ability);
         return RuleLog.Decision("Agreement.Both", result);
     }
 
