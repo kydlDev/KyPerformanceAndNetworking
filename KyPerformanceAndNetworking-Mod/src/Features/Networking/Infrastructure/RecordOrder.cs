@@ -1,0 +1,132 @@
+// RecordOrder.cs - Puts the records that wait for a player into the order to send (NET-05).
+
+// kydl:read-only-observer - it only asks which parts a prefab has; no creature is touched.
+
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Networking.Domain;
+using UnityEngine;
+
+namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
+
+/// <summary>
+///     Puts the records that wait for a player into the order to send (NET-05). The game sorts all of them for every
+///     player and turn, by fixed priorities, and leaves out what is far away while ten near ones wait.
+/// </summary>
+internal static class RecordOrder
+{
+    // the game's own numbers: what waited longer comes earlier
+    private const float LongestWait = 100f;
+    private const float MetresPerSecond = 1.5f;
+
+    // with fewer near ones the game adds the far ones itself
+    private const int GameAddsFar = 10;
+
+    private static readonly AccessTools.FieldRef<ZDOMan, List<ZDO>> Far =
+        AccessTools.FieldRefAccess<ZDOMan, List<ZDO>>("m_tempToSyncDistant");
+
+    private static readonly SendOrder<ZDO> Order = new();
+    private static readonly Dictionary<int, SendClass> Kinds = new();
+
+    internal static void Sort(ZDOMan man, List<ZDO> waiting, Vector3 place, ZDOMan.ZDOPeer peer)
+    {
+        float now = Time.time;
+        bool addFar = waiting.Count >= GameAddsFar;
+        foreach (ZDO record in waiting)
+        {
+            Order.Add(record, KindOf(record), Value(record, place, peer, now));
+        }
+
+        int far = 0;
+        foreach (ZDO record in Far(man))
+        {
+            if (addFar && peer.ShouldSend(record))
+            {
+                Order.Add(record, SendClass.Scenery, Value(record, place, peer, now));
+                far++;
+            }
+        }
+
+        Order.MoveTo(waiting, peer.m_peer.m_characterID.IsNone());
+        NetworkingFeature.Order.Counter.Count(waiting.Count > 0);
+        if (RuleLog.Due("RecordOrder.Sort", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("RecordOrder.Sort", RuleLog.DetailSeconds,
+                $"RecordOrder.Sort: {waiting.Count} waiting for {peer.m_peer.m_playerName}, {far} of them far away");
+        }
+    }
+
+    internal static void Forget()
+    {
+        ModLog.Verbose($"RecordOrder.Forget: {Kinds.Count} prefab(s)");
+        Kinds.Clear();
+    }
+
+    private static float Value(ZDO record, Vector3 place, ZDOMan.ZDOPeer peer, float now)
+    {
+        float waited = peer.m_zdos.TryGetValue(record.m_uid, out ZDOMan.ZDOPeer.PeerZDOInfo info)
+            ? Mathf.Clamp(now - info.m_syncTime, 0f, LongestWait)
+            : LongestWait;
+        float value = Vector3.Distance(record.GetPosition(), place) - waited * MetresPerSecond;
+        if (RuleLog.Due("RecordOrder.Value", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("RecordOrder.Value", RuleLog.DetailSeconds, $"RecordOrder.Value: waited={waited:0.0}s -> " +
+                $"{value:0.0}");
+        }
+
+        return value;
+    }
+
+    private static SendClass KindOf(ZDO record)
+    {
+        int prefab = record.GetPrefab();
+        if (!Kinds.TryGetValue(prefab, out SendClass kind))
+        {
+            GameObject model = ZNetScene.instance.GetPrefab(prefab);
+            kind = model == null ? SendClass.Scenery : KindOf(model);
+            if (model != null)
+            {
+                Kinds[prefab] = kind;
+            }
+        }
+
+        SendClass now = kind == SendClass.Actor && record.GetBool(ZDOVars.s_haveTargetHash) ? SendClass.Fight : kind;
+        if (RuleLog.Due("RecordOrder.KindOf", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("RecordOrder.KindOf", RuleLog.DetailSeconds, $"RecordOrder.KindOf: prefab={prefab} -> {now}");
+        }
+
+        return now;
+    }
+
+    // a mod can register its prefabs late, so only a prefab that was found is remembered
+    private static SendClass KindOf(GameObject model)
+    {
+        SendClass kind = SendClass.Scenery;
+        if (HasAny(model, typeof(Character), typeof(Projectile), typeof(Ship), typeof(Vagon), typeof(Fish)))
+        {
+            kind = SendClass.Actor;
+        }
+        else if (HasAny(model, typeof(Door), typeof(Container), typeof(CraftingStation), typeof(Smelter),
+                     typeof(ItemDrop), typeof(Fireplace), typeof(CookingStation), typeof(Fermenter), typeof(Sign)))
+        {
+            kind = SendClass.Interactive;
+        }
+        else if (HasAny(model, typeof(WearNTear), typeof(Piece), typeof(TerrainComp)))
+        {
+            kind = SendClass.World;
+        }
+        else
+        {
+            // trees, rocks and all the rest
+        }
+
+        ModLog.Verbose($"RecordOrder.KindOf: {model.name} is {kind}");
+        return kind;
+    }
+
+    private static bool HasAny(GameObject model, params Type[] parts) =>
+        Array.Exists(parts, part => model.GetComponent(part) != null);
+}

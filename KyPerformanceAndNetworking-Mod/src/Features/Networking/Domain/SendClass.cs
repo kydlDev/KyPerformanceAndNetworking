@@ -1,0 +1,22 @@
+// SendClass.cs - What kind of thing a record belongs to, the most urgent first (NET-05).
+
+namespace KyPerformanceAndNetworking.Features.Networking.Domain;
+
+/// <summary>What kind of thing a record belongs to, the most urgent first (NET-05).</summary>
+internal enum SendClass
+{
+    /// <summary>A creature that has a target.</summary>
+    Fight,
+
+    /// <summary>Other players, creatures, projectiles, ships and carts.</summary>
+    Actor,
+
+    /// <summary>Doors, chests, stations, items on the ground.</summary>
+    Interactive,
+
+    /// <summary>Building pieces and changed ground.</summary>
+    World,
+
+    /// <summary>Trees, rocks, and everything that is only seen from far away.</summary>
+    Scenery
+}

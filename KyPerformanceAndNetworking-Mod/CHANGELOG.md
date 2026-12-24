@@ -17,6 +17,7 @@
 - Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
 - Fixes: creatures with a broken health value can die again, modded creatures that breed but cannot be tamed write no errors, sleeping takes as long on a slow server as on a fast one, and feasts show what is left after somebody else ate.
 - For testing: "Compare Results With The Game" lets the game calculate too and switches off every part with another result.
+- Networking: fights, players and creatures come first in every packet, and buildings and scenery always get a share of it, also in a busy place.
 - Networking: a busy connection is no longer ended while data still arrives.
 - Gameplay changes (off by default): slight slow motion instead of ever slower frames for clients on slow PCs.
 - All work that can wait shares one time limit per frame.

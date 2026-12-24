@@ -17,8 +17,8 @@ internal sealed class NetworkingFeature : IFeature
 
     internal NetworkingFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Sending, Window, Joining, Broadcast,
-            Ownership, Passengers);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Sending, Order, Window,
+            Joining, Broadcast, Ownership, Passengers);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -34,6 +34,11 @@ internal sealed class NetworkingFeature : IFeature
     internal static FeatureUnit Sending { get; } = FeatureUnits.Make("NET-01", SendTurns.Forget,
         new HarmonyPatchPart("NET-01", typeof(SendTurnsPatch), "players are sent data the game's way",
             "ZDOMan.SendZDOToPeers2"));
+
+    /// <summary>NET-05: what is sent to a player first.</summary>
+    internal static FeatureUnit Order { get; } = FeatureUnits.Make("NET-05", RecordOrder.Forget,
+        new HarmonyPatchPart("NET-05", typeof(RecordOrderPatch), "a busy place holds back everything far away",
+            "ZDOMan.ServerSortSendZDOS"));
 
     /// <summary>NET-03: how much may be on its way to a player.</summary>
     internal static FeatureUnit Window { get; } = FeatureUnits.Make("NET-03", SendWindow.Forget,
