@@ -37,7 +37,9 @@ internal static class PackedRecords
         bool may = peer != null && Talk.Has(peer, Ability) && records.Size() >= Packing.Least && pays.MayTry(now) &&
                    SteamLine.Of(peer.m_socket) != null;
         byte[] packed = null;
-        if (may)
+        bool changes = peer != null && LifecycleRules.IsAttached(NetworkingFeature.Changed.State) &&
+                       ChangedRecords.TrySend(peer, records);
+        if (may && !changes)
         {
             byte[] data = records.GetArray();
             packed = Packing.Pack(data);
@@ -53,14 +55,25 @@ internal static class PackedRecords
             }
         }
 
-        NetworkingFeature.Packed.Counter.Count(packed != null);
+        NetworkingFeature.Packed.Counter.Count(packed != null || changes);
         if (RuleLog.Due("PackedRecords.TrySend", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PackedRecords.TrySend", RuleLog.DetailSeconds, $"PackedRecords.TrySend: {records.Size()} " +
                 $"bytes, may={may}, packed to {packed?.Length}");
         }
 
-        return packed != null;
+        return packed != null || changes;
+    }
+
+    /// <summary>Gives a whole message to the game, as if it had come the usual way.</summary>
+    internal static void HandOver(ZNetPeer peer, byte[] data)
+    {
+        Receive(ZDOMan.instance, peer.m_rpc, new ZPackage(data));
+        if (RuleLog.Due("PackedRecords.HandOver", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("PackedRecords.HandOver", RuleLog.DetailSeconds,
+                $"PackedRecords.HandOver: {data.Length} bytes");
+        }
     }
 
     internal static void Take(ZNetPeer peer, ZPackage package)
@@ -70,7 +83,7 @@ internal static class PackedRecords
         bool right = Packing.TryUnpack(package.ReadByteArray(), size, check, out byte[] data);
         if (right)
         {
-            Receive(ZDOMan.instance, peer.m_rpc, new ZPackage(data));
+            HandOver(peer, data);
         }
         else
         {

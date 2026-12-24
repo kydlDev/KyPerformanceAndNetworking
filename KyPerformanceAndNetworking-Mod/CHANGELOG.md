@@ -16,6 +16,8 @@
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
 - Loading: the loading screen of a portal or a login ends when the place is ready, not after a fixed eight seconds. It gives up on an object that cannot be created, and it does not forget your bed when it appears a moment late.
+- Networking: between two sides with the mod only the changed bytes of an object go over the line, not the whole object.
+  The other side puts the message together again byte for byte and checks it.
 - Status and log: once a minute the log also says which part of the PC sets the frame rate and how much memory is used.
 - Ground: built again only when its heights changed, far changes are drawn over several frames, and the far land is
   prepared piece by piece instead of all in one frame every 256 m. A server without a screen draws no ground.

@@ -23,6 +23,7 @@ internal static class Talk
 
     private static readonly Dictionary<string, (Func<bool> Works, Action<ZNetPeer, ZPackage> Take)> Offers = new();
     private static readonly Dictionary<int, string> Names = new();
+    private static readonly HashSet<string> Data = new();
     private static readonly Agreement<ZRpc> Sides = new();
     private static readonly MessageGuard<ZRpc> Guard = new();
     private static float _nextLook;
@@ -33,6 +34,16 @@ internal static class Talk
         Offers[ability] = (works, take);
         Names[ability.GetStableHashCode()] = ability;
         ModLog.Verbose($"Talk.Offer: {ability}, now {Offers.Count}");
+    }
+
+    /// <summary>
+    ///     Its messages carry the game's own data: what is still on its way when the feature is switched off here must
+    ///     be taken, otherwise it is missing.
+    /// </summary>
+    internal static void AlwaysTake(string ability)
+    {
+        Data.Add(ability);
+        ModLog.Verbose($"Talk.AlwaysTake: {ability}, now {Data.Count}");
     }
 
     /// <summary>Do both sides have it, and does it work on both?</summary>
@@ -150,7 +161,8 @@ internal static class Talk
     private static bool Read(ZNetPeer peer, ZPackage package)
     {
         int kind = package.ReadInt();
-        bool known = kind == Hello || (Names.TryGetValue(kind, out string ability) && Has(peer, ability));
+        bool known = kind == Hello || (Names.TryGetValue(kind, out string ability) &&
+                                      (Has(peer, ability) || Data.Contains(ability)));
         if (kind == Hello)
         {
             ReadHello(peer, package);

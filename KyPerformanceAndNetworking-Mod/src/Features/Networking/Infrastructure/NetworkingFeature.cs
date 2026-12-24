@@ -21,11 +21,14 @@ internal sealed class NetworkingFeature : IFeature
         Agreements.EnterWorld = Talk.Begin;
         Talk.Offer(ServerEdits.Ability, () => LifecycleRules.IsAttached(Edits.State), ServerEdits.Take);
         Talk.Offer(PackedRecords.Ability, () => LifecycleRules.IsAttached(Packed.State), PackedRecords.Take);
+        Talk.Offer(ChangedRecords.Ability, () => LifecycleRules.IsAttached(Changed.State), ChangedRecords.Take);
+        Talk.AlwaysTake(PackedRecords.Ability);
+        Talk.AlwaysTake(ChangedRecords.Ability);
         Talk.Offer(MapMarkers.Ability, () => LifecycleRules.IsAttached(Markers.State), MapMarkers.Take);
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Agreements, Sending, List,
             Order, Window, Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
             Joining, Broadcast, Ownership, Leaving, Passengers,
-            Edits, OldNews, Clock, Doors, Leave, Belongings, Markers, Packed);
+            Edits, OldNews, Clock, Doors, Leave, Belongings, Markers, Packed, Changed);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -195,6 +198,10 @@ internal sealed class NetworkingFeature : IFeature
             "Player.AutoPickup"),
         new HarmonyPatchPart("OWN-08", typeof(AskForItemPatch), "items are asked for that do not fit",
             "ItemDrop.RequestOwn"));
+
+    /// <summary>NET-09: only what changed in a record; works inside the patch of NET-10.</summary>
+    internal static FeatureUnit Changed { get; } = FeatureUnits.Make("NET-09", ChangedRecords.Forget,
+        new ListenerPart("ChangedRecords", () => { }, () => { }));
 
     /// <summary>NET-10: records go packed.</summary>
     internal static FeatureUnit Packed { get; } = FeatureUnits.Make("NET-10", PackedRecords.Forget,
