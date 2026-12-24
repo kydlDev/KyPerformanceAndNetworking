@@ -9,6 +9,7 @@ using KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 using KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Example.Infrastructure;
 using KyPerformanceAndNetworking.Features.Figures.Infrastructure;
+using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
@@ -47,6 +48,7 @@ internal sealed class ModInstaller : KyModInstaller
             new BuildingsFeature(),
             new CreaturesFeature(),
             new FiguresFeature(),
+            new FixesFeature(),
             new LoadingFeature(),
             new SavingFeature(),
             new StationsFeature(),

@@ -36,6 +36,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> EnableFigures { get; private set; }
 
+    internal static ConfigEntry<bool> EnableFixes { get; private set; }
+
     internal static ConfigEntry<bool> EnableLoading { get; private set; }
 
     internal static ConfigEntry<bool> EnableSaving { get; private set; }
@@ -44,6 +46,9 @@ internal static class ModSettings
 
     // [Gameplay changes]
     internal static ConfigEntry<bool> FasterRoofChecks { get; private set; }
+
+    // [Saving]
+    internal static ConfigEntry<bool> FasterWorldSave { get; private set; }
 
     // [Networking]
     internal static ConfigEntry<int> UploadLimit { get; private set; }
@@ -97,6 +102,9 @@ internal static class ModSettings
         EnableFigures = c.Bind("General", "Enable Figures", true,
             "Leaves out equipment, hair and animation work for players, creatures and armor stands that did not " +
                 "change.");
+        EnableFixes = c.Bind("General", "Enable Fixes", true,
+            "Repairs small faults of the game: creatures that cannot die, errors of creatures that breed, slow " +
+            "nights on slow servers, and feasts that show old portions.");
         EnableLoading = c.Bind("General", "Enable Loading", true,
             "Makes the nearest land first, creates objects as fast as your PC allows, and removes them over several " +
                 "frames.");
@@ -108,6 +116,9 @@ internal static class ModSettings
         FasterRoofChecks = c.Bind(GameplayChanges, "Faster Roof Checks", false,
             "Building pieces notice a new or a missing roof within seconds instead of minutes. This changes the " +
             "game: rain damage starts and stops sooner. Needs Enable Buildings.");
+        FasterWorldSave = c.Bind("Saving", "Faster World Save", false,
+            "A world save copies only what it writes, not the whole world. Works on the server or host. Still being " +
+            "tested: keep a copy of your world when you switch it on. Needs Enable Saving.");
         UploadLimit = c.Bind("Networking", "Upload Limit", 1024, new ConfigDescription(
             "The most this PC sends to all players together, in kilobytes per second (128-20480). Set it a little " +
             "below your real upload speed when you host for many players.", new AcceptableValueRange<int>(128, 20480)));

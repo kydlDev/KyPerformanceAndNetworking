@@ -10,8 +10,12 @@
 - Loading: the nearest land is made first, objects are created by time instead of a fixed number, and removed over several frames.
 - Networking: the server passes a message about one object only on to players near enough to have it.
 - Loading: one look at the scene tells for all zones that were left whether they are still in use.
+- Loading: ground the game waits for is built at once, and finished ground is no longer thrown away and built again.
+- Networking: the server looks who takes care of what one player after the other instead of all in one frame.
 - Saving: what other players changed is always part of the next world save.
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
+- Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
+- Fixes: creatures with a broken health value can die again, modded creatures that breed but cannot be tamed write no errors, sleeping takes as long on a slow server as on a fast one, and feasts show what is left after somebody else ate.
 - All work that can wait shares one time limit per frame.
 - Gameplay changes (off by default): building pieces notice a new or missing roof within seconds.
 - Every group has its own switch and can be changed while playing.

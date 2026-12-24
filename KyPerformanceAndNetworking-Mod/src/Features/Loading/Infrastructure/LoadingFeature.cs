@@ -1,4 +1,4 @@
-// LoadingFeature.cs - Creates objects as fast as the PC allows (STR-02).
+// LoadingFeature.cs - Land and objects appear and disappear without freezes (STR-02, 03, 05, 07, 08).
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -9,15 +9,16 @@ using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 
-/// <summary>Creates objects as fast as the PC allows (STR-02).</summary>
+/// <summary>Land and objects appear and disappear without freezes (STR-02, 03, 05, 07, 08).</summary>
 internal sealed class LoadingFeature : IFeature
 {
     internal const string FeatureId = "loading";
+    private const string GroundWaits = "the game can stand still while it waits for new ground";
     private readonly FeatureGroup _group;
 
     internal LoadingFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.EnableLoading, Creation, Removal, Lookup, Zones);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.EnableLoading, Creation, Removal, Lookup, Zones, Ground);
         ModLog.Verbose($"LoadingFeature: made, id={Id}");
     }
 
@@ -38,6 +39,11 @@ internal sealed class LoadingFeature : IFeature
     internal static FeatureUnit Removal { get; } = FeatureUnits.Make("STR-03", ObjectRemoval.Forget,
         new HarmonyPatchPart("STR-03", typeof(ObjectRemovalPatch), "leaving a large base can freeze for a moment",
             "ZNetScene.RemoveObjects"));
+
+    /// <summary>STR-08, first part: the ground the game waits for, and the thread that builds it.</summary>
+    internal static FeatureUnit Ground { get; } = FeatureUnits.Make("STR-08", () => { },
+        new HarmonyPatchPart("STR-08", typeof(UrgentGroundPatch), GroundWaits, "HeightmapBuilder.RequestTerrainSync"),
+        new HarmonyPatchPart("STR-08", typeof(GroundThreadPatch), GroundWaits, "HeightmapBuilder.BuildThread"));
 
     /// <summary>STR-05: whether a zone that was left behind is still in use.</summary>
     internal static FeatureUnit Lookup { get; } = FeatureUnits.Make("STR-05", ZoneUse.Forget,

@@ -1,4 +1,4 @@
-// NetworkingFeature.cs - Sends to every player at a steady pace and fills his line (NET-01 to NET-03).
+// NetworkingFeature.cs - What is sent to whom, how fast, and who takes care of what (NET, OWN).
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -9,7 +9,7 @@ using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
-/// <summary>Sends to every player at a steady pace and fills his line (NET-01 to NET-03).</summary>
+/// <summary>What is sent to whom, how fast, and who takes care of what (NET, OWN).</summary>
 internal sealed class NetworkingFeature : IFeature
 {
     internal const string FeatureId = "networking";
@@ -18,7 +18,7 @@ internal sealed class NetworkingFeature : IFeature
     internal NetworkingFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.EnableNetworking, Sending, Window, Joining, Broadcast,
-            Passengers);
+            Ownership, Passengers);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -49,6 +49,12 @@ internal sealed class NetworkingFeature : IFeature
     internal static FeatureUnit Broadcast { get; } = FeatureUnits.Make("NET-14", () => { },
         new HarmonyPatchPart("NET-14", typeof(BroadcastPatch), "every message goes to every player",
             "ZRoutedRpc.RouteRPC"));
+
+    /// <summary>OWN-02, first part: who takes care of what, one player after the other.</summary>
+    internal static FeatureUnit Ownership { get; } = FeatureUnits.Make("OWN-02", OwnershipPass.Forget,
+        new HarmonyPatchPart("OWN-02", typeof(OwnershipPassPatch), "a server with many players stutters every 2 " +
+            "seconds",
+            "ZDOMan.ReleaseZDOS"));
 
     /// <summary>FIX-25: the speed of passengers on a ship.</summary>
     internal static FeatureUnit Passengers { get; } = FeatureUnits.Make("FIX-25", () => { },
