@@ -22,4 +22,7 @@
 - Gameplay changes (off by default): slight slow motion instead of ever slower frames for clients on slow PCs.
 - All work that can wait shares one time limit per frame.
 - Gameplay changes (off by default): building pieces notice a new or missing roof within seconds.
+- Gameplay changes (off by default, the server decides): love potions attract their creature, no fish beyond the world edge, tamed animals forget their old home, and harvested crops go into the inventory.
+- Gameplay changes (off by default, every player decides): less smoke and building dust, glowing plants without light, and fewer bees around beehives.
+- "Roofs Protect Within Seconds" is decided by the server.
 - Every part has its own switch and can be changed while playing.

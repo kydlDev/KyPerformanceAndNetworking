@@ -46,6 +46,12 @@ internal sealed class FeatureUnit
     /// <summary>What the feature did, for the report.</summary>
     internal WorkCounter Counter { get; } = new();
 
+    /// <summary>
+    ///     Work to do once in every world, also when the feature is switched on in the middle of one. It must be
+    ///     possible to run it twice; the feature's "clear world" undoes it.
+    /// </summary>
+    internal Action EnterWorld { get; set; } = () => { };
+
     /// <summary>Results compared with the game's own in check mode (FND-06).</summary>
     internal long Compared { get; private set; }
 

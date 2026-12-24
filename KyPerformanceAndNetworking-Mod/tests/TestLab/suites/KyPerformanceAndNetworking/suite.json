@@ -19,6 +19,13 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Lighter Smelters And Chests", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Roofs Protect Within Seconds", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Slow Motion Instead Of Freezes", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Love Potion Attracts Creatures", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "No Fish Beyond The World Edge", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Tamed Animals Forget Their Old Home", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Harvested Crops Go Into Inventory", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Less Smoke And Building Dust", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Glowing Plants Give No Light", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Fewer Bees Around Beehives", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Multiplayer", "key": "Upload Limit In KB Per Second", "value": "1024" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "DebugLog", "key": "Enable", "value": "true" }
   ],

@@ -74,6 +74,7 @@ internal sealed class FeatureGroup
             if (wanted && FeatureBook.InWorld)
             {
                 FeatureBook.LookForRival(unit);
+                FeatureBook.Enter(unit);
             }
         }
 

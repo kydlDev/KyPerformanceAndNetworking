@@ -1,6 +1,7 @@
 // ModInstaller.cs - The start and the end of the mod: its page in the F6 menu and its features.
 
 using System.Collections.Generic;
+using System.Linq;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -11,6 +12,7 @@ using KyPerformanceAndNetworking.Features.Example.Infrastructure;
 using KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+using KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using KyPerformanceAndNetworking.Features.SlowFrames.Infrastructure;
@@ -57,6 +59,7 @@ internal sealed class ModInstaller : KyModInstaller
             new StationsFeature(),
             new ExampleFeature(this)
         };
+        features = features.Concat(GameplayFeature.All()).ToArray();
         ModLog.Verbose($"ModInstaller.CreateFeatures: returns {features.Length} feature(s)");
         return features;
     }

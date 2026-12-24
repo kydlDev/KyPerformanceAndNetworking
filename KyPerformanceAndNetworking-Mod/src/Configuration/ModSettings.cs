@@ -55,6 +55,20 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> SlowMotionInsteadOfFreezes { get; private set; }
 
+    internal static ConfigEntry<bool> LovePotionAttracts { get; private set; }
+
+    internal static ConfigEntry<bool> NoFishBeyondEdge { get; private set; }
+
+    internal static ConfigEntry<bool> TamesForgetHome { get; private set; }
+
+    internal static ConfigEntry<bool> HarvestIntoInventory { get; private set; }
+
+    internal static ConfigEntry<bool> LessSmokeAndDust { get; private set; }
+
+    internal static ConfigEntry<bool> PlantsGiveNoLight { get; private set; }
+
+    internal static ConfigEntry<bool> FewerBees { get; private set; }
+
     // no MenuKey: the mod's menu is a set of tabs in the KY hub (F6, KydlCore), see
     // src/Presentation/Hub/Registration/HubTabs.cs One functionality = one [General] switch "Enable <Category>"
     // (PROJECT_RULES 11), only when the mod has several of them, e.g.:
@@ -67,6 +81,42 @@ internal static class ModSettings
 
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: no effects; nothing built is removed.
     internal static bool On => EnableMod == null || EnableMod.Value;
+
+    /// Plan file 13, OPT-01 to 03 and 05 to 08. Expected outcome: seven settings, all off.
+    private static void BindOptionalChanges(ConfigFile c)
+    {
+        LovePotionAttracts = c.Bind(GameplayChanges, "Love Potion Attracts Creatures", false, DecidedByServer(
+            "While a player's love potion works, the creature it is made for appears more often around him, as the " +
+            "potion's own values say. Works for players who have this mod."));
+        NoFishBeyondEdge = c.Bind(GameplayChanges, "No Fish Beyond The World Edge", false, DecidedByServer(
+            "No new fish appear at the very edge of the world, where they would swim out of it and nobody can catch " +
+            "them. Fish that are there already stay."));
+        TamesForgetHome = c.Bind(GameplayChanges, "Tamed Animals Forget Their Old Home", false, DecidedByServer(
+            "A tamed animal no longer gives up a fight because it is far from the place where it was found. Useful " +
+            "when you take it along or keep it somewhere else."));
+        HarvestIntoInventory = c.Bind(GameplayChanges, "Harvested Crops Go Into Inventory", false, DecidedByServer(
+            "Crops you harvest go straight into your inventory. What does not fit or is too heavy falls to the " +
+            "ground. When another player's PC takes care of the area, they fall to the ground as usual."));
+        LessSmokeAndDust = c.Bind(GameplayChanges, "Less Smoke And Building Dust", false,
+            "Fires in the open make a third of the smoke, and building or breaking pieces makes a third of the dust. " +
+            "Smoke under a roof or between walls stays the same and still hurts. Only changes what you see.");
+        PlantsGiveNoLight = c.Bind(GameplayChanges, "Glowing Plants Give No Light", false,
+            "Glowing plants, mushrooms and saplings still glow, but they no longer light up the ground around them. " +
+            "More FPS where many of them grow. Only changes what you see.");
+        FewerBees = c.Bind(GameplayChanges, "Fewer Bees Around Beehives", false,
+            "Shows only a quarter of the bees around a beehive. The honey stays the same. Only changes what you see.");
+        ModLog.Verbose($"ModSettings.BindOptionalChanges: [{GameplayChanges}] is complete");
+    }
+
+    /// A setting of the server: an admin or the host switches it, the server keeps it and uses it for everybody.
+    private static ConfigDescription DecidedByServer(string text)
+    {
+        var description = new ConfigDescription(text + " Only an admin or the host can switch this: the server then " +
+            "uses it for everybody. Does nothing on a server without this " +
+            "mod.", null, new ConfigurationManagerAttributes { IsAdminOnly = true });
+        ModLog.Verbose($"ModSettings.DecidedByServer: returns a description with {description.Tags.Length} tag(s)");
+        return description;
+    }
 
     /// The gate of one feature (IFeature.IsEnabled): Enable Mod AND its own [General] Enable {Feature} (null = a mod
     /// with one feature: Enable Mod only). Read at call time, never cached, so a config change applies at once.
@@ -132,14 +182,15 @@ internal static class ModSettings
             "Shortens the short freeze when the world is saved: only the areas that changed are copied, not the " +
             "whole world. Only does something on the server or host. Experimental, so it is off: keep a backup of " +
             "your world when you try it.");
-        QuickRoofProtection = c.Bind(GameplayChanges, "Roofs Protect Within Seconds", false,
+        QuickRoofProtection = c.Bind(GameplayChanges, "Roofs Protect Within Seconds", false, DecidedByServer(
             "A new roof protects the pieces below it from rain within seconds, and a removed roof stops protecting " +
             "them just as fast. Without this it can take the game several minutes to notice. Needs Enable Lighter " +
-            "Building Checks.");
+            "Building Checks."));
         SlowMotionInsteadOfFreezes = c.Bind(GameplayChanges, "Slow Motion Instead Of Freezes", false,
             "For slow PCs that join other players: when the game stays below 20 FPS for a moment, movement and " +
             "physics on your PC run in slight slow motion until it has recovered, instead of making the stutter " +
             "worse. Does nothing on the server, for a host, or in single player.");
+        BindOptionalChanges(c);
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
             "while playing normally.");

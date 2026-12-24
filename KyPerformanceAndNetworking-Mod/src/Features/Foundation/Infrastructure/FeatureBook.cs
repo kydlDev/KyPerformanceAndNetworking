@@ -51,6 +51,25 @@ internal static class FeatureBook
         }
     }
 
+    /// <summary>Lets a working feature do what it does once per world.</summary>
+    internal static void Enter(FeatureUnit unit)
+    {
+        bool works = LifecycleRules.IsAttached(unit.State);
+        ModLog.Verbose($"FeatureBook.Enter: {unit.Id}, works={works}");
+        try
+        {
+            if (works)
+            {
+                unit.EnterWorld();
+            }
+        }
+        catch (Exception ex)
+        {
+            ModLog.Warn($"FeatureBook.Enter: {unit.Id} - {ex.GetType().FullName}: {ex.Message}");
+            Fail(unit, ex);
+        }
+    }
+
     internal static void WorldOpened()
     {
         InWorld = true;
@@ -59,6 +78,7 @@ internal static class FeatureBook
         {
             unit.Signal(FeatureSignal.SwitchedOn, null);
             LookForRival(unit);
+            Enter(unit);
         }
 
         ModLog.Info($"Features in this world: {string.Join(", ", Units.Select(unit => $"{unit.Id} {unit.State}"))}");
