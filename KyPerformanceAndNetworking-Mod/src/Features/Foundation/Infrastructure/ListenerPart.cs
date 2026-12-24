@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
@@ -30,6 +31,9 @@ internal sealed class ListenerPart : IPatchPart
 
     public string Name { get; }
 
+    /// <summary>The feature it is a part of.</summary>
+    internal FeatureUnit Owner { get; set; }
+
     public IReadOnlyList<string> Methods { get; } = Array.Empty<string>();
 
     /// <summary>Expected outcome: false when the change tracker itself does not work.</summary>
@@ -39,7 +43,9 @@ internal sealed class ListenerPart : IPatchPart
         if (works)
         {
             _stop();
+            FeatureBook.Listening = Owner;
             _listen();
+            FeatureBook.Listening = null;
         }
 
         _listening = works;

@@ -29,8 +29,15 @@ internal static class OwnershipPass
         AccessTools.MethodDelegate<Action<ZDOMan, Vector3, long>>(AccessTools.Method(typeof(ZDOMan),
             "ReleaseNearbyZDOS"));
 
+    private static readonly AccessTools.FieldRef<ZDOMan, List<ZDO>> Near =
+        AccessTools.FieldRefAccess<ZDOMan, List<ZDO>>("m_tempNearObjects");
+
     private static readonly OneByOne<Turn> Round = new();
     private static readonly ZoneSteps<long> Steps = new();
+
+    /// <summary>The game has just gone through everything around a player: its list, valid only for this
+    /// call.</summary>
+    internal static event Action<List<ZDO>> WentThrough;
 
     internal static void Run(ZDOMan man, float seconds)
     {
@@ -93,6 +100,7 @@ internal static class OwnershipPass
         {
             Release(man, turn.Place, turn.Player);
             PickOwners.Take(man, turn.Place, turn.Player);
+            WentThrough?.Invoke(Near(man));
         }
 
         NetworkingFeature.Ownership.Counter.Count(here);

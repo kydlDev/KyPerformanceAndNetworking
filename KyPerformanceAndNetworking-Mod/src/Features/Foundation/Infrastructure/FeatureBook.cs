@@ -19,6 +19,7 @@ internal static class FeatureBook
     private static readonly FrameTimes Frames = new();
     private static readonly LastLines Minutes = new();
     private static float _nextReport;
+    private static (Action<float> Run, FeatureUnit Owner)[] _rounds = Array.Empty<(Action<float>, FeatureUnit)>();
 
     /// <summary>The game methods and their owners, shared by all features.</summary>
     internal static HookRegistry Hooks { get; } = new();
@@ -26,8 +27,26 @@ internal static class FeatureBook
     /// <summary>The lines of the last minutes, the newest at the end.</summary>
     internal static IReadOnlyCollection<string> LastMinutes => Minutes.All;
 
-    /// <summary>Once a frame in a world, with the time since the start of the game.</summary>
-    internal static event Action<float> Ticked;
+    /// <summary>
+    ///     Once a frame in a world, with the time since the start of the game. An error in one of them ends only the
+    ///     feature it belongs to.
+    /// </summary>
+    internal static event Action<float> Ticked
+    {
+        add
+        {
+            _rounds = _rounds.Append((value, Listening)).ToArray();
+            ModLog.Verbose($"FeatureBook.Ticked: {_rounds.Length} round(s), the new one for {Listening?.Id}");
+        }
+        remove
+        {
+            _rounds = _rounds.Where(round => round.Run != value).ToArray();
+            ModLog.Verbose($"FeatureBook.Ticked: {_rounds.Length} round(s) left");
+        }
+    }
+
+    /// <summary>The feature that begins to listen in this moment.</summary>
+    internal static FeatureUnit Listening { get; set; }
 
     /// <summary>Is a world open? Other mods are only looked for then, because all of them have loaded.</summary>
     internal static bool InWorld { get; private set; }
@@ -123,10 +142,38 @@ internal static class FeatureBook
         }
 
         Frames.Add(UnityEngine.Time.unscaledDeltaTime * 1000f);
-        Ticked?.Invoke(now);
+        RunRounds(now);
         if (now >= _nextReport)
         {
             Report(now);
+        }
+    }
+
+    // a feature that fails here is taken out of the list, which is a new one then
+    private static void RunRounds(float now)
+    {
+        foreach ((Action<float> run, FeatureUnit owner) in _rounds)
+        {
+            try
+            {
+                run(now);
+            }
+            catch (Exception ex)
+            {
+                ModLog.Warn($"FeatureBook.RunRounds: {run.Method.DeclaringType?.Name} - {ex.GetType().FullName}: " +
+                            $"{ex.Message}");
+                Ticked -= run;
+                if (owner != null)
+                {
+                    Fail(owner, ex);
+                }
+            }
+        }
+
+        if (RuleLog.Due("FeatureBook.RunRounds", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FeatureBook.RunRounds", RuleLog.DetailSeconds,
+                $"FeatureBook.RunRounds: {_rounds.Length} round(s)");
         }
     }
 

@@ -16,6 +16,7 @@
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
 - Loading: the loading screen of a portal or a login ends when the place is ready, not after a fixed eight seconds. It gives up on an object that cannot be created, and it does not forget your bed when it appears a moment late.
+- Networking (off by default): each creature runs on the PC of the player with whom all others near it see it best. It changes hands rarely, never in the middle of a blow, and keeps its target.
 - Saving: the automatic save of a host waits for a calm moment, three minutes at most, and the map in the character file is packed quicker, only when it changed.
 - Loading: the picture of the world map is calculated on several cores.
 - Creatures: a group that appears together, as in a raid, is made one after the other instead of in one frame.

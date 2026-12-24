@@ -14,6 +14,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Game Bug Fixes", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Smoother Area Loading", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "World saving", "key": "Shorter Freeze During World Save", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Multiplayer", "key": "Best Player Runs Each Creature", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "DebugLog", "key": "Compare Results With The Game", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "World saving", "key": "Always Save Changes Of Other Players", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "World saving", "key": "Save At A Calm Moment", "value": "true" },

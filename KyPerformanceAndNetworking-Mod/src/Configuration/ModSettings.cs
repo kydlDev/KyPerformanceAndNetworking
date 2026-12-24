@@ -53,6 +53,8 @@ internal static class ModSettings
     // [Multiplayer]
     internal static ConfigEntry<int> UploadLimit { get; private set; }
 
+    internal static ConfigEntry<bool> BestPlayerRunsCreatures { get; private set; }
+
     // [Game start]
     internal static ConfigEntry<bool> SettingsFilesOnce { get; private set; }
 
@@ -218,6 +220,11 @@ internal static class ModSettings
             "The most this PC uploads to all other players together, in kilobytes per second (128-20480). Only " +
             "important when you host: set it a little below your real upload speed. 1024 KB per second is about 8 " +
             "Mbit per second. Needs Enable Smoother Multiplayer.", new AcceptableValueRange<int>(128, 20480)));
+        BestPlayerRunsCreatures = c.Bind("Multiplayer", "Best Player Runs Each Creature", false,
+            "In the game the first player who comes near a creature calculates it for everybody, whatever his " +
+            "connection or his PC is like. With this on the server gives it to the player with whom all others near " +
+            "it see it best, never in the middle of a blow. For servers with two or more players; the server and " +
+            "best all players need the mod. New and not tried in large fights yet.");
         SettingsFilesOnce = c.Bind("Game start", "Write Settings Files Once", false,
             "While the game starts, most mods write their whole settings file again for every single setting. With " +
             "this on each file is written once when the main menu appears, and only if something in it is new. Works " +
