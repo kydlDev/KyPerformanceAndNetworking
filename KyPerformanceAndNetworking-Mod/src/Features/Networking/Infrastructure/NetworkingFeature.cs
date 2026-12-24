@@ -56,8 +56,8 @@ internal sealed class NetworkingFeature : IFeature
             "seconds",
             "ZDOMan.ReleaseZDOS"));
 
-    /// <summary>FIX-25: the speed of passengers on a ship.</summary>
-    internal static FeatureUnit Passengers { get; } = FeatureUnits.Make("FIX-25", () => { },
-        new HarmonyPatchPart("FIX-25", typeof(PassengerSpeedPatch), "passengers on ships move unevenly for others",
+    /// <summary>CHK-01: the speed of passengers on a ship.</summary>
+    internal static FeatureUnit Passengers { get; } = FeatureUnits.Make("CHK-01", () => { },
+        new HarmonyPatchPart("CHK-01", typeof(PassengerSpeedPatch), "passengers on ships move unevenly for others",
             "ZSyncTransform.OwnerSync"));
 }

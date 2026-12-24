@@ -1,4 +1,4 @@
-// PassengerSpeedPatch.cs - A passenger's speed on deck is stored where the other players' games read it (FIX-25).
+// PassengerSpeedPatch.cs - A passenger's speed on deck is stored where the other players' games read it (CHK-01).
 
 using System;
 using System.Collections.Generic;
@@ -9,7 +9,7 @@ using KydlCore.Common;
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
 /// <summary>
-///     A passenger's speed on deck is stored where the other players' games read it (FIX-25). The game writes it over
+///     A passenger's speed on deck is stored where the other players' games read it (CHK-01). The game writes it over
 ///     the normal speed and reads it from a value nobody writes, so others see him jump from update to update. Players
 ///     without the mod profit too, because the reading side is the game's own. Written for Valheim 1.0.32; a
 ///     transpiler, because the wrong value stands in the middle of a long method.

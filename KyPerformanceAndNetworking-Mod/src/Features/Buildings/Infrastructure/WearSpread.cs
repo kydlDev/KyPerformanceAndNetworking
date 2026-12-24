@@ -1,4 +1,4 @@
-// WearSpread.cs - Checks the building pieces, a share of them in every frame (SIM-02, FIX-26).
+// WearSpread.cs - Checks the building pieces, a share of them in every frame (SIM-02, OPT-04).
 
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -14,7 +14,7 @@ namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 /// <summary>
 ///     Checks the building pieces, a share of them in every frame (SIM-02). With the roof fix on, a piece learns the
 ///     real time since its last check; the game gives it the length of one frame, so it looks for a roof only every few
-///     minutes (FIX-26).
+///     minutes (OPT-04).
 /// </summary>
 internal static class WearSpread
 {

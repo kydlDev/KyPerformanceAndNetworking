@@ -1,4 +1,4 @@
-// SaveCopy.cs - Copies the values of the objects a save writes, and only of those (SAV-01, FIX-28).
+// SaveCopy.cs - Copies the values of the objects a save writes, and only of those (SAV-01, CHK-03).
 
 using System;
 using System.Collections;
@@ -14,7 +14,7 @@ namespace KyPerformanceAndNetworking.Features.Saving.Infrastructure;
 /// <summary>
 ///     Copies the values of the objects a save writes, and only of those (SAV-01). The game goes through every object
 ///     of the world, although it writes only the areas that changed. Its copy also shares its memory with the live
-///     object, so a value that is added while the save is being written can push another one out of it (FIX-28). Here
+///     object, so a value that is added while the save is being written can push another one out of it (CHK-03). Here
 ///     each copy stands on its own.
 /// </summary>
 internal static class SaveCopy
