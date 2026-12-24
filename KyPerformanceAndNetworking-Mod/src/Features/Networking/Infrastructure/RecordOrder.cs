@@ -37,7 +37,8 @@ internal static class RecordOrder
         foreach (ZDO record in waiting)
         {
             SendClass kind = KindOf(record);
-            Order.Add(record, IsUrgent(record, kind, peer) ? SendClass.Urgent : kind, Value(record, place, peer, now));
+            Order.Add(record, IsUrgent(record, kind, peer) ? SendClass.Urgent : InTime(record, kind, peer, now),
+                Value(record, place, peer, now));
         }
 
         int far = 0;
@@ -70,6 +71,12 @@ internal static class RecordOrder
         peer.m_zdos.TryGetValue(record.m_uid, out ZDOMan.ZDOPeer.PeerZDOInfo info)
             ? record.OwnerRevision > info.m_ownerRevision
             : kind is SendClass.Fight or SendClass.Actor;
+
+    // what this player does not know yet waits in line with its kind, or a new town would push everything aside
+    private static SendClass InTime(ZDO record, SendClass kind, ZDOMan.ZDOPeer peer, float now) =>
+        peer.m_zdos.TryGetValue(record.m_uid, out ZDOMan.ZDOPeer.PeerZDOInfo info)
+            ? SendLimits.Of(kind, true, now - info.m_syncTime)
+            : kind;
 
     private static float Value(ZDO record, Vector3 place, ZDOMan.ZDOPeer peer, float now)
     {

@@ -20,11 +20,12 @@ internal sealed class NetworkingFeature : IFeature
     {
         Agreements.EnterWorld = Talk.Begin;
         Talk.Offer(ServerEdits.Ability, () => LifecycleRules.IsAttached(Edits.State), ServerEdits.Take);
+        Talk.Offer(PackedRecords.Ability, () => LifecycleRules.IsAttached(Packed.State), PackedRecords.Take);
         Talk.Offer(MapMarkers.Ability, () => LifecycleRules.IsAttached(Markers.State), MapMarkers.Take);
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Agreements, Sending, List,
             Order, Window, Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
             Joining, Broadcast, Ownership, Leaving, Passengers,
-            Edits, OldNews, Clock, Doors, Leave, Belongings, Markers);
+            Edits, OldNews, Clock, Doors, Leave, Belongings, Markers, Packed);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -194,6 +195,11 @@ internal sealed class NetworkingFeature : IFeature
             "Player.AutoPickup"),
         new HarmonyPatchPart("OWN-08", typeof(AskForItemPatch), "items are asked for that do not fit",
             "ItemDrop.RequestOwn"));
+
+    /// <summary>NET-10: records go packed.</summary>
+    internal static FeatureUnit Packed { get; } = FeatureUnits.Make("NET-10", PackedRecords.Forget,
+        new HarmonyPatchPart("NET-10", typeof(PackedRecordsPatch), "records are sent in their full size",
+            "ZRpc.Invoke"));
 
     /// <summary>MOT-08: the markers of other players on the map.</summary>
     internal static FeatureUnit Markers { get; } = FeatureUnits.Make("MOT-08", MapMarkers.Forget,

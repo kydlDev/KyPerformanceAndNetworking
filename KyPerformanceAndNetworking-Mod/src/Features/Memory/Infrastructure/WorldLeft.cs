@@ -36,7 +36,8 @@ internal static class WorldLeft
             // the thread that builds takes this lock whenever it touches the lists
             lock (key)
             {
-                ground = Empty(Ordered.GetValue(builder)) + Empty(Finished.GetValue(builder));
+                // between two of its steps the thread counts on the first ordered piece being there
+                ground = Empty(Ordered.GetValue(builder), 1) + Empty(Finished.GetValue(builder), 0);
             }
         }
 
@@ -44,12 +45,17 @@ internal static class WorldLeft
         ModLog.Verbose($"WorldLeft.LetGo: {empty} empty record(s), {ground} piece(s) of ground");
     }
 
-    private static int Empty(object list)
+    private static int Empty(object list, int keep)
     {
         var items = (IList)list;
-        int count = items.Count;
-        items.Clear();
-        ModLog.Verbose($"WorldLeft.Empty: returns {count}");
+        int count = 0;
+        while (items.Count > keep)
+        {
+            items.RemoveAt(items.Count - 1);
+            count++;
+        }
+
+        ModLog.Verbose($"WorldLeft.Empty: returns {count}, keeps {items.Count}");
         return count;
     }
 }

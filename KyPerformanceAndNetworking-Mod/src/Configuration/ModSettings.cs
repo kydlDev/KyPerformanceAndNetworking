@@ -55,6 +55,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> BestPlayerRunsCreatures { get; private set; }
 
+    internal static ConfigEntry<bool> PreparePortals { get; private set; }
+
     // [Game start]
     internal static ConfigEntry<bool> SettingsFilesOnce { get; private set; }
 
@@ -225,6 +227,10 @@ internal static class ModSettings
             "connection or his PC is like. With this on the server gives it to the player with whom all others near " +
             "it see it best, never in the middle of a blow. For servers with two or more players; the server and " +
             "best all players need the mod. New and not tried in large fights yet.");
+        PreparePortals = c.Bind("Multiplayer", "Prepare The Other Side Of Portals", false,
+            "While you stand at a connected portal, your PC prepares the ground of the other side, and a server with " +
+            "this on sends its objects as long as nothing around you is waiting. The loading screen gets shorter; it " +
+            "uses a little more memory and traffic.");
         SettingsFilesOnce = c.Bind("Game start", "Write Settings Files Once", false,
             "While the game starts, most mods write their whole settings file again for every single setting. With " +
             "this on each file is written once when the main menu appears, and only if something in it is new. Works " +

@@ -53,14 +53,15 @@ public class SendOrderTests
         var result = new List<string> { "old" };
         order.MoveTo(result, false);
         Assert.That(result, Is.EquivalentTo(all));
-        List<string> first = result.Take(240).ToList();
-        Assert.That(first.Count(name => name.StartsWith("Fight")), Is.EqualTo(64));
-        Assert.That(first.Count(name => name.StartsWith("Actor")), Is.EqualTo(48));
-        Assert.That(first.Count(name => name.StartsWith("World")), Is.EqualTo(16));
-        Assert.That(first.Count(name => name.StartsWith("Scenery")), Is.EqualTo(8));
+        List<string> first = result.Take(245).ToList();
+        Assert.That(first.Count(name => name.StartsWith("Fight")), Is.EqualTo(56));
+        Assert.That(first.Count(name => name.StartsWith("Actor")), Is.EqualTo(42));
+        Assert.That(first.Count(name => name.StartsWith("World")), Is.EqualTo(14));
+        Assert.That(first.Count(name => name.StartsWith("Scenery")), Is.EqualTo(7));
+        Assert.That(first.Count(name => name.StartsWith("Late")), Is.EqualTo(35));
         Assert.That(first[0], Is.EqualTo("Urgent0"));
         Assert.That(first.Where(name => name.StartsWith("Scenery")), Is.EqualTo(
-            Enumerable.Range(0, 8).Select(i => $"Scenery{i}")));
+            Enumerable.Range(0, 7).Select(i => $"Scenery{i}")));
     }
 
     [Test]
@@ -76,6 +77,17 @@ public class SendOrderTests
         var result = new List<SendClass>();
         order.MoveTo(result, true);
         Assert.That(result.Take(26).Count(kind => kind == SendClass.World), Is.EqualTo(24));
+    }
+
+    [TestCase("Actor", true, 0.9f, "Actor")]
+    [TestCase("Actor", true, 1.1f, "Late")]
+    [TestCase("Scenery", true, 19f, "Scenery")]
+    [TestCase("Scenery", false, 99f, "Scenery")]
+    [TestCase("Urgent", true, 99f, "Urgent")]
+    public void Limits_BringWhatWaitedTooLongToTheFront(string kind, bool known, float waited, string now)
+    {
+        var before = (SendClass)Enum.Parse(typeof(SendClass), kind);
+        Assert.That(SendLimits.Of(before, known, waited).ToString(), Is.EqualTo(now));
     }
 
     [Test]

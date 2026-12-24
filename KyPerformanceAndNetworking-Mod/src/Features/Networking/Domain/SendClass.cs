@@ -21,5 +21,8 @@ internal enum SendClass
     World,
 
     /// <summary>Trees, rocks, and everything that is only seen from far away.</summary>
-    Scenery
+    Scenery,
+
+    /// <summary>Anything that has waited longer than its kind may, see <see cref="SendLimits" />.</summary>
+    Late
 }

@@ -69,6 +69,9 @@ internal static class SendTurns
         }
     }
 
+    /// <summary>Where may a player go next? Asked only when everything around him has been sent.</summary>
+    internal static Func<ZNetPeer, Vector3?> NextPlace { get; set; }
+
     // players behind a loading screen: what is sent is chosen for the place they go to
     private static readonly Dictionary<ZNetPeer, Vector3> Goals = new();
 
@@ -145,6 +148,8 @@ internal static class SendTurns
                 bytes += last;
                 passes++;
             }
+
+            bytes = bytes > 0 ? bytes : Prepare(man, peer);
         }
         finally
         {
@@ -156,6 +161,25 @@ internal static class SendTurns
         {
             RuleLog.Every("SendTurns.Serve", RuleLog.DetailSeconds,
                 $"SendTurns.Serve: share={share:0}B/s, sent={bytes}B");
+        }
+
+        return bytes;
+    }
+
+    // nothing around him waits: the line is free for the place he will probably go to
+    private static int Prepare(ZDOMan man, ZDOMan.ZDOPeer peer)
+    {
+        Vector3? next = ZNet.instance.IsServer() ? NextPlace?.Invoke(peer.m_peer) : null;
+        int bytes = 0;
+        if (next != null)
+        {
+            peer.m_peer.m_refPos = next.Value;
+            bytes = Pass(man, peer);
+        }
+
+        if (RuleLog.Due("SendTurns.Prepare", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SendTurns.Prepare", RuleLog.DetailSeconds, $"SendTurns.Prepare: {next}, sent={bytes}B");
         }
 
         return bytes;
