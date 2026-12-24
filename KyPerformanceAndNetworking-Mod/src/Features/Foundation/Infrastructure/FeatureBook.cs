@@ -127,7 +127,7 @@ internal static class FeatureBook
         List<string> lines = Units.Select(unit =>
             $"{unit.Id}: {unit.State}, {unit.Counter.Done} done, {unit.Counter.Skipped} skipped, {unit.Compared} " +
                 $"compared - {unit.Reason}").ToList();
-        lines.Insert(0, $"{lines.Count} features, {SpareTime.Text()}");
+        lines.Insert(0, $"{lines.Count} features, {SpareTime.Text()}, {FrameWatch.Text()}");
         ModLog.Verbose($"FeatureBook.Status: returns {lines.Count} line(s)");
         return lines;
     }
@@ -142,6 +142,7 @@ internal static class FeatureBook
         }
 
         Frames.Add(UnityEngine.Time.unscaledDeltaTime * 1000f);
+        FrameWatch.Frame(now);
         RunRounds(now);
         if (now >= _nextReport)
         {
@@ -181,6 +182,9 @@ internal static class FeatureBook
     {
         bool first = _nextReport <= 0f;
         _nextReport = now + ReportSeconds;
+        ModLog.Verbose($"Asked for again without a change: " +
+                       $"{WorkCounter.WorstRepeats(Units.Select(unit => (unit.Id, unit.Counter)))}");
+        MemoryWatch.Count();
         string work = string.Join("; ", Units.Where(unit => LifecycleRules.IsAttached(unit.State))
             .Select(unit => $"{unit.Id} {unit.Counter.TakeText()}"));
         if (CheckMode.On)
@@ -195,7 +199,8 @@ internal static class FeatureBook
         if (!first)
         {
             string line = $"Last {ReportSeconds:0} s: {frames} frames, usual {usual:0.0} ms, worst hundredth from " +
-                          $"{bad:0.0} ms, longest {worst:0} ms; {(work.Length == 0 ? "no feature is on" : work)}";
+                          $"{bad:0.0} ms, longest {worst:0} ms; {FrameWatch.Text()}; {MemoryWatch.Text()}; " +
+                          $"{(work.Length == 0 ? "no feature is on" : work)}";
             Minutes.Add($"{DateTime.Now:HH:mm} {line}");
             ModLog.Info(line);
         }
