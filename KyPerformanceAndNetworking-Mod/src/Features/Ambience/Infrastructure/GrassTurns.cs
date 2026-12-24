@@ -24,6 +24,9 @@ internal static class GrassTurns
     private static readonly AccessTools.FieldRef<object, float> Age = AccessTools.FieldRefAccess<float>(Patch, "m_tim" +
         "er");
 
+    private static readonly AccessTools.FieldRef<object, Vector3> Center =
+        AccessTools.FieldRefAccess<Vector3>(Patch, "center");
+
     private static readonly Action<ClutterSystem, bool, Vector3> Generate =
         AccessTools.MethodDelegate<Action<ClutterSystem, bool, Vector3>>(AccessTools.Method(typeof(ClutterSystem),
             "GeneratePatches"));
@@ -39,7 +42,7 @@ internal static class GrassTurns
         bool own = !_own && !SpareTime.Loading;
         if (own)
         {
-            KeepOld(patches);
+            KeepOld(patches, center, grass.m_distance);
             double budget = SpareTime.Grant(WorkPriority.Medium, FrameMs, false);
             _own = true;
             Clock.Restart();
@@ -73,13 +76,14 @@ internal static class GrassTurns
     /// <summary>A patch was made.</summary>
     internal static void Made() => _made++;
 
-    // the game would take old patches away after two seconds, also when their turn has not come yet
-    private static void KeepOld(IDictionary patches)
+    // the game would take old patches away after two seconds, also when their turn has not come yet; what was left
+    // behind gets no new grass and has to go
+    private static void KeepOld(IDictionary patches, Vector3 center, float reach)
     {
         int old = 0;
         foreach (object patch in patches.Values)
         {
-            if (Old(patch))
+            if (Old(patch) && Utils.DistanceXZ(Center(patch), center) <= reach)
             {
                 Age(patch) = 0f;
                 old++;
