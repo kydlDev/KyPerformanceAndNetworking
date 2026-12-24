@@ -177,7 +177,10 @@ internal sealed class NetworkingFeature : IFeature
     /// <summary>NET-19: one join message per connection.</summary>
     internal static FeatureUnit Doors { get; } = FeatureUnits.Make("NET-19", () => { },
         new HarmonyPatchPart("NET-19", typeof(SecondJoinPatch), "a player can change his identity after joining",
-            "ZNet.RPC_PeerInfo"));
+            "ZNet.RPC_PeerInfo")
+        {
+            WorksBesideOthers = true
+        });
 
     /// <summary>NET-16: the last data arrives before the connection is closed.</summary>
     internal static FeatureUnit Leave { get; } = FeatureUnits.Make("NET-16", () => { },

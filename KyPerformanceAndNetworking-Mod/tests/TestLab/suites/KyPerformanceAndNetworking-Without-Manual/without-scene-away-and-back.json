@@ -1,0 +1,147 @@
+{
+  "name": "without-scene-away-and-back",
+  "description": "With the mod switched off, to prove the scene itself: Through a portal 1500 m away and back: the loading screens end, the base is complete (STR-01, STR-04, STR-17)",
+  "timeout": 240,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.buildBase",
+      "args": {
+        "towers": 100,
+        "storeys": 2
+      },
+      "expect": 400,
+      "label": "100 towers of 2 storeys",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 1500,
+        "dz": 0
+      },
+      "expect": true,
+      "label": "away",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 60,
+      "label": "the loading screen ends"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.standing",
+      "expect": 0,
+      "label": "the base is not loaded any more"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 0,
+        "dz": 0
+      },
+      "expect": true,
+      "label": "back",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 60,
+      "label": "the loading screen ends"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.standing",
+        "expect": 400
+      },
+      "timeout": 30,
+      "label": "every piece is there again"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.standing",
+      "expect": 400,
+      "label": "and stays"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

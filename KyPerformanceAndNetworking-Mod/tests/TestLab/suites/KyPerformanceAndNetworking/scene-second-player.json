@@ -1,0 +1,179 @@
+{
+  "name": "scene-second-player",
+  "description": "A second player without the mod gets every piece of a base, every change of it, and everything new after a trip far away (NET-05, NET-06)",
+  "timeout": 300,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "peerJoin",
+      "name": "Bjornita",
+      "dx": 3,
+      "dz": 0,
+      "latency": 0.08
+    },
+    {
+      "do": "check",
+      "check": "peerConnected",
+      "label": "she is here",
+      "peer": "Bjornita",
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.buildBase",
+      "args": {
+        "towers": 100,
+        "storeys": 2
+      },
+      "expect": 400,
+      "stop": true,
+      "label": "a base of 400 pieces"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.owedToOthers",
+        "expect": 0
+      },
+      "timeout": 60,
+      "label": "she has all of it"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.scratchAll",
+      "expect": 400,
+      "label": "every piece changes at once"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.owedToOthers",
+        "expect": 0
+      },
+      "timeout": 60,
+      "label": "she has every change"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.cutPosts",
+      "args": {
+        "every": 5
+      },
+      "expect": 20,
+      "label": "a fifth of it loses its lowest post"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.standing",
+        "expect": 320
+      },
+      "timeout": 40,
+      "label": "the parts above fall"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.owedToOthers",
+        "expect": 0
+      },
+      "timeout": 30,
+      "label": "she knows what is left"
+    },
+    {
+      "do": "peerMove",
+      "peer": "Bjornita",
+      "dx": 1500,
+      "dz": 0
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.scratchAll",
+      "expect": 320,
+      "label": "the base changes while she is away"
+    },
+    {
+      "do": "peerMove",
+      "peer": "Bjornita",
+      "dx": 3,
+      "dz": 0
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.owedToOthers",
+        "expect": 0
+      },
+      "timeout": 60,
+      "label": "she is back and has the newest state"
+    },
+    {
+      "do": "peerLeave",
+      "name": "Bjornita"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "check",
+      "check": "peerConnected",
+      "label": "she has left",
+      "peer": "Bjornita",
+      "expect": false
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.standing",
+      "expect": 320,
+      "label": "the base stands"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

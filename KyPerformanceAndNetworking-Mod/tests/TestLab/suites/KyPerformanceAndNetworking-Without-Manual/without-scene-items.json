@@ -1,0 +1,105 @@
+{
+  "name": "without-scene-items",
+  "description": "With the mod switched off, to prove the scene itself: 300 items fall in one frame and are collected: none is lost, none is doubled (OWN-08b, SIM-19 off)",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "clearInventory"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.dropItems",
+      "args": {
+        "prefab": "Resin",
+        "count": 300,
+        "radius": 4
+      },
+      "expect": 300,
+      "label": "300 single pieces of resin",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.itemTotal",
+      "args": {
+        "prefab": "Resin"
+      },
+      "expect": 300,
+      "label": "bag and ground together"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.onGround",
+        "expect": 0,
+        "args": {
+          "prefab": "Resin"
+        }
+      },
+      "timeout": 60,
+      "label": "all of it is collected"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.inBag",
+      "args": {
+        "prefab": "Resin"
+      },
+      "expect": 300,
+      "label": "everything is in the bag"
+    },
+    {
+      "do": "clearInventory"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

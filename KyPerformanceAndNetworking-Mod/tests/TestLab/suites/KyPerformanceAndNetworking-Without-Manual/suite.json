@@ -1,0 +1,20 @@
+{
+  "name": "KyPerformanceAndNetworking-Without-Manual",
+  "description": "The scenes with the mod switched off (test plan 18, 9.1): red here means the scene is wrong. Started by hand.",
+  "include": [
+    "../KyPerformanceAndNetworking/suite.json"
+  ],
+  "resetBetweenTests": true,
+  "tests": [
+    "without-scene-away-and-back",
+    "without-scene-base",
+    "without-scene-creatures",
+    "without-scene-field",
+    "without-scene-items",
+    "without-scene-mine-at-once",
+    "without-scene-save-relog",
+    "without-scene-smelters",
+    "without-scene-second-player",
+    "without-scene-second-player-chest"
+  ]
+}

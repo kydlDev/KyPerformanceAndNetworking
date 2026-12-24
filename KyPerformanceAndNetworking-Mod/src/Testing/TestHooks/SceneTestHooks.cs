@@ -253,7 +253,8 @@ internal static class SceneTestHooks
         return FeatureBook.Status().FirstOrDefault(line => line.StartsWith($"{id}: ")) ?? $"{id} is unknown";
     }
 
-    private static GameObject Put(string prefab, Vector3 at, float height, int mark, int tower)
+    /// <summary>One marked piece, placed as the player does it.</summary>
+    internal static GameObject Put(string prefab, Vector3 at, float height, int mark, int tower)
     {
         at.y = height;
         GameObject made = Object.Instantiate(ZNetScene.instance.GetPrefab(prefab), at, Quaternion.identity);
@@ -261,15 +262,28 @@ internal static class SceneTestHooks
         record.Set(Mark, mark);
         record.Set(Tower, tower);
         made.GetComponent<Piece>().SetCreator(Player.m_localPlayer.GetPlayerID(), default);
-        made.GetComponent<WearNTear>().OnPlaced();
+        // plants have none
+        if (made.TryGetComponent(out WearNTear wear))
+        {
+            wear.OnPlaced();
+        }
+
         return made;
     }
 
-    private static List<Piece> Marked()
+    /// <summary>All marked pieces near the place of the scene.</summary>
+    internal static List<Piece> Marked()
     {
         var pieces = new List<Piece>();
         Piece.GetAllPiecesInRadius(_place, Reach, pieces);
         return pieces.Where(piece => Of(piece) != null && Of(piece).GetInt(Mark) > 0).ToList();
+    }
+
+    /// <summary>The scene is here, where the player stands.</summary>
+    internal static Vector3 PlaceHere()
+    {
+        _place = Player.m_localPlayer.transform.position;
+        return _place;
     }
 
     private static MineRock5 NearestRock()

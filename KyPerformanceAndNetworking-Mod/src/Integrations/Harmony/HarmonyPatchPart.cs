@@ -35,6 +35,12 @@ internal sealed class HarmonyPatchPart : IPatchPart
         ModLog.Verbose($"HarmonyPatchPart: {_harmony.Id} for {string.Join(", ", methods)}");
     }
 
+    /// <summary>
+    ///     The patch adds something and leaves the game's own work alone, so another mod on the same method is no
+    ///     reason to stand down.
+    /// </summary>
+    internal bool WorksBesideOthers { get; set; }
+
     public string Name => _patchClass.Name;
 
     public IReadOnlyList<string> Methods { get; }
@@ -55,7 +61,9 @@ internal sealed class HarmonyPatchPart : IPatchPart
 
     public string FindRival()
     {
-        string rival = _harmony.GetPatchedMethods().Select(RivalOf).FirstOrDefault(found => found != null);
+        string rival = WorksBesideOthers
+            ? null
+            : _harmony.GetPatchedMethods().Select(RivalOf).FirstOrDefault(found => found != null);
         ModLog.Verbose($"HarmonyPatchPart.FindRival: {_harmony.Id} returns {rival ?? "<none>"}");
         return rival;
     }

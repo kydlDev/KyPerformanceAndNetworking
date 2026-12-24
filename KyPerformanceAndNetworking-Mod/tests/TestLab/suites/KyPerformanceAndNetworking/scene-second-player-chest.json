@@ -1,0 +1,129 @@
+{
+  "name": "scene-second-player-chest",
+  "description": "A second player without the mod opens a chest, it is hers, and it comes back when she leaves (OWN-07, OWN-11)",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "peerJoin",
+      "name": "Bjornita",
+      "dx": 3,
+      "dz": 0,
+      "latency": 0.08
+    },
+    {
+      "do": "check",
+      "check": "peerConnected",
+      "label": "she is here",
+      "peer": "Bjornita",
+      "expect": true
+    },
+    {
+      "do": "spawn",
+      "prefab": "piece_chest_wood",
+      "dz": 3,
+      "owner": "me",
+      "as": "chest"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "peerRpc",
+      "peer": "Bjornita",
+      "target": "chest",
+      "method": "RPC_RequestOpen",
+      "args": [
+        "@Bjornita"
+      ],
+      "types": [
+        "long"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "check",
+      "check": "peerReceived",
+      "label": "she may open it",
+      "peer": "Bjornita",
+      "method": "RPC_OpenResponse",
+      "types": [
+        "bool"
+      ],
+      "args": [
+        true
+      ]
+    },
+    {
+      "do": "check",
+      "check": "zdoOwner",
+      "label": "the chest is hers",
+      "target": "chest",
+      "expect": "Bjornita"
+    },
+    {
+      "do": "peerLeave",
+      "name": "Bjornita"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "check",
+      "check": "peerConnected",
+      "label": "she has left",
+      "peer": "Bjornita",
+      "expect": false
+    },
+    {
+      "do": "check",
+      "check": "zdoOwner",
+      "label": "the chest came back",
+      "target": "chest",
+      "expect": "me"
+    },
+    {
+      "do": "destroy",
+      "target": "chest"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

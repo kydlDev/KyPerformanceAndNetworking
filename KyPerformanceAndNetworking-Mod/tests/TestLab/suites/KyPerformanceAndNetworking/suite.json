@@ -68,6 +68,10 @@
     "scene-save-relog",
     "scene-mine-at-once",
     "scene-items",
-    "scene-creatures"
+    "scene-creatures",
+    "scene-smelters",
+    "scene-field",
+    "scene-second-player",
+    "scene-second-player-chest"
   ]
 }

@@ -8,6 +8,7 @@
   "tests": [
     "compare-base",
     "compare-creatures",
-    "compare-empty"
+    "compare-empty",
+    "compare-torches"
   ]
 }
