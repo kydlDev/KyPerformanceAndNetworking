@@ -47,6 +47,7 @@ internal static class OwnershipPass
             Serve(man, peers, Round.Take());
         }
 
+        LeftBehind.Step(man);
         if (RuleLog.Due("OwnershipPass.Run", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwnershipPass.Run", RuleLog.DetailSeconds,

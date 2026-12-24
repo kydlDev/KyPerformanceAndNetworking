@@ -1,4 +1,5 @@
-// GameplayFeature.cs - One change of the gameplay with its own switch in [Gameplay changes] (OPT-01 to 03, 05 to 08).
+// GameplayFeature.cs - One change of the gameplay with its own switch in [Gameplay changes] (OPT-01 to 03, 05 to 08,
+// FIX-24).
 
 using System;
 using BepInEx.Configuration;
@@ -45,6 +46,7 @@ internal sealed class GameplayFeature : IFeature
             new GameplayFeature("fish-at-the-edge", () => ModSettings.NoFishBeyondEdge, Fish),
             new GameplayFeature("tame-home", () => ModSettings.TamesForgetHome, Home),
             new GameplayFeature("harvest", () => ModSettings.HarvestIntoInventory, Harvest),
+            new GameplayFeature("raids", () => ModSettings.RaidsEndOnTime, Raids),
             new GameplayFeature("smoke-and-dust", () => ModSettings.LessSmokeAndDust, Dust),
             new GameplayFeature("plant-light", () => ModSettings.PlantsGiveNoLight, Glow),
             new GameplayFeature("bees", () => ModSettings.FewerBees, Bees)
@@ -74,6 +76,13 @@ internal sealed class GameplayFeature : IFeature
     internal static FeatureUnit Harvest { get; } = FeatureUnits.Make("OPT-05", CropPickup.Forget,
         new HarmonyPatchPart("OPT-05", typeof(HarvestPatch), "crops fall to the ground", "Pickable.RPC_Pick"),
         new HarmonyPatchPart("OPT-05", typeof(CropDropPatch), "crops fall to the ground", "Pickable.Drop"));
+
+    /// <summary>FIX-24: raids end on time and stay in their area.</summary>
+    internal static FeatureUnit Raids { get; } = FeatureUnits.Make("FIX-24", () => { },
+        new HarmonyPatchPart("FIX-24", typeof(RaidClockPatch), "raids wait for the players to come back",
+            "RandomEvent.Update"),
+        new HarmonyPatchPart("FIX-24", typeof(RaidSpawnPatch), "raid creatures also appear outside the raid",
+            "SpawnSystem.Spawn"));
 
     /// <summary>OPT-06: less smoke in the open, less dust from building.</summary>
     internal static FeatureUnit Dust { get; } = FeatureUnits.Make("OPT-06", BuildingDust.Forget,

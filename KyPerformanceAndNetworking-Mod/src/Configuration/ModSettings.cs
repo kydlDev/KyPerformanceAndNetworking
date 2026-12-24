@@ -63,6 +63,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> HarvestIntoInventory { get; private set; }
 
+    internal static ConfigEntry<bool> RaidsEndOnTime { get; private set; }
+
     internal static ConfigEntry<bool> LessSmokeAndDust { get; private set; }
 
     internal static ConfigEntry<bool> PlantsGiveNoLight { get; private set; }
@@ -97,6 +99,9 @@ internal static class ModSettings
         HarvestIntoInventory = c.Bind(GameplayChanges, "Harvested Crops Go Into Inventory", false, DecidedByServer(
             "Crops you harvest go straight into your inventory. What does not fit or is too heavy falls to the " +
             "ground. When another player's PC takes care of the area, they fall to the ground as usual."));
+        RaidsEndOnTime = c.Bind(GameplayChanges, "Raids End On Time", false, DecidedByServer(
+            "A raid ends when its time is over, also when all players ran away. In the game it waits for them to " +
+            "come back. Raid creatures appear only inside the area of the raid."));
         LessSmokeAndDust = c.Bind(GameplayChanges, "Less Smoke And Building Dust", false,
             "Fires in the open make a third of the smoke, and building or breaking pieces makes a third of the dust. " +
             "Smoke under a roof or between walls stays the same and still hurts. Only changes what you see.");
@@ -167,9 +172,10 @@ internal static class ModSettings
             "Less stutter when you come back to a base with many smelters, and while a ship or cart with cargo " +
             "moves. Smelters do not work faster: they produce exactly as much as without the mod.");
         GameBugFixes = c.Bind("General", "Enable Game Bug Fixes", true,
-            "Repairs small bugs of the game: creatures that cannot die because of a broken health value, errors from " +
-            "modded creatures that breed, nights that take too long to sleep through on a slow server, and feasts " +
-            "that show the wrong number of portions to other players.");
+            "Repairs small bugs of the game: things in cellars that are lifted through the floor, staying wet until " +
+            "you log out, creatures that cannot die, crops that stop growing, areas that are filled twice after an " +
+            "error, fires without sound, serpents that hang at low FPS, nights that take too long to sleep through " +
+            "on a slow server, feasts that show the wrong number of portions, and a few more.");
         UploadLimit = c.Bind("Multiplayer", "Upload Limit In KB Per Second", 1024, new ConfigDescription(
             "The most this PC uploads to all other players together, in kilobytes per second (128-20480). Only " +
             "important when you host: set it a little below your real upload speed. 1024 KB per second is about 8 " +

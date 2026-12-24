@@ -19,7 +19,7 @@ internal sealed class NetworkingFeature : IFeature
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Sending, List, Order, Window,
             Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
-            Joining, Broadcast, Ownership, Passengers);
+            Joining, Broadcast, Ownership, Leaving, Passengers);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -125,6 +125,13 @@ internal sealed class NetworkingFeature : IFeature
         new HarmonyPatchPart("OWN-02", typeof(OwnershipPassPatch), "a server with many players stutters every 2 " +
             "seconds",
             "ZDOMan.ReleaseZDOS"));
+
+    /// <summary>OWN-11: no freeze when a player leaves.</summary>
+    internal static FeatureUnit Leaving { get; } = FeatureUnits.Make("OWN-11", LeftBehind.Forget,
+        new ListenerPart("TemporaryRecords", () => Changes.Received += LeftBehind.Remember,
+            () => Changes.Received -= LeftBehind.Remember),
+        new HarmonyPatchPart("OWN-11", typeof(PlayerLeftPatch), "the server freezes for a moment when a player leaves",
+            "ZDOMan.RemoveOrphanNonPersistentZDOS"));
 
     /// <summary>CHK-01: the speed of passengers on a ship.</summary>
     internal static FeatureUnit Passengers { get; } = FeatureUnits.Make("CHK-01", () => { },

@@ -23,6 +23,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "No Fish Beyond The World Edge", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Tamed Animals Forget Their Old Home", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Harvested Crops Go Into Inventory", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Raids End On Time", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Less Smoke And Building Dust", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Glowing Plants Give No Light", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Fewer Bees Around Beehives", "value": "false" },

@@ -15,6 +15,9 @@
 - Saving: what other players changed is always part of the next world save.
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
+- Networking: no freeze on the server when a player leaves.
+- Fixes: items, carts and tombstones on floors below the ground are no longer lifted through the floor, nobody stays wet from water that is gone, fires forget creatures that died beside them, and serpents move the same at any frame rate.
+- Fixes: one broken plant no longer stops all others from growing, a missing effect of a mod no longer stops the action, a new area that fails is not filled twice, fires that are lit again keep their sound, standing on ice no longer fills the log, and every chest opens at its first row.
 - Fixes: creatures with a broken health value can die again, modded creatures that breed but cannot be tamed write no errors, sleeping takes as long on a slow server as on a fast one, and feasts show what is left after somebody else ate.
 - For testing: "Compare Results With The Game" lets the game calculate too and switches off every part with another result.
 - Networking: fights, players and creatures come first in every packet, and buildings and scenery always get a share of it, also in a busy place.
@@ -35,6 +38,7 @@
 - All work that can wait shares one time limit per frame.
 - Gameplay changes (off by default): building pieces notice a new or missing roof within seconds.
 - Gameplay changes (off by default, the server decides): love potions attract their creature, no fish beyond the world edge, tamed animals forget their old home, and harvested crops go into the inventory.
+- Gameplay changes (off by default, the server decides): raids end on time and stay in their area.
 - Gameplay changes (off by default, every player decides): less smoke and building dust, glowing plants without light, and fewer bees around beehives.
 - "Roofs Protect Within Seconds" is decided by the server.
 - Every part has its own switch and can be changed while playing.
