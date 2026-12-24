@@ -30,7 +30,7 @@ internal sealed class NetworkingFeature : IFeature
             Order, Window, Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
             Joining, Broadcast, Ownership, Leaving, Passengers,
             Edits, OldNews, Clock, Doors, Leave, Belongings, Markers, Packed, Changed,
-            Stamps);
+            Stamps, Crossplay);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -200,6 +200,11 @@ internal sealed class NetworkingFeature : IFeature
             "Player.AutoPickup"),
         new HarmonyPatchPart("OWN-08", typeof(AskForItemPatch), "items are asked for that do not fit",
             "ItemDrop.RequestOwn"));
+
+    /// <summary>NET-15: a crossplay connection packs beside the game.</summary>
+    internal static FeatureUnit Crossplay { get; } = FeatureUnits.Make("NET-15", () => { },
+        new HarmonyPatchPart("NET-15", typeof(CrossplayPackingPatch), "crossplay connections can stop the game",
+            "PlayFabZLibWorkQueue.WorkerMain"));
 
     /// <summary>MOT-01: the own figure says when it was where it is; others may draw it evenly then.</summary>
     internal static FeatureUnit Stamps { get; } = FeatureUnits.Make("MOT-01", () => { },
