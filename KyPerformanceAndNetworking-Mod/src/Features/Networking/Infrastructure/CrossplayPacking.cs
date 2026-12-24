@@ -183,7 +183,7 @@ internal static class CrossplayPacking
         catch (Exception ex)
         {
             ThreadNotes.Verbose($"CrossplayPacking.Change: {message.Length} bytes - {ex.GetType().FullName}: " +
-                $"{ex.Message}");
+                                $"{ex.Message}");
         }
 
         if (RuleLog.Take("CrossplayPacking.Change", RuleLog.DetailSeconds))
