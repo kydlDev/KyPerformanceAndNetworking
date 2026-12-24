@@ -38,8 +38,15 @@ internal sealed class CreaturesFeature : IFeature
 
     /// <summary>SIM-11: path maps only where something changed; needs the word of the ground (SIM-01).</summary>
     internal static FeatureUnit Paths { get; } = FeatureUnits.Make("SIM-11", PathMaps.Forget,
-        new ListenerPart("GroundRebuilt", () => GroundSupport.Rebuilt += PathMaps.GroundRebuilt,
-            () => GroundSupport.Rebuilt -= PathMaps.GroundRebuilt),
+        new ListenerPart("GroundRebuilt", () =>
+        {
+            GroundSupport.Rebuilt += PathMaps.GroundRebuilt;
+            FeatureBook.Ticked += PathMaps.Round;
+        }, () =>
+        {
+            GroundSupport.Rebuilt -= PathMaps.GroundRebuilt;
+            FeatureBook.Ticked -= PathMaps.Round;
+        }),
         new HarmonyPatchPart("SIM-11", typeof(PathMapPatch), "path maps are built every five seconds",
             "Pathfinding.BuildTile"),
         new HarmonyPatchPart("SIM-11", typeof(ThingAppearsPatch), "path maps are built every five seconds",

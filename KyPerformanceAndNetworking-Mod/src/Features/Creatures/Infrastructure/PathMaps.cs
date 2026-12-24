@@ -16,6 +16,9 @@ namespace KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
 /// <summary>Path maps are only built again where something changed (SIM-11).</summary>
 internal static class PathMaps
 {
+    private const float LookSeconds = 1f;
+    private const float MovedMeters = 0.5f;
+
     private static readonly System.Type Piece = AccessTools.Inner(typeof(Pathfinding), "NavMeshTile");
 
     private static readonly AccessTools.FieldRef<object, Vector3Int> Number =
@@ -26,6 +29,11 @@ internal static class PathMaps
 
     private static readonly PathMapRules Rules = new();
     private static readonly Dictionary<int, bool> Kinds = new();
+
+    // ships, carts and logs, and where they were at the last look
+    private static readonly Dictionary<ZNetView, Vector3> Movers = new();
+    private static readonly List<ZNetView> Moved = new();
+    private static float _nextLook;
 
     // what really was built: the game notes the time also when we left it out
     private static readonly Dictionary<Vector3Int, float> Built = new();
@@ -58,6 +66,10 @@ internal static class PathMaps
         {
             Vector3 place = thing.transform.position;
             Rules.Changed(place.x, place.z, 0f, Time.time);
+            if (thing.TryGetComponent(out Rigidbody _))
+            {
+                Movers[thing] = place;
+            }
         }
 
         if (RuleLog.Due("PathMaps.Changed", RuleLog.DetailSeconds))
@@ -91,12 +103,47 @@ internal static class PathMaps
         }
     }
 
+    /// <summary>Once a second: what stood somewhere else before has changed two places.</summary>
+    internal static void Round(float now)
+    {
+        if (now >= _nextLook || now < _nextLook - LookSeconds)
+        {
+            _nextLook = now + LookSeconds;
+            Moved.Clear();
+            foreach (KeyValuePair<ZNetView, Vector3> mover in Movers)
+            {
+                if (mover.Key == null || Vector3.Distance(mover.Key.transform.position, mover.Value) > MovedMeters)
+                {
+                    Moved.Add(mover.Key);
+                }
+            }
+
+            foreach (ZNetView mover in Moved)
+            {
+                Rules.Changed(Movers[mover].x, Movers[mover].z, 0f, now);
+                Movers.Remove(mover);
+                if (mover != null)
+                {
+                    Changed(mover);
+                }
+            }
+        }
+
+        if (RuleLog.Due("PathMaps.Round", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("PathMaps.Round", RuleLog.DetailSeconds, $"PathMaps.Round: {Movers.Count} thing(s) can " +
+                $"move, {Moved.Count} did");
+        }
+    }
+
     internal static void Forget()
     {
         ModLog.Verbose($"PathMaps.Forget: {Built.Count} piece(s), {Kinds.Count} kind(s)");
         Rules.Clear();
         Built.Clear();
         Kinds.Clear();
+        Movers.Clear();
+        Moved.Clear();
     }
 
     // what walks, flies or lies around is not part of a path map
