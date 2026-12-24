@@ -42,6 +42,8 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Harvested Crops Go Into Inventory", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Raids End On Time", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Merge Dropped Items", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Mine Whole Deposit At Once", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Mine Whole Deposit Key", "value": "LeftAlt" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Less Smoke And Building Dust", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Glowing Plants Give No Light", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Fewer Bees Around Beehives", "value": "false" },

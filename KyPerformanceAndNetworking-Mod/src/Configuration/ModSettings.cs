@@ -2,6 +2,7 @@
 
 using BepInEx.Configuration;
 using KydlCore.Common;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Configuration;
 
@@ -103,6 +104,10 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> MergeDroppedItems { get; private set; }
 
+    internal static ConfigEntry<bool> MineWholeDeposit { get; private set; }
+
+    internal static KyKey WholeDepositKey { get; private set; }
+
     internal static ConfigEntry<bool> LessSmokeAndDust { get; private set; }
 
     internal static ConfigEntry<bool> PlantsGiveNoLight { get; private set; }
@@ -143,6 +148,13 @@ internal static class ModSettings
         MergeDroppedItems = c.Bind(GameplayChanges, "Merge Dropped Items", false, DecidedByServer(
             "Equal items that lie within 4 meters of each other become one stack, so mining and raids leave fewer " +
             "objects behind. The game itself does that only with more than 200 items around."));
+        MineWholeDeposit = c.Bind(GameplayChanges, "Mine Whole Deposit At Once", false, DecidedByServer(
+            "Hold the key below while you hit a large deposit with a pickaxe, and all of it breaks, from your hit " +
+            "outwards. Your pickaxe wears down and your skill grows as for the same swings by hand, and it ends when " +
+            "the pickaxe breaks. It costs no more stamina than the one swing. The ore lies in stacks where you hit."));
+        WholeDepositKey = KyKey.Bind(c, GameplayChanges, "Mine Whole Deposit Key",
+            new KeyboardShortcut(KeyCode.LeftAlt),
+            "Hold it while you hit a deposit to mine all of it. Needs Mine Whole Deposit At Once").Context("mining");
         LessSmokeAndDust = c.Bind(GameplayChanges, "Less Smoke And Building Dust", false,
             "Fires in the open make a third of the smoke, and building or breaking pieces makes a third of the dust. " +
             "Smoke under a roof or between walls stays the same and still hurts. Only changes what you see.");

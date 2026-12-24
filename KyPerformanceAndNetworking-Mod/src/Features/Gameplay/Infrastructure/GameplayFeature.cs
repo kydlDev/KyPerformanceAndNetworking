@@ -8,6 +8,7 @@ using KydlCore.Core;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+using KyPerformanceAndNetworking.Features.Mining.Infrastructure;
 using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
@@ -48,6 +49,7 @@ internal sealed class GameplayFeature : IFeature
             new GameplayFeature("harvest", () => ModSettings.HarvestIntoInventory, Harvest),
             new GameplayFeature("raids", () => ModSettings.RaidsEndOnTime, Raids),
             new GameplayFeature("item-piles", () => ModSettings.MergeDroppedItems, Piles),
+            new GameplayFeature("whole-deposit", () => ModSettings.MineWholeDeposit, Deposit),
             new GameplayFeature("smoke-and-dust", () => ModSettings.LessSmokeAndDust, Dust),
             new GameplayFeature("plant-light", () => ModSettings.PlantsGiveNoLight, Glow),
             new GameplayFeature("bees", () => ModSettings.FewerBees, Bees)
@@ -89,6 +91,15 @@ internal sealed class GameplayFeature : IFeature
     internal static FeatureUnit Piles { get; } = FeatureUnits.Make("SIM-19", () => { },
         new HarmonyPatchPart("SIM-19", typeof(ItemPilesPatch), "equal items on the ground stay apart",
             "ItemDrop.SlowUpdate"));
+
+    /// <summary>EXT-02: one swing for a whole deposit.</summary>
+    internal static FeatureUnit Deposit { get; } = FeatureUnits.Make("EXT-02", WholeDeposit.Forget,
+        new ListenerPart("WholeDeposit", () => FeatureBook.Ticked += WholeDeposit.Round,
+            () => FeatureBook.Ticked -= WholeDeposit.Round),
+        new HarmonyPatchPart("EXT-02", typeof(DepositHitPatch), "a deposit is mined part by part",
+            "MineRock5.Damage"),
+        new HarmonyPatchPart("EXT-02", typeof(DepositOrePatch), "a deposit is mined part by part",
+            "DropTable.GetDropList"));
 
     /// <summary>OPT-06: less smoke in the open, less dust from building.</summary>
     internal static FeatureUnit Dust { get; } = FeatureUnits.Make("OPT-06", BuildingDust.Forget,
