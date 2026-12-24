@@ -15,6 +15,8 @@
 - Saving: what other players changed is always part of the next world save.
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
+- Buildings: a piece that is held from above or from the side is only checked again when something near it changed, and a piece in the open looks for a roof only when something was built.
+- Buildings: pieces no longer break because the part of the house that carries them is still loading.
 - Stations: empty smelters, ovens, beehives and sap collectors no longer write their record all the time, so they are not sent to every player each second.
 - Creatures: all kinds are counted in one go when new ones may appear, and the places of the players are read once per step.
 - Loading: a ripe field grows up over many frames instead of a few.

@@ -1,4 +1,5 @@
-// GroundSupportPatch.cs - A piece that stands on unchanged ground keeps its full support without a new check (SIM-01).
+// GroundSupportPatch.cs - A piece whose ground and neighbours did not change keeps its support without a new check
+// (SIM-01).
 
 using System;
 using HarmonyLib;
@@ -9,7 +10,8 @@ using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
-/// <summary>A piece that stands on unchanged ground keeps its full support without a new check (SIM-01).</summary>
+/// <summary>A piece whose ground and neighbours did not change keeps its support without a new check
+/// (SIM-01).</summary>
 [HarmonyPatch(typeof(WearNTear), "UpdateSupport")]
 internal static class GroundSupportPatch
 {
@@ -24,7 +26,9 @@ internal static class GroundSupportPatch
         try
         {
             // a piece that was just placed must tell its neighbours, which only the game's method does
-            run = ___m_clearCachedSupport || !GroundSupport.Holds(__instance, ___m_support);
+            run = ___m_clearCachedSupport || !(GroundSupport.Holds(__instance, ___m_support) ||
+                                              NeighbourSupport.Holds(__instance, ___m_support,
+                                                  GroundSupport.GroundRevision));
             BuildingsFeature.Support.Counter.Count(run);
             if (!run && CheckMode.On)
             {
@@ -58,9 +62,11 @@ internal static class GroundSupportPatch
                     $"{__instance.name}, ours={__state.Value:R}, game={___m_support:R}");
             }
 
-            if (__runOriginal && ___m_support.Equals(MaxSupport(__instance)))
+            bool onGround = __runOriginal && ___m_support.Equals(MaxSupport(__instance)) &&
+                            GroundSupport.Remember(__instance, ___m_support);
+            if (__runOriginal && !onGround && !__state.HasValue)
             {
-                GroundSupport.Remember(__instance, ___m_support);
+                NeighbourSupport.Remember(__instance, ___m_support, GroundSupport.GroundRevision);
             }
         }
         catch (Exception ex)

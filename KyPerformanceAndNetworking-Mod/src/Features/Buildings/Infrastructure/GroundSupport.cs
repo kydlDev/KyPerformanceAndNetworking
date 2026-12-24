@@ -1,10 +1,6 @@
 // GroundSupport.cs - Remembers which pieces stand on which ground, so their support is not asked for again (SIM-01).
 
-using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -24,12 +20,10 @@ internal static class GroundSupport
     private const float LookAgainSeconds = 30f;
     private static readonly Collider[] Found = new Collider[128];
     private static readonly Dictionary<int, Stamp> Stamps = new();
-    private static readonly FieldInfo Bounds = AccessTools.Field(typeof(WearNTear), "m_bounds");
-    private static readonly System.Type Bound = AccessTools.Inner(typeof(WearNTear), "BoundData");
-    private static readonly FieldInfo Place = AccessTools.Field(Bound, "m_pos");
-    private static readonly FieldInfo Turn = AccessTools.Field(Bound, "m_rot");
-    private static readonly FieldInfo Half = AccessTools.Field(Bound, "m_size");
     private static int _groundRevision;
+
+    /// <summary>Rises whenever some ground changes its shape.</summary>
+    internal static int GroundRevision => _groundRevision;
 
     /// <summary>Some ground has changed its shape: every remembered answer is void.</summary>
     internal static void GroundChanged()
@@ -100,10 +94,9 @@ internal static class GroundSupport
     {
         Collider ground = null;
         int mask = LayerMask.GetMask("terrain");
-        foreach (object bound in (IEnumerable)Bounds.GetValue(piece) ?? Enumerable.Empty<object>())
+        foreach ((Vector3 at, Vector3 half, Quaternion turn) in PieceBoxes.Of(piece))
         {
-            int hits = Physics.OverlapBoxNonAlloc((Vector3)Place.GetValue(bound), (Vector3)Half.GetValue(bound), Found,
-                (Quaternion)Turn.GetValue(bound), mask);
+            int hits = Physics.OverlapBoxNonAlloc(at, half, Found, turn, mask);
             for (int i = 0; i < hits && ground == null; i++)
             {
                 ground = IsGround(Found[i]) ? Found[i] : null;

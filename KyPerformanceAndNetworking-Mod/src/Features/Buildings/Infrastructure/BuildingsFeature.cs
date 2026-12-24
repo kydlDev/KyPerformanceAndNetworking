@@ -1,4 +1,4 @@
-// BuildingsFeature.cs - Checks building pieces with less work and evenly spread (SIM-01, SIM-02, SIM-04).
+// BuildingsFeature.cs - Checks building pieces with less work and evenly spread (SIM-01 to SIM-04).
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -9,7 +9,7 @@ using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 
-/// <summary>Checks building pieces with less work and evenly spread (SIM-01, SIM-02, SIM-04).</summary>
+/// <summary>Checks building pieces with less work and evenly spread (SIM-01 to SIM-04).</summary>
 internal sealed class BuildingsFeature : IFeature
 {
     internal const string FeatureId = "buildings";
@@ -17,7 +17,8 @@ internal sealed class BuildingsFeature : IFeature
 
     internal BuildingsFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterBuildingChecks, Support, Round, Appearance);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterBuildingChecks, Added, Support, Hold, Roofs,
+            Round, Appearance);
         ModLog.Verbose($"BuildingsFeature: made, id={Id}");
     }
 
@@ -29,8 +30,31 @@ internal sealed class BuildingsFeature : IFeature
 
     public bool Stop() => _group.Stop();
 
-    /// <summary>SIM-01, first part: a piece on unchanged ground needs no new support check.</summary>
-    internal static FeatureUnit Support { get; } = FeatureUnits.Make("SIM-01", GroundSupport.Forget,
+    /// <summary>FND-01: where building pieces were added.</summary>
+    internal static FeatureUnit Added { get; } = FeatureUnits.Make("FND-01b", NewPieces.Forget,
+        new HarmonyPatchPart("FND-01b", typeof(PieceAddedPatch), "building pieces are checked more often",
+            "WearNTear.Awake"));
+
+    /// <summary>SIM-01: nothing falls while its support is still loading.</summary>
+    internal static FeatureUnit Hold { get; } = FeatureUnits.Make("SIM-01b", LoadingHold.Forget,
+        new HarmonyPatchPart("SIM-01b", typeof(LoadingHoldPatch), "pieces can break while a base is loading",
+            "WearNTear.HaveSupport"));
+
+    /// <summary>SIM-03: a piece in the open looks for a roof only when something was built.</summary>
+    internal static FeatureUnit Roofs { get; } = FeatureUnits.Make("SIM-03", OpenSky.Forget,
+        new HarmonyPatchPart("SIM-03", typeof(RainRoofPatch), "pieces look for a roof every few seconds",
+            "WearNTear.HaveRoof"),
+        new HarmonyPatchPart("SIM-03", typeof(AshRoofPatch), "pieces look for a roof every few seconds",
+            "WearNTear.HaveAshRoof"));
+
+    /// <summary>SIM-01: a piece whose ground and neighbours did not change needs no new support check.</summary>
+    internal static FeatureUnit Support { get; } = FeatureUnits.Make("SIM-01", () =>
+        {
+            GroundSupport.Forget();
+            NeighbourSupport.Forget();
+        },
+        new HarmonyPatchPart("SIM-01", typeof(SupportClearedPatch), "support is checked the game's way",
+            "WearNTear.ClearCachedSupport"),
         new HarmonyPatchPart("SIM-01", typeof(GroundSupportPatch), "support is checked the game's way",
             "WearNTear.UpdateSupport"),
         new HarmonyPatchPart("SIM-01", typeof(GroundChangedPatch), "support is checked the game's way",
