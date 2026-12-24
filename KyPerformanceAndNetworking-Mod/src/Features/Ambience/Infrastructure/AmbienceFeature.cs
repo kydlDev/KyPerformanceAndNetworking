@@ -1,14 +1,15 @@
-// AmbienceFeature.cs - Sounds and lights that nobody hears or sees cost nothing (SIM-20).
+// AmbienceFeature.cs - Sounds and lights that nobody hears or sees cost nothing (SIM-20, REN-09).
 
 using KydlCore.Common;
 using KydlCore.Core;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Ambience.Infrastructure;
 
-/// <summary>Sounds and lights that nobody hears or sees cost nothing (SIM-20).</summary>
+/// <summary>Sounds and lights that nobody hears or sees cost nothing (SIM-20, REN-09).</summary>
 internal sealed class AmbienceFeature : IFeature
 {
     internal const string FeatureId = "ambience";
@@ -16,7 +17,7 @@ internal sealed class AmbienceFeature : IFeature
 
     internal AmbienceFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterLightsAndSounds, Sounds);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterLightsAndSounds, Sounds, Lights);
         ModLog.Verbose($"AmbienceFeature: made, id={Id}");
     }
 
@@ -27,6 +28,11 @@ internal sealed class AmbienceFeature : IFeature
     public bool Start() => _group.Start();
 
     public bool Stop() => _group.Stop();
+
+    /// <summary>REN-09: the flicker of lights out of the picture.</summary>
+    internal static FeatureUnit Lights { get; } = FeatureUnits.Make("REN-09", LightView.Forget,
+        new HarmonyPatchPart("REN-09", typeof(LightFlickerPatch), "every torch flickers, seen or not",
+            "LightFlicker.CustomUpdate"));
 
     /// <summary>SIM-20: sounds out of hearing.</summary>
     internal static FeatureUnit Sounds { get; } = FeatureUnits.Make("SIM-20", FarSounds.Forget,

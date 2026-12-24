@@ -16,10 +16,15 @@ internal static class FeatureBook
 {
     private const float ReportSeconds = 60f;
     private static readonly List<FeatureUnit> Units = new();
+    private static readonly FrameTimes Frames = new();
+    private static readonly LastLines Minutes = new();
     private static float _nextReport;
 
     /// <summary>The game methods and their owners, shared by all features.</summary>
     internal static HookRegistry Hooks { get; } = new();
+
+    /// <summary>The lines of the last minutes, the newest at the end.</summary>
+    internal static IReadOnlyCollection<string> LastMinutes => Minutes.All;
 
     /// <summary>Once a frame in a world, with the time since the start of the game.</summary>
     internal static event Action<float> Ticked;
@@ -117,6 +122,7 @@ internal static class FeatureBook
                 $"FeatureBook.Tick: {Units.Count} feature(s), next report in {_nextReport - now:0}s");
         }
 
+        Frames.Add(UnityEngine.Time.unscaledDeltaTime * 1000f);
         Ticked?.Invoke(now);
         if (now >= _nextReport)
         {
@@ -138,9 +144,13 @@ internal static class FeatureBook
         }
 
         ModLog.Verbose($"FeatureBook.Report: first={first}, next in {ReportSeconds:0}s");
+        (int frames, float usual, float bad, float worst) = Frames.Take();
         if (!first)
         {
-            ModLog.Info($"Last {ReportSeconds:0} s: {(work.Length == 0 ? "no feature is on" : work)}");
+            string line = $"Last {ReportSeconds:0} s: {frames} frames, usual {usual:0.0} ms, worst hundredth from " +
+                          $"{bad:0.0} ms, longest {worst:0} ms; {(work.Length == 0 ? "no feature is on" : work)}";
+            Minutes.Add($"{DateTime.Now:HH:mm} {line}");
+            ModLog.Info(line);
         }
     }
 }

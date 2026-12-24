@@ -1,0 +1,33 @@
+// FrameTimes.cs - How long the frames of the last minute took: the usual one and the bad ones (FND-08).
+
+using System;
+
+namespace KyPerformanceAndNetworking.Features.Foundation.Domain;
+
+/// <summary>
+///     How long the frames of the last minute took: the usual one and the bad ones (FND-08). The average hides stutter,
+///     so the worst hundredth is told too.
+/// </summary>
+internal sealed class FrameTimes
+{
+    /// <summary>A minute at 240 frames a second; with more frames the oldest are forgotten.</summary>
+    internal const int Most = 14400;
+
+    private readonly float[] _times = new float[Most];
+    private int _count;
+
+    /// <summary>Only a store into an array: this runs in every frame.</summary>
+    internal void Add(float milliseconds) => _times[_count++ % Most] = milliseconds;
+
+    /// <summary>The numbers since the last call; they start again.</summary>
+    internal (int Frames, float Usual, float WorstHundredth, float Worst) Take()
+    {
+        int known = Math.Min(_count, Most);
+        float[] sorted = new float[known];
+        Array.Copy(_times, sorted, known);
+        Array.Sort(sorted);
+        _count = 0;
+        RuleLog.Verbose($"FrameTimes.Take: {known} frame(s)");
+        return known == 0 ? default : (known, sorted[known / 2], sorted[(int)(known * 0.99d)], sorted[known - 1]);
+    }
+}
