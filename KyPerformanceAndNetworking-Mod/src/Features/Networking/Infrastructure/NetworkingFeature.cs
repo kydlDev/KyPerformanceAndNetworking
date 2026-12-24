@@ -6,6 +6,7 @@ using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+using KyPerformanceAndNetworking.Features.Motion.Infrastructure;
 using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
@@ -28,7 +29,8 @@ internal sealed class NetworkingFeature : IFeature
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Agreements, Sending, List,
             Order, Window, Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
             Joining, Broadcast, Ownership, Leaving, Passengers,
-            Edits, OldNews, Clock, Doors, Leave, Belongings, Markers, Packed, Changed);
+            Edits, OldNews, Clock, Doors, Leave, Belongings, Markers, Packed, Changed,
+            Stamps);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -198,6 +200,11 @@ internal sealed class NetworkingFeature : IFeature
             "Player.AutoPickup"),
         new HarmonyPatchPart("OWN-08", typeof(AskForItemPatch), "items are asked for that do not fit",
             "ItemDrop.RequestOwn"));
+
+    /// <summary>MOT-01: the own figure says when it was where it is; others may draw it evenly then.</summary>
+    internal static FeatureUnit Stamps { get; } = FeatureUnits.Make("MOT-01", () => { },
+        new ListenerPart("SendStamp", () => FeatureBook.Ticked += SendStamp.Round,
+            () => FeatureBook.Ticked -= SendStamp.Round));
 
     /// <summary>NET-09: only what changed in a record; works inside the patch of NET-10.</summary>
     internal static FeatureUnit Changed { get; } = FeatureUnits.Make("NET-09", ChangedRecords.Forget,

@@ -21,6 +21,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "World saving", "key": "Save At A Calm Moment", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Calmer Memory Cleanup", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Lighter Mining", "value": "true" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Multiplayer", "key": "Even Movement Of Other Players", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Lighter Menus And Build Mode", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Game start", "key": "Write Settings Files Once", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Lighter Movement And Water", "value": "true" },

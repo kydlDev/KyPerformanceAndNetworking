@@ -42,6 +42,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> LighterMining { get; private set; }
 
+    internal static ConfigEntry<bool> EvenMovement { get; private set; }
+
     internal static ConfigEntry<bool> LighterMenus { get; private set; }
 
     internal static ConfigEntry<bool> LighterSmeltersAndChests { get; private set; }
@@ -233,6 +235,10 @@ internal static class ModSettings
             "connection or his PC is like. With this on the server gives it to the player with whom all others near " +
             "it see it best, never in the middle of a blow. For servers with two or more players; the server and " +
             "best all players need the mod. New and not tried in large fights yet.");
+        EvenMovement = c.Bind("Multiplayer", "Even Movement Of Other Players", false,
+            "Other players and the creatures they run move evenly in every frame, instead of being pulled towards a " +
+            "guessed place. They are drawn about a tenth of a second late, 0.2 seconds at most when they are near. " +
+            "Best when they have this mod too. It changes what you see, so try it and compare.");
         PreparePortals = c.Bind("Multiplayer", "Prepare The Other Side Of Portals", false,
             "While you stand at a connected portal, your PC prepares the ground of the other side, and a server with " +
             "this on sends its objects as long as nothing around you is waiting. The loading screen gets shorter; it " +
