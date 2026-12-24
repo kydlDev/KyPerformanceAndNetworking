@@ -12,6 +12,8 @@ using KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
+using KyPerformanceAndNetworking.Features.Saving.Infrastructure;
+using KyPerformanceAndNetworking.Features.Stations.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Bootstrap;
 
@@ -46,6 +48,8 @@ internal sealed class ModInstaller : KyModInstaller
             new CreaturesFeature(),
             new FiguresFeature(),
             new LoadingFeature(),
+            new SavingFeature(),
+            new StationsFeature(),
             new ExampleFeature(this)
         };
         ModLog.Verbose($"ModInstaller.CreateFeatures: returns {features.Length} feature(s)");

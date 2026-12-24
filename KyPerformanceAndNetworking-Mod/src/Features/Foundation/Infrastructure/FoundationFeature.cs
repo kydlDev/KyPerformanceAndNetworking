@@ -3,6 +3,7 @@
 using KydlCore.Common;
 using KydlCore.Core;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
@@ -14,15 +15,19 @@ namespace KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 internal sealed class FoundationFeature : IFeature
 {
     internal const string FeatureId = "foundation";
-    private readonly FeatureGroup _group;
+    private const string UnitId = "FND-04";
     private const string Lost = "other mods are not detected and no report is written";
+    private readonly FeatureGroup _group;
 
     internal FoundationFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => null, FeatureUnits.Make("FND-04", Forget, new HarmonyPatchPart("FN" +
-            "D-04", typeof(WorldOpenedPatch), Lost, "ZNetScene.Awake"), new HarmonyPatchPart("FND-0" +
-                "4", typeof(WorldClosedPatch), Lost, "ZNet.OnDestroy"), new HarmonyPatchPart("FND-0" +
-                    "4", typeof(WorldTickPatch), Lost, "ZNetScene.Update")));
+        IPatchPart[] parts =
+        {
+            new HarmonyPatchPart(UnitId, typeof(WorldOpenedPatch), Lost, "ZNetScene.Awake"),
+            new HarmonyPatchPart(UnitId, typeof(WorldClosedPatch), Lost, "ZNet.OnDestroy"),
+            new HarmonyPatchPart(UnitId, typeof(WorldTickPatch), Lost, "ZNetScene.Update")
+        };
+        _group = new FeatureGroup(FeatureId, () => null, FeatureUnits.Make(UnitId, SpareTime.Forget, parts));
         ModLog.Verbose($"FoundationFeature: made, id={Id}");
     }
 
@@ -33,9 +38,4 @@ internal sealed class FoundationFeature : IFeature
     public bool Start() => _group.Start();
 
     public bool Stop() => _group.Stop();
-
-    private static void Forget()
-    {
-        ModLog.Verbose($"FoundationFeature.Forget: nothing to forget, in world={FeatureBook.InWorld}");
-    }
 }

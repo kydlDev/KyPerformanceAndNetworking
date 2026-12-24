@@ -12,8 +12,11 @@ internal sealed class CreationPace
 {
     internal const int MostInPlay = 60;
     internal const int MostLoading = 600;
-    private const double PlayBudgetMs = 4d;
-    private const double LoadingBudgetMs = 30d;
+
+    /// <summary>The most milliseconds a run may ask the frame for.</summary>
+    internal const double PlayBudgetMs = 4d;
+
+    internal const double LoadingBudgetMs = 30d;
 
     // too few objects say little about the cost of one
     private const int FewestToLearn = 5;
@@ -24,17 +27,17 @@ internal sealed class CreationPace
     internal double CostMs { get; private set; } = Unknown;
 
     /// <summary>Expected outcome: at least the game's own number.</summary>
-    internal int Allowed(int gameNumber, bool loading)
+    internal int Allowed(int gameNumber, double budgetMs, bool loading)
     {
-        double budget = loading ? LoadingBudgetMs : PlayBudgetMs;
         int most = Math.Max(gameNumber, loading ? MostLoading : MostInPlay);
         int allowed = CostMs > Unknown
-            ? (int)Math.Max(gameNumber, Math.Min(most, budget / CostMs))
+            ? (int)Math.Max(gameNumber, Math.Min(most, budgetMs / CostMs))
             : gameNumber;
         if (RuleLog.Due("CreationPace.Allowed", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CreationPace.Allowed", RuleLog.StatusSeconds,
-                $"CreationPace.Allowed: game={gameNumber}, loading={loading}, cost={CostMs:0.000}ms -> {allowed}");
+                $"CreationPace.Allowed: game={gameNumber}, budget={budgetMs:0.0}ms, cost={CostMs:0.000}ms -> " +
+                    $"{allowed}");
         }
 
         return allowed;

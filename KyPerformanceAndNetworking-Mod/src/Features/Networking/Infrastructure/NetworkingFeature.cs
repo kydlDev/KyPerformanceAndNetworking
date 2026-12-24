@@ -17,7 +17,8 @@ internal sealed class NetworkingFeature : IFeature
 
     internal NetworkingFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.EnableNetworking, Sending, Window, Joining, Passengers);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.EnableNetworking, Sending, Window, Joining, Broadcast,
+            Passengers);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -43,6 +44,11 @@ internal sealed class NetworkingFeature : IFeature
     internal static FeatureUnit Joining { get; } = FeatureUnits.Make("NET-17", JoinGracePatch.Forget,
         new HarmonyPatchPart("NET-17", typeof(JoinGracePatch), "slow PCs can be thrown out while joining",
             "ZRpc.UpdatePing"));
+
+    /// <summary>NET-14: messages about one object, only for players near it.</summary>
+    internal static FeatureUnit Broadcast { get; } = FeatureUnits.Make("NET-14", () => { },
+        new HarmonyPatchPart("NET-14", typeof(BroadcastPatch), "every message goes to every player",
+            "ZRoutedRpc.RouteRPC"));
 
     /// <summary>FIX-25: the speed of passengers on a ship.</summary>
     internal static FeatureUnit Passengers { get; } = FeatureUnits.Make("FIX-25", () => { },

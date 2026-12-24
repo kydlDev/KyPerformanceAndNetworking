@@ -7,6 +7,7 @@ using KydlCore.Common;
 using KyPerformanceAndNetworking.Bootstrap;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Core;
+using KyPerformanceAndNetworking.Presentation.Console;
 using KyPerformanceAndNetworking.Ui;
 using UnityEngine;
 
@@ -69,6 +70,7 @@ public sealed class Plugin : BaseUnityPlugin
         // after the LAST Bind: the F6 / F1 texts of every setting come from English.json (KydlCore 1.3.0); the .cfg is
         // never edited
         KyConfigText.Register(Config);
+        KyCommands.Add(new StatusCommand());
         ModLog.Verbose("Plugin: Awake finished (architecture " + Architecture.Tag +
                        ", " + shared + " server setting(s), installer " + (installed ? "ok" : "had failures") + ")");
     }

@@ -8,5 +8,10 @@
 - Networking: a player who is still loading is not thrown out for being silent, and passengers on a ship move evenly for others.
 - Creatures: the nearest enemy is tested first; the choice is the same as in the game.
 - Loading: the nearest land is made first, objects are created by time instead of a fixed number, and removed over several frames.
+- Networking: the server passes a message about one object only on to players near enough to have it.
+- Loading: one look at the scene tells for all zones that were left whether they are still in use.
+- Saving: what other players changed is always part of the next world save.
+- Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
+- All work that can wait shares one time limit per frame.
 - Gameplay changes (off by default): building pieces notice a new or missing roof within seconds.
 - Every group has its own switch and can be changed while playing.

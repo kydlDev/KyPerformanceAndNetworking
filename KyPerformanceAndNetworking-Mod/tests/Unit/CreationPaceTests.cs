@@ -9,8 +9,8 @@ public class CreationPaceTests
     [Test]
     public void Allowed_NothingMeasured_IsTheGamesNumber()
     {
-        Assert.That(new CreationPace().Allowed(10, false), Is.EqualTo(10));
-        Assert.That(new CreationPace().Allowed(100, true), Is.EqualTo(100));
+        Assert.That(new CreationPace().Allowed(10, CreationPace.PlayBudgetMs, false), Is.EqualTo(10));
+        Assert.That(new CreationPace().Allowed(100, CreationPace.LoadingBudgetMs, true), Is.EqualTo(100));
     }
 
     [TestCase(0.1d, false, 40)]
@@ -23,7 +23,8 @@ public class CreationPaceTests
     {
         var pace = new CreationPace();
         pace.Learn(10, costMs * 10);
-        Assert.That(pace.Allowed(loading ? 100 : 10, loading), Is.EqualTo(expected).Within(1));
+        double budget = loading ? CreationPace.LoadingBudgetMs : CreationPace.PlayBudgetMs;
+        Assert.That(pace.Allowed(loading ? 100 : 10, budget, loading), Is.EqualTo(expected).Within(1));
     }
 
     [Test]

@@ -74,6 +74,17 @@ internal static class FeatureBook
         }
     }
 
+    /// <summary>One line for every feature, for the status command.</summary>
+    internal static IReadOnlyList<string> Status()
+    {
+        List<string> lines = Units.Select(unit =>
+            $"{unit.Id}: {unit.State}, {unit.Counter.Done} done, {unit.Counter.Skipped} skipped - " +
+                $"{unit.Reason}").ToList();
+        lines.Insert(0, $"{lines.Count} features, {SpareTime.Text()}");
+        ModLog.Verbose($"FeatureBook.Status: returns {lines.Count} line(s)");
+        return lines;
+    }
+
     /// <summary>Writes one line a minute with what every working feature did.</summary>
     internal static void Tick(float now)
     {

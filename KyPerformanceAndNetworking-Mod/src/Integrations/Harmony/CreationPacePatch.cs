@@ -4,6 +4,7 @@ using System;
 using System.Diagnostics;
 using HarmonyLib;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
@@ -31,8 +32,10 @@ internal static class CreationPacePatch
         __state = maxCreatedPerFrame;
         try
         {
-            bool loading = Player.m_localPlayer == null || Player.m_localPlayer.IsTeleporting();
-            maxCreatedPerFrame = Pace.Allowed(maxCreatedPerFrame, loading);
+            bool loading = SpareTime.Loading;
+            double wanted = loading ? CreationPace.LoadingBudgetMs : CreationPace.PlayBudgetMs;
+            maxCreatedPerFrame = Pace.Allowed(maxCreatedPerFrame, SpareTime.Grant(WorkPriority.High, wanted, false),
+                loading);
         }
         catch (Exception ex)
         {
@@ -54,6 +57,7 @@ internal static class CreationPacePatch
         Pace.Learn(created, Clock.Elapsed.TotalMilliseconds);
         if (created > 0)
         {
+            SpareTime.Spend(Clock.Elapsed.TotalMilliseconds);
             LoadingFeature.Creation.Counter.Count(created > __state);
         }
 

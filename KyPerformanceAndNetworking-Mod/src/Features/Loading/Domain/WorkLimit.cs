@@ -9,14 +9,17 @@ internal static class WorkLimit
     // the engine does the larger part of a removal after the frame, so the number is limited too
     internal const int MostRemovedInPlay = 100;
     internal const int MostRemovedLoading = 2000;
-    private const double PlayMs = 2d;
-    private const double LoadingMs = 25d;
+
+    /// <summary>The most milliseconds a run may ask the frame for.</summary>
+    internal const double PlayMs = 2d;
+
+    internal const double LoadingMs = 25d;
 
     /// <summary>May one more object be removed in this run?</summary>
-    internal static bool MayRemove(int removed, double spentMs, bool loading)
+    internal static bool MayRemove(int removed, double spentMs, double budgetMs, bool loading)
     {
         int most = loading ? MostRemovedLoading : MostRemovedInPlay;
-        bool more = removed == 0 || (removed < most && spentMs < (loading ? LoadingMs : PlayMs));
+        bool more = removed == 0 || (removed < most && spentMs < budgetMs);
         if (RuleLog.Due("WorkLimit.MayRemove", RuleLog.DetailSeconds))
         {
             RuleLog.Every("WorkLimit.MayRemove", RuleLog.DetailSeconds,

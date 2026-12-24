@@ -1,0 +1,113 @@
+// Broadcasts.cs - The server passes a message about one object only on to players who can have it (NET-14).
+
+using System.Collections.Generic;
+using HarmonyLib;
+using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Networking.Domain;
+using UnityEngine;
+
+namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
+
+/// <summary>
+///     The server passes a message about one object only on to players who can have it (NET-14). The game sends it to
+///     everybody, and every game without the object drops it.
+/// </summary>
+internal static class Broadcasts
+{
+    private const long Everybody = 0L;
+
+    private static readonly AccessTools.FieldRef<ZRoutedRpc, bool> IsServer =
+        AccessTools.FieldRefAccess<ZRoutedRpc, bool>("m_server");
+
+    private static readonly AccessTools.FieldRef<ZRoutedRpc, List<ZNetPeer>> Peers =
+        AccessTools.FieldRefAccess<ZRoutedRpc, List<ZNetPeer>>("m_peers");
+
+    /// <summary>Expected outcome: true when the message was passed on here; false leaves it to the game.</summary>
+    internal static bool TryPass(ZRoutedRpc routed, ZRoutedRpc.RoutedRPCData data)
+    {
+        ZDO target = IsServer(routed) && data.m_targetPeerID == Everybody && !data.m_targetZDO.IsNone()
+            ? ZDOMan.instance.GetZDO(data.m_targetZDO)
+            : null;
+        if (target != null)
+        {
+            Pass(Peers(routed), data, target);
+        }
+
+        if (RuleLog.Due("Broadcasts.TryPass", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Broadcasts.TryPass", RuleLog.DetailSeconds,
+                $"Broadcasts.TryPass: message={data.m_methodHash}, about a known object={target != null}");
+        }
+
+        return target != null;
+    }
+
+    private static void Pass(List<ZNetPeer> peers, ZRoutedRpc.RoutedRPCData data, ZDO target)
+    {
+        Vector2s zone = ZoneSystem.GetZone(target.GetPosition());
+        int ownView = ZNet.instance.GetSyncedSimulationDistance().TotalSimulationDistance;
+        ZPackage package = null;
+        int sent = 0;
+        foreach (ZNetPeer peer in peers)
+        {
+            if (peer.m_uid == data.m_senderPeerID || !peer.IsReady())
+            {
+                continue;
+            }
+
+            bool matters = CanHave(peer, zone, ownView);
+            NetworkingFeature.Broadcast.Counter.Count(matters);
+            if (matters)
+            {
+                package ??= Pack(data);
+                peer.m_rpc.Invoke("RoutedRPC", package);
+                sent++;
+            }
+        }
+
+        if (RuleLog.Due("Broadcasts.Pass", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Broadcasts.Pass", RuleLog.DetailSeconds,
+                $"Broadcasts.Pass: message={data.m_methodHash}, sent to {sent} of {peers.Count} player(s)");
+        }
+    }
+
+    // both the reported place and the character's own must be far away, because one of them can be older
+    private static bool CanHave(ZNetPeer peer, Vector2s zone, int ownView)
+    {
+        ZDO character = peer.m_characterID.IsNone() ? null : ZDOMan.instance.GetZDO(peer.m_characterID);
+        bool can = Near(peer.m_refPos, zone, ownView) ||
+                   (character != null && Near(character.GetPosition(), zone, ownView));
+        if (RuleLog.Due("Broadcasts.CanHave", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Broadcasts.CanHave", RuleLog.DetailSeconds,
+                $"Broadcasts.CanHave: {peer.m_playerName}, character known={character != null} -> {can}");
+        }
+
+        return can;
+    }
+
+    private static bool Near(Vector3 place, Vector2s zone, int ownView)
+    {
+        Vector2s own = ZoneSystem.GetZone(place);
+        bool near = BroadcastReach.Matters(own.x - zone.x, own.y - zone.y, ownView);
+        if (RuleLog.Due("Broadcasts.Near", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Broadcasts.Near", RuleLog.DetailSeconds, $"Broadcasts.Near: zone {own.x}/{own.y} -> {near}");
+        }
+
+        return near;
+    }
+
+    private static ZPackage Pack(ZRoutedRpc.RoutedRPCData data)
+    {
+        var package = new ZPackage();
+        data.Serialize(package);
+        if (RuleLog.Due("Broadcasts.Pack", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Broadcasts.Pack", RuleLog.DetailSeconds, $"Broadcasts.Pack: {package.Size()}B");
+        }
+
+        return package;
+    }
+}

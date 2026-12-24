@@ -33,7 +33,8 @@ public class LoadingRulesTests
     [TestCase(WorkLimit.MostRemovedLoading, 0d, true, false)]
     public void MayRemove_AlwaysOneThenByTimeAndNumber(int removed, double spent, bool loading, bool expected)
     {
-        Assert.That(WorkLimit.MayRemove(removed, spent, loading), Is.EqualTo(expected));
+        double budget = loading ? WorkLimit.LoadingMs : WorkLimit.PlayMs;
+        Assert.That(WorkLimit.MayRemove(removed, spent, budget, loading), Is.EqualTo(expected));
     }
 
     [TestCase(0, 99d, false, true)]

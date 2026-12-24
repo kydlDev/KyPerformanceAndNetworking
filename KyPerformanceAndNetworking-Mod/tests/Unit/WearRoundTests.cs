@@ -61,6 +61,16 @@ public class WearRoundTests
     }
 
     [Test]
+    public void IsLate_OnlyAfterTheRoundsOwnSecond()
+    {
+        var round = new WearRound();
+        Assert.That(round.IsLate(100d), Is.False);
+        round.Advance(1, 10d);
+        Assert.That(round.IsLate(11d), Is.False);
+        Assert.That(round.IsLate(11.1d), Is.True);
+    }
+
+    [Test]
     public void Advance_PiecesWereRemoved_StartsAgain()
     {
         var round = new WearRound();
@@ -75,6 +85,6 @@ public class WearRoundTests
     [TestCase(10, 2d, false)]
     public void MayGoOn_StopsWhenTheTimeIsUsedUp(int done, double spent, bool expected)
     {
-        Assert.That(WearRound.MayGoOn(done, spent), Is.EqualTo(expected));
+        Assert.That(WearRound.MayGoOn(done, spent, WearRound.FrameBudgetMs), Is.EqualTo(expected));
     }
 }

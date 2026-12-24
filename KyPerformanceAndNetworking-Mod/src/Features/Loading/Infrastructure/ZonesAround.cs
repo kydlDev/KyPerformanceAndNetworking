@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using HarmonyLib;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 using UnityEngine;
 
@@ -32,7 +33,7 @@ internal static class ZonesAround
         Vector2s home = ZoneSystem.GetZone(place);
         SimulationDistance reach = Distance(zones);
         int radius = reach.NearSimulationDistance;
-        bool loading = ObjectRemoval.Loading;
+        bool loading = SpareTime.Loading;
         IReadOnlyList<KeyValuePair<int, int>> steps = ZoneOrder.Around(radius);
         Clock.Restart();
         int made = 0;

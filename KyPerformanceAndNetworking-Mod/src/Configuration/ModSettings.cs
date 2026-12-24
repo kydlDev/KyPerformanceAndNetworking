@@ -38,6 +38,10 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> EnableLoading { get; private set; }
 
+    internal static ConfigEntry<bool> EnableSaving { get; private set; }
+
+    internal static ConfigEntry<bool> EnableStations { get; private set; }
+
     // [Gameplay changes]
     internal static ConfigEntry<bool> FasterRoofChecks { get; private set; }
 
@@ -96,6 +100,11 @@ internal static class ModSettings
         EnableLoading = c.Bind("General", "Enable Loading", true,
             "Makes the nearest land first, creates objects as fast as your PC allows, and removes them over several " +
                 "frames.");
+        EnableSaving = c.Bind("General", "Enable Saving", true,
+            "Everything other players changed is part of the next world save. Works on the server or host.");
+        EnableStations = c.Bind("General", "Enable Stations", true,
+            "Smelters make up for the time you were away in one go, and chests are read again only when their " +
+            "content changed. They produce and hold the same as in the game.");
         FasterRoofChecks = c.Bind(GameplayChanges, "Faster Roof Checks", false,
             "Building pieces notice a new or a missing roof within seconds instead of minutes. This changes the " +
             "game: rain damage starts and stops sooner. Needs Enable Buildings.");

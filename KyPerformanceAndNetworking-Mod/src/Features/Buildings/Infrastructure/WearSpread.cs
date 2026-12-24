@@ -5,6 +5,8 @@ using System.Diagnostics;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Buildings.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
@@ -26,6 +28,9 @@ internal static class WearSpread
         List<WearNTear> pieces = WearNTear.GetAllInstances();
         int share = Round.Share(pieces.Count, frameSeconds);
         bool roofFix = ModSettings.FeatureOn(ModSettings.FasterRoofChecks);
+        double budget = share > 0
+            ? SpareTime.Grant(WorkPriority.Medium, WearRound.FrameBudgetMs, Round.IsLate(now))
+            : 0d;
         Clock.Restart();
         int done = 0;
         bool more = share > 0;
@@ -40,9 +45,10 @@ internal static class WearSpread
 
             done++;
             more = done < share && (done % AskClockEvery != 0 ||
-                                    WearRound.MayGoOn(done, Clock.Elapsed.TotalMilliseconds));
+                                    WearRound.MayGoOn(done, Clock.Elapsed.TotalMilliseconds, budget));
         }
 
+        SpareTime.Spend(Clock.Elapsed.TotalMilliseconds);
         if (RuleLog.Due("WearSpread.Run", RuleLog.DetailSeconds))
         {
             RuleLog.Every("WearSpread.Run", RuleLog.DetailSeconds,

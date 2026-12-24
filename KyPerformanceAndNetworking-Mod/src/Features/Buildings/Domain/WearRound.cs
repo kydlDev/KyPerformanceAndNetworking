@@ -13,7 +13,7 @@ internal sealed class WearRound
     /// <summary>Seconds in which every piece should be checked once.</summary>
     internal const double RoundSeconds = 1d;
 
-    /// <summary>Milliseconds one frame may spend.</summary>
+    /// <summary>The most milliseconds one frame may spend.</summary>
     internal const double FrameBudgetMs = 2d;
 
     /// <summary>Pieces checked in a frame even when the time is used up, so a round always ends.</summary>
@@ -21,6 +21,9 @@ internal sealed class WearRound
 
     private double _credit;
     private double _startedAt = double.NaN;
+
+    /// <summary>Is the round already longer than it should be? Then the checks may not wait any more.</summary>
+    internal bool IsLate(double now) => now - _startedAt > RoundSeconds;
 
     /// <summary>The piece that is next.</summary>
     internal int Index { get; private set; }
@@ -72,9 +75,9 @@ internal sealed class WearRound
 
     /// <summary>May the frame go on? The clock is only asked for every tenth piece, because asking costs time
     /// too.</summary>
-    internal static bool MayGoOn(int done, double spentMs)
+    internal static bool MayGoOn(int done, double spentMs, double budgetMs)
     {
-        bool more = done < Fewest || spentMs < FrameBudgetMs;
+        bool more = done < Fewest || spentMs < budgetMs;
         if (RuleLog.Due("WearRound.MayGoOn", RuleLog.DetailSeconds))
         {
             RuleLog.Every("WearRound.MayGoOn", RuleLog.DetailSeconds,

@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using HarmonyLib;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 using UnityEngine;
 
@@ -24,18 +26,17 @@ internal static class ObjectRemoval
     private static readonly List<ZNetView> OutOfReach = new();
     private static readonly Stopwatch Clock = new();
 
-    /// <summary>Is a black screen up? Then the frame may take much longer.</summary>
-    internal static bool Loading => Player.m_localPlayer == null || Player.m_localPlayer.IsTeleporting();
-
     internal static void Run(ZNetScene scene, List<ZDO> near, List<ZDO> far)
     {
         Dictionary<ZDO, ZNetView> instances = Instances(scene);
         FindOutOfReach(instances, near, far);
-        bool loading = Loading;
+        bool loading = SpareTime.Loading;
+        double wanted = loading ? WorkLimit.LoadingMs : WorkLimit.PlayMs;
+        double budget = OutOfReach.Count > 0 ? SpareTime.Grant(WorkPriority.Low, wanted, false) : 0d;
         Clock.Restart();
         int removed = 0;
         while (removed < OutOfReach.Count &&
-               WorkLimit.MayRemove(removed, Clock.Elapsed.TotalMilliseconds, loading))
+               WorkLimit.MayRemove(removed, Clock.Elapsed.TotalMilliseconds, budget, loading))
         {
             Remove(instances, OutOfReach[removed]);
             removed++;
@@ -43,6 +44,7 @@ internal static class ObjectRemoval
 
         if (OutOfReach.Count > 0)
         {
+            SpareTime.Spend(Clock.Elapsed.TotalMilliseconds);
             LoadingFeature.Removal.Counter.Count(removed == OutOfReach.Count);
         }
 

@@ -17,7 +17,7 @@ internal sealed class LoadingFeature : IFeature
 
     internal LoadingFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.EnableLoading, Creation, Removal, Zones);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.EnableLoading, Creation, Removal, Lookup, Zones);
         ModLog.Verbose($"LoadingFeature: made, id={Id}");
     }
 
@@ -38,6 +38,11 @@ internal sealed class LoadingFeature : IFeature
     internal static FeatureUnit Removal { get; } = FeatureUnits.Make("STR-03", ObjectRemoval.Forget,
         new HarmonyPatchPart("STR-03", typeof(ObjectRemovalPatch), "leaving a large base can freeze for a moment",
             "ZNetScene.RemoveObjects"));
+
+    /// <summary>STR-05: whether a zone that was left behind is still in use.</summary>
+    internal static FeatureUnit Lookup { get; } = FeatureUnits.Make("STR-05", ZoneUse.Forget,
+        new HarmonyPatchPart("STR-05", typeof(ZoneUsePatch), "zones that were left are checked the game's slow way",
+            "ZNetScene.HaveInstanceInSector"));
 
     /// <summary>STR-07: the zones around the player, the nearest first.</summary>
     internal static FeatureUnit Zones { get; } = FeatureUnits.Make("STR-07", ZonesAround.Forget,
