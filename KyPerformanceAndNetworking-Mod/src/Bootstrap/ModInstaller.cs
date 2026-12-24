@@ -13,6 +13,7 @@ using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
+using KyPerformanceAndNetworking.Features.SlowFrames.Infrastructure;
 using KyPerformanceAndNetworking.Features.Saving.Infrastructure;
 using KyPerformanceAndNetworking.Features.Stations.Infrastructure;
 
@@ -50,6 +51,7 @@ internal sealed class ModInstaller : KyModInstaller
             new FiguresFeature(),
             new FixesFeature(),
             new LoadingFeature(),
+            new SlowFramesFeature(),
             new SavingFeature(),
             new SaveCopyFeature(),
             new StationsFeature(),

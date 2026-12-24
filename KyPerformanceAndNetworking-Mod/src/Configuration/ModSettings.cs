@@ -53,6 +53,8 @@ internal static class ModSettings
     // [Gameplay changes]
     internal static ConfigEntry<bool> QuickRoofProtection { get; private set; }
 
+    internal static ConfigEntry<bool> SlowMotionInsteadOfFreezes { get; private set; }
+
     // no MenuKey: the mod's menu is a set of tabs in the KY hub (F6, KydlCore), see
     // src/Presentation/Hub/Registration/HubTabs.cs One functionality = one [General] switch "Enable <Category>"
     // (PROJECT_RULES 11), only when the mod has several of them, e.g.:
@@ -134,6 +136,10 @@ internal static class ModSettings
             "A new roof protects the pieces below it from rain within seconds, and a removed roof stops protecting " +
             "them just as fast. Without this it can take the game several minutes to notice. Needs Enable Lighter " +
             "Building Checks.");
+        SlowMotionInsteadOfFreezes = c.Bind(GameplayChanges, "Slow Motion Instead Of Freezes", false,
+            "For slow PCs that join other players: when the game stays below 20 FPS for a moment, movement and " +
+            "physics on your PC run in slight slow motion until it has recovered, instead of making the stutter " +
+            "worse. Does nothing on the server, for a host, or in single player.");
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
             "while playing normally.");

@@ -20,18 +20,23 @@ internal static class JoinGracePatch
     // seconds of silence before anything is looked up
     private const float Suspicious = 20f;
     private static readonly JoinGrace<ZRpc> Grace = new();
+    private static readonly SignsOfLife<ZRpc> Life = new();
 
     internal static void Forget()
     {
         ModLog.Verbose($"JoinGracePatch.Forget: held at {JoinGrace<ZRpc>.HeldAt:0}s");
         Grace.Clear();
+        Life.Clear();
     }
 
-    internal static void Prefix(ZRpc __instance, ref float ___m_timeSinceLastPing)
+    internal static void Prefix(ZRpc __instance, ref float ___m_timeSinceLastPing, int ___m_recvPackages)
     {
         if (___m_timeSinceLastPing >= Suspicious)
         {
-            ___m_timeSinceLastPing = Counted(__instance, ___m_timeSinceLastPing);
+            // any data is a sign of life, not only the one the game waits for
+            ___m_timeSinceLastPing = Life.Heard(__instance, ___m_recvPackages)
+                ? 0f
+                : Counted(__instance, ___m_timeSinceLastPing);
             if (RuleLog.Due("JoinGracePatch", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("JoinGracePatch", RuleLog.StatusSeconds,
