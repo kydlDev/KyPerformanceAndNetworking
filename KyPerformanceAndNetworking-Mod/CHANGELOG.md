@@ -19,6 +19,9 @@
 - Networking: what the server changes on an object that a player takes care of is not overwritten by the player's next message, and a late message does not give an object back to its former owner.
 - Networking: the world's time no longer falls behind on a slow server, and small corrections no longer make waves and ships jump.
 - Networking: a second join message on the same connection is ignored.
+- Networking: who leaves a server sends his last data first and waits until it has arrived, 5 seconds at most.
+- Networking: a ship runs on the PC of its helmsman, a following tame on that of its leader, and a bush on that of the player in front of it. Items that do not fit into the bag are not asked for.
+- Networking: what a player who left took care of, and what lies in a new zone, finds an owner at once.
 - Networking: two sides that both have the mod tell each other what they can do. Players and servers without the mod notice nothing.
 - Fixes: items, carts and tombstones on floors below the ground are no longer lifted through the floor, nobody stays wet from water that is gone, fires forget creatures that died beside them, and serpents move the same at any frame rate.
 - Fixes: one broken plant no longer stops all others from growing, a missing effect of a mod no longer stops the action, a new area that fails is not filled twice, fires that are lit again keep their sound, standing on ice no longer fills the log, and every chest opens at its first row.

@@ -60,6 +60,7 @@ internal static class LeftBehind
         }
 
         _next = 0;
+        OwnershipPass.SomebodyLeft(man);
         ModLog.Verbose($"LeftBehind.Begin: {gone} temporary record(s) gone, {Temporary.Count} stay");
     }
 

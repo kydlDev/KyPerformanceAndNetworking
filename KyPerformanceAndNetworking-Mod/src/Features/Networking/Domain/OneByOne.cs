@@ -33,6 +33,18 @@ internal sealed class OneByOne<T>
         }
     }
 
+    /// <summary>Somebody needs a turn now. Expected outcome: he is served in the next frame when nobody else
+    /// waits.</summary>
+    internal void Add(T one)
+    {
+        _waiting.Enqueue(one);
+        _all = Math.Max(_all, _waiting.Count);
+        if (RuleLog.Due("OneByOne.Add", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("OneByOne.Add", RuleLog.DetailSeconds, $"OneByOne.Add: {_waiting.Count} waiting");
+        }
+    }
+
     /// <summary>How many get their turn in this frame. Expected outcome: 0 only when nobody waits.</summary>
     internal int Share(double frameSeconds)
     {

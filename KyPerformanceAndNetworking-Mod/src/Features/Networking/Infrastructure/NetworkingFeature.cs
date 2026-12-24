@@ -23,7 +23,7 @@ internal sealed class NetworkingFeature : IFeature
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Agreements, Sending, List,
             Order, Window, Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
             Joining, Broadcast, Ownership, Leaving, Passengers,
-            Edits, OldNews, Clock, Doors);
+            Edits, OldNews, Clock, Doors, Leave, Belongings);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -178,6 +178,21 @@ internal sealed class NetworkingFeature : IFeature
     internal static FeatureUnit Doors { get; } = FeatureUnits.Make("NET-19", () => { },
         new HarmonyPatchPart("NET-19", typeof(SecondJoinPatch), "a player can change his identity after joining",
             "ZNet.RPC_PeerInfo"));
+
+    /// <summary>NET-16: the last data arrives before the connection is closed.</summary>
+    internal static FeatureUnit Leave { get; } = FeatureUnits.Make("NET-16", () => { },
+        new HarmonyPatchPart("NET-16", typeof(LastDataPatch), "the last things before a logout can get lost",
+            "ZNet.StopAll"));
+
+    /// <summary>OWN-08: ship, following tame, bush and item belong to who uses them.</summary>
+    internal static FeatureUnit Belongings { get; } = FeatureUnits.Make("OWN-08", () => { },
+        new HarmonyPatchPart("OWN-08", typeof(HelmOwnerPatch), "a ship can answer its helmsman late",
+            "ShipControlls.RPC_RequestControl"),
+        new HarmonyPatchPart("OWN-08", typeof(TameOwnerPatch), "a tame can follow late", "Tameable.RPC_Command"),
+        new HarmonyPatchPart("OWN-08", typeof(WalkingPickupPatch), "items are asked for that do not fit",
+            "Player.AutoPickup"),
+        new HarmonyPatchPart("OWN-08", typeof(AskForItemPatch), "items are asked for that do not fit",
+            "ItemDrop.RequestOwn"));
 
     /// <summary>CHK-01: the speed of passengers on a ship.</summary>
     internal static FeatureUnit Passengers { get; } = FeatureUnits.Make("CHK-01", () => { },

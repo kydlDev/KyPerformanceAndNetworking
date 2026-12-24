@@ -30,6 +30,7 @@ internal static class OwnershipPass
             "ReleaseNearbyZDOS"));
 
     private static readonly OneByOne<Turn> Round = new();
+    private static readonly ZoneSteps<long> Steps = new();
 
     internal static void Run(ZDOMan man, float seconds)
     {
@@ -40,6 +41,8 @@ internal static class OwnershipPass
             Timer(man) = 0f;
             Round.Begin(new[] { new Turn(null) }.Concat(peers.Select(peer => new Turn(peer))));
         }
+
+        peers.Where(HasStepped).Do(peer => Round.Add(new Turn(peer)));
 
         int share = Round.Waiting > 0 ? Round.Share(seconds) : 0;
         for (int i = 0; i < share; i++)
@@ -59,6 +62,27 @@ internal static class OwnershipPass
     {
         ModLog.Verbose($"OwnershipPass.Forget: {Round.Waiting} waiting");
         Round.Clear();
+        Steps.Clear();
+        PickOwners.Forget();
+    }
+
+    /// <summary>Somebody left: what he took care of finds a new owner in the next frames, not in two seconds.</summary>
+    internal static void SomebodyLeft(ZDOMan man)
+    {
+        Timer(man) = PauseSeconds;
+        ModLog.Verbose($"OwnershipPass.SomebodyLeft: {Round.Waiting} waiting, then a new round");
+    }
+
+    private static bool HasStepped(ZDOMan.ZDOPeer peer)
+    {
+        Vector2s zone = ZoneSystem.GetZone(peer.m_peer.m_refPos);
+        bool stepped = Steps.Stepped(peer.m_peer.m_uid, zone.x, zone.y);
+        if (RuleLog.Due("OwnershipPass.HasStepped", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("OwnershipPass.HasStepped", RuleLog.DetailSeconds, $"OwnershipPass.HasStepped: {stepped}");
+        }
+
+        return stepped;
     }
 
     // somebody who left while he was waiting gets nothing
@@ -68,6 +92,7 @@ internal static class OwnershipPass
         if (here)
         {
             Release(man, turn.Place, turn.Player);
+            PickOwners.Take(man, turn.Place, turn.Player);
         }
 
         NetworkingFeature.Ownership.Counter.Count(here);
