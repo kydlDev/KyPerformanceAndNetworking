@@ -17,7 +17,7 @@ internal sealed class AmbienceFeature : IFeature
 
     internal AmbienceFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterLightsAndSounds, Sounds, Lights);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterLightsAndSounds, Sounds, Lights, Texts);
         ModLog.Verbose($"AmbienceFeature: made, id={Id}");
     }
 
@@ -33,6 +33,13 @@ internal sealed class AmbienceFeature : IFeature
     internal static FeatureUnit Lights { get; } = FeatureUnits.Make("REN-09", LightView.Forget,
         new HarmonyPatchPart("REN-09", typeof(LightFlickerPatch), "every torch flickers, seen or not",
             "LightFlicker.CustomUpdate"));
+
+    /// <summary>SIM-23: damage numbers.</summary>
+    internal static FeatureUnit Texts { get; } = FeatureUnits.Make("SIM-23", () => { },
+        new HarmonyPatchPart("SIM-23", typeof(TextsFadePatch), "faded damage numbers are moved on and on",
+            "DamageText.UpdateWorldTexts"),
+        new HarmonyPatchPart("SIM-23", typeof(TextsLimitPatch), "faded damage numbers are moved on and on",
+            "DamageText.AddInworldText"));
 
     /// <summary>SIM-20: sounds out of hearing.</summary>
     internal static FeatureUnit Sounds { get; } = FeatureUnits.Make("SIM-20", FarSounds.Forget,

@@ -143,7 +143,7 @@ public class ArchitectureRulesTests
             "KydlCore", "SoftReferenceableAssets",
 
             // the game's own Steam library (user 2026-12-24: files directly from Valheim or Steam may be referenced)
-            "com.rlabrecque.steamworks.net"
+            "com.rlabrecque.steamworks.net", "Splatform"
         };
         string workspace = Path.GetFullPath(Path.Combine(TestPaths.ProjectRoot, ".."));
         var refs = Assembly.ReflectionOnlyLoadFrom(TestPaths.ModDll).GetReferencedAssemblies().Select(a => a.Name)

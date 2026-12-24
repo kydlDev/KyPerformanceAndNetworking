@@ -16,6 +16,11 @@
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
 - Loading: the loading screen of a portal or a login ends when the place is ready, not after a fixed eight seconds. It gives up on an object that cannot be created, and it does not forget your bed when it appears a moment late.
+- Saving: the automatic save of a host waits for a calm moment, three minutes at most, and the map in the character file is packed quicker, only when it changed.
+- Loading: the picture of the world map is calculated on several cores.
+- Creatures: a group that appears together, as in a raid, is made one after the other instead of in one frame.
+- Effects: damage numbers that have faded are removed at once, and only players near enough are sent them.
+- Gameplay changes (off by default): equal items that lie together become one stack.
 - Mining: a large deposit that falls apart does so over several frames, and its shape is built once instead of once per part. The same parts break and give the same ore.
 - Memory: shapes and materials that were made for one object go away together with it.
 - Game start (off by default): the settings files of all mods are written once instead of once per setting.

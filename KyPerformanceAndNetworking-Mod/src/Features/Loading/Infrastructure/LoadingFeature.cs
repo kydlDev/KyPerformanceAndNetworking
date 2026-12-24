@@ -21,7 +21,7 @@ internal sealed class LoadingFeature : IFeature
     internal LoadingFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherAreaLoading, Look, Creation, Removal,
-            Arriving, Dungeons,
+            Arriving, Dungeons, WorldMap,
             Borders, Lookup, Zones, Ground, Growing);
         Talk.Offer(Arrival.Ability, () => LifecycleRules.IsAttached(Arriving.State), Arrival.Take);
         ModLog.Verbose($"LoadingFeature: made, id={Id}");
@@ -70,6 +70,11 @@ internal sealed class LoadingFeature : IFeature
             "DungeonGenerator.ReleaseHeldReferences"),
         new HarmonyPatchPart("STR-14", typeof(DungeonLeavesPatch), "a dungeon is put together in one frame",
             "DungeonGenerator.OnDestroy"));
+
+    /// <summary>STR-20, map part: the picture of the world map on several cores.</summary>
+    internal static FeatureUnit WorldMap { get; } = FeatureUnits.Make("STR-20", () => { },
+        new HarmonyPatchPart("STR-20", typeof(WorldMapPatch), "the first map of a world takes several seconds",
+            "Minimap.GenerateWorldMap"));
 
     /// <summary>STR-02, first part: a time limit instead of a fixed number of objects.</summary>
     internal static FeatureUnit Creation { get; } = FeatureUnits.Make("STR-02", CreationPacePatch.Forget,

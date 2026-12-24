@@ -47,6 +47,7 @@ internal sealed class GameplayFeature : IFeature
             new GameplayFeature("tame-home", () => ModSettings.TamesForgetHome, Home),
             new GameplayFeature("harvest", () => ModSettings.HarvestIntoInventory, Harvest),
             new GameplayFeature("raids", () => ModSettings.RaidsEndOnTime, Raids),
+            new GameplayFeature("item-piles", () => ModSettings.MergeDroppedItems, Piles),
             new GameplayFeature("smoke-and-dust", () => ModSettings.LessSmokeAndDust, Dust),
             new GameplayFeature("plant-light", () => ModSettings.PlantsGiveNoLight, Glow),
             new GameplayFeature("bees", () => ModSettings.FewerBees, Bees)
@@ -82,7 +83,12 @@ internal sealed class GameplayFeature : IFeature
         new HarmonyPatchPart("FIX-24", typeof(RaidClockPatch), "raids wait for the players to come back",
             "RandomEvent.Update"),
         new HarmonyPatchPart("FIX-24", typeof(RaidSpawnPatch), "raid creatures also appear outside the raid",
-            "SpawnSystem.Spawn"));
+            "SpawnSystem.FindBaseSpawnPoint"));
+
+    /// <summary>SIM-19: equal items on the ground become one stack.</summary>
+    internal static FeatureUnit Piles { get; } = FeatureUnits.Make("SIM-19", () => { },
+        new HarmonyPatchPart("SIM-19", typeof(ItemPilesPatch), "equal items on the ground stay apart",
+            "ItemDrop.SlowUpdate"));
 
     /// <summary>OPT-06: less smoke in the open, less dust from building.</summary>
     internal static FeatureUnit Dust { get; } = FeatureUnits.Make("OPT-06", BuildingDust.Forget,

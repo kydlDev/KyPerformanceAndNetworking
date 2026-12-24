@@ -16,6 +16,9 @@ internal static class Broadcasts
 {
     private const long Everybody = 0L;
 
+    // a damage number is only shown within 30 metres, but sent to everybody
+    private static readonly int DamageNumber = "RPC_DamageText".GetStableHashCode();
+
     private static readonly AccessTools.FieldRef<ZRoutedRpc, bool> IsServer =
         AccessTools.FieldRefAccess<ZRoutedRpc, bool>("m_server");
 
@@ -40,7 +43,16 @@ internal static class Broadcasts
         bool own = target != null && !target.Distant;
         if (own)
         {
-            Pass(Peers(routed), data, target);
+            Pass(Peers(routed), data, target.GetPosition());
+        }
+        else if (data.m_methodHash == DamageNumber && IsServer(routed) && data.m_targetPeerID == Everybody)
+        {
+            own = true;
+            Pass(Peers(routed), data, PlaceOfNumber(data));
+        }
+        else
+        {
+            // the game's own way
         }
 
         if (RuleLog.Due("Broadcasts.TryPass", RuleLog.DetailSeconds))
@@ -52,9 +64,9 @@ internal static class Broadcasts
         return own;
     }
 
-    private static void Pass(List<ZNetPeer> peers, ZRoutedRpc.RoutedRPCData data, ZDO target)
+    private static void Pass(List<ZNetPeer> peers, ZRoutedRpc.RoutedRPCData data, Vector3 place)
     {
-        Vector2s zone = ZoneSystem.GetZone(target.GetPosition());
+        Vector2s zone = ZoneSystem.GetZone(place);
         int ownView = ZNet.instance.GetSyncedSimulationDistance().TotalSimulationDistance;
         ZPackage package = null;
         int sent = 0;
@@ -80,6 +92,21 @@ internal static class Broadcasts
             RuleLog.Every("Broadcasts.Pass", RuleLog.DetailSeconds,
                 $"Broadcasts.Pass: message={data.m_methodHash}, sent to {sent} of {peers.Count} player(s)");
         }
+    }
+
+    // from a copy, because the message itself is read again later
+    private static Vector3 PlaceOfNumber(ZRoutedRpc.RoutedRPCData data)
+    {
+        ZPackage number = new ZPackage(data.m_parameters.GetArray()).ReadPackage();
+        int kind = number.ReadInt();
+        Vector3 place = number.ReadVector3();
+        if (RuleLog.Due("Broadcasts.PlaceOfNumber", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Broadcasts.PlaceOfNumber", RuleLog.DetailSeconds,
+                $"Broadcasts.PlaceOfNumber: kind {kind} at {place}");
+        }
+
+        return place;
     }
 
     // both the reported place and the character's own must be far away, because one of them can be older

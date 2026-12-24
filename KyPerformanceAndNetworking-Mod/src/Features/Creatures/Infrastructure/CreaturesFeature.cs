@@ -17,7 +17,8 @@ internal sealed class CreaturesFeature : IFeature
 
     internal CreaturesFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterCreatureTargeting, Search, Spawning, Players);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterCreatureTargeting, Search, Spawning, Players,
+            Turns);
         ModLog.Verbose($"CreaturesFeature: made, id={Id}");
     }
 
@@ -33,6 +34,15 @@ internal sealed class CreaturesFeature : IFeature
     internal static FeatureUnit Spawning { get; } = FeatureUnits.Make("SIM-08", SpawnCount.Forget,
         new HarmonyPatchPart("SIM-08", typeof(SpawnCountPatch), "creatures are counted once for every kind",
             "SpawnSystem.GetNrOfZDOInstances"));
+
+    /// <summary>EXT-05: a group appears over several frames.</summary>
+    internal static FeatureUnit Turns { get; } = FeatureUnits.Make("EXT-05", SpawnTurns.Finish,
+        new ListenerPart("SpawnTurns", () => FeatureBook.Ticked += SpawnTurns.Round,
+            () => FeatureBook.Ticked -= SpawnTurns.Round),
+        new HarmonyPatchPart("EXT-05", typeof(SpawnTurnsPatch), "a wave of a raid appears in one frame",
+            "SpawnSystem.Spawn"),
+        new HarmonyPatchPart("EXT-05", typeof(SpawnExpectedPatch), "a wave of a raid appears in one frame",
+            "SpawnSystem.HaveInstanceInRange"));
 
     /// <summary>SIM-10: the places of all players are read once per step.</summary>
     internal static FeatureUnit Players { get; } = FeatureUnits.Make("SIM-10", PlayerSpots.Forget,

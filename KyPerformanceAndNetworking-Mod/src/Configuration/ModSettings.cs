@@ -66,6 +66,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> KeepMissingMods { get; private set; }
 
+    internal static ConfigEntry<bool> SaveAtCalmMoment { get; private set; }
+
     // [Gameplay changes]
     internal static ConfigEntry<bool> QuickRoofProtection { get; private set; }
 
@@ -80,6 +82,8 @@ internal static class ModSettings
     internal static ConfigEntry<bool> HarvestIntoInventory { get; private set; }
 
     internal static ConfigEntry<bool> RaidsEndOnTime { get; private set; }
+
+    internal static ConfigEntry<bool> MergeDroppedItems { get; private set; }
 
     internal static ConfigEntry<bool> LessSmokeAndDust { get; private set; }
 
@@ -118,6 +122,9 @@ internal static class ModSettings
         RaidsEndOnTime = c.Bind(GameplayChanges, "Raids End On Time", false, DecidedByServer(
             "A raid ends when its time is over, also when all players ran away. In the game it waits for them to " +
             "come back. Raid creatures appear only inside the area of the raid."));
+        MergeDroppedItems = c.Bind(GameplayChanges, "Merge Dropped Items", false, DecidedByServer(
+            "Equal items that lie within 4 meters of each other become one stack, so mining and raids leave fewer " +
+            "objects behind. The game itself does that only with more than 200 items around."));
         LessSmokeAndDust = c.Bind(GameplayChanges, "Less Smoke And Building Dust", false,
             "Fires in the open make a third of the smoke, and building or breaking pieces makes a third of the dust. " +
             "Smoke under a roof or between walls stays the same and still hurts. Only changes what you see.");
@@ -227,6 +234,10 @@ internal static class ModSettings
             "Shortens the short freeze when the world is saved: only the areas that changed are copied, not the " +
             "whole world. Only does something on the server or host. Experimental, so it is off: keep a backup of " +
             "your world when you try it.");
+        SaveAtCalmMoment = c.Bind("World saving", "Save At A Calm Moment", true,
+            "For the player who hosts: the automatic save waits until you stand still, sit, or have a menu or the " +
+            "map open, three minutes at most and never in a fight. The map in your character file is packed quicker " +
+            "for everybody, with the same content.");
         KeepMissingMods = c.Bind("World saving", "Keep Objects Of Missing Mods", true,
             "When a mod is missing or failed to start, the game deletes everything that was built with it as soon as " +
             "somebody comes near. With this on it stays in the world, unseen, until the mod is back. Switch it off " +
