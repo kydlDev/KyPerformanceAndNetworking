@@ -2,7 +2,7 @@
   "name": "KyPerformanceAndNetworking",
   "version_number": "1.0.0",
   "website_url": "",
-  "description": "TBD - ask the user and update this line.",
+  "description": "Smoother multiplayer, faster big bases and less stutter. Every part has its own switch, and players without the mod can still join.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2360",
     "KydlDev-KydlCore-1.3.0"

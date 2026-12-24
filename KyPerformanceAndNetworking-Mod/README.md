@@ -1,13 +1,19 @@
 # KyPerformanceAndNetworking
 
-TBD - ask the user and update this line.
+Smoother multiplayer, faster big bases and less stutter while travelling, in one mod.
 
-## Features
-- (fill in)
+**In development.** Nothing has been released yet, and there is no gain to use so far: the groundwork is being built and tested first. This page will list a feature only once it is in the mod and was measured.
+
+## Planned
+- Networking: fair sending to every player, less data, smooth motion of other players
+- Streaming: no freeze when crossing zones, arriving at a base or finding a new place
+- Simulation and drawing: large bases, farms and tame herds cost less
+- Saving and memory: no save freeze, level memory in long sessions
+
+Each part gets its own switch. World files stay as the game writes them.
 
 ## How to use
 - Requires **KydlCore** (installed automatically by the mod manager).
-- Build pieces of this mod are in the hammer's **KY-Items** category.
 
 ## Configuration
 `BepInEx/config/com.kydldev.KyPerformanceAndNetworking.cfg` (or the in-game config manager):
@@ -16,12 +22,11 @@ TBD - ask the user and update this line.
 |---------|---------|---------|--------------|
 | General | Enable Mod | true | Switches the whole mod on / off while playing |
 | DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
-| General | Enable <Category> (one per functionality) | true | Switches that one functionality on / off (only when the mod has several; delete this row otherwise) |
 
 Edits to the file are picked up while the game runs.
 
 ## Multiplayer
-Every player needs the mod, in the same version.
+Players without the mod can join, and you can join servers without it. When both sides have it, they need the same version.
 
 ## Bug reports
 Turn on `[DebugLog] Enable`, reproduce the problem, and attach `BepInEx/LogOutput.log`.
