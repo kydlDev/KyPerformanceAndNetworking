@@ -17,7 +17,8 @@ internal sealed class AmbienceFeature : IFeature
 
     internal AmbienceFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterLightsAndSounds, Sounds, Lights, Texts);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterLightsAndSounds, Sounds, Lights, Texts,
+            Grass);
         ModLog.Verbose($"AmbienceFeature: made, id={Id}");
     }
 
@@ -33,6 +34,13 @@ internal sealed class AmbienceFeature : IFeature
     internal static FeatureUnit Lights { get; } = FeatureUnits.Make("REN-09", LightView.Forget,
         new HarmonyPatchPart("REN-09", typeof(LightFlickerPatch), "every torch flickers, seen or not",
             "LightFlicker.CustomUpdate"));
+
+    /// <summary>REN-10: grass over several frames.</summary>
+    internal static FeatureUnit Grass { get; } = FeatureUnits.Make("REN-10", () => { },
+        new HarmonyPatchPart("REN-10", typeof(GrassTurnsPatch), "changed ground makes all its grass in one frame",
+            "ClutterSystem.GeneratePatches"),
+        new HarmonyPatchPart("REN-10", typeof(GrassMadePatch), "changed ground makes all its grass in one frame",
+            "ClutterSystem.GenerateVegPatch"));
 
     /// <summary>SIM-23: damage numbers.</summary>
     internal static FeatureUnit Texts { get; } = FeatureUnits.Make("SIM-23", () => { },

@@ -3,6 +3,7 @@
 using KydlCore.Common;
 using KydlCore.Core;
 using KyPerformanceAndNetworking.Configuration;
+using KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Integrations.Harmony;
@@ -18,7 +19,7 @@ internal sealed class CreaturesFeature : IFeature
     internal CreaturesFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.LighterCreatureTargeting, Search, Spawning, Players,
-            Turns);
+            Turns, Paths);
         ModLog.Verbose($"CreaturesFeature: made, id={Id}");
     }
 
@@ -34,6 +35,21 @@ internal sealed class CreaturesFeature : IFeature
     internal static FeatureUnit Spawning { get; } = FeatureUnits.Make("SIM-08", SpawnCount.Forget,
         new HarmonyPatchPart("SIM-08", typeof(SpawnCountPatch), "creatures are counted once for every kind",
             "SpawnSystem.GetNrOfZDOInstances"));
+
+    /// <summary>SIM-11: path maps only where something changed; needs the word of the ground (SIM-01).</summary>
+    internal static FeatureUnit Paths { get; } = FeatureUnits.Make("SIM-11", PathMaps.Forget,
+        new ListenerPart("GroundRebuilt", () => GroundSupport.Rebuilt += PathMaps.GroundRebuilt,
+            () => GroundSupport.Rebuilt -= PathMaps.GroundRebuilt),
+        new HarmonyPatchPart("SIM-11", typeof(PathMapPatch), "path maps are built every five seconds",
+            "Pathfinding.BuildTile"),
+        new HarmonyPatchPart("SIM-11", typeof(ThingAppearsPatch), "path maps are built every five seconds",
+            "ZNetScene.AddInstance"),
+        new HarmonyPatchPart("SIM-11", typeof(ThingGoesPatch), "path maps are built every five seconds",
+            "ZNetView.OnDestroy"),
+        new HarmonyPatchPart("SIM-11", typeof(DoorSwingsPatch), "path maps are built every five seconds",
+            "Door.SetState"),
+        new HarmonyPatchPart("SIM-11", typeof(PlaceAppearsPatch), "path maps are built every five seconds",
+            "ZoneSystem.SpawnProxyLocation"));
 
     /// <summary>EXT-05: a group appears over several frames.</summary>
     internal static FeatureUnit Turns { get; } = FeatureUnits.Make("EXT-05", SpawnTurns.Finish,

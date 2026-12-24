@@ -1,5 +1,6 @@
 // GroundSupport.cs - Remembers which pieces stand on which ground, so their support is not asked for again (SIM-01).
 
+using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
@@ -25,10 +26,14 @@ internal static class GroundSupport
     /// <summary>Rises whenever some ground changes its shape.</summary>
     internal static int GroundRevision => _groundRevision;
 
+    /// <summary>This piece of ground was built again.</summary>
+    internal static event Action<Heightmap> Rebuilt;
+
     /// <summary>Some ground has changed its shape: every remembered answer is void.</summary>
-    internal static void GroundChanged()
+    internal static void GroundChanged(Heightmap ground)
     {
         _groundRevision++;
+        Rebuilt?.Invoke(ground);
         if (RuleLog.Due("GroundSupport.GroundChanged", RuleLog.StatusSeconds))
         {
             RuleLog.Every("GroundSupport.GroundChanged", RuleLog.StatusSeconds,
