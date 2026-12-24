@@ -18,8 +18,8 @@ internal sealed class LoadingFeature : IFeature
 
     internal LoadingFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherAreaLoading, Creation, Removal, Lookup, Zones,
-            Ground, Growing);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherAreaLoading, Creation, Removal, Borders, Lookup,
+            Zones, Ground, Growing);
         ModLog.Verbose($"LoadingFeature: made, id={Id}");
     }
 
@@ -40,6 +40,10 @@ internal sealed class LoadingFeature : IFeature
     internal static FeatureUnit Removal { get; } = FeatureUnits.Make("STR-03", ObjectRemoval.Forget,
         new HarmonyPatchPart("STR-03", typeof(ObjectRemovalPatch), "leaving a large base can freeze for a moment",
             "ZNetScene.RemoveObjects"));
+
+    /// <summary>STR-04: what never moves stays for a while; works inside STR-03.</summary>
+    internal static FeatureUnit Borders { get; } = FeatureUnits.Make("STR-04", BorderKeep.Forget,
+        new ListenerPart("BorderKeep", () => { }, () => { }));
 
     /// <summary>STR-08, first part: the ground the game waits for, and the thread that builds it.</summary>
     internal static FeatureUnit Ground { get; } = FeatureUnits.Make("STR-08", () => { },

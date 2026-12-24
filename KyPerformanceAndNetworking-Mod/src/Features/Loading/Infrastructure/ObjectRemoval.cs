@@ -24,13 +24,14 @@ internal static class ObjectRemoval
         AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
 
     private static readonly List<ZNetView> OutOfReach = new();
+    private static readonly List<ZNetView> Later = new();
     private static readonly Stopwatch Clock = new();
 
     internal static void Run(ZNetScene scene, List<ZDO> near, List<ZDO> far)
     {
         Dictionary<ZDO, ZNetView> instances = Instances(scene);
-        FindOutOfReach(instances, near, far);
         bool loading = SpareTime.Loading;
+        FindOutOfReach(instances, near, far, loading);
         double wanted = loading ? WorkLimit.LoadingMs : WorkLimit.PlayMs;
         double budget = OutOfReach.Count > 0 ? SpareTime.Grant(WorkPriority.Low, wanted, false) : 0d;
         Clock.Restart();
@@ -62,10 +63,12 @@ internal static class ObjectRemoval
     {
         ModLog.Verbose($"ObjectRemoval.Forget: {OutOfReach.Count} object(s)");
         OutOfReach.Clear();
+        Later.Clear();
     }
 
     // the game's own way: everything in reach gets this frame's mark, what has another mark is out of reach
-    private static void FindOutOfReach(Dictionary<ZDO, ZNetView> instances, List<ZDO> near, List<ZDO> far)
+    private static void FindOutOfReach(Dictionary<ZDO, ZNetView> instances, List<ZDO> near, List<ZDO> far,
+        bool loading)
     {
         byte mark = (byte)(Time.frameCount & LowestByte);
         foreach (ZDO record in near)
@@ -79,13 +82,21 @@ internal static class ObjectRemoval
         }
 
         OutOfReach.Clear();
+        Later.Clear();
+        BorderKeep.NextRun();
+        bool keep = LifecycleRules.IsAttached(LoadingFeature.Borders.State);
         foreach (ZNetView view in instances.Values)
         {
-            if (view.GetZDO().TempRemoveEarmark != mark)
+            if (view.GetZDO().TempRemoveEarmark != mark && !(keep && BorderKeep.Keeps(view, loading)))
             {
-                OutOfReach.Add(view);
+                // effects, creatures and items first: they can be seen to stand still
+                ZDO record = view.GetZDO();
+                bool canWait = record.Persistent && record.Type != ZDO.ObjectType.Default;
+                (canWait ? Later : OutOfReach).Add(view);
             }
         }
+
+        OutOfReach.AddRange(Later);
 
         if (RuleLog.Due("ObjectRemoval.FindOutOfReach", RuleLog.DetailSeconds))
         {

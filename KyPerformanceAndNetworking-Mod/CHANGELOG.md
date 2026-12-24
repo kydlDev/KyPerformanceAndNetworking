@@ -15,6 +15,8 @@
 - Saving: what other players changed is always part of the next world save.
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
+- Loading: buildings, trees and rocks stay for 12 seconds after you walked away from them, so walking along a border does not load them again and again.
+- Buildings: loading and leaving a town makes far less garbage, because the ground keeps its pieces as one group.
 - Buildings: a piece that is held from above or from the side is only checked again when something near it changed, and a piece in the open looks for a roof only when something was built.
 - Buildings: pieces no longer break because the part of the house that carries them is still loading.
 - Stations: empty smelters, ovens, beehives and sap collectors no longer write their record all the time, so they are not sent to every player each second.

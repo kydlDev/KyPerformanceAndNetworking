@@ -1,4 +1,4 @@
-// BuildingsFeature.cs - Checks building pieces with less work and evenly spread (SIM-01 to SIM-04).
+// BuildingsFeature.cs - Checks building pieces with less work and evenly spread (SIM-01 to SIM-05).
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -9,7 +9,7 @@ using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 
-/// <summary>Checks building pieces with less work and evenly spread (SIM-01 to SIM-04).</summary>
+/// <summary>Checks building pieces with less work and evenly spread (SIM-01 to SIM-05).</summary>
 internal sealed class BuildingsFeature : IFeature
 {
     internal const string FeatureId = "buildings";
@@ -18,7 +18,7 @@ internal sealed class BuildingsFeature : IFeature
     internal BuildingsFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.LighterBuildingChecks, Added, Support, Hold, Roofs,
-            Round, Appearance);
+            Round, Appearance, Tenants);
         ModLog.Verbose($"BuildingsFeature: made, id={Id}");
     }
 
@@ -59,6 +59,11 @@ internal sealed class BuildingsFeature : IFeature
             "WearNTear.UpdateSupport"),
         new HarmonyPatchPart("SIM-01", typeof(GroundChangedPatch), "support is checked the game's way",
             "Heightmap.Regenerate"));
+
+    /// <summary>SIM-05: all pieces on a piece of ground are one group.</summary>
+    internal static FeatureUnit Tenants { get; } = FeatureUnits.Make("SIM-05", GroundTenants.Forget,
+        new HarmonyPatchPart("SIM-05", typeof(GroundTenantsPatch), "loading and leaving a town makes a lot of garbage",
+            "WearNTear.Start"));
 
     /// <summary>SIM-02: the checks of all pieces, spread over a second.</summary>
     internal static FeatureUnit Round { get; } = FeatureUnits.Make("SIM-02", WearSpread.Forget,
