@@ -4,6 +4,7 @@ using KydlCore.Common;
 using KydlCore.Core;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Integrations.Harmony;
 
@@ -17,9 +18,12 @@ internal sealed class NetworkingFeature : IFeature
 
     internal NetworkingFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Sending, List, Order, Window,
-            Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
-            Joining, Broadcast, Ownership, Leaving, Passengers);
+        Agreements.EnterWorld = Talk.Begin;
+        Talk.Offer(ServerEdits.Ability, () => LifecycleRules.IsAttached(Edits.State), ServerEdits.Take);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Agreements, Sending, List,
+            Order, Window, Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
+            Joining, Broadcast, Ownership, Leaving, Passengers,
+            Edits, OldNews);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -30,6 +34,14 @@ internal sealed class NetworkingFeature : IFeature
     public bool Start() => _group.Start();
 
     public bool Stop() => _group.Stop();
+
+    /// <summary>NET-22: what both sides of a connection can do.</summary>
+    internal static FeatureUnit Agreements { get; } = FeatureUnits.Make("NET-22", Talk.Forget,
+        new HarmonyPatchPart("NET-22", typeof(PeerJoinsPatch), "what needs the mod on both sides stays off",
+            "ZRoutedRpc.AddPeer"),
+        new HarmonyPatchPart("NET-22", typeof(PeerLeavesPatch), "what needs the mod on both sides stays off",
+            "ZRoutedRpc.RemovePeer"),
+        new ListenerPart("SecondLook", () => FeatureBook.Ticked += Talk.Round, () => FeatureBook.Ticked -= Talk.Round));
 
     /// <summary>NET-01 and NET-02: a due time per player, and his live position.</summary>
     internal static FeatureUnit Sending { get; } = FeatureUnits.Make("NET-01", SendTurns.Forget,
@@ -132,6 +144,28 @@ internal sealed class NetworkingFeature : IFeature
             () => Changes.Received -= LeftBehind.Remember),
         new HarmonyPatchPart("OWN-11", typeof(PlayerLeftPatch), "the server freezes for a moment when a player leaves",
             "ZDOMan.RemoveOrphanNonPersistentZDOS"));
+
+    /// <summary>FIX-27: an old message does not take an object away from its new owner.</summary>
+    internal static FeatureUnit OldNews { get; } = FeatureUnits.Make("FIX-27", RecordMeeting.Forget,
+        new HarmonyPatchPart("FIX-27", typeof(RecordMeetingPatch), "a late message can give an object back to its " +
+            "former owner", "ZDOMan.RPC_ZDOData"),
+        new ListenerPart("LateRecords", () => Changes.Received += RecordMeeting.Arrived,
+            () => Changes.Received -= RecordMeeting.Arrived));
+
+    /// <summary>NET-23: what the server changes on somebody else's object stays changed.</summary>
+    internal static FeatureUnit Edits { get; } = FeatureUnits.Make("NET-23", ServerEdits.Forget,
+        new ListenerPart("Rounds", () => FeatureBook.Ticked += ServerEdits.Round,
+            () => FeatureBook.Ticked -= ServerEdits.Round),
+        new HarmonyPatchPart("NET-23", typeof(PingSentPatch), "changes of the server can get lost", "ZRpc.Update"),
+        new HarmonyPatchPart("NET-23", typeof(PingBackPatch), "changes of the server can get lost", "ZRpc.ReceivePing"),
+        new HarmonyPatchPart("NET-23", typeof(ServerSetsFloatPatch), "changes of the server can get lost", "ZDO.Set"),
+        new HarmonyPatchPart("NET-23", typeof(ServerSetsVectorPatch), "changes of the server can get lost", "ZDO.Set"),
+        new HarmonyPatchPart("NET-23", typeof(ServerSetsRotationPatch), "changes of the server can get lost", "ZDO.Se" +
+            "t"),
+        new HarmonyPatchPart("NET-23", typeof(ServerSetsIntPatch), "changes of the server can get lost", "ZDO.Set"),
+        new HarmonyPatchPart("NET-23", typeof(ServerSetsLongPatch), "changes of the server can get lost", "ZDO.Set"),
+        new HarmonyPatchPart("NET-23", typeof(ServerSetsTextPatch), "changes of the server can get lost", "ZDO.Set"),
+        new HarmonyPatchPart("NET-23", typeof(ServerSetsBytesPatch), "changes of the server can get lost", "ZDO.Set"));
 
     /// <summary>CHK-01: the speed of passengers on a ship.</summary>
     internal static FeatureUnit Passengers { get; } = FeatureUnits.Make("CHK-01", () => { },

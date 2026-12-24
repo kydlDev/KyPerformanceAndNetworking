@@ -1,0 +1,61 @@
+// Agreement.cs - What can both sides of a connection do? (NET-22)
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+
+namespace KyPerformanceAndNetworking.Features.Networking.Domain;
+
+/// <summary>
+///     What can both sides of a connection do (NET-22)? Each side tells its abilities by name. Only what both have is
+///     used; an unknown name means nothing, so old and new versions of the mod work together.
+/// </summary>
+internal sealed class Agreement<TPeer>
+{
+    /// <summary>The form of the messages themselves. A side with another form counts as one without the mod.</summary>
+    internal const int Form = 1;
+
+    /// <summary>More names than this are not from us.</summary>
+    internal const int MostNames = 64;
+
+    private readonly Dictionary<TPeer, HashSet<string>> _theirs = new();
+    private HashSet<string> _own = new();
+
+    internal IReadOnlyCollection<string> Own => _own;
+
+    internal IReadOnlyCollection<TPeer> Known => _theirs.Keys;
+
+    /// <summary>What this side can do now. Expected outcome: true when it is not what the others were told.</summary>
+    internal bool OwnIs(IEnumerable<string> abilities)
+    {
+        var now = new HashSet<string>(abilities);
+        bool changed = !now.SetEquals(_own);
+        _own = now;
+        RuleLog.Verbose($"Agreement.OwnIs: {string.Join(", ", now)}, changed={changed}");
+        return changed;
+    }
+
+    /// <summary>The other side told what it can do. A later message replaces the earlier one.</summary>
+    internal void Heard(TPeer peer, int form, IEnumerable<string> abilities)
+    {
+        _theirs[peer] = form == Form ? new HashSet<string>(abilities) : new HashSet<string>();
+        RuleLog.Verbose($"Agreement.Heard: form {form}, {_theirs[peer].Count} abilities");
+    }
+
+    internal bool Both(TPeer peer, string ability) =>
+        _own.Contains(ability) && _theirs.TryGetValue(peer, out HashSet<string> theirs) && theirs.Contains(ability);
+
+    internal void Left(TPeer peer)
+    {
+        bool known = _theirs.Remove(peer);
+        RuleLog.Verbose($"Agreement.Left: had the mod={known}");
+    }
+
+    internal void Clear()
+    {
+        RuleLog.Verbose($"Agreement.Clear: {_theirs.Count} known");
+        _theirs.Clear();
+        _own.Clear();
+    }
+}

@@ -131,7 +131,7 @@ internal sealed class GamePost : IPost<ZRoutedRpc.RoutedRPCData, ZDOID>
                        $"{letter.Patience:0}s, item given back={item}");
     }
 
-    private static ZDOMan.ZDOPeer PeerOf(long player)
+    internal static ZDOMan.ZDOPeer PeerOf(long player)
     {
         ZDOMan.ZDOPeer peer = Peers(ZDOMan.instance).FirstOrDefault(one => one.m_peer.m_uid == player);
         if (RuleLog.Due("GamePost.PeerOf", RuleLog.DetailSeconds))

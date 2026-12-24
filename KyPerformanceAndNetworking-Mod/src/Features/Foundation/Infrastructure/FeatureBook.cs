@@ -21,6 +21,9 @@ internal static class FeatureBook
     /// <summary>The game methods and their owners, shared by all features.</summary>
     internal static HookRegistry Hooks { get; } = new();
 
+    /// <summary>Once a frame in a world, with the time since the start of the game.</summary>
+    internal static event Action<float> Ticked;
+
     /// <summary>Is a world open? Other mods are only looked for then, because all of them have loaded.</summary>
     internal static bool InWorld { get; private set; }
 
@@ -114,6 +117,7 @@ internal static class FeatureBook
                 $"FeatureBook.Tick: {Units.Count} feature(s), next report in {_nextReport - now:0}s");
         }
 
+        Ticked?.Invoke(now);
         if (now >= _nextReport)
         {
             Report(now);
