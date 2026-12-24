@@ -40,6 +40,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> LighterMovement { get; private set; }
 
+    internal static ConfigEntry<bool> LighterMining { get; private set; }
+
     internal static ConfigEntry<bool> LighterSmeltersAndChests { get; private set; }
 
     internal static ConfigEntry<bool> LighterLightsAndSounds { get; private set; }
@@ -50,6 +52,9 @@ internal static class ModSettings
 
     // [Multiplayer]
     internal static ConfigEntry<int> UploadLimit { get; private set; }
+
+    // [Game start]
+    internal static ConfigEntry<bool> SettingsFilesOnce { get; private set; }
 
     // [Memory]
     internal static ConfigEntry<bool> ReserveMemory { get; private set; }
@@ -183,6 +188,9 @@ internal static class ModSettings
             "Less work for things that stand still: items and creatures of other players that do not move, trees and " +
             "rocks on unchanged ground, creatures on ground that cannot hurt them, and waves between two physics " +
             "steps. Everything moves as before.");
+        LighterMining = c.Bind("General", "Enable Lighter Mining", true,
+            "No freeze when a large ore deposit falls apart: its parts break over several frames, and its shape is " +
+            "built once instead of once per part. The same parts break and give the same ore.");
         LighterSmeltersAndChests = c.Bind("General", "Enable Lighter Smelters And Chests", true,
             "Less stutter when you come back to a base with many smelters, and while a ship or cart with cargo " +
             "moves. Empty stations are no longer sent to every player each second. Smelters do not work faster: they " +
@@ -203,6 +211,10 @@ internal static class ModSettings
             "The most this PC uploads to all other players together, in kilobytes per second (128-20480). Only " +
             "important when you host: set it a little below your real upload speed. 1024 KB per second is about 8 " +
             "Mbit per second. Needs Enable Smoother Multiplayer.", new AcceptableValueRange<int>(128, 20480)));
+        SettingsFilesOnce = c.Bind("Game start", "Write Settings Files Once", false,
+            "While the game starts, most mods write their whole settings file again for every single setting. With " +
+            "this on each file is written once when the main menu appears, and only if something in it is new. Works " +
+            "for mods that start after this one. For large mod packs; takes effect at the next start.");
         ReserveMemory = c.Bind("Memory", "Reserve Memory For Fewer Cleanups", false,
             "The game cleans up its memory less often when it has more of it. This keeps 256 MB in reserve on a PC " +
             "with 16 GB and 512 MB on a PC with 32 GB or more; with less than 16 GB it does nothing. Try it if you " +

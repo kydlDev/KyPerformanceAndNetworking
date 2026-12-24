@@ -20,7 +20,8 @@ internal sealed class LoadingFeature : IFeature
 
     internal LoadingFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherAreaLoading, Look, Creation, Removal, Arriving,
+        _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherAreaLoading, Look, Creation, Removal,
+            Arriving, Dungeons,
             Borders, Lookup, Zones, Ground, Growing);
         Talk.Offer(Arrival.Ability, () => LifecycleRules.IsAttached(Arriving.State), Arrival.Take);
         ModLog.Verbose($"LoadingFeature: made, id={Id}");
@@ -58,6 +59,17 @@ internal sealed class LoadingFeature : IFeature
             "Game.FindSpawnPoint"),
         new HarmonyPatchPart("STR-17", typeof(AreaReadyPatch), "a loading screen can wait for ever",
             "ZNetScene.IsAreaReady"));
+
+    /// <summary>STR-14: the rooms of a dungeon over several frames.</summary>
+    internal static FeatureUnit Dungeons { get; } = FeatureUnits.Make("STR-14", RoomsByTime.Finish,
+        new ListenerPart("RoomsByTime", () => FeatureBook.Ticked += RoomsByTime.Round,
+            () => FeatureBook.Ticked -= RoomsByTime.Round),
+        new HarmonyPatchPart("STR-14", typeof(DungeonRoomsPatch), "a dungeon is put together in one frame",
+            "DungeonGenerator.Spawn"),
+        new HarmonyPatchPart("STR-14", typeof(DungeonModelsPatch), "a dungeon is put together in one frame",
+            "DungeonGenerator.ReleaseHeldReferences"),
+        new HarmonyPatchPart("STR-14", typeof(DungeonLeavesPatch), "a dungeon is put together in one frame",
+            "DungeonGenerator.OnDestroy"));
 
     /// <summary>STR-02, first part: a time limit instead of a fixed number of objects.</summary>
     internal static FeatureUnit Creation { get; } = FeatureUnits.Make("STR-02", CreationPacePatch.Forget,

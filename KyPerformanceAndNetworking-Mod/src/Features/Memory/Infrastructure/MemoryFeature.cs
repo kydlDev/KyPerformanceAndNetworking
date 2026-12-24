@@ -19,7 +19,7 @@ internal sealed class MemoryFeature : IFeature
     internal MemoryFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.CalmerMemoryCleanup, Collecting, Unloading,
-            Deleted, Leaving);
+            Deleted, Leaving, Copies);
         Collecting.EnterWorld = Garbage.Enter;
         ModLog.Verbose($"MemoryFeature: made, id={Id}");
     }
@@ -60,4 +60,15 @@ internal sealed class MemoryFeature : IFeature
     internal static FeatureUnit Leaving { get; } = FeatureUnits.Make("SAV-08", () => { },
         new HarmonyPatchPart("SAV-08", typeof(WorldLeftPatch), "memory of a world that was left stays in use",
             "ZDOMan.ShutDown"));
+
+    /// <summary>SAV-10: copies of shapes and materials.</summary>
+    internal static FeatureUnit Copies { get; } = FeatureUnits.Make("SAV-10", () => { },
+        new HarmonyPatchPart("SAV-10", typeof(DepositCopyPatch), "copies stay in memory for up to an hour",
+            "MineRock5.Awake"),
+        new HarmonyPatchPart("SAV-10", typeof(WaterCopyPatch), "copies stay in memory for up to an hour",
+            "WaterVolume.SetupMaterial"),
+        new HarmonyPatchPart("SAV-10", typeof(TrailCopyPatch), "copies stay in memory for up to an hour",
+            "MeleeWeaponTrail.Start"),
+        new HarmonyPatchPart("SAV-10", typeof(RagdollCopyPatch), "copies stay in memory for up to an hour",
+            "Ragdoll.Awake"));
 }

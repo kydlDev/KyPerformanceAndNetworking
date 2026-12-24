@@ -16,6 +16,10 @@
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
 - Loading: the loading screen of a portal or a login ends when the place is ready, not after a fixed eight seconds. It gives up on an object that cannot be created, and it does not forget your bed when it appears a moment late.
+- Mining: a large deposit that falls apart does so over several frames, and its shape is built once instead of once per part. The same parts break and give the same ore.
+- Memory: shapes and materials that were made for one object go away together with it.
+- Game start (off by default): the settings files of all mods are written once instead of once per setting.
+- Loading: a dungeon you come back to is put together over several frames instead of one.
 - Movement: things of other players that stand still, trees and rocks on unchanged ground, the ground below creatures and the waves between two physics steps are no longer calculated again and again.
 - Memory: the hourly cleanup waits for a loading screen, the menu or an empty server, memory is tidied up behind the loading screen, and a world that was left gives its memory back. Off by default: a reserve that makes cleanups rarer.
 - Saving: objects of a mod that is missing are kept instead of deleted, until the mod is back.
