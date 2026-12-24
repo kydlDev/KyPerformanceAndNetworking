@@ -1,4 +1,4 @@
-// UploadRates.cs - Shares the upload between the players by need (NET-04).
+// UploadRates.cs - Shares the upload between the players by need, and lets fast lines send faster (NET-04).
 
 using System;
 using System.Collections.Generic;
@@ -10,10 +10,13 @@ using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
-/// <summary>Shares the upload between the players by need (NET-04).</summary>
+/// <summary>Shares the upload between the players by need, and lets fast lines send faster (NET-04).</summary>
 internal static class UploadRates
 {
     private const double BytesPerKilobyte = 1024d;
+
+    // a new speed that differs less than this from the old one is not worth a call
+    private const double WorthIt = 0.1d;
 
     private static readonly UploadShare Upload = new();
     private static double _next;
@@ -51,7 +54,7 @@ internal static class UploadRates
         return share;
     }
 
-    /// <summary>Every player gets an even part again.</summary>
+    /// <summary>Every player gets an even part and the game's own speed again.</summary>
     internal static void Forget()
     {
         IReadOnlyCollection<KeyValuePair<ZSteamSocket, LineEstimate>> lines = SendWindow.Open();
@@ -59,6 +62,11 @@ internal static class UploadRates
         foreach (KeyValuePair<ZSteamSocket, LineEstimate> line in lines)
         {
             line.Value.Share = 0d;
+            if (line.Value.Rate != 0)
+            {
+                SteamCalls.SetRate(line.Key, SendRules.GameRate);
+                line.Value.Rate = 0;
+            }
         }
 
         Upload.Clear();
@@ -77,13 +85,27 @@ internal static class UploadRates
         foreach (KeyValuePair<ZSteamSocket, LineEstimate> line in lines)
         {
             line.Value.Share = line.Value.Wanted ? waiting : idle;
-            NetworkingFeature.Upload.Counter.Count(line.Value.Wanted);
+            SetSpeed(line.Key, line.Value);
         }
 
         if (RuleLog.Due("UploadRates.Share", RuleLog.DetailSeconds))
         {
             RuleLog.Every("UploadRates.Share", RuleLog.DetailSeconds,
                 $"UploadRates.Share: {lines.Count} line(s) of {players} player(s), total={total:0}B/s");
+        }
+    }
+
+    private static void SetSpeed(ZSteamSocket socket, LineEstimate line)
+    {
+        int before = line.Rate == 0 ? SendRules.GameRate : line.Rate;
+        int rate = SendRules.Rate(line.Window, line.LowestPing, line.Sending, line.Trouble, line.Share);
+        bool change = Math.Abs(rate - before) > before * WorthIt && SteamCalls.SetRate(socket, rate);
+        line.Rate = change ? rate : line.Rate;
+        NetworkingFeature.Upload.Counter.Count(change);
+        if (RuleLog.Due("UploadRates.SetSpeed", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("UploadRates.SetSpeed", RuleLog.DetailSeconds,
+                $"UploadRates.SetSpeed: {before} -> {rate}B/s, changed={change}");
         }
     }
 }

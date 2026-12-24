@@ -22,6 +22,13 @@ internal static class SendRules
     /// <summary>The fixed speed the game gives every Steam connection, in bytes per second.</summary>
     internal const int GameRate = 153600;
 
+    /// <summary>A line in trouble is not pushed harder than it goes, but gets at least this.</summary>
+    internal const int CarefulRate = 65536;
+
+    // a little more than one round trip, so the line never runs dry between two turns
+    private const double SpareMs = 60d;
+    private const double RateSpare = 1.25d;
+
     private const double MsPerSecond = 1000d;
 
     private const int FewPlayers = 10;
@@ -79,10 +86,31 @@ internal static class SendRules
     }
 
     /// <summary>
-    ///     How long new data waits before it leaves this PC, in milliseconds. The game counts what waits and what is on
-    ///     its way together, so what the line holds in one round trip is taken off.
+    ///     How fast the line may send, in bytes per second. A healthy line may always go a quarter faster than it does,
+    ///     so it finds its own limit. Expected outcome: never less than the game's fixed speed, except on a line in
+    ///     trouble, and never much more than the player's share of the upload.
     /// </summary>
-    internal static double QueueMs(int waiting, int ping) => Math.Max(0d, waiting * MsPerSecond / GameRate - ping);
+    /// <param name="window">Bytes that may be on their way.</param>
+    /// <param name="lowestPing">The lowest delay of the line, in milliseconds.</param>
+    /// <param name="sending">Bytes per second that go out now.</param>
+    /// <param name="trouble">Does data wait or get lost?</param>
+    /// <param name="uploadShare">Bytes per second this player may use.</param>
+    internal static int Rate(int window, int lowestPing, double sending, bool trouble, double uploadShare)
+    {
+        double needed = Math.Max(window * MsPerSecond / (lowestPing + SpareMs), sending) * RateSpare;
+        double most = Math.Max(GameRate, uploadShare * RateSpare);
+        double healthy = Math.Max(GameRate, Math.Min(needed, most));
+        double careful = Math.Max(CarefulRate, Math.Min(sending, most));
+        int rate = (int)(trouble ? careful : healthy);
+        if (RuleLog.Due("SendRules.Rate", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SendRules.Rate", RuleLog.DetailSeconds,
+                $"SendRules.Rate: window={window}B, lowest={lowestPing}ms, sending={sending:0}B/s, trouble={trouble} " +
+                $"-> {rate}B/s");
+        }
+
+        return rate;
+    }
 
     /// <summary>
     ///     Is the character's own position better than the reported one, which is up to two seconds old? Not during a

@@ -1,6 +1,7 @@
 // LineEstimate.cs - What one player's connection can carry, from its last readings (NET-03).
 
 using System;
+using System.Linq;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -18,21 +19,32 @@ internal sealed class LineEstimate
     private const double ShortWait = 10d;
     private const double LongWait = 50d;
 
-    // more delay than this above the lowest one means that a queue has built up somewhere
-    private const int QueueingMs = 100;
+    // delay above the lowest one: below the first it is the usual up and down, above the second a queue has built up
+    private const int UsualMs = 25;
+    private const int QueueingMs = 60;
     private const float GoodQuality = 0.9f;
     private const double Grow = 1.25d;
 
     // the time between two turns, in which nothing new is handed to the line
     private const double TurnGapMs = 60d;
     private const double MsPerSecond = 1000d;
+
+    // so much more than the line carried so far may be tried
+    private const double SpareWindow = 1.1d;
     private const double Shrink = 0.75d;
+    private const double ShrinkGently = 0.9d;
+
+    // a delay that goes up and down is no queue, one that stays for all of these readings is
+    private const int Recent = 4;
+    private readonly int[] _recent = new int[Recent];
     private int _direction;
     private bool _full;
     private int _lowestBefore = int.MaxValue;
     private int _lowestNow = int.MaxValue;
     private double _periodEnds = double.NegativeInfinity;
     private double _readAt = double.NegativeInfinity;
+    private int _readings;
+    private int _rise;
 
     /// <summary>Bytes that may be on their way to the player.</summary>
     internal int Window { get; private set; } = SendRules.GameWindow;
@@ -47,6 +59,9 @@ internal sealed class LineEstimate
 
     /// <summary>Bytes per second this player may use; 0 = nobody has said yet.</summary>
     internal double Share { get; set; }
+
+    /// <summary>The speed the connection was set to; 0 = the game's own.</summary>
+    internal int Rate { get; set; }
 
     /// <summary>Bytes per second that really go out; set it before a reading.</summary>
     internal float Sending { get; set; }
@@ -69,16 +84,22 @@ internal sealed class LineEstimate
         }
 
         _lowestNow = Math.Min(_lowestNow, ping);
-        Trouble = quality < GoodQuality || queueMs > LongWait || ping - LowestPing > QueueingMs;
+        _recent[_readings % Recent] = ping;
+        _readings++;
+        _rise = _readings < Recent ? 0 : _recent.Min() - LowestPing;
+        Trouble = quality < GoodQuality || queueMs > LongWait || _rise > QueueingMs;
         Wanted = _full;
         _full = false;
         int direction = Direction(queueMs);
-        double factor = direction > 0 ? Grow : Shrink;
+        double less = Trouble ? Shrink : ShrinkGently;
+        double factor = direction > 0 ? Grow : less;
         bool change = direction != 0 && direction == _direction;
         Window = change
             ? (int)Math.Min(SendRules.LargestWindow, Math.Max(SendRules.GameWindow, Window * factor))
             : Window;
-        _direction = direction;
+
+        // the effect of a change has to show before the next one
+        _direction = change ? 0 : direction;
         if (RuleLog.Due("LineEstimate.Read", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LineEstimate.Read", RuleLog.DetailSeconds,
@@ -108,12 +129,12 @@ internal sealed class LineEstimate
     }
 
     // a line that carries no more than before gets no larger window: the data would only wait
-    private bool Carries => Window <= Sending * (LowestPing + TurnGapMs) / MsPerSecond * Grow;
+    private bool Carries => Window <= Sending * (LowestPing + TurnGapMs) / MsPerSecond * SpareWindow;
 
     private int Direction(double queueMs)
     {
-        int up = Wanted && Carries && queueMs < ShortWait ? 1 : 0;
-        int direction = Trouble ? -1 : up;
+        int up = Wanted && Carries && _rise <= UsualMs && queueMs < ShortWait ? 1 : 0;
+        int direction = Trouble || _rise > UsualMs ? -1 : up;
         if (RuleLog.Due("LineEstimate.Direction", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LineEstimate.Direction", RuleLog.DetailSeconds, $"LineEstimate.Direction: {direction}");

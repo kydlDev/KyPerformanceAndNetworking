@@ -1,0 +1,100 @@
+// SteamCalls.cs - The only calls to Steam itself: how a connection is doing, and how fast it may send (NET-03, NET-04).
+
+using System;
+using System.Runtime.InteropServices;
+using HarmonyLib;
+using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Networking.Domain;
+using Steamworks;
+
+namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
+
+/// <summary>
+///     The only calls to Steam itself (NET-03, NET-04), through the library the game has loaded. The game gives every
+///     connection a floor equal to its ceiling, 150 KB per second; the speed set here follows the line, which is looked
+///     at four times a second. A dedicated server has its own set of Steam calls.
+/// </summary>
+internal static class SteamCalls
+{
+    private const double UsPerMs = 1000d;
+
+    private static readonly AccessTools.FieldRef<ZSteamSocket, HSteamNetConnection> Handle =
+        AccessTools.FieldRefAccess<ZSteamSocket, HSteamNetConnection>("m_con");
+
+    /// <summary>Gives the line a new reading. Expected outcome: false when Steam says nothing about it.</summary>
+    internal static bool Read(ZSteamSocket socket, LineEstimate line, double now)
+    {
+        SteamNetConnectionRealTimeStatus_t status = default;
+        SteamNetConnectionRealTimeLaneStatus_t lanes = default;
+        HSteamNetConnection connection = Handle(socket);
+        EResult result = Dedicated
+            ? SteamGameServerNetworkingSockets.GetConnectionRealTimeStatus(connection, ref status, 0, ref lanes)
+            : SteamNetworkingSockets.GetConnectionRealTimeStatus(connection, ref status, 0, ref lanes);
+        bool known = result == EResult.k_EResultOK;
+        if (known)
+        {
+            line.Sending = status.m_flOutBytesPerSec;
+            line.Read(now, status.m_nPing,
+                Math.Min(Known(status.m_flConnectionQualityLocal), Known(status.m_flConnectionQualityRemote)),
+                (long)status.m_usecQueueTime / UsPerMs);
+        }
+
+        if (RuleLog.Due("SteamCalls.Read", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SteamCalls.Read", RuleLog.DetailSeconds,
+                $"SteamCalls.Read: {result}, ping={status.m_nPing}ms, out={status.m_flOutBytesPerSec:0}B/s, " +
+                $"queue={(long)status.m_usecQueueTime / UsPerMs:0}ms, returns {known}");
+        }
+
+        return known;
+    }
+
+    /// <summary>Floor and ceiling of one connection's speed. Expected outcome: true when Steam took both.</summary>
+    internal static bool SetRate(ZSteamSocket socket, int bytesPerSecond)
+    {
+        // the floor goes down first, so it is never above the ceiling
+        const ESteamNetworkingConfigValue Floor = ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_SendRateMin;
+        const ESteamNetworkingConfigValue Ceiling = ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_SendRateMax;
+        bool set = Set(socket, Floor, SendRules.CarefulRate) && Set(socket, Ceiling, bytesPerSecond) &&
+                   Set(socket, Floor, bytesPerSecond);
+        if (RuleLog.Due("SteamCalls.SetRate", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SteamCalls.SetRate", RuleLog.DetailSeconds,
+                $"SteamCalls.SetRate: {bytesPerSecond}B/s, returns {set}");
+        }
+
+        return set;
+    }
+
+    private static bool Dedicated => ZNet.instance != null && ZNet.instance.IsDedicated();
+
+    // Steam says -1 as long as it does not know
+    private static float Known(float quality) => quality < 0f ? 1f : quality;
+
+    private static bool Set(ZSteamSocket socket, ESteamNetworkingConfigValue what, int value)
+    {
+        const ESteamNetworkingConfigScope Scope = ESteamNetworkingConfigScope.k_ESteamNetworkingConfig_Connection;
+        const ESteamNetworkingConfigDataType Kind = ESteamNetworkingConfigDataType.k_ESteamNetworkingConfig_Int32;
+        var target = new IntPtr(Handle(socket).m_HSteamNetConnection);
+        GCHandle pinned = GCHandle.Alloc(value, GCHandleType.Pinned);
+        bool set;
+        try
+        {
+            IntPtr at = pinned.AddrOfPinnedObject();
+            set = Dedicated
+                ? SteamGameServerNetworkingUtils.SetConfigValue(what, Scope, target, Kind, at)
+                : SteamNetworkingUtils.SetConfigValue(what, Scope, target, Kind, at);
+        }
+        finally
+        {
+            pinned.Free();
+        }
+
+        if (RuleLog.Due("SteamCalls.Set", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SteamCalls.Set", RuleLog.DetailSeconds, $"SteamCalls.Set: {what}={value}, returns {set}");
+        }
+
+        return set;
+    }
+}

@@ -32,6 +32,11 @@
     <Compile Include="..\KyPerformanceAndNetworking-Unity\Assets\KyPerformanceAndNetworking_UI\Runtime\*.cs" Link="UiViews\%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- the game's own Steam library, never shipped (user 2026-12-24): what a line carries and how fast it may send (NET-03, NET-04) -->
+    <Reference Include="com.rlabrecque.steamworks.net"><HintPath>$(ValheimRefs)\com.rlabrecque.steamworks.net.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
   <Import Project="..\..\Claude\shared\Kydl.Mod.targets" />
   <!-- quality runs only (KydlQuality=true, _agent\tools\test-quality.ps1): the unit tests see the internals of the mutated assembly; normal builds are unchanged -->
   <ItemGroup Condition="'$(KydlQuality)' == 'true'">

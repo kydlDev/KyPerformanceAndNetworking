@@ -58,7 +58,6 @@ public class LineEstimateTests
         Assert.That(line.Window, Is.EqualTo(SendRules.GameWindow));
     }
 
-    [TestCase(300, 1f, 0d, TestName = "Window_ShrinksWhenTheDelayRises")]
     [TestCase(150, 0.8f, 0d, TestName = "Window_ShrinksWhenDataIsLost")]
     [TestCase(150, 1f, 80d, TestName = "Window_ShrinksWhenDataWaits")]
     public void Window_Shrinks(int ping, float quality, double queueMs)
@@ -77,62 +76,96 @@ public class LineEstimateTests
         Assert.That(line.Window, Is.EqualTo(SendRules.GameWindow));
     }
 
-    /// A line that carries a fixed number of bytes per second, 20 turns a second, always more to send.
+    [Test]
+    public void Window_ADelayThatStaysHighShrinksIt_AShortOneDoesNot()
+    {
+        LineEstimate line = Grown(8);
+        int before = line.Window;
+        for (int i = 0; i < 12; i++)
+        {
+            line.Read(8.25d + i * 0.25d, i % 3 == 0 ? 150 : 400, 1f, 20d);
+        }
+
+        Assert.That(line.Window, Is.EqualTo(before), "up and down");
+        for (int i = 0; i < 6; i++)
+        {
+            line.Read(12d + i * 0.25d, 400, 1f, 20d);
+        }
+
+        Assert.That(line.Window, Is.LessThan(before * 0.8d), "stays high");
+    }
+
+    /// A line with a narrow place somewhere on its way, 20 turns a second, and always more to send. Data waits first in
+    /// this PC, which sends as fast as it was told to, and then before the narrow place, which is seen as more delay.
     [TestCase(60000d, 100)]
     [TestCase(400000d, 100)]
     [TestCase(1500000d, 40)]
     [TestCase(400000d, 300)]
+    [TestCase(1500000d, 150)]
     public void Window_FillsALineWithoutALongQueue(double carries, int ping)
     {
-        var line = new LineEstimate();
-        const double Step = 0.05d;
-        double real = Math.Min(carries, SendRules.GameRate);
-        double queue = 0d;
-        double sent = 0d;
-        double waits = 0d;
-        const int Steps = 2400;
-        const int Settled = 1200;
-        var onTheWay = new Queue<double>();
-        double flying = 0d;
+        (double game, double gameWait) = Simulate(carries, ping, false);
+        (double ours, double ourWait) = Simulate(carries, ping, true);
+        TestContext.WriteLine($"{carries:0} B/s, {ping} ms: the game {game:0} B/s waiting {gameWait:0} ms, ours " +
+                              $"{ours:0} B/s waiting {ourWait:0} ms");
+        Assert.That(ours, Is.GreaterThan(carries * 0.8d));
+        Assert.That(ourWait, Is.LessThan(Math.Max(75d, gameWait * 1.1d)));
+    }
 
-        // Steam tells a speed that follows within about a second
-        double goingOut = 0d;
+    private static (double Carried, double Wait) Simulate(double carries, int ping, bool ours)
+    {
+        const double Step = 0.01d;
+        const int TurnEvery = 5;
+        const int Steps = 12000;
+        const int Settled = 6000;
+        const double Share = 1e7d;
+        var line = new LineEstimate();
+        var onTheWay = new Queue<double>();
+        double here = 0d;
+        double narrow = 0d;
+        double flying = 0d;
+        double sending = 0d;
+        double rate = SendRules.GameRate;
+        double arrived = 0d;
+        double waits = 0d;
         for (int i = 0; i < Steps; i++)
         {
-            double now = i * Step;
-            double out1 = Math.Min(queue, real * Step);
-            queue -= out1;
-            goingOut += (out1 / Step - goingOut) * Step;
-            onTheWay.Enqueue(out1);
-            flying += out1;
-            if (onTheWay.Count > ping / 50)
+            double leaves = Math.Min(here, rate * Step);
+            here -= leaves;
+            narrow += leaves;
+            double through = Math.Min(narrow, carries * Step);
+            narrow -= through;
+            flying += through;
+            onTheWay.Enqueue(through);
+            if (onTheWay.Count > ping / 10)
             {
                 flying -= onTheWay.Dequeue();
             }
 
-            // the game asks for the waiting bytes first, and that is when a new reading is taken
-            double waitMs = queue / real * 1000d;
-            if (line.IsDue(now))
+            // Steam tells a speed that follows within about a second
+            sending += (leaves / Step - sending) * Step;
+            double waitMs = (here / rate + narrow / carries) * 1000d;
+            if (i % TurnEvery == 0)
             {
-                line.Sending = (float)goingOut;
-                line.Read(now, ping, 1f, SendRules.QueueMs((int)(queue + flying), ping));
+                // the game asks for the waiting bytes first, and that is when a new reading is taken
+                if (ours && line.IsDue(i * Step))
+                {
+                    line.Sending = (float)sending;
+                    line.Read(i * Step, ping + (int)(narrow / carries * 1000d), 1f, here / rate * 1000d);
+                    rate = SendRules.Rate(line.Window, line.LowestPing, sending, line.Trouble, Share);
+                }
+
+                while (line.Reported((int)(here + narrow + flying)) <= GameSendsBelow)
+                {
+                    here += SendRules.GameWindow - line.Reported((int)(here + narrow + flying));
+                }
             }
 
-            while (line.Reported((int)(queue + flying)) <= GameSendsBelow)
-            {
-                queue += SendRules.GameWindow - line.Reported((int)(queue + flying));
-            }
-
-            sent += i >= Settled ? out1 : 0d;
+            arrived += i >= Settled ? through : 0d;
             waits += i >= Settled ? waitMs : 0d;
         }
 
-        double carried = sent / ((Steps - Settled) * Step);
-        double game = Math.Min(real, SendRules.GameWindow / (ping / 1000d + Step));
-        TestContext.WriteLine($"{carries:0} B/s, {ping} ms: carried {carried:0}, the game about {game:0}, mean wait " +
-                              $"{waits / (Steps - Settled):0} ms, window {line.Window}");
-        Assert.That(carried, Is.GreaterThan(real * 0.9d));
-        Assert.That(waits / (Steps - Settled), Is.LessThan(120d));
+        return (arrived / ((Steps - Settled) * Step), waits / (Steps - Settled));
     }
 
     [Test]

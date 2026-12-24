@@ -34,12 +34,15 @@ public class SendRulesTests
         Assert.That(SendRules.MaySendMore(passes, last, turn, share), Is.EqualTo(expected));
     }
 
-    [TestCase(15360, 100, 0d, TestName = "QueueMs_AllOfItIsOnItsWay")]
-    [TestCase(30720, 100, 100d, TestName = "QueueMs_HalfOfItWaits")]
-    [TestCase(0, 0, 0d, TestName = "QueueMs_Nothing")]
-    public void QueueMs(int waiting, int ping, double expected)
+    [TestCase(10240, 40, 5000d, false, 1e6d, SendRules.GameRate, TestName = "Rate_NeverBelowTheGamesOwn")]
+    [TestCase(10240, 40, 200000d, false, 1e6d, 250000, TestName = "Rate_AlwaysTriesAQuarterMore")]
+    [TestCase(200000, 140, 0d, false, 5e6d, 1250000, TestName = "Rate_IsEnoughForTheWindow")]
+    [TestCase(200000, 140, 0d, false, 4e5d, 500000, TestName = "Rate_StaysNearTheShare")]
+    [TestCase(200000, 140, 90000d, true, 5e6d, 90000, TestName = "Rate_ALineInTroubleIsNotPushed")]
+    [TestCase(200000, 140, 100d, true, 5e6d, SendRules.CarefulRate, TestName = "Rate_ALineInTroubleStillGetsSome")]
+    public void Rate(int window, int lowest, double sending, bool trouble, double share, int expected)
     {
-        Assert.That(SendRules.QueueMs(waiting, ping), Is.EqualTo(expected).Within(1e-6));
+        Assert.That(SendRules.Rate(window, lowest, sending, trouble, share), Is.EqualTo(expected));
     }
 
     [TestCase(true, 0f, true)]

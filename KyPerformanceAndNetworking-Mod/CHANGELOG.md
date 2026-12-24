@@ -23,6 +23,7 @@
 - Networking: a player with a fast line gets several packets in one turn, a player with nothing new is asked less often, and a new owner or an opened chest is told at once.
 - Networking: the window of a line grows while it is the limit and shrinks when data waits, the delay rises or data is lost.
 - Networking: the upload is shared by need, and the total goes down by itself when the server's own line is full.
+- Networking: a player with a good connection can get more than the 150 KB per second the game allows, up to the upload limit in the settings.
 - Networking: for somebody who sails or rides fast, the land ahead of him is sent first.
 - A dedicated server no longer counts as "loading", so its frames stay short.
 - All work that can wait shares one time limit per frame.

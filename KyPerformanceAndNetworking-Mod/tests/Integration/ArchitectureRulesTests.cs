@@ -140,7 +140,10 @@ public class ArchitectureRulesTests
         string[] allowed =
         {
             "mscorlib", "netstandard", "System", "UnityEngine", "Unity.", "assembly_", "BepInEx", "0Harmony", "Mono.",
-            "KydlCore", "SoftReferenceableAssets"
+            "KydlCore", "SoftReferenceableAssets",
+
+            // the game's own Steam library (user 2026-12-24: files directly from Valheim or Steam may be referenced)
+            "com.rlabrecque.steamworks.net"
         };
         string workspace = Path.GetFullPath(Path.Combine(TestPaths.ProjectRoot, ".."));
         var refs = Assembly.ReflectionOnlyLoadFrom(TestPaths.ModDll).GetReferencedAssemblies().Select(a => a.Name)

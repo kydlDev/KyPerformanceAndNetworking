@@ -49,9 +49,9 @@ internal sealed class NetworkingFeature : IFeature
         new HarmonyPatchPart("NET-03", typeof(SendWindowPatch), "distant players get data as slowly as in the game",
             "ZSteamSocket.GetSendQueueSize"));
 
-    /// <summary>NET-04, first part: the upload, shared by need.</summary>
+    /// <summary>NET-04: the upload, shared by need, and the speed of every line.</summary>
     internal static FeatureUnit Upload { get; } = FeatureUnits.Make("NET-04", UploadRates.Forget,
-        new HarmonyPatchPart("NET-04", typeof(UploadRatesPatch), "the upload is shared evenly, also with idle players",
+        new HarmonyPatchPart("NET-04", typeof(UploadRatesPatch), "a player never gets more than 150 KB per second",
             "ZDOMan.UpdateStats"));
 
     /// <summary>NET-17: more time for players who are still loading.</summary>

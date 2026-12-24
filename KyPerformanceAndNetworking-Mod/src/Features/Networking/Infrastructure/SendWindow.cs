@@ -27,7 +27,7 @@ internal static class SendWindow
         double now = Time.realtimeSinceStartupAsDouble;
         if (line.IsDue(now) && socket.IsConnected())
         {
-            SteamLine.Read(socket, line, now, real);
+            SteamCalls.Read(socket, line, now);
             NetworkingFeature.Window.Counter.Count(line.Window > SendRules.GameWindow);
         }
 
