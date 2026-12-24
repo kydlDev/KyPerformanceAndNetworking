@@ -17,7 +17,7 @@ internal sealed class CreaturesFeature : IFeature
 
     internal CreaturesFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.EnableCreatures, Search);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterCreatureTargeting, Search);
         ModLog.Verbose($"CreaturesFeature: made, id={Id}");
     }
 

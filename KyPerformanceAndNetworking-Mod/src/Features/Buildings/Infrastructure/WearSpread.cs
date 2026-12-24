@@ -27,7 +27,7 @@ internal static class WearSpread
     {
         List<WearNTear> pieces = WearNTear.GetAllInstances();
         int share = Round.Share(pieces.Count, frameSeconds);
-        bool roofFix = ModSettings.FeatureOn(ModSettings.FasterRoofChecks);
+        bool roofFix = ModSettings.FeatureOn(ModSettings.QuickRoofProtection);
         double budget = share > 0
             ? SpareTime.Grant(WorkPriority.Medium, WearRound.FrameBudgetMs, Round.IsLate(now))
             : 0d;

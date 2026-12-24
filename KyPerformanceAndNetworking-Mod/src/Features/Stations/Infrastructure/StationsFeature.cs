@@ -20,7 +20,7 @@ internal sealed class StationsFeature : IFeature
 
     internal StationsFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.EnableStations, CatchUp, Contents);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterSmeltersAndChests, CatchUp, Contents);
         ModLog.Verbose($"StationsFeature: made, id={Id}");
     }
 

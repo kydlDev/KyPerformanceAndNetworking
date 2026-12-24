@@ -18,4 +18,4 @@
 - Fixes: creatures with a broken health value can die again, modded creatures that breed but cannot be tamed write no errors, sleeping takes as long on a slow server as on a fast one, and feasts show what is left after somebody else ate.
 - All work that can wait shares one time limit per frame.
 - Gameplay changes (off by default): building pieces notice a new or missing roof within seconds.
-- Every group has its own switch and can be changed while playing.
+- Every part has its own switch and can be changed while playing.

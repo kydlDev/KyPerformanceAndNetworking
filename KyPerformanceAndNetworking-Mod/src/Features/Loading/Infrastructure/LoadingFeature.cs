@@ -18,7 +18,8 @@ internal sealed class LoadingFeature : IFeature
 
     internal LoadingFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.EnableLoading, Creation, Removal, Lookup, Zones, Ground);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherAreaLoading, Creation, Removal, Lookup, Zones,
+            Ground);
         ModLog.Verbose($"LoadingFeature: made, id={Id}");
     }
 

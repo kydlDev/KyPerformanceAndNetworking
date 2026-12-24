@@ -1,4 +1,4 @@
-// SavingFeature.cs - What a world save holds, and how long it takes to prepare (SAV-01, SAV-03).
+// SavingFeature.cs - Nothing another player changed is missing from the world's save (SAV-03).
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -9,7 +9,7 @@ using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Saving.Infrastructure;
 
-/// <summary>What a world save holds, and how long it takes to prepare (SAV-01, SAV-03).</summary>
+/// <summary>Nothing another player changed is missing from the world's save (SAV-03).</summary>
 internal sealed class SavingFeature : IFeature
 {
     internal const string FeatureId = "saving";
@@ -17,7 +17,7 @@ internal sealed class SavingFeature : IFeature
 
     internal SavingFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.EnableSaving, Received, Copying);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.SaveOthersChanges, Received);
         ModLog.Verbose($"SavingFeature: made, id={Id}");
     }
 
@@ -28,11 +28,6 @@ internal sealed class SavingFeature : IFeature
     public bool Start() => _group.Start();
 
     public bool Stop() => _group.Stop();
-
-    /// <summary>SAV-01: the copy a save is written from. It has a setting of its own, off by default.</summary>
-    internal static FeatureUnit Copying { get; } = FeatureUnits.Make("SAV-01", () => { },
-        new HarmonyPatchPart("SAV-01", typeof(SaveCopyPatch), "a save copies the whole world",
-            "ZDOExtraData.PrepareSave"));
 
     /// <summary>SAV-03: a record that came from another player marks its area for the next save.</summary>
     internal static FeatureUnit Received { get; } = FeatureUnits.Make("SAV-03", () => { },

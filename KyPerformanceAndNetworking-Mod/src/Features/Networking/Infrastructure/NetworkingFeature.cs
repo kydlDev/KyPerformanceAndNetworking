@@ -17,7 +17,7 @@ internal sealed class NetworkingFeature : IFeature
 
     internal NetworkingFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.EnableNetworking, Sending, Window, Joining, Broadcast,
+        _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Sending, Window, Joining, Broadcast,
             Ownership, Passengers);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }

@@ -28,30 +28,30 @@ internal static class ModSettings
     // [General]
     internal static ConfigEntry<bool> EnableMod { get; private set; }
 
-    internal static ConfigEntry<bool> EnableNetworking { get; private set; }
+    internal static ConfigEntry<bool> SmootherMultiplayer { get; private set; }
 
-    internal static ConfigEntry<bool> EnableBuildings { get; private set; }
+    internal static ConfigEntry<bool> SmootherAreaLoading { get; private set; }
 
-    internal static ConfigEntry<bool> EnableCreatures { get; private set; }
+    internal static ConfigEntry<bool> LighterBuildingChecks { get; private set; }
 
-    internal static ConfigEntry<bool> EnableFigures { get; private set; }
+    internal static ConfigEntry<bool> LighterCreatureTargeting { get; private set; }
 
-    internal static ConfigEntry<bool> EnableFixes { get; private set; }
+    internal static ConfigEntry<bool> LighterEquipmentAndAnimation { get; private set; }
 
-    internal static ConfigEntry<bool> EnableLoading { get; private set; }
+    internal static ConfigEntry<bool> LighterSmeltersAndChests { get; private set; }
 
-    internal static ConfigEntry<bool> EnableSaving { get; private set; }
+    internal static ConfigEntry<bool> GameBugFixes { get; private set; }
 
-    internal static ConfigEntry<bool> EnableStations { get; private set; }
+    // [Multiplayer]
+    internal static ConfigEntry<int> UploadLimit { get; private set; }
+
+    // [World saving]
+    internal static ConfigEntry<bool> SaveOthersChanges { get; private set; }
+
+    internal static ConfigEntry<bool> ShorterSaveFreeze { get; private set; }
 
     // [Gameplay changes]
-    internal static ConfigEntry<bool> FasterRoofChecks { get; private set; }
-
-    // [Saving]
-    internal static ConfigEntry<bool> FasterWorldSave { get; private set; }
-
-    // [Networking]
-    internal static ConfigEntry<int> UploadLimit { get; private set; }
+    internal static ConfigEntry<bool> QuickRoofProtection { get; private set; }
 
     // no MenuKey: the mod's menu is a set of tabs in the KY hub (F6, KydlCore), see
     // src/Presentation/Hub/Registration/HubTabs.cs One functionality = one [General] switch "Enable <Category>"
@@ -92,36 +92,46 @@ internal static class ModSettings
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no effects from this mod; things already built " +
                 "stay in the world."));
-        EnableNetworking = c.Bind("General", "Enable Networking", true,
-            "Sends data to every player at a steady pace and uses fast connections better. Works on the server or " +
-            "host for everyone, and on a client for what it sends.");
-        EnableBuildings = c.Bind("General", "Enable Buildings", true,
-            "Checks building pieces with less work and spreads the checks evenly. Helps in large bases.");
-        EnableCreatures = c.Bind("General", "Enable Creatures", true,
-            "Creatures find their targets with less work. They choose the same target as in the game.");
-        EnableFigures = c.Bind("General", "Enable Figures", true,
-            "Leaves out equipment, hair and animation work for players, creatures and armor stands that did not " +
-                "change.");
-        EnableFixes = c.Bind("General", "Enable Fixes", true,
-            "Repairs small faults of the game: creatures that cannot die, errors of creatures that breed, slow " +
-            "nights on slow servers, and feasts that show old portions.");
-        EnableLoading = c.Bind("General", "Enable Loading", true,
-            "Makes the nearest land first, creates objects as fast as your PC allows, and removes them over several " +
-                "frames.");
-        EnableSaving = c.Bind("General", "Enable Saving", true,
-            "Everything other players changed is part of the next world save. Works on the server or host.");
-        EnableStations = c.Bind("General", "Enable Stations", true,
-            "Smelters make up for the time you were away in one go, and chests are read again only when their " +
-            "content changed. They produce and hold the same as in the game.");
-        FasterRoofChecks = c.Bind(GameplayChanges, "Faster Roof Checks", false,
-            "Building pieces notice a new or a missing roof within seconds instead of minutes. This changes the " +
-            "game: rain damage starts and stops sooner. Needs Enable Buildings.");
-        FasterWorldSave = c.Bind("Saving", "Faster World Save", false,
-            "A world save copies only what it writes, not the whole world. Works on the server or host. Still being " +
-            "tested: keep a copy of your world when you switch it on. Needs Enable Saving.");
-        UploadLimit = c.Bind("Networking", "Upload Limit", 1024, new ConfigDescription(
-            "The most this PC sends to all players together, in kilobytes per second (128-20480). Set it a little " +
-            "below your real upload speed when you host for many players.", new AcceptableValueRange<int>(128, 20480)));
+        SmootherMultiplayer = c.Bind("General", "Enable Smoother Multiplayer", true,
+            "Less lag with several players: everybody gets updates at a steady pace, the most important ones first, " +
+            "and fast connections are used fully. Helps most on the server or host. A client with this on sends its " +
+            "own updates better. Players without the mod can join.");
+        SmootherAreaLoading = c.Bind("General", "Enable Smoother Area Loading", true,
+            "Fewer freezes when you travel, use a portal or walk into a big base: the land nearest to you appears " +
+            "first, objects appear as fast as your PC can handle, and what you leave behind is removed bit by bit.");
+        LighterBuildingChecks = c.Bind("General", "Enable Lighter Building Checks", true,
+            "More FPS in and around big bases: the game keeps checking every building piece for support, rain and " +
+            "damage. Pieces where nothing changed are skipped, and the rest is spread evenly. Building rules, damage " +
+            "and collapsing stay the same.");
+        LighterCreatureTargeting = c.Bind("General", "Enable Lighter Creature Targeting", true,
+            "More FPS near many creatures: a creature looks at its nearest enemies first and stops at the first one " +
+            "it notices. It attacks the same target as without the mod.");
+        LighterEquipmentAndAnimation = c.Bind("General", "Enable Lighter Equipment And Animation", true,
+            "More FPS with many players, creatures or armor stands in view: their gear, hair and animations are only " +
+            "updated when something changed. They look the same.");
+        LighterSmeltersAndChests = c.Bind("General", "Enable Lighter Smelters And Chests", true,
+            "Less stutter when you come back to a base with many smelters, and while a ship or cart with cargo " +
+            "moves. Smelters do not work faster: they produce exactly as much as without the mod.");
+        GameBugFixes = c.Bind("General", "Enable Game Bug Fixes", true,
+            "Repairs small bugs of the game: creatures that cannot die because of a broken health value, errors from " +
+            "modded creatures that breed, nights that take too long to sleep through on a slow server, and feasts " +
+            "that show the wrong number of portions to other players.");
+        UploadLimit = c.Bind("Multiplayer", "Upload Limit In KB Per Second", 1024, new ConfigDescription(
+            "The most this PC uploads to all other players together, in kilobytes per second (128-20480). Only " +
+            "important when you host: set it a little below your real upload speed. 1024 KB per second is about 8 " +
+            "Mbit per second. Needs Enable Smoother Multiplayer.", new AcceptableValueRange<int>(128, 20480)));
+        SaveOthersChanges = c.Bind("World saving", "Always Save Changes Of Other Players", true,
+            "Prevents lost items: the game can leave out what another player changed, for example what he put into a " +
+            "chest, when it saves the world. With this on it is always saved. Only does something on the server or " +
+            "host. It does not change how long a save takes.");
+        ShorterSaveFreeze = c.Bind("World saving", "Shorter Freeze During World Save", false,
+            "Shortens the short freeze when the world is saved: only the areas that changed are copied, not the " +
+            "whole world. Only does something on the server or host. Experimental, so it is off: keep a backup of " +
+            "your world when you try it.");
+        QuickRoofProtection = c.Bind(GameplayChanges, "Roofs Protect Within Seconds", false,
+            "A new roof protects the pieces below it from rain within seconds, and a removed roof stops protecting " +
+            "them just as fast. Without this it can take the game several minutes to notice. Needs Enable Lighter " +
+            "Building Checks.");
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
             "while playing normally.");

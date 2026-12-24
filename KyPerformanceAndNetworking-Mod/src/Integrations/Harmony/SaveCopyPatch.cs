@@ -3,7 +3,6 @@
 using System;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Saving.Infrastructure;
@@ -19,13 +18,13 @@ internal static class SaveCopyPatch
         bool run;
         try
         {
-            run = !ModSettings.FeatureOn(ModSettings.FasterWorldSave) || !SaveCopy.TryRun();
+            run = !SaveCopy.TryRun();
         }
         catch (Exception ex)
         {
             ModLog.Warn($"SaveCopyPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(SavingFeature.Copying, ex);
-            run = !LifecycleRules.IsAttached(SavingFeature.Copying.State);
+            FeatureBook.Fail(SaveCopyFeature.Copying, ex);
+            run = !LifecycleRules.IsAttached(SaveCopyFeature.Copying.State);
         }
 
         if (RuleLog.Due("SaveCopyPatch", RuleLog.DetailSeconds))

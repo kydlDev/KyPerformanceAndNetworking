@@ -17,7 +17,7 @@ internal sealed class BuildingsFeature : IFeature
 
     internal BuildingsFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.EnableBuildings, Support, Round, Appearance);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterBuildingChecks, Support, Round, Appearance);
         ModLog.Verbose($"BuildingsFeature: made, id={Id}");
     }
 

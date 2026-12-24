@@ -51,6 +51,7 @@ internal sealed class ModInstaller : KyModInstaller
             new FixesFeature(),
             new LoadingFeature(),
             new SavingFeature(),
+            new SaveCopyFeature(),
             new StationsFeature(),
             new ExampleFeature(this)
         };

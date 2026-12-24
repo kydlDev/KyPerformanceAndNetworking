@@ -17,7 +17,7 @@ internal sealed class FixesFeature : IFeature
 
     internal FixesFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.EnableFixes, Health, Breeding, Night, Feasts);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.GameBugFixes, Health, Breeding, Night, Feasts);
         ModLog.Verbose($"FixesFeature: made, id={Id}");
     }
 

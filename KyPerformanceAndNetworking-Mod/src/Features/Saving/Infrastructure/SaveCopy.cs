@@ -46,7 +46,7 @@ internal static class SaveCopy
                          Copy<string>(ids, "s_strings", "s_saveStrings") +
                          Copy<byte[]>(ids, "s_byteArrays", "s_saveByteArrays");
             CopyConnections();
-            SavingFeature.Copying.Counter.Count(true);
+            SaveCopyFeature.Copying.Counter.Count(true);
             ModLog.Info($"World save: copied {values} value(s) of {ids.Count} object(s) in " +
                         $"{Clock.Elapsed.TotalMilliseconds:0.0} ms");
         }

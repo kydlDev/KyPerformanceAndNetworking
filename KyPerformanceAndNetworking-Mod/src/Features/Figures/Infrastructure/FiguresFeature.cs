@@ -17,7 +17,7 @@ internal sealed class FiguresFeature : IFeature
 
     internal FiguresFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.EnableFigures, Animation, Equipment);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterEquipmentAndAnimation, Animation, Equipment);
         ModLog.Verbose($"FiguresFeature: made, id={Id}");
     }
 
