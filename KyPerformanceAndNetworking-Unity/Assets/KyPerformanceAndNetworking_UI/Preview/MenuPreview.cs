@@ -29,9 +29,8 @@ namespace KyPerformanceAndNetworking.Ui
             // same kit
             var window = UiKit.Window(UiText.English("kyperformanceandnetworking_menu_title"), UiText.English("kyperf" +
                 "ormanceandnetworking_menu_" +
-                "footer"), () => Debug.Log("[MenuPreview] close pressed"), out UiScroll body);
-            body.Content.Add(ExampleTabView.Build(UiText.English, new ExamplePage(5f, 0f, 10f, v => UiLog.Verbose("Me" +
-                "nuPreview: example value " + v))));
+                "footer"), () => Debug.Log("[MenuPreview] close pressed"), out UiScroll _);
+            // a tab of the mod goes into the scroll view of the window; the mod has only the settings tab of KydlCore
             root.Add(window);
             Debug.Log("[MenuPreview] KyPerformanceAndNetworking menu shown");
         }

@@ -14,14 +14,7 @@ internal static class UiText
     internal static readonly Dictionary<string, string> En = new()
     {
         { "kyperformanceandnetworking_menu_title", "KyPerformanceAndNetworking" },
-        { "kyperformanceandnetworking_menu_footer", "Esc to close" },
-        { "kyperformanceandnetworking_tab_example", "Example" },
-        { "kyperformanceandnetworking_tab_example_section", "Example" },
-        {
-            "kyperformanceandnetworking_tab_example_note", "This is the starting tab of the mod in the KY hub (F6). " +
-                                              "Replace its content in ExampleTabView."
-        },
-        { "kyperformanceandnetworking_tab_example_slider", "Example value" }
+        { "kyperformanceandnetworking_menu_footer", "Esc to close" }
     };
 
 
