@@ -70,6 +70,30 @@ public class FrameBudgetTests
     }
 
     [Test]
+    public void Grant_AfterAVeryLongFrame_NothingThatCanWait()
+    {
+        FrameBudget budget = Settled();
+        budget.Open(Usual * 2.1d, false);
+        Assert.That(budget.Grant(WorkPriority.High, 4d, false), Is.Zero);
+        Assert.That(budget.Grant(WorkPriority.Low, 4d, true), Is.EqualTo(4d), "what is overdue is done");
+        budget.Open(Usual, false);
+        Assert.That(budget.Grant(WorkPriority.High, 4d, false), Is.GreaterThan(0d));
+    }
+
+    [Test]
+    public void Open_APcThatStaysSlow_WorksOn()
+    {
+        FrameBudget budget = Settled();
+        for (int i = 0; i < 300; i++)
+        {
+            budget.Open(Usual * 4d, false);
+        }
+
+        Assert.That(budget.UsualFrameMs, Is.EqualTo(Usual * 4d).Within(1d));
+        Assert.That(budget.Grant(WorkPriority.High, 4d, false), Is.EqualTo(4d));
+    }
+
+    [Test]
     public void Open_Loading_GetsTheLargeShare()
     {
         var budget = new FrameBudget();

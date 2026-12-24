@@ -19,7 +19,8 @@ internal sealed class FixesFeature : IFeature
     internal FixesFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.GameBugFixes, Health, Breeding, Night, Feasts,
-            Floors, Water, Warmth, Tails, Growth, Effects, Zones, Sounds, Ice, Chests);
+            Floors, Water, Warmth, Tails, Growth, Effects, Zones, Sounds, Ice, Chests,
+            Lines);
         ModLog.Verbose($"FixesFeature: made, id={Id}");
     }
 
@@ -103,6 +104,11 @@ internal sealed class FixesFeature : IFeature
     internal static FeatureUnit Chests { get; } = FeatureUnits.Make("FIX-23", () => { },
         new HarmonyPatchPart("FIX-23", typeof(ChestViewPatch), "a chest opens where the last one was scrolled to",
             "InventoryGui.Show"));
+
+    /// <summary>FIX-32: one timer for the line of a workbench extension.</summary>
+    internal static FeatureUnit Lines { get; } = FeatureUnits.Make("FIX-32", StationLines.Forget,
+        new HarmonyPatchPart("FIX-32", typeof(StationLinePatch), "looking at a workbench extension costs time",
+            "StationExtension.StartConnectionEffect"));
 
     /// <summary>FIX-20: a feast shows what is left of it.</summary>
     internal static FeatureUnit Feasts { get; } = FeatureUnits.Make("FIX-20", () => { },

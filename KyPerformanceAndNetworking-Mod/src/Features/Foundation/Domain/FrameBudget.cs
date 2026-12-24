@@ -18,6 +18,12 @@ internal sealed class FrameBudget
     /// <summary>Frames after a freeze that hand out only the least.</summary>
     internal const int RestFrames = 3;
 
+    /// <summary>After so many freezes in a row that is how long a frame takes now.</summary>
+    internal const int FreezesInARow = 10;
+
+    // so many frames in a row may do nothing at all
+    private const int EmptyFrames = 2;
+    private const double EmptyFactor = 2d;
     private const double LateFactor = 1.25d;
     private const double FreezeFactor = 2.5d;
     private const double GrowMs = 0.1d;
@@ -31,6 +37,8 @@ internal sealed class FrameBudget
     private const double MediumLeastMs = 0.5d;
     private const double LowLeastMs = 0.25d;
 
+    private int _freezes;
+    private int _long;
     private int _rest;
     private double _share = LeastMs;
     private double _spent;
@@ -47,7 +55,9 @@ internal sealed class FrameBudget
     internal void Open(double lastFrameMs, bool loading)
     {
         double usual = UsualFrameMs > 0d ? UsualFrameMs : lastFrameMs;
-        bool freeze = lastFrameMs > usual * FreezeFactor;
+        _long = !loading && lastFrameMs > usual * EmptyFactor ? _long + 1 : 0;
+        _freezes = lastFrameMs > usual * FreezeFactor ? _freezes + 1 : 0;
+        bool freeze = _freezes > 0 && _freezes <= FreezesInARow;
         bool late = lastFrameMs > usual * LateFactor;
         _rest = freeze ? RestFrames : Math.Max(0, _rest - 1);
         _share = late ? Math.Max(LeastMs, _share * ShrinkFactor) : Math.Min(MostMs, _share + GrowMs);
@@ -67,7 +77,7 @@ internal sealed class FrameBudget
 
     /// <summary>
     ///     How long one kind of work may take now. Expected outcome: its part of what is left, never less than its
-    ///     least, and never more than it asks for.
+    ///     least, and never more than it asks for. Nothing at all right after a frame of twice the usual length.
     /// </summary>
     /// <param name="priority">How early it gets its part.</param>
     /// <param name="wantedMs">The most it can use.</param>
@@ -81,7 +91,9 @@ internal sealed class FrameBudget
             WorkPriority.Medium => Math.Max(MediumLeastMs, left * MediumPart),
             _ => Math.Max(LowLeastMs, left * LowPart)
         };
-        granted = overdue ? wantedMs : Math.Min(wantedMs, granted);
+        bool nothing = _long > 0 && _long <= EmptyFrames;
+        granted = nothing ? 0d : Math.Min(wantedMs, granted);
+        granted = overdue ? wantedMs : granted;
         if (RuleLog.Due("FrameBudget.Grant", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FrameBudget.Grant", RuleLog.StatusSeconds,
@@ -109,6 +121,8 @@ internal sealed class FrameBudget
     {
         RuleLog.Verbose($"FrameBudget.Clear: usual frame was {UsualFrameMs:0.0}ms");
         _rest = 0;
+        _long = 0;
+        _freezes = 0;
         _share = LeastMs;
         _spent = 0d;
         UsualFrameMs = 0d;

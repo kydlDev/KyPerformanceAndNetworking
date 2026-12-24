@@ -9,12 +9,14 @@ namespace KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
 
 /// <summary>
 ///     Less dust when something is built or breaks, and less smoke over fires in the open (OPT-06). Smoke that can
-///     gather under a roof or between walls stays as it is: it puts fires out and hurts.
+///     gather under a roof or between walls stays as it is: it puts fires out and hurts. So does all smoke of and near
+///     a spreading fire, which ends by its own smoke, also in the open.
 /// </summary>
 internal static class BuildingDust
 {
     private const float CoverSeconds = 10f;
     private const int MostFires = 1000;
+    private const float SmokeReach = 10f;
     private static readonly ParticleShare Particles = new(Fewer.SmokeShare);
     private static readonly Dictionary<int, (bool Open, float Until, long Puffs)> Fires = new();
 
@@ -64,7 +66,7 @@ internal static class BuildingDust
         }
 
         Fires[id] = (state.Open, state.Until, state.Puffs + 1L);
-        bool leaveOut = state.Open && !Fewer.IsKept(state.Puffs) && !IsBlocked(fire);
+        bool leaveOut = state.Open && !Fewer.IsKept(state.Puffs) && !IsBlocked(fire) && !Spreads(fire);
         GameplayFeature.Dust.Counter.Count(!leaveOut);
         if (RuleLog.Due("BuildingDust.MayLeaveOut", RuleLog.DetailSeconds))
         {
@@ -74,6 +76,11 @@ internal static class BuildingDust
 
         return leaveOut;
     }
+
+    // spreading fires look for smoke right around them, whoever it is from
+    private static bool Spreads(SmokeSpawner fire) =>
+        Fire.s_fires.Exists(one => one != null &&
+                                   Vector3.Distance(one.transform.position, fire.transform.position) < SmokeReach);
 
     // the same test the game makes before every puff
     private static bool IsBlocked(SmokeSpawner fire) =>

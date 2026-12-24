@@ -64,7 +64,8 @@ internal static class UnusedThings
         }
 
         bool runs = _due != null && UnloadRules.Runs((DateTime.Now - _due.Value).TotalSeconds, SpareTime.Loading,
-            now - _menuSince, now - _emptySince, FreeMemory.Megabytes());
+            now - _menuSince, now - _emptySince, FreeMemory.Megabytes(),
+            ZNet.instance.IsDedicated());
         if (runs)
         {
             _due = null;

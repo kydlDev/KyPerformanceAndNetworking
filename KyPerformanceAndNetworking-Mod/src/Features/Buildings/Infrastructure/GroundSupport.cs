@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Buildings.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
@@ -10,7 +11,7 @@ namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 /// <summary>
 ///     Remembers which pieces stand on which ground (SIM-01, first part). A piece that touches the ground always has
 ///     full support. The game asks physics for that again on every check, because its own memory only covers pieces
-///     that rest on other pieces. Here the answer holds until the piece moves or any ground changes its shape.
+///     that rest on other pieces. Here the answer holds until the piece moves or the ground there changes its shape.
 /// </summary>
 internal static class GroundSupport
 {
@@ -21,23 +22,29 @@ internal static class GroundSupport
     private const float LookAgainSeconds = 30f;
     private static readonly Collider[] Found = new Collider[128];
     private static readonly Dictionary<int, Stamp> Stamps = new();
-    private static int _groundRevision;
+    private static readonly GroundNumbers Numbers = new();
 
-    /// <summary>Rises whenever some ground changes its shape.</summary>
-    internal static int GroundRevision => _groundRevision;
+    /// <summary>Another number than before when the ground there has changed its shape.</summary>
+    internal static int RevisionAt(Vector3 place) => Numbers.At(place.x, place.z);
 
     /// <summary>This piece of ground was built again.</summary>
     internal static event Action<Heightmap> Rebuilt;
 
-    /// <summary>Some ground has changed its shape: every remembered answer is void.</summary>
+    /// <summary>This ground has changed its shape: every answer remembered there is void.</summary>
     internal static void GroundChanged(Heightmap ground)
     {
-        _groundRevision++;
+        // the far picture of the land carries nothing
+        if (ground.GetComponent<MeshCollider>() != null)
+        {
+            Vector3 middle = ground.transform.position;
+            Numbers.Raise(middle.x, middle.z, ground.m_width * ground.m_scale * 0.5f);
+        }
+
         Rebuilt?.Invoke(ground);
         if (RuleLog.Due("GroundSupport.GroundChanged", RuleLog.StatusSeconds))
         {
             RuleLog.Every("GroundSupport.GroundChanged", RuleLog.StatusSeconds,
-                $"GroundSupport.GroundChanged: revision={_groundRevision}");
+                $"GroundSupport.GroundChanged: {ground.name} at {ground.transform.position}");
         }
     }
 
@@ -47,8 +54,9 @@ internal static class GroundSupport
     internal static bool Holds(WearNTear piece, float support)
     {
         bool holds = Stamps.TryGetValue(piece.GetInstanceID(), out Stamp stamp) && stamp.Ground != null &&
-                     stamp.Revision == _groundRevision && stamp.Support.Equals(support) && stamp.Ground.enabled &&
-                     stamp.Ground.gameObject.activeInHierarchy && stamp.Position == piece.transform.position;
+                     stamp.Revision == RevisionAt(stamp.Position) && stamp.Support.Equals(support) &&
+                     stamp.Ground.enabled && stamp.Ground.gameObject.activeInHierarchy &&
+                     stamp.Position == piece.transform.position;
         if (RuleLog.Due("GroundSupport.Holds", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GroundSupport.Holds", RuleLog.DetailSeconds,
@@ -65,7 +73,8 @@ internal static class GroundSupport
     internal static bool Remember(WearNTear piece, float support)
     {
         int id = piece.GetInstanceID();
-        bool due = !Stamps.TryGetValue(id, out Stamp last) || last.Revision != _groundRevision ||
+        int revision = RevisionAt(piece.transform.position);
+        bool due = !Stamps.TryGetValue(id, out Stamp last) || last.Revision != revision ||
                    last.Ground != null || Time.time >= last.LookAgainAt;
         Collider ground = due ? FindGround(piece) : null;
         if (due)
@@ -75,7 +84,7 @@ internal static class GroundSupport
                 Stamps.Clear();
             }
 
-            Stamps[id] = new Stamp(ground, piece.transform.position, support, _groundRevision,
+            Stamps[id] = new Stamp(ground, piece.transform.position, support, revision,
                 Time.time + LookAgainSeconds);
         }
 

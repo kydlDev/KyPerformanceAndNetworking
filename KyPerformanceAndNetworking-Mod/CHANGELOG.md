@@ -16,6 +16,12 @@
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
 - Loading: the loading screen of a portal or a login ends when the place is ready, not after a fixed eight seconds. It gives up on an object that cannot be created, and it does not forget your bed when it appears a moment late.
+- Creatures: when a herd changes its goal, at most four of them look for a new way in one frame; the others follow
+  their old way for a moment. Bosses never wait.
+- Buildings: digging in one place no longer makes every building in sight check its support again.
+- Server: a player who leaves no longer stops the server for a tenth of a second.
+- Loading screens: pictures and models go to the graphics card at full speed while the screen is black.
+- Fixed: looking at a workbench extension restarted a timer in every frame.
 - Crossplay: messages are packed beside the game; the game waited for that whenever it sent something.
 - Ships: the cloth of a sail is set up again when the sail moves, not 50 times a second for every ship in the harbour.
 - Optional: small things far away cast no shadow, and a frame rate of your choice is kept by taking a little of the far

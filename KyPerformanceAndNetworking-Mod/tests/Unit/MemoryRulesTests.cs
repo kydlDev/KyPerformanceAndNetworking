@@ -19,7 +19,15 @@ public class MemoryRulesTests
     [TestCase(10801d, false, 0d, 0d, 8000L, true)]
     public void Unload_WaitsForAGoodMoment(double waited, bool hidden, double menu, double empty, long free, bool runs)
     {
-        Assert.That(UnloadRules.Runs(waited, hidden, menu, empty, free), Is.EqualTo(runs));
+        Assert.That(UnloadRules.Runs(waited, hidden, menu, empty, free, false), Is.EqualTo(runs));
+    }
+
+    [TestCase(2d * 3600d, false, true)]
+    [TestCase(2d * 3600d, true, false)]
+    [TestCase(13d * 3600d, true, true)]
+    public void Cleanup_AServerWaitsLonger(double waited, bool server, bool runs)
+    {
+        Assert.That(UnloadRules.Runs(waited, false, 0d, 0d, 9000, server), Is.EqualTo(runs));
     }
 
     [Test]

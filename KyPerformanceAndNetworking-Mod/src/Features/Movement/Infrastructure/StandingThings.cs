@@ -25,7 +25,8 @@ internal static class StandingThings
     {
         bool stands = !thing.m_checkSolids && Works &&
                       Standing.TryGetValue(thing.GetInstanceID(), out (int Ground, Vector3 Place) last) &&
-                      last.Ground == GroundSupport.GroundRevision && last.Place.Equals(thing.transform.position);
+                      last.Ground == GroundSupport.RevisionAt(last.Place) &&
+                     last.Place.Equals(thing.transform.position);
         MovementFeature.Standing.Counter.Count(!stands);
         if (RuleLog.Due("StandingThings.Stands", RuleLog.DetailSeconds))
         {
@@ -48,7 +49,7 @@ internal static class StandingThings
                 Standing.Clear();
             }
 
-            Standing[thing.GetInstanceID()] = (GroundSupport.GroundRevision, place);
+            Standing[thing.GetInstanceID()] = (GroundSupport.RevisionAt(place), place);
         }
 
         if (RuleLog.Due("StandingThings.Note", RuleLog.DetailSeconds))

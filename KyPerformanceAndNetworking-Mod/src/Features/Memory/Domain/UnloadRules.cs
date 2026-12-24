@@ -17,8 +17,11 @@ internal static class UnloadRules
     /// <summary>The menu is open for so long: the player is not just passing through.</summary>
     internal const double MenuSeconds = 3d;
 
-    /// <summary>Later than that it runs in any case, as in the game.</summary>
-    internal const double LongestSeconds = 3d * 3600d;
+    /// <summary>On a player's PC it runs after so long in any case, as in the game.</summary>
+    internal const double LongestSeconds = 3600d;
+
+    /// <summary>A server waits longer for a moment without players.</summary>
+    internal const double LongestOnServer = 12d * 3600d;
 
     /// <summary>With less free memory it does not wait.</summary>
     internal const long LowMegabytes = 700;
@@ -28,10 +31,13 @@ internal static class UnloadRules
     /// <param name="menuFor">Seconds the menu is open.</param>
     /// <param name="emptyFor">Seconds without anybody on a dedicated server; zero anywhere else.</param>
     /// <param name="freeMegabytes">Free memory of the PC; negative when nobody knows.</param>
-    internal static bool Runs(double waited, bool hidden, double menuFor, double emptyFor, long freeMegabytes)
+    /// <param name="server">Is it a dedicated server?</param>
+    internal static bool Runs(double waited, bool hidden, double menuFor, double emptyFor, long freeMegabytes,
+        bool server)
     {
         bool unnoticed = hidden || menuFor > MenuSeconds || emptyFor > EmptySeconds;
-        bool pressing = waited > LongestSeconds || (freeMegabytes >= 0 && freeMegabytes < LowMegabytes);
+        bool low = freeMegabytes >= 0 && freeMegabytes < LowMegabytes;
+        bool pressing = low || waited > (server ? LongestOnServer : LongestSeconds);
         if (RuleLog.Due("UnloadRules.Runs", RuleLog.DetailSeconds))
         {
             RuleLog.Every("UnloadRules.Runs", RuleLog.DetailSeconds, $"UnloadRules.Runs: waited {waited:0}s, " +

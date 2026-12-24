@@ -25,6 +25,7 @@ internal static class ObjectRemoval
 
     private static readonly List<ZNetView> OutOfReach = new();
     private static readonly List<ZNetView> Later = new();
+    private static readonly List<ZNetView> Moving = new();
     private static readonly Stopwatch Clock = new();
 
     /// <summary>How many objects must still go after the last run.</summary>
@@ -39,8 +40,11 @@ internal static class ObjectRemoval
         double budget = OutOfReach.Count > 0 ? SpareTime.Grant(WorkPriority.Low, wanted, false) : 0d;
         Clock.Restart();
         int removed = 0;
-        while (removed < OutOfReach.Count &&
-               WorkLimit.MayRemove(removed, Clock.Elapsed.TotalMilliseconds, budget, loading))
+
+        // what moves by itself goes at once: a creature must not stand still at the edge of the view
+        while (removed < OutOfReach.Count && (removed < Moving.Count ||
+                                              WorkLimit.MayRemove(removed, Clock.Elapsed.TotalMilliseconds, budget,
+                                                  loading)))
         {
             Remove(instances, OutOfReach[removed]);
             removed++;
@@ -61,12 +65,14 @@ internal static class ObjectRemoval
 
         Left = OutOfReach.Count - removed;
         OutOfReach.Clear();
+        Moving.Clear();
     }
 
     internal static void Forget()
     {
         ModLog.Verbose($"ObjectRemoval.Forget: {OutOfReach.Count} object(s)");
         OutOfReach.Clear();
+        Moving.Clear();
         Later.Clear();
         Left = 0;
     }
@@ -87,6 +93,7 @@ internal static class ObjectRemoval
         }
 
         OutOfReach.Clear();
+        Moving.Clear();
         Later.Clear();
         BorderKeep.NextRun();
         bool keep = LifecycleRules.IsAttached(LoadingFeature.Borders.State);
@@ -94,13 +101,15 @@ internal static class ObjectRemoval
         {
             if (view.GetZDO().TempRemoveEarmark != mark && !(keep && BorderKeep.Keeps(view, loading)))
             {
-                // effects, creatures and items first: they can be seen to stand still
+                // creatures and items first, then what is loose, then what it stands on
                 ZDO record = view.GetZDO();
                 bool canWait = record.Persistent && record.Type != ZDO.ObjectType.Default;
-                (canWait ? Later : OutOfReach).Add(view);
+                List<ZNetView> rest = canWait ? Later : OutOfReach;
+                (Moves(view) ? Moving : rest).Add(view);
             }
         }
 
+        OutOfReach.InsertRange(0, Moving);
         OutOfReach.AddRange(Later);
 
         if (RuleLog.Due("ObjectRemoval.FindOutOfReach", RuleLog.DetailSeconds))
@@ -109,6 +118,8 @@ internal static class ObjectRemoval
                 $"ObjectRemoval.FindOutOfReach: {OutOfReach.Count} of {instances.Count}");
         }
     }
+
+    private static bool Moves(ZNetView view) => view.TryGetComponent(out Rigidbody body) && !body.isKinematic;
 
     private static void Remove(Dictionary<ZDO, ZNetView> instances, ZNetView view)
     {

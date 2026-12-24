@@ -49,6 +49,8 @@ internal sealed class CreaturesFeature : IFeature
         }),
         new HarmonyPatchPart("SIM-11", typeof(PathMapPatch), "path maps are built every five seconds",
             "Pathfinding.BuildTile"),
+        new HarmonyPatchPart("SIM-11", typeof(NewPathPatch), "a herd looks for new ways in the same frame",
+            "BaseAI.FindPath"),
         new HarmonyPatchPart("SIM-11", typeof(ThingAppearsPatch), "path maps are built every five seconds",
             "ZNetScene.AddInstance"),
         new HarmonyPatchPart("SIM-11", typeof(ThingGoesPatch), "path maps are built every five seconds",

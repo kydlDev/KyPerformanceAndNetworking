@@ -28,7 +28,7 @@ internal static class GroundSupportPatch
             // a piece that was just placed must tell its neighbours, which only the game's method does
             run = ___m_clearCachedSupport || !(GroundSupport.Holds(__instance, ___m_support) ||
                                               NeighbourSupport.Holds(__instance, ___m_support,
-                                                  GroundSupport.GroundRevision));
+                                                  GroundSupport.RevisionAt(__instance.transform.position)));
             BuildingsFeature.Support.Counter.Count(run);
             if (!run && CheckMode.On)
             {
@@ -66,7 +66,8 @@ internal static class GroundSupportPatch
                             GroundSupport.Remember(__instance, ___m_support);
             if (__runOriginal && !onGround && !__state.HasValue)
             {
-                NeighbourSupport.Remember(__instance, ___m_support, GroundSupport.GroundRevision);
+                NeighbourSupport.Remember(__instance, ___m_support,
+                    GroundSupport.RevisionAt(__instance.transform.position));
             }
         }
         catch (Exception ex)

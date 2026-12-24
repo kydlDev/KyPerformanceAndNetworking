@@ -12,7 +12,7 @@ namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 internal sealed class SceneCalm
 {
     /// <summary>A look without a reason, in seconds: it catches what nobody told about.</summary>
-    internal const double SafetySeconds = 1d;
+    internal const double SafetySeconds = 0.25d;
 
     private bool _done;
     private (int East, int North, int Distance) _place;

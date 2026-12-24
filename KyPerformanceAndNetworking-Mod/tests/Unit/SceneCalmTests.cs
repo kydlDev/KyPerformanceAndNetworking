@@ -83,7 +83,33 @@ public class SceneCalmTests
             if (now > 3d * every)
             {
                 Assert.That(at - before, Is.EqualTo(speed * 0.01f).Within(0.01f));
-                Assert.That(speed * now - at, Is.LessThanOrEqualTo(speed * every + 0.1d));
+                Assert.That(speed * now - at, Is.LessThanOrEqualTo(speed * every * 1.3d + 0.1d));
+            }
+
+            before = at;
+        }
+    }
+
+    [Test]
+    public void Slide_UnevenMessages_TheMarkerNeverStops()
+    {
+        const float speed = 7f;
+        var slide = new MarkerSlide();
+        float before = 0f;
+        double next = 0d;
+        for (int i = 0; i <= 2000; i++)
+        {
+            double now = i * 0.01d;
+            if (now >= next)
+            {
+                slide.Heard((float)(speed * now), 0f, now);
+                next += next % 1d < 0.3d ? 0.45d : 0.55d;
+            }
+
+            float at = slide.At(now).East;
+            if (now > 3d)
+            {
+                Assert.That(at - before, Is.GreaterThan(speed * 0.005f), $"at {now:0.00}s");
             }
 
             before = at;

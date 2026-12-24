@@ -14,10 +14,13 @@ internal sealed class MarkerSlide
     /// <summary>Nobody runs or sails that far, in metres, between two messages.</summary>
     internal const float Jump = 120f;
 
-    private const double Shortest = 0.2d;
-    private const double Longest = 2.5d;
+    private const double Shortest = 0.15d;
+    private const double Longest = 2d;
+    private const double Late = 1.3d;
+    private const double Learn = 0.3d;
 
     private double _begins = double.NegativeInfinity;
+    private double _gap;
     private double _lasts = Longest;
     private (float East, float North) _from;
     private (float East, float North) _to;
@@ -28,7 +31,10 @@ internal sealed class MarkerSlide
         (float atEast, float atNorth) = At(now);
         bool jumps = double.IsNegativeInfinity(_begins) || Math.Abs(east - _to.East) > Jump ||
                      Math.Abs(north - _to.North) > Jump;
-        _lasts = Math.Min(Longest, Math.Max(Shortest, now - _begins));
+        // the first message has no gap before it, the second one is the first to tell
+        double gap = double.IsNegativeInfinity(_begins) ? 0d : Math.Min(Longest, now - _begins);
+        _gap = _gap <= 0d ? gap : _gap + (gap - _gap) * Learn;
+        _lasts = Math.Min(Longest, Math.Max(Shortest, _gap * Late));
         _from = jumps ? (east, north) : (atEast, atNorth);
         _to = (east, north);
         _begins = now;

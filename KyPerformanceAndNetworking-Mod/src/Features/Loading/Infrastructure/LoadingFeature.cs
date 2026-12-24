@@ -22,7 +22,7 @@ internal sealed class LoadingFeature : IFeature
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherAreaLoading, Look, Creation, Removal,
             Arriving, Dungeons, WorldMap,
-            Borders, Lookup, Zones, Ground, Growing, Shapes, FarLand, Edits);
+            Borders, Lookup, Zones, Ground, Growing, Shapes, FarLand, Edits, Power);
         Talk.Offer(Arrival.Ability, () => LifecycleRules.IsAttached(Arriving.State), Arrival.Take);
         ModLog.Verbose($"LoadingFeature: made, id={Id}");
     }
@@ -108,6 +108,11 @@ internal sealed class LoadingFeature : IFeature
     internal static FeatureUnit FarLand { get; } = FeatureUnits.Make("STR-10", DistantGround.Forget,
         new HarmonyPatchPart("STR-10", typeof(FarLandPatch), "the far land is made in one frame every 256 m",
             "TerrainLod.RebuildAllHeightmaps"));
+
+    /// <summary>STR-23: uploads to the graphics card behind a loading screen.</summary>
+    internal static FeatureUnit Power { get; } = FeatureUnits.Make("STR-23", FullPower.Forget,
+        new ListenerPart("FullPower", () => FeatureBook.Ticked += FullPower.Round,
+            () => FeatureBook.Ticked -= FullPower.Round));
 
     /// <summary>STR-12: two records with changes of the same ground.</summary>
     internal static FeatureUnit Edits { get; } = FeatureUnits.Make("STR-12", () => { },
