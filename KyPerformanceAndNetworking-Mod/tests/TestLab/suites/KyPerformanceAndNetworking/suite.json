@@ -28,6 +28,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Frame Rate To Keep", "value": "60" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Lighter Menus And Build Mode", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Game start", "key": "Write Settings Files Once", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Game start", "key": "Keep Loading When A Mod Fails", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Lighter Movement And Water", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Memory", "key": "Reserve Memory For Fewer Cleanups", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "World saving", "key": "Keep Objects Of Missing Mods", "value": "true" },

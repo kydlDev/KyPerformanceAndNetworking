@@ -57,6 +57,7 @@ internal sealed class ModInstaller : KyModInstaller
         {
             new FoundationFeature(),
             new GameStartFeature(),
+            new ForeignStepsFeature(),
             new NetworkingFeature(),
             new CreatureOwnersFeature(),
             new BuildingsFeature(),

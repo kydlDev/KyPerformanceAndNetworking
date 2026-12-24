@@ -72,6 +72,8 @@ internal static class ModSettings
     // [Game start]
     internal static ConfigEntry<bool> SettingsFilesOnce { get; private set; }
 
+    internal static ConfigEntry<bool> GoOnAfterModErrors { get; private set; }
+
     // [Memory]
     internal static ConfigEntry<bool> ReserveMemory { get; private set; }
 
@@ -270,6 +272,10 @@ internal static class ModSettings
             "While the game starts, most mods write their whole settings file again for every single setting. With " +
             "this on each file is written once when the main menu appears, and only if something in it is new. Works " +
             "for mods that start after this one. For large mod packs; takes effect at the next start.");
+        GoOnAfterModErrors = c.Bind("Game start", "Keep Loading When A Mod Fails", false,
+            "When another mod has an error while the world starts, while objects appear or in the camera, everything " +
+            "after it is left out and the world can stay empty. With this on only the broken step is left out, and " +
+            "the log names the mod. The broken mod itself may still not work. Saving and loading are never touched.");
         ReserveMemory = c.Bind("Memory", "Reserve Memory For Fewer Cleanups", false,
             "The game cleans up its memory less often when it has more of it. This keeps 256 MB in reserve on a PC " +
             "with 16 GB and 512 MB on a PC with 32 GB or more; with less than 16 GB it does nothing. Try it if you " +

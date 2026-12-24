@@ -29,6 +29,9 @@ internal sealed class GameStartFeature : IFeature
 
     public bool Stop() => _group.Stop();
 
+    /// <summary>FND-15: errors of other mods, see <see cref="ForeignStepsFeature" />.</summary>
+    internal static FeatureUnit Foreign { get; } = FeatureUnits.Make("FND-15", () => { }, new ForeignStepsPart());
+
     /// <summary>STR-21: settings files. Off by default until it was tried with a large pack.</summary>
     internal static FeatureUnit Settings { get; } = FeatureUnits.Make("STR-21", SettingsFiles.Finish,
         new HarmonyPatchPart("STR-21", typeof(SettingsOpenedPatch), "settings files are written once per setting",
