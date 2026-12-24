@@ -15,7 +15,7 @@ internal static class DepositBreakPatch
 {
     internal static bool Prefix(MineRock5 __instance, int hitAreaIndex, HitData hit, ref bool __result)
     {
-        bool run = !DepositFalls.Looking;
+        bool run = !DepositFalls.Looking && !DepositFalls.TooMany();
         try
         {
             if (!run)

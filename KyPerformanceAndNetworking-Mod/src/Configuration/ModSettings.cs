@@ -43,6 +43,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> LighterMining { get; private set; }
 
+    internal static ConfigEntry<bool> SmootherMassActions { get; private set; }
+
     internal static ConfigEntry<bool> EvenMovement { get; private set; }
 
     internal static ConfigEntry<bool> FarBuildingsAsBlocks { get; private set; }
@@ -108,10 +110,6 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> CorrectFarMarks { get; private set; }
 
-    internal static ConfigEntry<bool> MineWholeDeposit { get; private set; }
-
-    internal static KyKey WholeDepositKey { get; private set; }
-
     internal static ConfigEntry<bool> LessSmokeAndDust { get; private set; }
 
     internal static ConfigEntry<bool> PlantsGiveNoLight { get; private set; }
@@ -152,16 +150,6 @@ internal static class ModSettings
         MergeDroppedItems = c.Bind(GameplayChanges, "Merge Dropped Items", false, DecidedByServer(
             "Equal items that lie within 4 meters of each other become one stack, so mining and raids leave fewer " +
             "objects behind. The game itself does that only with more than 200 items around."));
-        MineWholeDeposit = c.Bind(GameplayChanges, "Hold Key To Mine Supported Deposits", false, DecidedByServer(
-            "Hold the key below while you hit a large deposit with a pickaxe, and all of it breaks although it still " +
-            "stands on the ground, from your hit outwards. Your pickaxe wears down and your skill grows as for the " +
-            "same swings by hand, and it ends when the pickaxe breaks. It costs no more stamina than the one swing. " +
-            "Not needed for a vein you dug free: without support it falls apart after one broken part, as always in " +
-            "the game, without a key and with this off."));
-        WholeDepositKey = KyKey.Bind(c, GameplayChanges, "Mine Supported Deposits Key",
-            new KeyboardShortcut(KeyCode.LeftAlt),
-            "Hold it while you hit a deposit to mine all of it. Needs Hold Key To Mine Supported Deposits")
-            .Context("mining");
         CorrectFarMarks = c.Bind(GameplayChanges, "Correct Objects Loaded From Too Far Away", false, DecidedByServer(
             "WARNING: this changes your saved world, and switching it off again does not undo it. Make a copy of the " +
             "world first. Some saved objects are wrongly marked as visible from afar, so they load long before you " +
@@ -242,6 +230,11 @@ internal static class ModSettings
         LighterMining = c.Bind("General", "Enable Lighter Mining", true,
             "No freeze when a large ore deposit falls apart: its parts break over several frames, and its shape is " +
             "built once instead of once per part. The same parts break and give the same ore.");
+        SmootherMassActions = c.Bind("General", "Enable Smoother Mass Actions", true,
+            "No freeze when very much is hit, harvested, removed or repaired in the same moment, for example with " +
+            "mods that break a whole ore deposit, a field or a wood in one swing. The first of it happens at once, " +
+            "the rest over the next frames, with the same result and the same drops. Works with every mod. Such a " +
+            "moment shows fewer hit effects and sounds than there are hits. Fights are never delayed.");
         LighterMenus = c.Bind("General", "Enable Lighter Menus And Build Mode", true,
             "The build window, crafting window, item texts, status icons and the text under the crosshair are filled " +
             "again when something in them changes, and ten times a second, instead of in every frame. Snapping looks " +

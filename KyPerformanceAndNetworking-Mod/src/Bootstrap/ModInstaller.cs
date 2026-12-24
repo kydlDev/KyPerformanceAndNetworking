@@ -18,6 +18,7 @@ using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
 using KyPerformanceAndNetworking.Features.GameStart.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
+using KyPerformanceAndNetworking.Features.MassActions.Infrastructure;
 using KyPerformanceAndNetworking.Features.Memory.Infrastructure;
 using KyPerformanceAndNetworking.Features.Mining.Infrastructure;
 using KyPerformanceAndNetworking.Features.Motion.Infrastructure;
@@ -65,6 +66,7 @@ internal sealed class ModInstaller : KyModInstaller
             new FiguresFeature(),
             new MovementFeature(),
             new MiningFeature(),
+            new MassActionsFeature(),
             new MotionFeature(),
             new DrawingFeature(),
             new SmallShadowsFeature(),

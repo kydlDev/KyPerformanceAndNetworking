@@ -8,6 +8,7 @@ using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Mining.Infrastructure;
 
@@ -19,6 +20,7 @@ namespace KyPerformanceAndNetworking.Features.Mining.Infrastructure;
 internal static class DepositFalls
 {
     private const double FrameMs = 3d;
+    private const int MostDirect = 8;
 
     private static readonly Action<MineRock5> Look =
         AccessTools.MethodDelegate<Action<MineRock5>>(AccessTools.Method(typeof(MineRock5), "CheckSupport"));
@@ -28,15 +30,34 @@ internal static class DepositFalls
             "DamageArea"));
 
     private static readonly HashSet<MineRock5> Asked = new();
-    private static readonly Queue<(MineRock5 Deposit, int Part, HitData Hit)> Falling = new();
+    private static readonly Queue<(MineRock5 Deposit, int Part, HitData Hit, bool Direct)> Falling = new();
     private static readonly Stopwatch Clock = new();
+    private static int _direct;
+    private static int _directFrame = -1;
+
+    /// <summary>A part that waited breaks right now.</summary>
+    private static bool Breaking { get; set; }
 
     /// <summary>The game's own look runs now, and the parts it breaks are taken down.</summary>
     internal static bool Looking { get; private set; }
 
-    /// <summary>Does this deposit still have to look what holds, or are parts of it falling?</summary>
-    internal static bool IsBusy(MineRock5 deposit) =>
-        Asked.Contains(deposit) || Falling.Any(one => one.Deposit == deposit);
+    /// <summary>
+    ///     Another mod breaks parts by itself, without the game's message. Expected outcome: false for the first ones
+    ///     of a frame, true when it gets too many and this one must wait.
+    /// </summary>
+    internal static bool TooMany()
+    {
+        _direct = Time.frameCount == _directFrame ? _direct + 1 : 1;
+        _directFrame = Time.frameCount;
+        bool many = !Breaking && !MassActions.Infrastructure.MassActions.IsInside && _direct > MostDirect;
+        if (RuleLog.Due("DepositFalls.TooMany", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("DepositFalls.TooMany", RuleLog.DetailSeconds, $"DepositFalls.TooMany: {_direct} in this " +
+                $"frame, returns {many}");
+        }
+
+        return many;
+    }
 
     /// <summary>A part broke: the deposit looks at the end of the frame.</summary>
     internal static void Ask(MineRock5 deposit)
@@ -53,7 +74,7 @@ internal static class DepositFalls
     /// <summary>The look found a part that nothing holds.</summary>
     internal static void Falls(MineRock5 deposit, int part, HitData hit)
     {
-        Falling.Enqueue((deposit, part, hit));
+        Falling.Enqueue((deposit, part, hit, !Looking));
         if (RuleLog.Due("DepositFalls.Falls", RuleLog.DetailSeconds))
         {
             RuleLog.Every("DepositFalls.Falls", RuleLog.DetailSeconds, $"DepositFalls.Falls: {deposit.name} part " +
@@ -136,9 +157,25 @@ internal static class DepositFalls
     // the game's method itself looks whether the part is still there
     private static void BreakNext()
     {
-        (MineRock5 deposit, int part, HitData hit) = Falling.Dequeue();
+        (MineRock5 deposit, int part, HitData hit, bool direct) = Falling.Dequeue();
         ZNetView view = deposit == null ? null : deposit.GetComponent<ZNetView>();
-        bool breaks = view != null && view.IsValid() && view.IsOwner() && Break(deposit, part, hit);
+        bool breaks = false;
+        Breaking = true;
+        try
+        {
+            breaks = view != null && view.IsValid() && view.IsOwner() && Break(deposit, part, hit);
+        }
+        finally
+        {
+            Breaking = false;
+        }
+
+        // the mod that asked for it got a no and will not let the deposit look what still holds
+        if (breaks && direct && deposit.m_supportCheck)
+        {
+            Ask(deposit);
+        }
+
         if (RuleLog.Due("DepositFalls.BreakNext", RuleLog.DetailSeconds))
         {
             RuleLog.Every("DepositFalls.BreakNext", RuleLog.DetailSeconds, $"DepositFalls.BreakNext: part {part}, " +

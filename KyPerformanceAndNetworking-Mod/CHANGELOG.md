@@ -21,9 +21,9 @@
 - Optional: corrects saved objects that are wrongly marked as visible from afar and load much too early (off, the server
   decides, "Correct Objects Loaded From Too Far Away"). **Warning:** it changes the saved world and cannot be undone by
   switching it off; such objects then appear only when you come closer.
-- Optional gameplay change: hold a key (Left Alt) while you hit a large deposit and all of it breaks although it still
-  has support, with the wear and the skill of the same swings by hand (off, the server decides, "Hold Key To Mine
-  Supported Deposits"). A vein you dug free still falls apart after one broken part without any key, as in the game.
+- Mass actions: when a mod or a player hits, harvests, removes or repairs very much in the same moment (a whole deposit,
+  field, wood or building), only the first of it happens in that frame and the rest over the next ones, with the same
+  result and drops. Works with every mod; fights are never delayed.
 - Optional: when another mod has an error while the world starts, only its broken step is left out instead of
   everything after it, and the log names the mod (off, "Keep Loading When A Mod Fails").
 - Saving: a world or character in the cloud no longer takes a block of 100 MB for every file it writes.

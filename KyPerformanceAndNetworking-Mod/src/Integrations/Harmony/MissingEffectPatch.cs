@@ -3,6 +3,7 @@
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
+using KyPerformanceAndNetworking.Features.MassActions.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
@@ -13,8 +14,12 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(EffectList), nameof(EffectList.Create))]
 internal static class MissingEffectPatch
 {
-    internal static void Prefix(EffectList __instance, UnityEngine.Transform baseParent)
+    internal static bool Prefix(EffectList __instance, UnityEngine.Transform baseParent,
+        ref UnityEngine.GameObject[] __result)
     {
+        // the limit for very many actions in one moment (EXT-02) shares this method
+        bool shows = MassActions.MayShow();
+        __result = shows ? __result : System.Array.Empty<UnityEngine.GameObject>();
         int missing = 0;
         foreach (EffectList.EffectData entry in __instance.m_effectPrefabs)
         {
@@ -34,7 +39,10 @@ internal static class MissingEffectPatch
         FixesFeature.Effects.Counter.Count(missing > 0);
         if (RuleLog.Due("MissingEffectPatch", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("MissingEffectPatch", RuleLog.DetailSeconds, $"MissingEffectPatch: missing={missing}");
+            RuleLog.Every("MissingEffectPatch", RuleLog.DetailSeconds, $"MissingEffectPatch: missing={missing}, " +
+                $"returns {shows}");
         }
+
+        return shows;
     }
 }
