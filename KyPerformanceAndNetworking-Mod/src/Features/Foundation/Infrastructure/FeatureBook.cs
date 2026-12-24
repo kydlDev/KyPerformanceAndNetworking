@@ -83,15 +83,19 @@ internal static class FeatureBook
                 $"FeatureBook.Tick: {Units.Count} feature(s), next report in {_nextReport - now:0}s");
         }
 
-        if (now < _nextReport)
+        if (now >= _nextReport)
         {
-            return;
+            Report(now);
         }
+    }
 
+    private static void Report(float now)
+    {
         bool first = _nextReport <= 0f;
         _nextReport = now + ReportSeconds;
         string work = string.Join("; ", Units.Where(unit => LifecycleRules.IsAttached(unit.State))
             .Select(unit => $"{unit.Id} {unit.Counter.TakeText()}"));
+        ModLog.Verbose($"FeatureBook.Report: first={first}, next in {ReportSeconds:0}s");
         if (!first)
         {
             ModLog.Info($"Last {ReportSeconds:0} s: {(work.Length == 0 ? "no feature is on" : work)}");

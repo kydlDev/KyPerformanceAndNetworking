@@ -10,6 +10,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Networking", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Buildings", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Figures", "value": "true" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Creatures", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Loading", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Faster Roof Checks", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Networking", "key": "Upload Limit", "value": "1024" },

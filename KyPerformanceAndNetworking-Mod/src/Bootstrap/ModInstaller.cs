@@ -6,6 +6,7 @@ using KydlCore.Common;
 using KydlCore.Core;
 using KydlCore.Features.Hub.Contracts;
 using KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
+using KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Example.Infrastructure;
 using KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
@@ -42,6 +43,7 @@ internal sealed class ModInstaller : KyModInstaller
             new FoundationFeature(),
             new NetworkingFeature(),
             new BuildingsFeature(),
+            new CreaturesFeature(),
             new FiguresFeature(),
             new LoadingFeature(),
             new ExampleFeature(this)

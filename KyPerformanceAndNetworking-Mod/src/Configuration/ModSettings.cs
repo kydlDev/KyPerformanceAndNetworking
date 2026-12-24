@@ -32,6 +32,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> EnableBuildings { get; private set; }
 
+    internal static ConfigEntry<bool> EnableCreatures { get; private set; }
+
     internal static ConfigEntry<bool> EnableFigures { get; private set; }
 
     internal static ConfigEntry<bool> EnableLoading { get; private set; }
@@ -86,12 +88,14 @@ internal static class ModSettings
             "host for everyone, and on a client for what it sends.");
         EnableBuildings = c.Bind("General", "Enable Buildings", true,
             "Checks building pieces with less work and spreads the checks evenly. Helps in large bases.");
+        EnableCreatures = c.Bind("General", "Enable Creatures", true,
+            "Creatures find their targets with less work. They choose the same target as in the game.");
         EnableFigures = c.Bind("General", "Enable Figures", true,
             "Leaves out equipment, hair and animation work for players, creatures and armor stands that did not " +
                 "change.");
         EnableLoading = c.Bind("General", "Enable Loading", true,
-            "Creates objects as fast as your PC allows when you arrive somewhere, instead of a fixed number at a " +
-                "time.");
+            "Makes the nearest land first, creates objects as fast as your PC allows, and removes them over several " +
+                "frames.");
         FasterRoofChecks = c.Bind(GameplayChanges, "Faster Roof Checks", false,
             "Building pieces notice a new or a missing roof within seconds instead of minutes. This changes the " +
             "game: rain damage starts and stops sooner. Needs Enable Buildings.");
