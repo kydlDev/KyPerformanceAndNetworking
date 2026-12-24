@@ -34,5 +34,7 @@ internal sealed class MotionFeature : IFeature
         new ListenerPart("SmoothFigures", () => FeatureBook.Ticked += SmoothFigures.Round,
             () => FeatureBook.Ticked -= SmoothFigures.Round),
         new HarmonyPatchPart("MOT-02", typeof(SmoothFigurePatch), "other players move as in the game",
-            "ZSyncTransform.SyncPosition"));
+            "ZSyncTransform.SyncPosition"),
+        new HarmonyPatchPart("MOT-02", typeof(LateActionPatch), "other players move as in the game",
+            "ZSyncAnimation.RPC_SetTrigger"));
 }

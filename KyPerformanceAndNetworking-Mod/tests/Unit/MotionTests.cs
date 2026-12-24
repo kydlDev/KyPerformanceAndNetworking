@@ -100,6 +100,24 @@ public class MotionTests
         Assert.That(clock.Map(3d, 20d), Is.EqualTo(20d), "a restarted game");
     }
 
+    [Test]
+    public void LateActions_ComeInOrder_AndNeverTooLate()
+    {
+        LateActions<int> late = new();
+        var done = new List<string>();
+        late.Add(1, "swing", 10d, 0.15d);
+        late.Add(1, "stop", 10.05d, 0.05d);
+        late.Add(2, "jump", 10.05d, 0.02d);
+        late.Add(3, "far", 10d, 9d);
+        late.Do(10.08d, (who, name) => done.Add(name));
+        Assert.That(done, Is.EqualTo(new[] { "jump" }), "another figure does not wait");
+        late.Do(10.2d, (who, name) => done.Add(name));
+        Assert.That(done, Is.EqualTo(new[] { "jump", "swing", "stop" }));
+        late.Do(10.5d, (who, name) => done.Add(name));
+        Assert.That(done.Last(), Is.EqualTo("far"));
+        Assert.That(late.Count, Is.Zero);
+    }
+
     private static Spot Straight(double time) => new((float)(time * 5d), 30f, 0f);
 
     private static Spot Round(double time) =>

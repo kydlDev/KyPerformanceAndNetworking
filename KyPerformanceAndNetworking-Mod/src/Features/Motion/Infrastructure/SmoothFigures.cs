@@ -23,6 +23,7 @@ internal static class SmoothFigures
     private const float GoneSeconds = 0.3f;
     private static readonly Dictionary<ZSyncTransform, Figure> Figures = new();
     private static readonly List<ZSyncTransform> Gone = new();
+    private static readonly LateActions<Animator> Actions = new();
 
     /// <summary>Expected outcome: true when the figure is moved here and the game must not.</summary>
     internal static bool Takes(ZSyncTransform thing, ZNetView view, Character who)
@@ -53,6 +54,28 @@ internal static class SmoothFigures
         return takes;
     }
 
+    /// <summary>
+    ///     Somebody else's figure strikes, jumps or stops. Expected outcome: true when that is shown later, together
+    ///     with the place where it happened.
+    /// </summary>
+    internal static bool TryLater(ZSyncAnimation figure, Animator body, string action)
+    {
+        bool later = figure.TryGetComponent(out ZSyncTransform thing) && Figures.TryGetValue(thing, out Figure known) &&
+                     known.IsRunning;
+        if (later)
+        {
+            Actions.Add(body, action, Time.timeAsDouble, Figures[thing].Delay);
+        }
+
+        if (RuleLog.Due("SmoothFigures.TryLater", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SmoothFigures.TryLater", RuleLog.DetailSeconds, $"SmoothFigures.TryLater: {figure.name}, " +
+                $"{action}, returns {later}");
+        }
+
+        return later;
+    }
+
     internal static void Round(float now)
     {
         Gone.Clear();
@@ -71,6 +94,7 @@ internal static class SmoothFigures
         }
 
         Gone.ForEach(thing => Figures.Remove(thing));
+        Actions.Do(Time.timeAsDouble, Act);
         MotionFeature.Figures.Counter.Count(Figures.Count > 0);
         if (RuleLog.Due("SmoothFigures.Round", RuleLog.DetailSeconds))
         {
@@ -92,6 +116,21 @@ internal static class SmoothFigures
         ModLog.Verbose($"SmoothFigures.Forget: {Figures.Count} figure(s)");
         Figures.Clear();
         Gone.Clear();
+        Actions.Do(double.MaxValue, Act);
+    }
+
+    private static void Act(Animator body, string action)
+    {
+        if (body != null)
+        {
+            body.SetTrigger(action);
+        }
+
+        if (RuleLog.Due("SmoothFigures.Act", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SmoothFigures.Act", RuleLog.DetailSeconds, $"SmoothFigures.Act: {action}, {Actions.Count} " +
+                $"wait");
+        }
     }
 
     private sealed class Figure
@@ -116,6 +155,9 @@ internal static class SmoothFigures
         internal float Seen { get; set; }
 
         internal double Delay => _play.Delay;
+
+        /// <summary>Was it moved here already?</summary>
+        internal bool IsRunning => _track.Count > 0;
 
         internal void Move(Transform body)
         {
