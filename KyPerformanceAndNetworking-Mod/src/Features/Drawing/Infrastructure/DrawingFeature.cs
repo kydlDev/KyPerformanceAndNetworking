@@ -39,6 +39,16 @@ internal sealed class DrawingFeature : IFeature
     /// <summary>REN-03: equal trees and rocks in one go; has a switch of its own.</summary>
     internal static FeatureUnit Equal { get; } = FeatureUnits.Make("REN-03", EqualThings.Forget);
 
+    /// <summary>BIO-02: models of a point or two; has a switch of its own.</summary>
+    internal static FeatureUnit TinyFar { get; } = FeatureUnits.Make("BIO-02", FarPictures.Tiny.Forget,
+        new ListenerPart("TinyThings", () => FeatureBook.Ticked += FarPictures.Tiny.Round,
+            () => FeatureBook.Ticked -= FarPictures.Tiny.Round));
+
+    /// <summary>BIO-03: particles that are a small spot; has a switch of its own.</summary>
+    internal static FeatureUnit ParticlesFar { get; } = FeatureUnits.Make("BIO-03", FarPictures.Particles.Forget,
+        new ListenerPart("FarParticles", () => FeatureBook.Ticked += FarPictures.Particles.Round,
+            () => FeatureBook.Ticked -= FarPictures.Particles.Round));
+
     /// <summary>REN-07: shadows of small far things; has a switch of its own.</summary>
     internal static FeatureUnit Small { get; } = FeatureUnits.Make("REN-07", SmallShadows.Forget,
         new ListenerPart("SmallShadows", () => FeatureBook.Ticked += SmallShadows.Round,

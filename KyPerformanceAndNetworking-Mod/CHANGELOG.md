@@ -21,6 +21,10 @@
 - Optional: corrects saved objects that are wrongly marked as visible from afar and load much too early (off, the server
   decides, "Correct Objects Loaded From Too Far Away"). **Warning:** it changes the saved world and cannot be undone by
   switching it off; such objects then appear only when you come closer.
+- Deep North: snow that settles on buildings is stored and sent in steps of 2 % instead of every second for every piece.
+- Optional: far things of a point or two on the screen are not drawn, and particles that are only a small spot far away
+  rest (both off, "Skip Things Too Small To See" and "Fewer Particles Far Away"); made for large view distances, the
+  Ashlands and the Deep North.
 - Mass actions: when a mod or a player hits, harvests, removes or repairs very much in the same moment (a whole deposit,
   field, wood or building), only the first of it happens in that frame and the rest over the next ones, with the same
   result and drops. Works with every mod; fights are never delayed.

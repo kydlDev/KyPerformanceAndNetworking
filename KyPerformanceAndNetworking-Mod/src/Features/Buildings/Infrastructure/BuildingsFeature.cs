@@ -18,7 +18,7 @@ internal sealed class BuildingsFeature : IFeature
     internal BuildingsFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.LighterBuildingChecks, Added, Support, Hold, Roofs,
-            Round, Appearance, Tenants);
+            Round, Appearance, Tenants, Snow);
         ModLog.Verbose($"BuildingsFeature: made, id={Id}");
     }
 
@@ -29,6 +29,11 @@ internal sealed class BuildingsFeature : IFeature
     public bool Start() => _group.Start();
 
     public bool Stop() => _group.Stop();
+
+    /// <summary>BIO-01: snow that settles is told in steps.</summary>
+    internal static FeatureUnit Snow { get; } = FeatureUnits.Make("BIO-01", SettlingSnow.Forget,
+        new HarmonyPatchPart("BIO-01", typeof(SettlingSnowPatch), "snow on buildings is sent and saved every second",
+            "WearNTear.UpdateWear"));
 
     /// <summary>FND-01: where building pieces were added.</summary>
     internal static FeatureUnit Added { get; } = FeatureUnits.Make("FND-01b", NewPieces.Forget,

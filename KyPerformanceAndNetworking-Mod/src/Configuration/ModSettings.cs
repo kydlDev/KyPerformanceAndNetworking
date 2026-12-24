@@ -53,6 +53,10 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> EqualThingsTogether { get; private set; }
 
+    internal static ConfigEntry<bool> SkipTinyThings { get; private set; }
+
+    internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
+
     internal static ConfigEntry<bool> KeepsFrameRate { get; private set; }
 
     internal static ConfigEntry<int> KeepFrameRate { get; private set; }
@@ -276,6 +280,14 @@ internal static class ModSettings
             "Trees, rocks and bushes of the same kind are drawn in one go instead of one by one, where the game does " +
             "not do that yet. Less work for the processor in woods. Everything should look the same: compare it with " +
             "this on and off.");
+        SkipTinyThings = c.Bind("Drawing", "Skip Things Too Small To See", false,
+            "Far things that would be only a point or two on your screen are not drawn, also each single stone of a " +
+            "ruin. Helps most with a large view distance and where very much lies around, such as the Ashlands and " +
+            "the Deep North. Creatures and players are always drawn.");
+        FewerFarParticles = c.Bind("Drawing", "Fewer Particles Far Away", false,
+            "Embers, smoke, sparks and drifting snow of far objects rest while they are only a small spot on your " +
+            "screen, and go on when you come closer. More FPS with a large view distance, above all in the Ashlands " +
+            "and the Deep North. Weather and everything near you stay the same.");
         KeepsFrameRate = c.Bind("Drawing", "Keep A Steady Frame Rate", false,
             "While the frame rate stays below the one you want, a little of the far picture is taken away, one step " +
             "at a time: shadows, lights, grass, details. It comes back when there is time again. Nothing near you " +
