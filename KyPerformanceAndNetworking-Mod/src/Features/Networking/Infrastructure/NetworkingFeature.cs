@@ -18,7 +18,7 @@ internal sealed class NetworkingFeature : IFeature
     internal NetworkingFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Sending, Order, Window,
-            Upload, Joining, Broadcast, Ownership, Passengers);
+            Upload, Delivery, Hits, Stations, Joining, Broadcast, Ownership, Passengers);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -53,6 +53,30 @@ internal sealed class NetworkingFeature : IFeature
     internal static FeatureUnit Upload { get; } = FeatureUnits.Make("NET-04", UploadRates.Forget,
         new HarmonyPatchPart("NET-04", typeof(UploadRatesPatch), "a player never gets more than 150 KB per second",
             "ZDOMan.UpdateStats"));
+
+    /// <summary>OWN-06: a message for the owner of an object always reaches him.</summary>
+    internal static FeatureUnit Delivery { get; } = FeatureUnits.Make("OWN-06",
+        Infrastructure.Delivery.Forget,
+        new HarmonyPatchPart("OWN-06", typeof(MessageLeavesPatch), "hits and items can get lost", "ZNetView.InvokeRPC"),
+        new HarmonyPatchPart("OWN-06", typeof(MessagePassesPatch), "hits and items can get lost",
+            "ZRoutedRpc.RPC_RoutedRPC"),
+        new HarmonyPatchPart("OWN-06", typeof(MessageArrivesPatch), "hits and items can get lost",
+            "ZRoutedRpc.HandleRoutedRPC"),
+        new HarmonyPatchPart("OWN-06", typeof(MessageRoundPatch), "hits and items can get lost", "ZDOMan.Update"));
+
+    /// <summary>OWN-06: a hit counts without its attacker.</summary>
+    internal static FeatureUnit Hits { get; } = FeatureUnits.Make("OWN-06b", () => { },
+        new HarmonyPatchPart("OWN-06b", typeof(UnknownAttackerPatch), "hits from far away can get lost",
+            "Character.RPC_Damage"));
+
+    /// <summary>OWN-07: a full station gives the item back.</summary>
+    internal static FeatureUnit Stations { get; } = FeatureUnits.Make("OWN-07", () => { },
+        new HarmonyPatchPart("OWN-07", typeof(FullFermenterPatch), "a full station can swallow an item",
+            "Fermenter.RPC_AddItem"),
+        new HarmonyPatchPart("OWN-07", typeof(FullOvenPatch), "a full station can swallow an item",
+            "CookingStation.RPC_AddItem"),
+        new HarmonyPatchPart("OWN-07", typeof(FullFirePatch), "a full station can swallow an item",
+            "Fireplace.RPC_AddFuel"));
 
     /// <summary>NET-17: more time for players who are still loading.</summary>
     internal static FeatureUnit Joining { get; } = FeatureUnits.Make("NET-17", JoinGracePatch.Forget,
