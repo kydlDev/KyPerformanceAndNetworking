@@ -18,6 +18,8 @@
 - Loading: the loading screen of a portal or a login ends when the place is ready, not after a fixed eight seconds. It gives up on an object that cannot be created, and it does not forget your bed when it appears a moment late.
 - Crossplay: messages are packed beside the game; the game waited for that whenever it sent something.
 - Ships: the cloth of a sail is set up again when the sail moves, not 50 times a second for every ship in the harbour.
+- Optional: small things far away cast no shadow, and a frame rate of your choice is kept by taking a little of the far
+  picture away step by step (both off, category Drawing).
 - Optional: far buildings are drawn as blocks instead of single pieces (off, "Draw Far Buildings As Blocks").
 - Optional: other players and the creatures they run move evenly in every frame (off, "Even Movement Of Other Players").
 - Networking: between two sides with the mod only the changed bytes of an object go over the line, not the whole object.

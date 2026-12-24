@@ -46,6 +46,12 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> FarBuildingsAsBlocks { get; private set; }
 
+    internal static ConfigEntry<bool> NoSmallFarShadows { get; private set; }
+
+    internal static ConfigEntry<bool> KeepsFrameRate { get; private set; }
+
+    internal static ConfigEntry<int> KeepFrameRate { get; private set; }
+
     internal static ConfigEntry<bool> LighterMenus { get; private set; }
 
     internal static ConfigEntry<bool> LighterSmeltersAndChests { get; private set; }
@@ -242,6 +248,16 @@ internal static class ModSettings
             "one. Much less work for the processor in large bases; uses up to 256 MB of the graphics card. Doors, " +
             "fires, chests and everything near you are drawn by the game. New: compare how it looks with it on and " +
             "off.");
+        NoSmallFarShadows = c.Bind("Drawing", "No Shadows Of Small Far Things", false,
+            "Dropped items, crops, berries and other things under two metres cast no shadow from 60 m on. Buildings, " +
+            "trees, creatures and players keep theirs. More FPS near fields and camps; compare how it looks.");
+        KeepsFrameRate = c.Bind("Drawing", "Keep A Steady Frame Rate", false,
+            "While the frame rate stays below the one you want, a little of the far picture is taken away, one step " +
+            "at a time: shadows, lights, grass, details. It comes back when there is time again. Nothing near you " +
+            "changes, and your graphics settings are not touched.");
+        KeepFrameRate = c.Bind("Drawing", "Frame Rate To Keep", 60, new ConfigDescription(
+            "The frames per second that Keep A Steady Frame Rate tries to hold (30-240).",
+            new AcceptableValueRange<int>(30, 240)));
         EvenMovement = c.Bind("Multiplayer", "Even Movement Of Other Players", false,
             "Other players and the creatures they run move evenly in every frame, instead of being pulled towards a " +
             "guessed place. They are drawn about a tenth of a second late, 0.2 seconds at most when they are near. " +

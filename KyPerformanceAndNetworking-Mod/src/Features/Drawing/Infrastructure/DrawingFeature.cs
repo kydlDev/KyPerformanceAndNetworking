@@ -1,4 +1,4 @@
-// DrawingFeature.cs - Far buildings are drawn as blocks (REN-01, REN-02, REN-21). Off until its look is approved.
+// DrawingFeature.cs - Less work for the far picture (REN-01, 02, 07, 21). Off until its look is approved.
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -9,7 +9,7 @@ using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
-/// <summary>Far buildings are drawn as blocks (REN-01, REN-02, REN-21). Off until its look is approved.</summary>
+/// <summary>Less work for the far picture (REN-01, 02, 07, 21). Off until its look is approved.</summary>
 internal sealed class DrawingFeature : IFeature
 {
     internal const string FeatureId = "drawing";
@@ -35,4 +35,14 @@ internal sealed class DrawingFeature : IFeature
             () => FeatureBook.Ticked -= FarBuildings.Round),
         new HarmonyPatchPart("REN-02", typeof(PieceGonePatch), "buildings are drawn piece by piece",
             "WearNTear.OnDestroy"));
+
+    /// <summary>REN-07: shadows of small far things; has a switch of its own.</summary>
+    internal static FeatureUnit Small { get; } = FeatureUnits.Make("REN-07", SmallShadows.Forget,
+        new ListenerPart("SmallShadows", () => FeatureBook.Ticked += SmallShadows.Round,
+            () => FeatureBook.Ticked -= SmallShadows.Round));
+
+    /// <summary>FND-10: keeps a frame rate; has a switch of its own.</summary>
+    internal static FeatureUnit Keeping { get; } = FeatureUnits.Make("FND-10", QualitySteps.Forget,
+        new ListenerPart("QualitySteps", () => FeatureBook.Ticked += QualitySteps.Round,
+            () => FeatureBook.Ticked -= QualitySteps.Round));
 }
