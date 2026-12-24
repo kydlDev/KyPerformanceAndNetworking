@@ -20,8 +20,27 @@ internal static class ModSettings
         "Example dev-only value (0-10, with a range as PROJECT_RULES 11 asks): replace or remove. Read it with " +
         "ModSettings.ExampleSpeed.Value.");
 
+    /// <summary>
+    ///     The category of everything that changes how the game plays (user, 2026-12-24). All of it is off by default.
+    /// </summary>
+    private const string GameplayChanges = "Gameplay changes";
+
     // [General]
     internal static ConfigEntry<bool> EnableMod { get; private set; }
+
+    internal static ConfigEntry<bool> EnableNetworking { get; private set; }
+
+    internal static ConfigEntry<bool> EnableBuildings { get; private set; }
+
+    internal static ConfigEntry<bool> EnableFigures { get; private set; }
+
+    internal static ConfigEntry<bool> EnableLoading { get; private set; }
+
+    // [Gameplay changes]
+    internal static ConfigEntry<bool> FasterRoofChecks { get; private set; }
+
+    // [Networking]
+    internal static ConfigEntry<int> UploadLimit { get; private set; }
 
     // no MenuKey: the mod's menu is a set of tabs in the KY hub (F6, KydlCore), see
     // src/Presentation/Hub/Registration/HubTabs.cs One functionality = one [General] switch "Enable <Category>"
@@ -62,6 +81,23 @@ internal static class ModSettings
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no effects from this mod; things already built " +
                 "stay in the world."));
+        EnableNetworking = c.Bind("General", "Enable Networking", true,
+            "Sends data to every player at a steady pace and uses fast connections better. Works on the server or " +
+            "host for everyone, and on a client for what it sends.");
+        EnableBuildings = c.Bind("General", "Enable Buildings", true,
+            "Checks building pieces with less work and spreads the checks evenly. Helps in large bases.");
+        EnableFigures = c.Bind("General", "Enable Figures", true,
+            "Leaves out equipment, hair and animation work for players, creatures and armor stands that did not " +
+                "change.");
+        EnableLoading = c.Bind("General", "Enable Loading", true,
+            "Creates objects as fast as your PC allows when you arrive somewhere, instead of a fixed number at a " +
+                "time.");
+        FasterRoofChecks = c.Bind(GameplayChanges, "Faster Roof Checks", false,
+            "Building pieces notice a new or a missing roof within seconds instead of minutes. This changes the " +
+            "game: rain damage starts and stops sooner. Needs Enable Buildings.");
+        UploadLimit = c.Bind("Networking", "Upload Limit", 1024, new ConfigDescription(
+            "The most this PC sends to all players together, in kilobytes per second (128-20480). Set it a little " +
+            "below your real upload speed when you host for many players.", new AcceptableValueRange<int>(128, 20480)));
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
             "while playing normally.");

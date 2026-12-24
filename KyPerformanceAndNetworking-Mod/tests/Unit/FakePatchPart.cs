@@ -20,6 +20,8 @@ internal sealed class FakePatchPart : IPatchPart
 
     internal bool ComesOff { get; set; } = true;
 
+    internal string Rival { get; set; }
+
     public string Name { get; }
 
     public IReadOnlyList<string> Methods { get; }
@@ -35,4 +37,6 @@ internal sealed class FakePatchPart : IPatchPart
         _diary.Add($"-{Name}");
         return ComesOff;
     }
+
+    public string FindRival() => Rival;
 }

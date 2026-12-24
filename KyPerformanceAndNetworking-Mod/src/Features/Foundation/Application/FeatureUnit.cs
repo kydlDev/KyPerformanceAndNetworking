@@ -39,6 +39,16 @@ internal sealed class FeatureUnit
 
     internal FeatureState State { get; private set; }
 
+    /// <summary>Do the settings ask for the feature? A feature that stood down is asked again in the next
+    /// world.</summary>
+    internal bool Wanted { get; set; }
+
+    /// <summary>What the feature did, for the report.</summary>
+    internal WorkCounter Counter { get; } = new();
+
+    /// <summary>Another mod that does the same job, or null.</summary>
+    internal string FindRival() => _group.FindRival();
+
     /// <summary>Why the feature is in its state, for the status screen.</summary>
     internal string Reason { get; private set; } = "not switched on yet";
 

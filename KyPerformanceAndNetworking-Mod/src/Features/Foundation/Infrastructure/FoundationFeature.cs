@@ -1,70 +1,41 @@
-// FoundationFeature.cs - Holds every performance and networking feature and switches them with the mod (FND-04).
+// FoundationFeature.cs - What every other feature needs: the start and the end of a world and the report (FND-04, 08).
 
-using System.Collections.Generic;
-using System.Linq;
 using KydlCore.Common;
 using KydlCore.Core;
-using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 /// <summary>
-///     Holds every performance and networking feature and switches them with the mod (FND-04). A feature that cannot
-///     start does not stop the others.
+///     What every other feature needs: the start and the end of a world and the report (FND-04, FND-08). It follows
+///     Enable Mod only.
 /// </summary>
 internal sealed class FoundationFeature : IFeature
 {
     internal const string FeatureId = "foundation";
-    private readonly IReadOnlyList<FeatureUnit> _units;
+    private readonly FeatureGroup _group;
+    private const string Lost = "other mods are not detected and no report is written";
 
-    internal FoundationFeature(IReadOnlyList<FeatureUnit> units)
+    internal FoundationFeature()
     {
-        _units = units;
-        ModLog.Verbose($"FoundationFeature: holds {units.Count} feature(s)");
+        _group = new FeatureGroup(FeatureId, () => null, FeatureUnits.Make("FND-04", Forget, new HarmonyPatchPart("FN" +
+            "D-04", typeof(WorldOpenedPatch), Lost, "ZNetScene.Awake"), new HarmonyPatchPart("FND-0" +
+                "4", typeof(WorldClosedPatch), Lost, "ZNet.OnDestroy"), new HarmonyPatchPart("FND-0" +
+                    "4", typeof(WorldTickPatch), Lost, "ZNetScene.Update")));
+        ModLog.Verbose($"FoundationFeature: made, id={Id}");
     }
 
     public string Id => FeatureId;
 
-    public bool IsEnabled()
+    public bool IsEnabled() => _group.IsEnabled();
+
+    public bool Start() => _group.Start();
+
+    public bool Stop() => _group.Stop();
+
+    private static void Forget()
     {
-        bool enabled = ModSettings.FeatureOn(null);
-        if (RuleLog.IsOn() && ModLog.IsDue("FoundationFeature.IsEnabled", RuleLog.DetailSeconds))
-        {
-            ModLog.Every("FoundationFeature.IsEnabled", RuleLog.DetailSeconds,
-                $"FoundationFeature.IsEnabled: returns {enabled}");
-        }
-
-        return enabled;
-    }
-
-    /// <summary>Expected outcome: true when no feature is left half way; one that failed is off by itself.</summary>
-    public bool Start()
-    {
-        bool settled = SignalAll(FeatureSignal.SwitchedOn, "started");
-        ModLog.Verbose($"FoundationFeature.Start: returns {settled}");
-        return settled;
-    }
-
-    /// <summary>Expected outcome: true when no feature is left half way.</summary>
-    public bool Stop()
-    {
-        bool settled = SignalAll(FeatureSignal.SwitchedOff, "stopped");
-        ModLog.Verbose($"FoundationFeature.Stop: returns {settled}");
-        return settled;
-    }
-
-    private bool SignalAll(FeatureSignal signal, string now)
-    {
-        foreach (FeatureUnit unit in _units)
-        {
-            unit.Signal(signal, null);
-        }
-
-        int working = _units.Count(unit => LifecycleRules.IsAttached(unit.State));
-        bool settled = _units.All(unit => unit.State != FeatureState.Starting);
-        ModLog.State("foundation", signal.ToString(), now, $"{working} of {_units.Count} feature(s) attached");
-        return settled;
+        ModLog.Verbose($"FoundationFeature.Forget: nothing to forget, in world={FeatureBook.InWorld}");
     }
 }

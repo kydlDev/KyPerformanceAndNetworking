@@ -1,0 +1,40 @@
+// CreationPaceTests.cs - unit tests: objects are created by time, never slower than the game (STR-02).
+
+using KyPerformanceAndNetworking.Features.Loading.Domain;
+
+namespace KyPerformanceAndNetworking.Tests.Unit;
+
+public class CreationPaceTests
+{
+    [Test]
+    public void Allowed_NothingMeasured_IsTheGamesNumber()
+    {
+        Assert.That(new CreationPace().Allowed(10, false), Is.EqualTo(10));
+        Assert.That(new CreationPace().Allowed(100, true), Is.EqualTo(100));
+    }
+
+    [TestCase(0.1d, false, 40)]
+    [TestCase(0.01d, false, CreationPace.MostInPlay)]
+    [TestCase(5d, false, 10)]
+    [TestCase(0.1d, true, 300)]
+    [TestCase(0.01d, true, CreationPace.MostLoading)]
+    [TestCase(5d, true, 100)]
+    public void Allowed_FollowsTheCost(double costMs, bool loading, int expected)
+    {
+        var pace = new CreationPace();
+        pace.Learn(10, costMs * 10);
+        Assert.That(pace.Allowed(loading ? 100 : 10, loading), Is.EqualTo(expected).Within(1));
+    }
+
+    [Test]
+    public void Learn_FollowsSlowlyAndIgnoresTinySamples()
+    {
+        var pace = new CreationPace();
+        Assert.That(pace.Learn(4, 100d), Is.Zero);
+        Assert.That(pace.Learn(5, 0d), Is.Zero);
+        Assert.That(pace.Learn(5, 5d), Is.EqualTo(1d).Within(1e-9));
+        Assert.That(pace.Learn(10, 20d), Is.EqualTo(1.2d).Within(1e-9));
+        pace.Clear();
+        Assert.That(pace.CostMs, Is.Zero);
+    }
+}

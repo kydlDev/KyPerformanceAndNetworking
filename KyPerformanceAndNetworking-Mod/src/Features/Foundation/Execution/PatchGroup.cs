@@ -61,6 +61,18 @@ internal sealed class PatchGroup
         return attached;
     }
 
+    /// <summary>Another mod that does the job of one of the parts, or null.</summary>
+    internal string FindRival()
+    {
+        string rival = _parts.Select(part => part.FindRival()).FirstOrDefault(found => found != null);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"PatchGroup.FindRival: returns {RuleLog.Shown(rival)}");
+        }
+
+        return rival;
+    }
+
     /// <summary>
     ///     Removes every part that was tried, last one first; one that cannot be removed does not stop the others.
     ///     Expected outcome: true when nothing is left.

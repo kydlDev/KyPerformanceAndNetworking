@@ -1,0 +1,41 @@
+// NetworkingFeature.cs - Sends to every player at a steady pace and fills his line (NET-01 to NET-03).
+
+using KydlCore.Common;
+using KydlCore.Core;
+using KyPerformanceAndNetworking.Configuration;
+using KyPerformanceAndNetworking.Features.Foundation.Application;
+using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+using KyPerformanceAndNetworking.Integrations.Harmony;
+
+namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
+
+/// <summary>Sends to every player at a steady pace and fills his line (NET-01 to NET-03).</summary>
+internal sealed class NetworkingFeature : IFeature
+{
+    internal const string FeatureId = "networking";
+    private readonly FeatureGroup _group;
+
+    internal NetworkingFeature()
+    {
+        _group = new FeatureGroup(FeatureId, () => ModSettings.EnableNetworking, Sending, Window);
+        ModLog.Verbose($"NetworkingFeature: made, id={Id}");
+    }
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled() => _group.IsEnabled();
+
+    public bool Start() => _group.Start();
+
+    public bool Stop() => _group.Stop();
+
+    /// <summary>NET-01 and NET-02: a due time per player, and his live position.</summary>
+    internal static FeatureUnit Sending { get; } = FeatureUnits.Make("NET-01", SendTurns.Forget,
+        new HarmonyPatchPart("NET-01", typeof(SendTurnsPatch), "players are sent data the game's way",
+            "ZDOMan.SendZDOToPeers2"));
+
+    /// <summary>NET-03: how much may be on its way to a player.</summary>
+    internal static FeatureUnit Window { get; } = FeatureUnits.Make("NET-03", SendWindow.Forget,
+        new HarmonyPatchPart("NET-03", typeof(SendWindowPatch), "distant players get data as slowly as in the game",
+            "ZDOMan.SendZDOs"));
+}

@@ -21,4 +21,7 @@ internal interface IPatchPart
     ///     throws.
     /// </summary>
     bool Detach();
+
+    /// <summary>Another mod that replaces or rewrites one of the methods, or null. Never throws.</summary>
+    string FindRival();
 }

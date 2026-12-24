@@ -1,0 +1,100 @@
+// FeatureBook.cs - Every feature in one list: errors, other mods, world start and end, and the report (FND-04, 05, 08).
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Application;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+
+namespace KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+
+/// <summary>
+///     Every feature in one list (FND-04, FND-05, FND-08). The patches are static, so they reach their feature here.
+/// </summary>
+internal static class FeatureBook
+{
+    private const float ReportSeconds = 60f;
+    private static readonly List<FeatureUnit> Units = new();
+    private static float _nextReport;
+
+    /// <summary>The game methods and their owners, shared by all features.</summary>
+    internal static HookRegistry Hooks { get; } = new();
+
+    /// <summary>Is a world open? Other mods are only looked for then, because all of them have loaded.</summary>
+    internal static bool InWorld { get; private set; }
+
+    internal static FeatureUnit Add(FeatureUnit unit)
+    {
+        Units.Add(unit);
+        ModLog.Verbose($"FeatureBook.Add: {unit.Id}, now {Units.Count} feature(s)");
+        return unit;
+    }
+
+    /// <summary>
+    ///     A patch threw an error: its feature is off until the game is started again, and the game's own way goes on.
+    /// </summary>
+    internal static void Fail(FeatureUnit unit, Exception error)
+    {
+        ModLog.Verbose($"FeatureBook.Fail: {unit.Id} - {error}");
+        unit.Signal(FeatureSignal.ErrorThrown, $"{error.GetType().FullName}: {error.Message}");
+    }
+
+    /// <summary>Stands down when another mod replaces one of the feature's game methods.</summary>
+    internal static void LookForRival(FeatureUnit unit)
+    {
+        string rival = LifecycleRules.IsAttached(unit.State) ? unit.FindRival() : null;
+        ModLog.Verbose($"FeatureBook.LookForRival: {unit.Id}, rival={rival ?? "<none>"}");
+        if (rival != null)
+        {
+            unit.Signal(FeatureSignal.ConflictFound, rival);
+        }
+    }
+
+    internal static void WorldOpened()
+    {
+        InWorld = true;
+        _nextReport = 0f;
+        foreach (FeatureUnit unit in Units.Where(unit => unit.Wanted))
+        {
+            unit.Signal(FeatureSignal.SwitchedOn, null);
+            LookForRival(unit);
+        }
+
+        ModLog.Info($"Features in this world: {string.Join(", ", Units.Select(unit => $"{unit.Id} {unit.State}"))}");
+    }
+
+    internal static void WorldClosed()
+    {
+        InWorld = false;
+        ModLog.Verbose($"FeatureBook.WorldClosed: tells {Units.Count} feature(s)");
+        foreach (FeatureUnit unit in Units)
+        {
+            unit.Signal(FeatureSignal.WorldClosed, null);
+        }
+    }
+
+    /// <summary>Writes one line a minute with what every working feature did.</summary>
+    internal static void Tick(float now)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("FeatureBook.Tick", RuleLog.DetailSeconds))
+        {
+            ModLog.Every("FeatureBook.Tick", RuleLog.DetailSeconds,
+                $"FeatureBook.Tick: {Units.Count} feature(s), next report in {_nextReport - now:0}s");
+        }
+
+        if (now < _nextReport)
+        {
+            return;
+        }
+
+        bool first = _nextReport <= 0f;
+        _nextReport = now + ReportSeconds;
+        string work = string.Join("; ", Units.Where(unit => LifecycleRules.IsAttached(unit.State))
+            .Select(unit => $"{unit.Id} {unit.Counter.TakeText()}"));
+        if (!first)
+        {
+            ModLog.Info($"Last {ReportSeconds:0} s: {(work.Length == 0 ? "no feature is on" : work)}");
+        }
+    }
+}

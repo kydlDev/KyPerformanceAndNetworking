@@ -1,0 +1,65 @@
+// GroundSupportPatch.cs - A piece that stands on unchanged ground keeps its full support without a new check (SIM-01).
+
+using System;
+using HarmonyLib;
+using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+
+namespace KyPerformanceAndNetworking.Integrations.Harmony;
+
+/// <summary>A piece that stands on unchanged ground keeps its full support without a new check (SIM-01).</summary>
+[HarmonyPatch(typeof(WearNTear), "UpdateSupport")]
+internal static class GroundSupportPatch
+{
+    private static readonly Func<WearNTear, float> MaxSupport =
+        AccessTools.MethodDelegate<Func<WearNTear, float>>(AccessTools.Method(typeof(WearNTear), "GetMaxSupport"));
+
+    internal static bool Prefix(WearNTear __instance, float ___m_support, bool ___m_clearCachedSupport)
+    {
+        bool run;
+        try
+        {
+            // a piece that was just placed must tell its neighbours, which only the game's method does
+            run = ___m_clearCachedSupport || !GroundSupport.Holds(__instance, ___m_support);
+            BuildingsFeature.Support.Counter.Count(run);
+        }
+        catch (Exception ex)
+        {
+            ModLog.Warn($"GroundSupportPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
+            FeatureBook.Fail(BuildingsFeature.Support, ex);
+            run = !LifecycleRules.IsAttached(BuildingsFeature.Support.State);
+        }
+
+        if (RuleLog.Due("GroundSupportPatch", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("GroundSupportPatch", RuleLog.DetailSeconds, $"GroundSupportPatch: the game's method " +
+                $"runs={run}");
+        }
+
+        return run;
+    }
+
+    internal static void Postfix(WearNTear __instance, float ___m_support, bool __runOriginal)
+    {
+        try
+        {
+            if (__runOriginal && ___m_support.Equals(MaxSupport(__instance)))
+            {
+                GroundSupport.Remember(__instance, ___m_support);
+            }
+        }
+        catch (Exception ex)
+        {
+            ModLog.Warn($"GroundSupportPatch.Postfix: nothing remembered - {ex.GetType().FullName}: {ex.Message}");
+            FeatureBook.Fail(BuildingsFeature.Support, ex);
+        }
+
+        if (RuleLog.Due("GroundSupportPatch.Postfix", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("GroundSupportPatch.Postfix", RuleLog.DetailSeconds,
+                $"GroundSupportPatch.Postfix: checked by the game={__runOriginal}, support={___m_support:0.0}");
+        }
+    }
+}

@@ -152,6 +152,14 @@ public class FeatureUnitTests
     }
 
     [Test]
+    public void FindRival_NamesTheOtherMod()
+    {
+        Assert.That(_unit.FindRival(), Is.Null);
+        _part.Rival = "other.mod changes Game.A";
+        Assert.That(_unit.FindRival(), Is.EqualTo("other.mod changes Game.A"));
+    }
+
+    [Test]
     public void OnAndOffTenTimes_LeavesNothingBehind()
     {
         for (int round = 0; round < 10; round++)

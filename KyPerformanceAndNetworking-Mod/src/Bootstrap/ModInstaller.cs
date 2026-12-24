@@ -1,14 +1,16 @@
 // ModInstaller.cs - The start and the end of the mod: its page in the F6 menu and its features.
 
-using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;
 using KydlCore.Features.Hub.Contracts;
+using KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 using KyPerformanceAndNetworking.Features.Example.Infrastructure;
-using KyPerformanceAndNetworking.Features.Foundation.Application;
+using KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
+using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Bootstrap;
 
@@ -35,7 +37,15 @@ internal sealed class ModInstaller : KyModInstaller
     /// <inheritdoc />
     protected override IEnumerable<IFeature> CreateFeatures()
     {
-        IFeature[] features = { new FoundationFeature(Array.Empty<FeatureUnit>()), new ExampleFeature(this) };
+        IFeature[] features =
+        {
+            new FoundationFeature(),
+            new NetworkingFeature(),
+            new BuildingsFeature(),
+            new FiguresFeature(),
+            new LoadingFeature(),
+            new ExampleFeature(this)
+        };
         ModLog.Verbose($"ModInstaller.CreateFeatures: returns {features.Length} feature(s)");
         return features;
     }

@@ -2,6 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Integrations.Harmony;
 using KyPerformanceAndNetworking.Bootstrap;
@@ -48,5 +51,23 @@ internal sealed class HarmonyPatchPart : IPatchPart
         bool removed = KyPatches.Remove(_harmony);
         ModLog.Verbose($"HarmonyPatchPart.Detach: {_harmony.Id} returns {removed}");
         return removed;
+    }
+
+    public string FindRival()
+    {
+        string rival = _harmony.GetPatchedMethods().Select(RivalOf).FirstOrDefault(found => found != null);
+        ModLog.Verbose($"HarmonyPatchPart.FindRival: {_harmony.Id} returns {rival ?? "<none>"}");
+        return rival;
+    }
+
+    // a prefix with an answer can replace the method, a transpiler rewrites it; anything else runs beside ours
+    private static string RivalOf(MethodBase method)
+    {
+        Patches patches = HarmonyLib.Harmony.GetPatchInfo(method);
+        Patch rival = patches.Prefixes.Where(patch => patch.PatchMethod.ReturnType == typeof(bool))
+            .Concat(patches.Transpilers).FirstOrDefault(patch => !patch.owner.StartsWith(Plugin.ModGuid));
+        string found = rival == null ? null : $"{rival.owner} changes {method.DeclaringType?.Name}.{method.Name}";
+        ModLog.Verbose($"HarmonyPatchPart.RivalOf: {method.Name}, returns {found ?? "<none>"}");
+        return found;
     }
 }
