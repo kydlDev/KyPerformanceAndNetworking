@@ -28,6 +28,7 @@ internal static class ArrivalDesk
     internal static void Ask(ZNetPeer peer, int question, Vector3 place)
     {
         Waiting[peer] = (question, place, Time.realtimeSinceStartupAsDouble + Longest);
+        SendTurns.GoesTo(peer, place);
         ModLog.Verbose($"ArrivalDesk.Ask: question {question} about {place}, {Waiting.Count} waiting");
     }
 
@@ -68,6 +69,7 @@ internal static class ArrivalDesk
         if (gone || complete)
         {
             Waiting.Remove(peer);
+            SendTurns.GoesTo(peer, null);
         }
 
         if (RuleLog.Due("ArrivalDesk.Serve", RuleLog.DetailSeconds))
@@ -77,24 +79,24 @@ internal static class ArrivalDesk
         }
     }
 
-    // he is there, all land around the place is made, and nothing about it waits to be sent to him
+    // all land around the place is made, and nothing about it waits to be sent to him, wherever he is now
     private static bool HasEverything(ZNetPeer peer, Vector3 place)
     {
         ZDOMan.ZDOPeer data = GamePost.PeerOf(peer.m_uid);
         Vector2s zone = ZoneSystem.GetZone(place);
-        bool there = data != null && ZoneSystem.GetZone(peer.m_refPos) == zone && IsMade(zone);
+        bool made = data != null && IsMade(zone);
         Records.Clear();
-        if (there)
+        if (made)
         {
             ZDOMan.instance.FindSectorObjects(zone,
                 new SimulationDistance(peer.m_simulationDistance.NearSimulationDistance, 0), Records);
         }
 
-        bool complete = there && !Records.Exists(data.ShouldSend);
+        bool complete = made && !Records.Exists(data.ShouldSend);
         if (RuleLog.Due("ArrivalDesk.HasEverything", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ArrivalDesk.HasEverything", RuleLog.DetailSeconds, $"ArrivalDesk.HasEverything: " +
-                $"there={there}, {Records.Count} record(s), returns {complete}");
+                $"made={made}, {Records.Count} record(s), returns {complete}");
         }
 
         return complete;

@@ -38,6 +38,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> LighterEquipmentAndAnimation { get; private set; }
 
+    internal static ConfigEntry<bool> LighterMovement { get; private set; }
+
     internal static ConfigEntry<bool> LighterSmeltersAndChests { get; private set; }
 
     internal static ConfigEntry<bool> LighterLightsAndSounds { get; private set; }
@@ -177,6 +179,10 @@ internal static class ModSettings
         LighterEquipmentAndAnimation = c.Bind("General", "Enable Lighter Equipment And Animation", true,
             "More FPS with many players, creatures or armor stands in view: their gear, hair and animations are only " +
             "updated when something changed. They look the same.");
+        LighterMovement = c.Bind("General", "Enable Lighter Movement And Water", true,
+            "Less work for things that stand still: items and creatures of other players that do not move, trees and " +
+            "rocks on unchanged ground, creatures on ground that cannot hurt them, and waves between two physics " +
+            "steps. Everything moves as before.");
         LighterSmeltersAndChests = c.Bind("General", "Enable Lighter Smelters And Chests", true,
             "Less stutter when you come back to a base with many smelters, and while a ship or cart with cargo " +
             "moves. Empty stations are no longer sent to every player each second. Smelters do not work faster: they " +

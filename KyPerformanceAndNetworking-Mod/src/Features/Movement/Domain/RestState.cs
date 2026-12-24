@@ -1,0 +1,47 @@
+// RestState.cs - Does a thing that somebody else takes care of stand still? (SIM-06)
+
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+
+namespace KyPerformanceAndNetworking.Features.Movement.Domain;
+
+/// <summary>
+///     Does a thing that somebody else takes care of stand still (SIM-06)? It does when the game's own step changed
+///     nothing and can change nothing as long as its record stays the same.
+/// </summary>
+internal sealed class RestState
+{
+    /// <summary>The game goes on calculating with the last speed for so long after a message.</summary>
+    internal const float GuessSeconds = 2f;
+
+    private uint _data;
+    private uint _owner;
+    private (float X, float Y, float Z) _place;
+    private bool _still;
+    private (float X, float Y, float Z, float W) _turn;
+
+    /// <summary>Expected outcome: true when the game's step would do nothing.</summary>
+    internal bool IsStill(uint data, uint owner, (float X, float Y, float Z) place,
+        (float X, float Y, float Z, float W) turn) =>
+        _still && _data == data && _owner == owner && _place.Equals(place) && _turn.Equals(turn);
+
+    /// <summary>The game has just moved it, or not.</summary>
+    /// <param name="data">The number of the record's content.</param>
+    /// <param name="owner">The number of its owner's change.</param>
+    /// <param name="place">Where it is now.</param>
+    /// <param name="turn">How it is turned now.</param>
+    /// <param name="done">Is there nothing left to calculate: no speed to go on with, nothing it hangs on?</param>
+    internal void Note(uint data, uint owner, (float X, float Y, float Z) place,
+        (float X, float Y, float Z, float W) turn, bool done)
+    {
+        _still = done && _data == data && _owner == owner && _place.Equals(place) && _turn.Equals(turn);
+        _data = data;
+        _owner = owner;
+        _place = place;
+        _turn = turn;
+        if (RuleLog.Due("RestState.Note", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("RestState.Note", RuleLog.DetailSeconds, $"RestState.Note: record {data}/{owner}, " +
+                $"done={done}, still={_still}");
+        }
+    }
+}

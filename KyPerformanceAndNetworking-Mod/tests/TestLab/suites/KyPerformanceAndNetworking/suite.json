@@ -17,6 +17,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "DebugLog", "key": "Compare Results With The Game", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "World saving", "key": "Always Save Changes Of Other Players", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Calmer Memory Cleanup", "value": "true" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Lighter Movement And Water", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Memory", "key": "Reserve Memory For Fewer Cleanups", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "World saving", "key": "Keep Objects Of Missing Mods", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Lighter Smelters And Chests", "value": "true" },

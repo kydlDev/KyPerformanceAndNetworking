@@ -69,6 +69,21 @@ internal static class SendTurns
         }
     }
 
+    // players behind a loading screen: what is sent is chosen for the place they go to
+    private static readonly Dictionary<ZNetPeer, Vector3> Goals = new();
+
+    /// <summary>The player will be at this place in a moment; without a place he has arrived.</summary>
+    internal static void GoesTo(ZNetPeer peer, Vector3? place)
+    {
+        Goals.Remove(peer);
+        if (place != null)
+        {
+            Goals[peer] = place.Value;
+        }
+
+        ModLog.Verbose($"SendTurns.GoesTo: {place}, {Goals.Count} player(s) on their way");
+    }
+
     /// <summary>Something for this player cannot wait for his next turn.</summary>
     internal static void Hurry(ZDOMan.ZDOPeer peer) => Schedule.Hurry(peer, Time.realtimeSinceStartupAsDouble);
 
@@ -99,6 +114,7 @@ internal static class SendTurns
     {
         ModLog.Verbose($"SendTurns.Forget: {Schedule.Count} player(s)");
         Schedule.Clear();
+        Goals.Clear();
         _paths = new ConditionalWeakTable<ZNetPeer, PathAhead>();
     }
 
@@ -111,7 +127,9 @@ internal static class SendTurns
             place = peer.m_peer.m_refPos;
 
             // only for choosing what to send: the map and the choice of who takes care of what use the real place
-            peer.m_peer.m_refPos = place + Ahead(peer.m_peer, place);
+            peer.m_peer.m_refPos = Goals.TryGetValue(peer.m_peer, out Vector3 goal)
+                ? goal
+                : place + Ahead(peer.m_peer, place);
         }
 
         int bytes = 0;

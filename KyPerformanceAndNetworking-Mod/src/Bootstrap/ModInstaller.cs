@@ -16,6 +16,7 @@ using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 using KyPerformanceAndNetworking.Features.Memory.Infrastructure;
+using KyPerformanceAndNetworking.Features.Movement.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using KyPerformanceAndNetworking.Features.SlowFrames.Infrastructure;
 using KyPerformanceAndNetworking.Features.Saving.Infrastructure;
@@ -53,6 +54,7 @@ internal sealed class ModInstaller : KyModInstaller
             new BuildingsFeature(),
             new CreaturesFeature(),
             new FiguresFeature(),
+            new MovementFeature(),
             new FixesFeature(),
             new LoadingFeature(),
             new SlowFramesFeature(),
