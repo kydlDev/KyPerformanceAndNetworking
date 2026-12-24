@@ -71,9 +71,9 @@ internal static class SendTurns
             FollowCharacter(man, peer.m_peer);
         }
 
-        int before = peer.m_peer.m_socket.GetSendQueueSize();
+        int before = SendWindow.RealQueue(peer.m_peer.m_socket);
         bool sent = SendZdos(man, peer, false);
-        int bytes = sent ? Math.Max(1, peer.m_peer.m_socket.GetSendQueueSize() - before) : 0;
+        int bytes = sent ? Math.Max(1, SendWindow.RealQueue(peer.m_peer.m_socket) - before) : 0;
         NetworkingFeature.Sending.Counter.Count(sent);
         if (RuleLog.Due("SendTurns.Serve", RuleLog.DetailSeconds))
         {

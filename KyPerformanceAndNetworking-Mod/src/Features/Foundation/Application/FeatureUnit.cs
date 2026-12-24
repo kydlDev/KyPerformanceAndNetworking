@@ -46,6 +46,30 @@ internal sealed class FeatureUnit
     /// <summary>What the feature did, for the report.</summary>
     internal WorkCounter Counter { get; } = new();
 
+    /// <summary>Results compared with the game's own in check mode (FND-06).</summary>
+    internal long Compared { get; private set; }
+
+    /// <summary>
+    ///     Check mode: was our result the game's own (FND-06)? Expected outcome: the same answer; after a difference
+    ///     the feature is off until the game is started again.
+    /// </summary>
+    internal bool Compare(bool same, string detail)
+    {
+        Compared++;
+        if (!same)
+        {
+            Signal(FeatureSignal.ErrorThrown, $"check mode found another result than the game's: {detail}");
+        }
+
+        if (RuleLog.Due($"FeatureUnit.Compare.{Id}", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every($"FeatureUnit.Compare.{Id}", RuleLog.DetailSeconds,
+                $"FeatureUnit.Compare: {Id}, same={same}, compared={Compared}, {detail}");
+        }
+
+        return same;
+    }
+
     /// <summary>Another mod that does the same job, or null.</summary>
     internal string FindRival() => _group.FindRival();
 

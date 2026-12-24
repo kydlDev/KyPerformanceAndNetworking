@@ -61,6 +61,8 @@ internal static class ModSettings
     // [DebugLog]
     internal static ConfigEntry<bool> DebugLog { get; private set; }
 
+    internal static ConfigEntry<bool> CheckResults { get; private set; }
+
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: no effects; nothing built is removed.
     internal static bool On => EnableMod == null || EnableMod.Value;
 
@@ -134,6 +136,11 @@ internal static class ModSettings
             "Building Checks.");
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
+            "while playing normally.");
+
+        CheckResults = c.Bind("DebugLog", "Compare Results With The Game", false,
+            "For testing: several parts of the mod calculate a result and let the game calculate it too. A part that " +
+            "gets another result than the game switches itself off and writes a warning. Costs FPS, so leave it off " +
             "while playing normally.");
 
         ConfigTools.ApplyCommaFix(c, savedLines); // after every Bind: "3,5" typed by hand means 3.5, not 35

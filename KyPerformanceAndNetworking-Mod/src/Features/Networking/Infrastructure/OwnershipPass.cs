@@ -29,8 +29,7 @@ internal static class OwnershipPass
         AccessTools.MethodDelegate<Action<ZDOMan, Vector3, long>>(AccessTools.Method(typeof(ZDOMan),
             "ReleaseNearbyZDOS"));
 
-    // null stands for the server itself
-    private static readonly OneByOne<ZDOMan.ZDOPeer> Round = new();
+    private static readonly OneByOne<Turn> Round = new();
 
     internal static void Run(ZDOMan man, float seconds)
     {
@@ -39,7 +38,7 @@ internal static class OwnershipPass
         if (Round.Waiting == 0 && Timer(man) > PauseSeconds)
         {
             Timer(man) = 0f;
-            Round.Begin(new ZDOMan.ZDOPeer[] { null }.Concat(peers));
+            Round.Begin(new[] { new Turn(null) }.Concat(peers.Select(peer => new Turn(peer))));
         }
 
         int share = Round.Waiting > 0 ? Round.Share(seconds) : 0;
@@ -61,27 +60,42 @@ internal static class OwnershipPass
         Round.Clear();
     }
 
-    private static void Serve(ZDOMan man, List<ZDOMan.ZDOPeer> peers, ZDOMan.ZDOPeer peer)
+    // somebody who left while he was waiting gets nothing
+    private static void Serve(ZDOMan man, List<ZDOMan.ZDOPeer> peers, Turn turn)
     {
-        bool here = peer == null || peers.Contains(peer);
-        if (peer == null)
+        bool here = turn.Peer == null || peers.Contains(turn.Peer);
+        if (here)
         {
-            Release(man, ZNet.instance.GetReferencePosition(), ZDOMan.GetSessionID());
-        }
-        else if (here)
-        {
-            Release(man, peer.m_peer.m_refPos, peer.m_peer.m_uid);
-        }
-        else
-        {
-            // he left while he was waiting
+            Release(man, turn.Place, turn.Player);
         }
 
         NetworkingFeature.Ownership.Counter.Count(here);
         if (RuleLog.Due("OwnershipPass.Serve", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwnershipPass.Serve", RuleLog.DetailSeconds,
-                $"OwnershipPass.Serve: the server itself={peer == null}, still here={here}");
+                $"OwnershipPass.Serve: the server itself={turn.Peer == null}, still here={here}");
         }
+    }
+
+    // the places of all players are taken when the round starts, so every turn of a round sees the same picture
+    private readonly struct Turn
+    {
+        /// <param name="peer">The player; null stands for the server itself.</param>
+        internal Turn(ZDOMan.ZDOPeer peer)
+        {
+            Peer = peer;
+            Place = peer == null ? ZNet.instance.GetReferencePosition() : peer.m_peer.m_refPos;
+            Player = peer == null ? ZDOMan.GetSessionID() : peer.m_peer.m_uid;
+            if (RuleLog.Due("OwnershipPass.Turn", RuleLog.DetailSeconds))
+            {
+                RuleLog.Every("OwnershipPass.Turn", RuleLog.DetailSeconds, $"OwnershipPass.Turn: at {Place}");
+            }
+        }
+
+        internal ZDOMan.ZDOPeer Peer { get; }
+
+        internal Vector3 Place { get; }
+
+        internal long Player { get; }
     }
 }

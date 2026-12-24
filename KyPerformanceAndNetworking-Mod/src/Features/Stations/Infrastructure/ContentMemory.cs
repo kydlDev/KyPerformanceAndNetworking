@@ -3,6 +3,7 @@
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Stations.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Stations.Infrastructure;
@@ -35,7 +36,7 @@ internal static class ContentMemory
         bool willRead = revision != LastRevision(chest) && !chest.IsInUse();
         stored = willRead ? record.GetByteArray(ZDOVars.s_items) : null;
         bool same = willRead && _known.TryGetValue(chest, out byte[] known) && SameContent.Is(known, stored);
-        if (same)
+        if (same && !CheckMode.On)
         {
             LastRevision(chest) = revision;
         }
@@ -81,11 +82,21 @@ internal static class ContentMemory
         }
     }
 
-    internal static void Forget()
+    /// <summary>What the chest holds now, as the game stores it; for check mode.</summary>
+    internal static byte[] Pack(Container chest)
     {
-        ModLog.Verbose($"ContentMemory.Forget: world open={FeatureInWorld()}");
-        _known = new ConditionalWeakTable<Container, byte[]>();
+        var package = new ZPackage();
+        chest.GetInventory().Save(package);
+        byte[] content = package.GetArray();
+        ModLog.Verbose($"ContentMemory.Pack: {chest.name}, {content.Length}B");
+        return content;
     }
 
-    private static bool FeatureInWorld() => Foundation.Infrastructure.FeatureBook.InWorld;
+    internal static bool IsStill(Container chest, byte[] before) => SameContent.Is(before, Pack(chest));
+
+    internal static void Forget()
+    {
+        ModLog.Verbose($"ContentMemory.Forget: world open={FeatureBook.InWorld}");
+        _known = new ConditionalWeakTable<Container, byte[]>();
+    }
 }

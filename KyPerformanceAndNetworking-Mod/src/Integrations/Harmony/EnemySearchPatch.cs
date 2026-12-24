@@ -16,13 +16,15 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(BaseAI), "FindEnemy")]
 internal static class EnemySearchPatch
 {
-    internal static bool Prefix(BaseAI __instance, ref Character __result)
+    internal static bool Prefix(BaseAI __instance, ref Character __result, out Character __state)
     {
         bool run;
+        __state = null;
         try
         {
-            __result = EnemySearch.Find(__instance);
-            run = !LifecycleRules.IsAttached(CreaturesFeature.Search.State);
+            __state = EnemySearch.Find(__instance);
+            __result = __state;
+            run = CheckMode.GameRunsToo(CreaturesFeature.Search);
         }
         catch (Exception ex)
         {
@@ -37,5 +39,21 @@ internal static class EnemySearchPatch
         }
 
         return run;
+    }
+
+    internal static void Postfix(BaseAI __instance, Character __result, Character __state, bool __runOriginal)
+    {
+        bool compare = CheckMode.CanCompare(CreaturesFeature.Search, __runOriginal);
+        if (compare)
+        {
+            CreaturesFeature.Search.Compare(ReferenceEquals(__result, __state),
+                $"{__instance.name}, ours={(__state ? __state.name : "nobody")}, " +
+                $"game={(__result ? __result.name : "nobody")}");
+        }
+
+        if (RuleLog.Due("EnemySearchPatch.Postfix", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("EnemySearchPatch.Postfix", RuleLog.DetailSeconds, $"EnemySearchPatch.Postfix: {compare}");
+        }
     }
 }

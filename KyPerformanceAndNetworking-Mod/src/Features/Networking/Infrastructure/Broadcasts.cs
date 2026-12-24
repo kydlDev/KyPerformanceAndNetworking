@@ -22,13 +22,23 @@ internal static class Broadcasts
     private static readonly AccessTools.FieldRef<ZRoutedRpc, List<ZNetPeer>> Peers =
         AccessTools.FieldRefAccess<ZRoutedRpc, List<ZNetPeer>>("m_peers");
 
+    private static readonly LastPlaces Places = new();
+
+    internal static void Forget()
+    {
+        ModLog.Verbose($"Broadcasts.Forget: a jump counts for {LastPlaces.KeepSeconds:0}s");
+        Places.Clear();
+    }
+
     /// <summary>Expected outcome: true when the message was passed on here; false leaves it to the game.</summary>
     internal static bool TryPass(ZRoutedRpc routed, ZRoutedRpc.RoutedRPCData data)
     {
         ZDO target = IsServer(routed) && data.m_targetPeerID == Everybody && !data.m_targetZDO.IsNone()
             ? ZDOMan.instance.GetZDO(data.m_targetZDO)
             : null;
-        if (target != null)
+        // what can be seen from far away always goes to everybody
+        bool own = target != null && !target.Distant;
+        if (own)
         {
             Pass(Peers(routed), data, target);
         }
@@ -36,10 +46,10 @@ internal static class Broadcasts
         if (RuleLog.Due("Broadcasts.TryPass", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Broadcasts.TryPass", RuleLog.DetailSeconds,
-                $"Broadcasts.TryPass: message={data.m_methodHash}, about a known object={target != null}");
+                $"Broadcasts.TryPass: message={data.m_methodHash}, about a known near object={own}");
         }
 
-        return target != null;
+        return own;
     }
 
     private static void Pass(List<ZNetPeer> peers, ZRoutedRpc.RoutedRPCData data, ZDO target)
@@ -76,7 +86,11 @@ internal static class Broadcasts
     private static bool CanHave(ZNetPeer peer, Vector2s zone, int ownView)
     {
         ZDO character = peer.m_characterID.IsNone() ? null : ZDOMan.instance.GetZDO(peer.m_characterID);
-        bool can = Near(peer.m_refPos, zone, ownView) ||
+        Vector2s here = ZoneSystem.GetZone(peer.m_refPos);
+        bool jumped = Places.CameFrom(peer.m_uid, here.x, here.y, Time.realtimeSinceStartupAsDouble, out int oldX,
+            out int oldY);
+        bool can = BroadcastReach.Matters(here.x - zone.x, here.y - zone.y, ownView) ||
+                   (jumped && BroadcastReach.Matters(oldX - zone.x, oldY - zone.y, ownView)) ||
                    (character != null && Near(character.GetPosition(), zone, ownView));
         if (RuleLog.Due("Broadcasts.CanHave", RuleLog.DetailSeconds))
         {

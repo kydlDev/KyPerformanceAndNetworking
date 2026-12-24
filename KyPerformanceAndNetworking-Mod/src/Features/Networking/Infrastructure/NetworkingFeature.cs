@@ -38,7 +38,7 @@ internal sealed class NetworkingFeature : IFeature
     /// <summary>NET-03: how much may be on its way to a player.</summary>
     internal static FeatureUnit Window { get; } = FeatureUnits.Make("NET-03", SendWindow.Forget,
         new HarmonyPatchPart("NET-03", typeof(SendWindowPatch), "distant players get data as slowly as in the game",
-            "ZDOMan.SendZDOs"));
+            "ZSteamSocket.GetSendQueueSize"));
 
     /// <summary>NET-17: more time for players who are still loading.</summary>
     internal static FeatureUnit Joining { get; } = FeatureUnits.Make("NET-17", JoinGracePatch.Forget,
@@ -46,7 +46,7 @@ internal sealed class NetworkingFeature : IFeature
             "ZRpc.UpdatePing"));
 
     /// <summary>NET-14: messages about one object, only for players near it.</summary>
-    internal static FeatureUnit Broadcast { get; } = FeatureUnits.Make("NET-14", () => { },
+    internal static FeatureUnit Broadcast { get; } = FeatureUnits.Make("NET-14", Broadcasts.Forget,
         new HarmonyPatchPart("NET-14", typeof(BroadcastPatch), "every message goes to every player",
             "ZRoutedRpc.RouteRPC"));
 

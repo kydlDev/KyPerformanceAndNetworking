@@ -13,13 +13,15 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(ZNetScene), "HaveInstanceInSector")]
 internal static class ZoneUsePatch
 {
-    internal static bool Prefix(ZNetScene __instance, Vector2s sector, ref bool __result)
+    internal static bool Prefix(ZNetScene __instance, Vector2s sector, ref bool __result, out bool __state)
     {
         bool run;
+        __state = true;
         try
         {
-            __result = ZoneUse.HasObjects(__instance, sector);
-            run = !LifecycleRules.IsAttached(LoadingFeature.Lookup.State);
+            __state = ZoneUse.HasObjects(__instance, sector);
+            __result = __state;
+            run = CheckMode.GameRunsToo(LoadingFeature.Lookup);
         }
         catch (Exception ex)
         {
@@ -34,5 +36,21 @@ internal static class ZoneUsePatch
         }
 
         return run;
+    }
+
+    // "still in use" may be a second old and only keeps the zone longer; "empty" must be the game's answer too
+    internal static void Postfix(Vector2s sector, bool __result, bool __state, bool __runOriginal)
+    {
+        bool compare = CheckMode.CanCompare(LoadingFeature.Lookup, __runOriginal);
+        if (compare)
+        {
+            LoadingFeature.Lookup.Compare(__state || !__result,
+                $"zone {sector.x}/{sector.y}, ours in use={__state}, game={__result}");
+        }
+
+        if (RuleLog.Due("ZoneUsePatch.Postfix", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ZoneUsePatch.Postfix", RuleLog.DetailSeconds, $"ZoneUsePatch.Postfix: {compare}");
+        }
     }
 }

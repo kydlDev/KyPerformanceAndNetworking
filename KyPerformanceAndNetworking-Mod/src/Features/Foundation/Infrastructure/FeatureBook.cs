@@ -78,8 +78,8 @@ internal static class FeatureBook
     internal static IReadOnlyList<string> Status()
     {
         List<string> lines = Units.Select(unit =>
-            $"{unit.Id}: {unit.State}, {unit.Counter.Done} done, {unit.Counter.Skipped} skipped - " +
-                $"{unit.Reason}").ToList();
+            $"{unit.Id}: {unit.State}, {unit.Counter.Done} done, {unit.Counter.Skipped} skipped, {unit.Compared} " +
+                $"compared - {unit.Reason}").ToList();
         lines.Insert(0, $"{lines.Count} features, {SpareTime.Text()}");
         ModLog.Verbose($"FeatureBook.Status: returns {lines.Count} line(s)");
         return lines;
@@ -106,6 +106,13 @@ internal static class FeatureBook
         _nextReport = now + ReportSeconds;
         string work = string.Join("; ", Units.Where(unit => LifecycleRules.IsAttached(unit.State))
             .Select(unit => $"{unit.Id} {unit.Counter.TakeText()}"));
+        if (CheckMode.On)
+        {
+            string compared = string.Join(", ", Units.Where(unit => unit.Compared > 0)
+                .Select(unit => $"{unit.Id} {unit.Compared}"));
+            ModLog.Info($"Check mode, results compared with the game: {(compared.Length == 0 ? "none" : compared)}");
+        }
+
         ModLog.Verbose($"FeatureBook.Report: first={first}, next in {ReportSeconds:0}s");
         if (!first)
         {

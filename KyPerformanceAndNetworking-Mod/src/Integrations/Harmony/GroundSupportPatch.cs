@@ -16,14 +16,21 @@ internal static class GroundSupportPatch
     private static readonly Func<WearNTear, float> MaxSupport =
         AccessTools.MethodDelegate<Func<WearNTear, float>>(AccessTools.Method(typeof(WearNTear), "GetMaxSupport"));
 
-    internal static bool Prefix(WearNTear __instance, float ___m_support, bool ___m_clearCachedSupport)
+    internal static bool Prefix(WearNTear __instance, float ___m_support, bool ___m_clearCachedSupport,
+        out float? __state)
     {
         bool run;
+        __state = null;
         try
         {
             // a piece that was just placed must tell its neighbours, which only the game's method does
             run = ___m_clearCachedSupport || !GroundSupport.Holds(__instance, ___m_support);
             BuildingsFeature.Support.Counter.Count(run);
+            if (!run && CheckMode.On)
+            {
+                __state = ___m_support;
+                run = CheckMode.GameRunsToo(BuildingsFeature.Support);
+            }
         }
         catch (Exception ex)
         {
@@ -41,10 +48,16 @@ internal static class GroundSupportPatch
         return run;
     }
 
-    internal static void Postfix(WearNTear __instance, float ___m_support, bool __runOriginal)
+    internal static void Postfix(WearNTear __instance, float ___m_support, bool __runOriginal, float? __state)
     {
         try
         {
+            if (__state.HasValue && CheckMode.CanCompare(BuildingsFeature.Support, __runOriginal))
+            {
+                BuildingsFeature.Support.Compare(___m_support.Equals(__state.Value),
+                    $"{__instance.name}, ours={__state.Value:R}, game={___m_support:R}");
+            }
+
             if (__runOriginal && ___m_support.Equals(MaxSupport(__instance)))
             {
                 GroundSupport.Remember(__instance, ___m_support);
