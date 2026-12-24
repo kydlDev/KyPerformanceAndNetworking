@@ -135,7 +135,8 @@ internal sealed class NearestFew<T>
         internal Entry(T item, float value, int place)
         {
             Item = item;
-            _value = value;
+            // a broken object has no place: no number compares with that, and it would keep better ones out
+            _value = float.IsNaN(value) ? float.PositiveInfinity : value;
             _place = place;
             if (RuleLog.Due("NearestFew.Entry", RuleLog.DetailSeconds))
             {
