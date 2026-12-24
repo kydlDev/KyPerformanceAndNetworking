@@ -17,7 +17,8 @@ internal sealed class MovementFeature : IFeature
 
     internal MovementFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterMovement, Resting, Ground, Standing, Waves);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterMovement, Resting, Ground, Standing, Waves,
+            Sails);
         ModLog.Verbose($"MovementFeature: made, id={Id}");
     }
 
@@ -50,4 +51,9 @@ internal sealed class MovementFeature : IFeature
     internal static FeatureUnit Waves { get; } = FeatureUnits.Make("SIM-15", WaveTurns.Forget,
         new HarmonyPatchPart("SIM-15", typeof(WaveTurnsPatch), "waves are calculated for every picture",
             "WaterVolume.UpdateFloaters"));
+
+    /// <summary>EXT-03: the cloth of a sail.</summary>
+    internal static FeatureUnit Sails { get; } = FeatureUnits.Make("EXT-03", ShipSails.Forget,
+        new HarmonyPatchPart("EXT-03", typeof(SailPatch), "sails are set up again 50 times a second",
+            "Ship.UpdateSailSize"));
 }
