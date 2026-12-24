@@ -121,15 +121,29 @@ public class LoggingRulesTests
         var found = new List<Method>();
         for (int i = 0; i + 1 < lines.Length; i++)
         {
-            Match m = Signature.Match(lines[i]);
-            if (IsMethodStart(m, lines[i + 1]))
+            Match m = Signature.Match(Head(lines, i, out int last));
+            if (last + 1 < lines.Length && IsMethodStart(m, lines[last + 1]))
             {
-                int close = BlockEnd(lines, i + 1);
-                found.Add(new Method { File = file, Name = m.Groups[2].Value, Open = i + 1, Close = close });
+                int close = BlockEnd(lines, last + 1);
+                found.Add(new Method { File = file, Name = m.Groups[2].Value, Open = last + 1, Close = close });
             }
         }
 
         return found;
+    }
+
+    /// <summary>The line, together with the lines after it while its parentheses are open.</summary>
+    private static string Head(string[] lines, int first, out int last)
+    {
+        string head = lines[first];
+        last = first;
+        while (last + 1 < lines.Length && last - first < 10 && head.Count(c => c == '(') > head.Count(c => c == ')'))
+        {
+            last++;
+            head += " " + lines[last].Trim();
+        }
+
+        return head;
     }
 
     /// <summary>A block-bodied method: a signature match, its opening brace on the next line, not a keyword.</summary>

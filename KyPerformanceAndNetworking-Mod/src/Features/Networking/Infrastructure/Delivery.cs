@@ -140,6 +140,12 @@ internal static class Delivery
     private static Letter<ZRoutedRpc.RoutedRPCData, ZDOID> LetterOf(ZRoutedRpc.RoutedRPCData message,
         double patience)
     {
+        if (RuleLog.Due("Delivery.LetterOf", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Delivery.LetterOf", RuleLog.DetailSeconds,
+                $"Delivery.LetterOf: message {message.m_msgID} about {message.m_targetZDO}, patience {patience:0.0}s");
+        }
+
         return new Letter<ZRoutedRpc.RoutedRPCData, ZDOID>
         {
             Content = message,

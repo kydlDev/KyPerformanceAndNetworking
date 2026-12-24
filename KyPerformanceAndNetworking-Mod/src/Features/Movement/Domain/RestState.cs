@@ -21,7 +21,8 @@ internal sealed class RestState
     internal bool IsStill(uint data, uint owner, (float X, float Y, float Z) place,
         (float X, float Y, float Z, float W) turn)
     {
-        return _still && _data == data && _owner == owner && _place.Equals(place) && _turn.Equals(turn);
+        bool still = _still && _data == data && _owner == owner && _place.Equals(place) && _turn.Equals(turn);
+        return RuleLog.Decision("RestState.IsStill", still);
     }
 
     /// <summary>The game has just moved it, or not.</summary>

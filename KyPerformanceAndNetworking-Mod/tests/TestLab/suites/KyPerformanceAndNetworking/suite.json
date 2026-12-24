@@ -62,6 +62,12 @@
     "config-text",
     "feature-toggle",
     "gameplay-consent",
-    "f6-shots"
+    "f6-shots",
+    "scene-base",
+    "scene-away-and-back",
+    "scene-save-relog",
+    "scene-mine-at-once",
+    "scene-items",
+    "scene-creatures"
   ]
 }

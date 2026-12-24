@@ -91,7 +91,7 @@ internal static class SaveFormat
         try
         {
             string[] parts = name.Split('.');
-            Type type = AccessTools.TypeByName(parts[0]);
+            Type type = TypeOf(parts[0]);
             print = FormatRules.PrintOf(type.IsEnum ? ValuesOf(type) : StepsOf(type, parts[1]));
         }
         catch (Exception ex)
@@ -101,6 +101,14 @@ internal static class SaveFormat
 
         ModLog.Verbose($"SaveFormat.PrintOf: {name}, returns {print}");
         return print;
+    }
+
+    // AccessTools looks through every class of every mod for each name, which took half a second at the start
+    private static Type TypeOf(string name)
+    {
+        Type type = typeof(ZNet).Assembly.GetType(name) ?? AccessTools.TypeByName(name);
+        ModLog.Verbose($"SaveFormat.TypeOf: {name}, returns {type?.AssemblyQualifiedName}");
+        return type;
     }
 
     private static IEnumerable<string> ValuesOf(Type type)

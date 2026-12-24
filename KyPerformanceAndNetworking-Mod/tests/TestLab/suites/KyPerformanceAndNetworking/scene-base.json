@@ -1,0 +1,92 @@
+{
+  "name": "scene-base",
+  "description": "A base of 400 pieces stands; without its lowest posts exactly the parts above them fall (SIM-01, SIM-03)",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.buildBase",
+      "args": {
+        "towers": 100,
+        "storeys": 2
+      },
+      "expect": 400,
+      "label": "100 towers of 2 storeys",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.standing",
+      "expect": 400,
+      "label": "all of it stands"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.cutPosts",
+      "args": {
+        "every": 5
+      },
+      "expect": 20,
+      "label": "the lowest post of every fifth tower"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.standing",
+        "expect": 320
+      },
+      "timeout": 40,
+      "label": "the 3 parts above each post fall, the other 80 towers stand"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.standing",
+      "expect": 320,
+      "label": "nothing else falls later"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}
