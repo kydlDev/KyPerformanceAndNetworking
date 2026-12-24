@@ -29,6 +29,9 @@ internal sealed class PatchGroup
     /// <summary>Every game method the group patches.</summary>
     internal IReadOnlyList<string> Methods { get; }
 
+    /// <summary>The names of its parts.</summary>
+    internal IEnumerable<string> PartNames => _parts.Select(part => part.Name);
+
     /// <summary>The part that did not attach last time, or null.</summary>
     internal string FailedPart { get; private set; }
 

@@ -122,6 +122,23 @@ internal static class FeatureBook
         }
     }
 
+    /// <summary>The patches that are off on purpose now, for the test recorder.</summary>
+    internal static IReadOnlyList<string> SwitchedOffPatches()
+    {
+        string[] names = Units.Where(unit => unit.OffOnPurpose).SelectMany(unit => unit.PartNames).ToArray();
+        ModLog.Verbose($"FeatureBook.SwitchedOffPatches: returns {names.Length} of {Units.Count} feature(s)");
+        return names;
+    }
+
+    /// <summary>The features that should work and do not. Expected outcome: none.</summary>
+    internal static IReadOnlyList<string> Broken()
+    {
+        string[] broken = Units.Where(unit => !LifecycleRules.IsAttached(unit.State) && !unit.OffOnPurpose)
+            .Select(unit => $"{unit.Id} {unit.State}: {unit.Reason}").ToArray();
+        ModLog.Verbose($"FeatureBook.Broken: returns {string.Join(", ", broken)} of {Units.Count} feature(s)");
+        return broken;
+    }
+
     /// <summary>One line for every feature, for the status command.</summary>
     internal static IReadOnlyList<string> Status()
     {

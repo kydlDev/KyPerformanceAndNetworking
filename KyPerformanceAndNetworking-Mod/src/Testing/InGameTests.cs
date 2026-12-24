@@ -1,8 +1,10 @@
 // InGameTests.cs - the in-game tests Kydl.GameProbe runs at the main menu and in a world.
 
+using System.Collections.Generic;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Bootstrap;
 using KyPerformanceAndNetworking.Configuration;
+using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Testing;
 
@@ -34,6 +36,19 @@ internal static class InGameTests
     internal static string Startup_CoreLoaded()
     {
         return TestLabSupport.PluginLoaded(CoreGuid);
+    }
+
+    /// No feature failed: each one works, or it is off on purpose.
+    internal static string World_NoFeatureFailed()
+    {
+        IReadOnlyList<string> broken = FeatureBook.Broken();
+        return broken.Count == 0 ? "PASS: every wanted feature works" : $"FAIL: {string.Join("; ", broken)}";
+    }
+
+    /// The patches that are off on purpose: GameProbe does not call them a fault.
+    internal static IEnumerable<string> SwitchedOffPatches()
+    {
+        return FeatureBook.SwitchedOffPatches();
     }
 
     /// The local player exists once a world is loaded. Add the mod's own World_ checks below it.

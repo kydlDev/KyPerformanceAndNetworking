@@ -1,6 +1,7 @@
 // FeatureUnit.cs - One switchable feature: its state, its patches and the game methods it owns (FND-03, FND-04).
 
 using System;
+using System.Collections.Generic;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Execution;
 
@@ -43,6 +44,12 @@ internal sealed class FeatureUnit
     ///     Do the settings ask for the feature? A feature that stood down is asked again in the next world.
     /// </summary>
     internal bool Wanted { get; set; }
+
+    /// <summary>The names of its patches.</summary>
+    internal IEnumerable<string> PartNames => _group.PartNames;
+
+    /// <summary>Not attached, and that is right: the settings do not ask for it, or another mod does the job.</summary>
+    internal bool OffOnPurpose => State == FeatureState.StoodDown || (State == FeatureState.Off && !Wanted);
 
     /// <summary>What the feature did, for the report.</summary>
     internal WorkCounter Counter { get; } = new();

@@ -58,6 +58,27 @@ public class FeatureUnitTests
     }
 
     [Test]
+    public void OffOnPurpose_OnlyWithoutAWishOrWithAnotherMod()
+    {
+        Assert.That(_unit.PartNames, Is.EqualTo(new[] { "A" }));
+        Assert.That(_unit.OffOnPurpose, Is.True, "the settings do not ask for it");
+        _unit.Wanted = true;
+        Assert.That(_unit.OffOnPurpose, Is.False, "asked for and not attached is a fault");
+        _unit.Signal(FeatureSignal.SwitchedOn, null);
+        Assert.That(_unit.OffOnPurpose, Is.False);
+        _unit.Signal(FeatureSignal.ConflictFound, "another mod");
+        Assert.That(_unit.OffOnPurpose, Is.True);
+    }
+
+    [Test]
+    public void OffOnPurpose_NeverAfterAnError()
+    {
+        _unit.Signal(FeatureSignal.SwitchedOn, null);
+        _unit.Signal(FeatureSignal.ErrorThrown, "broken");
+        Assert.That(_unit.OffOnPurpose, Is.False);
+    }
+
+    [Test]
     public void SwitchedOn_AttachesAndOwnsItsMethods()
     {
         Assert.That(_unit.Signal(FeatureSignal.SwitchedOn, null), Is.EqualTo(FeatureState.On));
