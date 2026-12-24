@@ -20,7 +20,8 @@ internal sealed class StationsFeature : IFeature
 
     internal StationsFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterSmeltersAndChests, CatchUp, Contents);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterSmeltersAndChests, CatchUp, Ovens, Collectors,
+            Contents);
         ModLog.Verbose($"StationsFeature: made, id={Id}");
     }
 
@@ -33,9 +34,21 @@ internal sealed class StationsFeature : IFeature
     public bool Stop() => _group.Stop();
 
     /// <summary>SIM-17, first part: the time a smelter was out of reach.</summary>
-    internal static FeatureUnit CatchUp { get; } = FeatureUnits.Make("SIM-17", () => { },
+    internal static FeatureUnit CatchUp { get; } = FeatureUnits.Make("SIM-17", IdleTimes.Forget,
         new HarmonyPatchPart("SIM-17", typeof(SmelterCatchUpPatch), "coming back to many smelters can freeze",
             "Smelter.UpdateSmelter"));
+
+    /// <summary>SIM-17: empty cooking stations.</summary>
+    internal static FeatureUnit Ovens { get; } = FeatureUnits.Make("SIM-17b", () => { },
+        new HarmonyPatchPart("SIM-17b", typeof(IdleOvenPatch), "empty cooking stations are sent every second",
+            "CookingStation.GetDeltaTime"));
+
+    /// <summary>SIM-17: beehives and sap collectors.</summary>
+    internal static FeatureUnit Collectors { get; } = FeatureUnits.Make("SIM-17c", () => { },
+        new HarmonyPatchPart("SIM-17c", typeof(SlowBeehivePatch), "every beehive is sent every ten seconds",
+            "Beehive.GetTimeSinceLastUpdate"),
+        new HarmonyPatchPart("SIM-17c", typeof(SlowSapPatch), "every sap collector is sent every five seconds",
+            "SapCollector.GetTimeSinceLastUpdate"));
 
     /// <summary>SIM-18, first part: the content of chests, ships and carts.</summary>
     internal static FeatureUnit Contents { get; } = FeatureUnits.Make("SIM-18", ContentMemory.Forget,

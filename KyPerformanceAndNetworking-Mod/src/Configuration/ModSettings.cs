@@ -40,6 +40,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> LighterSmeltersAndChests { get; private set; }
 
+    internal static ConfigEntry<bool> LighterLightsAndSounds { get; private set; }
+
     internal static ConfigEntry<bool> GameBugFixes { get; private set; }
 
     // [Multiplayer]
@@ -170,7 +172,11 @@ internal static class ModSettings
             "updated when something changed. They look the same.");
         LighterSmeltersAndChests = c.Bind("General", "Enable Lighter Smelters And Chests", true,
             "Less stutter when you come back to a base with many smelters, and while a ship or cart with cargo " +
-            "moves. Smelters do not work faster: they produce exactly as much as without the mod.");
+            "moves. Empty stations are no longer sent to every player each second. Smelters do not work faster: they " +
+            "produce exactly as much as without the mod.");
+        LighterLightsAndSounds = c.Bind("General", "Enable Lighter Lights And Sounds", true,
+            "More FPS in bases with many fires and torches: what you cannot hear or see from where you stand is not " +
+            "calculated. It sounds and looks the same.");
         GameBugFixes = c.Bind("General", "Enable Game Bug Fixes", true,
             "Repairs small bugs of the game: things in cellars that are lifted through the floor, staying wet until " +
             "you log out, creatures that cannot die, crops that stop growing, areas that are filled twice after an " +

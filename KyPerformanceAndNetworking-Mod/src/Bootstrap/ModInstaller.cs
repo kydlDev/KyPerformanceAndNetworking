@@ -6,6 +6,7 @@ using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;
 using KydlCore.Features.Hub.Contracts;
+using KyPerformanceAndNetworking.Features.Ambience.Infrastructure;
 using KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 using KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Example.Infrastructure;
@@ -57,6 +58,7 @@ internal sealed class ModInstaller : KyModInstaller
             new SavingFeature(),
             new SaveCopyFeature(),
             new StationsFeature(),
+            new AmbienceFeature(),
             new ExampleFeature(this)
         };
         features = features.Concat(GameplayFeature.All()).ToArray();

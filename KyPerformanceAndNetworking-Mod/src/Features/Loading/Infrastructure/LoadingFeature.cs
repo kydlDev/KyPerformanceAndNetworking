@@ -19,7 +19,7 @@ internal sealed class LoadingFeature : IFeature
     internal LoadingFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherAreaLoading, Creation, Removal, Lookup, Zones,
-            Ground);
+            Ground, Growing);
         ModLog.Verbose($"LoadingFeature: made, id={Id}");
     }
 
@@ -45,6 +45,11 @@ internal sealed class LoadingFeature : IFeature
     internal static FeatureUnit Ground { get; } = FeatureUnits.Make("STR-08", () => { },
         new HarmonyPatchPart("STR-08", typeof(UrgentGroundPatch), GroundWaits, "HeightmapBuilder.RequestTerrainSync"),
         new HarmonyPatchPart("STR-08", typeof(GroundThreadPatch), GroundWaits, "HeightmapBuilder.BuildThread"));
+
+    /// <summary>SIM-16, first part: ripe fields grow up over many frames.</summary>
+    internal static FeatureUnit Growing { get; } = FeatureUnits.Make("SIM-16", () => { },
+        new HarmonyPatchPart("SIM-16", typeof(GrowthPacePatch), "coming back to a ripe field can stutter",
+            "Plant.Grow"));
 
     /// <summary>STR-05: whether a zone that was left behind is still in use.</summary>
     internal static FeatureUnit Lookup { get; } = FeatureUnits.Make("STR-05", ZoneUse.Forget,

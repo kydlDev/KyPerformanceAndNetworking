@@ -15,6 +15,10 @@
 - Saving: what other players changed is always part of the next world save.
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
+- Stations: empty smelters, ovens, beehives and sap collectors no longer write their record all the time, so they are not sent to every player each second.
+- Creatures: all kinds are counted in one go when new ones may appear, and the places of the players are read once per step.
+- Loading: a ripe field grows up over many frames instead of a few.
+- Sounds: fires, torches and other sounds that go on and on pause while nobody can hear them.
 - Networking: no freeze on the server when a player leaves.
 - Networking: what the server changes on an object that a player takes care of is not overwritten by the player's next message, and a late message does not give an object back to its former owner.
 - Networking: the world's time no longer falls behind on a slow server, and small corrections no longer make waves and ships jump.

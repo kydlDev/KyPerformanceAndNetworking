@@ -1,4 +1,4 @@
-// SmelterCatchUp.cs - A smelter that was out of reach makes up for the time in one go (SIM-17).
+// SmelterCatchUp.cs - A smelter that was out of reach makes up for the time in one go, an idle one rests (SIM-17).
 
 using System;
 using HarmonyLib;
@@ -46,20 +46,65 @@ internal static class SmelterCatchUp
     {
         ZNetView view = View(smelter);
         ZDO record = view && view.IsValid() && view.IsOwner() ? view.GetZDO() : null;
-        bool behind = record != null && Behind(record) >= WorthIt;
-        if (behind)
+        bool rests = record != null && Rests(smelter, record);
+        bool behind = record != null && !rests && Behind(record) >= WorthIt;
+        if (rests)
+        {
+            Look(smelter);
+        }
+        else if (behind)
         {
             Run(smelter, record);
         }
+        else
+        {
+            // the game's own way
+        }
 
-        StationsFeature.CatchUp.Counter.Count(behind);
+        StationsFeature.CatchUp.Counter.Count(behind || rests);
         if (RuleLog.Due("SmelterCatchUp.TryRun", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SmelterCatchUp.TryRun", RuleLog.DetailSeconds,
-                $"SmelterCatchUp.TryRun: {smelter.name}, own={record != null}, behind={behind}");
+                $"SmelterCatchUp.TryRun: {smelter.name}, own={record != null}, behind={behind}, rests={rests}");
         }
 
-        return behind;
+        return behind || rests;
+    }
+
+    // nothing to burn or nothing to melt: whatever time passes changes nothing
+    private static bool Rests(Smelter smelter, ZDO record)
+    {
+        bool idle = (smelter.m_maxFuel > 0 && record.GetFloat(ZDOVars.s_fuel) <= 0f) ||
+                    (smelter.m_maxOre > 0 && record.GetInt(ZDOVars.s_queued) == 0);
+        if (idle)
+        {
+            IdleTimes.Note(record);
+        }
+        else
+        {
+            IdleTimes.End(record);
+        }
+
+        bool far = Player.GetClosestPlayer(smelter.transform.position, VisitRules.Near) == null;
+        bool rests = VisitRules.Rests(IdleTimes.Since(record, ZDOVars.s_startTime), idle, far);
+        if (RuleLog.Due("SmelterCatchUp.Rests", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SmelterCatchUp.Rests", RuleLog.DetailSeconds,
+                $"SmelterCatchUp.Rests: {smelter.name}, idle={idle}, far={far}, returns {rests}");
+        }
+
+        return rests;
+    }
+
+    private static void Look(Smelter smelter)
+    {
+        UpdateRoof(smelter);
+        UpdateSmoke(smelter);
+        UpdateState(smelter);
+        if (RuleLog.Due("SmelterCatchUp.Look", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SmelterCatchUp.Look", RuleLog.DetailSeconds, $"SmelterCatchUp.Look: {smelter.name}");
+        }
     }
 
     private static Action<Smelter> Call(string method)
@@ -85,9 +130,7 @@ internal static class SmelterCatchUp
     // the order of the game's own method
     private static void Run(Smelter smelter, ZDO record)
     {
-        UpdateRoof(smelter);
-        UpdateSmoke(smelter);
-        UpdateState(smelter);
+        Look(smelter);
         double since = TakeDeltaTime(smelter);
         float time = Math.Min(LongestSeconds, record.GetFloat(ZDOVars.s_accTime) + (float)since);
         int seconds = (int)time;
