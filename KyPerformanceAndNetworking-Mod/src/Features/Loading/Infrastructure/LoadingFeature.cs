@@ -18,8 +18,8 @@ internal sealed class LoadingFeature : IFeature
 
     internal LoadingFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherAreaLoading, Creation, Removal, Borders, Lookup,
-            Zones, Ground, Growing);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherAreaLoading, Look, Creation, Removal,
+            Borders, Lookup, Zones, Ground, Growing);
         ModLog.Verbose($"LoadingFeature: made, id={Id}");
     }
 
@@ -30,6 +30,13 @@ internal sealed class LoadingFeature : IFeature
     public bool Start() => _group.Start();
 
     public bool Stop() => _group.Stop();
+
+    /// <summary>STR-01: nothing is looked at while nothing changed.</summary>
+    internal static FeatureUnit Look { get; } = FeatureUnits.Make("STR-01", SceneLook.Forget,
+        new ListenerPart("ZoneChanges", () => Changes.ZoneChanges += SceneLook.Moved,
+            () => Changes.ZoneChanges -= SceneLook.Moved),
+        new HarmonyPatchPart("STR-01", typeof(SceneLookPatch), "every object is looked at thirty times a second",
+            "ZNetScene.CreateDestroyObjects"));
 
     /// <summary>STR-02, first part: a time limit instead of a fixed number of objects.</summary>
     internal static FeatureUnit Creation { get; } = FeatureUnits.Make("STR-02", CreationPacePatch.Forget,

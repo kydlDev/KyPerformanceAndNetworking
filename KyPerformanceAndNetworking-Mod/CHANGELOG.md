@@ -15,6 +15,7 @@
 - Saving: what other players changed is always part of the next world save.
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
+- Loading: the game no longer looks at every object around you thirty times a second while nothing changed.
 - Loading: buildings, trees and rocks stay for 12 seconds after you walked away from them, so walking along a border does not load them again and again.
 - Buildings: loading and leaving a town makes far less garbage, because the ground keeps its pieces as one group.
 - Buildings: a piece that is held from above or from the side is only checked again when something near it changed, and a piece in the open looks for a roof only when something was built.
@@ -25,6 +26,7 @@
 - Lights: a torch whose light cannot reach the picture does not flicker.
 - Report: the log line of each minute tells the usual and the worst frames, and the console command kyperf report writes the last half hour into a file, with numbers only.
 - Sounds: fires, torches and other sounds that go on and on pause while nobody can hear them.
+- Networking: the markers of other players on the map move evenly and never slide across the map when somebody leaves.
 - Networking: no freeze on the server when a player leaves.
 - Networking: what the server changes on an object that a player takes care of is not overwritten by the player's next message, and a late message does not give an object back to its former owner.
 - Networking: the world's time no longer falls behind on a slow server, and small corrections no longer make waves and ships jump.

@@ -27,6 +27,9 @@ internal static class ObjectRemoval
     private static readonly List<ZNetView> Later = new();
     private static readonly Stopwatch Clock = new();
 
+    /// <summary>How many objects must still go after the last run.</summary>
+    internal static int Left { get; private set; }
+
     internal static void Run(ZNetScene scene, List<ZDO> near, List<ZDO> far)
     {
         Dictionary<ZDO, ZNetView> instances = Instances(scene);
@@ -56,6 +59,7 @@ internal static class ObjectRemoval
                 $"took={Clock.Elapsed.TotalMilliseconds:0.00}ms");
         }
 
+        Left = OutOfReach.Count - removed;
         OutOfReach.Clear();
     }
 
@@ -64,6 +68,7 @@ internal static class ObjectRemoval
         ModLog.Verbose($"ObjectRemoval.Forget: {OutOfReach.Count} object(s)");
         OutOfReach.Clear();
         Later.Clear();
+        Left = 0;
     }
 
     // the game's own way: everything in reach gets this frame's mark, what has another mark is out of reach

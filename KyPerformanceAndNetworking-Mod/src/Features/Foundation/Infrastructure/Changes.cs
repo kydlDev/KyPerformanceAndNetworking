@@ -22,6 +22,9 @@ internal static class Changes
     /// <summary>Another PC takes care of the record now; the owner of before is still in it.</summary>
     internal static event Action<ZDO> OwnerChanges;
 
+    /// <summary>The record is new, or in another zone since now.</summary>
+    internal static event Action<ZDO> ZoneChanges;
+
     /// <summary>New values of the record came from another PC.</summary>
     internal static event Action<ZDO> Received;
 
@@ -32,7 +35,15 @@ internal static class Changes
         new HarmonyPatchPart("FND-01", typeof(RecordOwnerPatch), Lost, "ZDO.SetOwnerInternal"));
 
     /// <summary>The record is in this zone since now: made, moved, or come from another PC.</summary>
-    internal static void Entered(ZDO record, uint zone) => Zones.Note(zone, record);
+    internal static void Entered(ZDO record, uint zone)
+    {
+        Zones.Note(zone, record);
+        ZoneChanges?.Invoke(record);
+        if (RuleLog.Due("Changes.Entered", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Changes.Entered", RuleLog.DetailSeconds, $"Changes.Entered: zone {zone}");
+        }
+    }
 
     /// <summary>A value or the owner of the record changed on this PC.</summary>
     internal static void Changed(ZDO record)

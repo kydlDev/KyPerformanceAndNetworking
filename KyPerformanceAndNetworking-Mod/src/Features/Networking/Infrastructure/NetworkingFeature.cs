@@ -20,10 +20,11 @@ internal sealed class NetworkingFeature : IFeature
     {
         Agreements.EnterWorld = Talk.Begin;
         Talk.Offer(ServerEdits.Ability, () => LifecycleRules.IsAttached(Edits.State), ServerEdits.Take);
+        Talk.Offer(MapMarkers.Ability, () => LifecycleRules.IsAttached(Markers.State), MapMarkers.Take);
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Agreements, Sending, List,
             Order, Window, Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
             Joining, Broadcast, Ownership, Leaving, Passengers,
-            Edits, OldNews, Clock, Doors, Leave, Belongings);
+            Edits, OldNews, Clock, Doors, Leave, Belongings, Markers);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -193,6 +194,13 @@ internal sealed class NetworkingFeature : IFeature
             "Player.AutoPickup"),
         new HarmonyPatchPart("OWN-08", typeof(AskForItemPatch), "items are asked for that do not fit",
             "ItemDrop.RequestOwn"));
+
+    /// <summary>MOT-08: the markers of other players on the map.</summary>
+    internal static FeatureUnit Markers { get; } = FeatureUnits.Make("MOT-08", MapMarkers.Forget,
+        new ListenerPart("MapMarkers", () => FeatureBook.Ticked += MapMarkers.Round,
+            () => FeatureBook.Ticked -= MapMarkers.Round),
+        new HarmonyPatchPart("MOT-08", typeof(MapMarkersPatch), "players on the map move in jerks",
+            "Minimap.UpdatePlayerPins"));
 
     /// <summary>CHK-01: the speed of passengers on a ship.</summary>
     internal static FeatureUnit Passengers { get; } = FeatureUnits.Make("CHK-01", () => { },
