@@ -10,6 +10,7 @@ using KyPerformanceAndNetworking.Features.Ambience.Infrastructure;
 using KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 using KyPerformanceAndNetworking.Features.CreatureOwners.Infrastructure;
 using KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
+using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 using KyPerformanceAndNetworking.Features.Example.Infrastructure;
 using KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
@@ -64,6 +65,7 @@ internal sealed class ModInstaller : KyModInstaller
             new MovementFeature(),
             new MiningFeature(),
             new MotionFeature(),
+            new DrawingFeature(),
             new PanelsFeature(),
             new FixesFeature(),
             new LoadingFeature(),

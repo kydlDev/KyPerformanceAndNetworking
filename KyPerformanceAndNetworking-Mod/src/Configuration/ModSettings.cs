@@ -44,6 +44,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> EvenMovement { get; private set; }
 
+    internal static ConfigEntry<bool> FarBuildingsAsBlocks { get; private set; }
+
     internal static ConfigEntry<bool> LighterMenus { get; private set; }
 
     internal static ConfigEntry<bool> LighterSmeltersAndChests { get; private set; }
@@ -235,6 +237,11 @@ internal static class ModSettings
             "connection or his PC is like. With this on the server gives it to the player with whom all others near " +
             "it see it best, never in the middle of a blow. For servers with two or more players; the server and " +
             "best all players need the mod. New and not tried in large fights yet.");
+        FarBuildingsAsBlocks = c.Bind("Drawing", "Draw Far Buildings As Blocks", false,
+            "Walls, floors, beams and roofs farther than about 30 m are drawn as blocks of 16 m instead of one by " +
+            "one. Much less work for the processor in large bases; uses up to 256 MB of the graphics card. Doors, " +
+            "fires, chests and everything near you are drawn by the game. New: compare how it looks with it on and " +
+            "off.");
         EvenMovement = c.Bind("Multiplayer", "Even Movement Of Other Players", false,
             "Other players and the creatures they run move evenly in every frame, instead of being pulled towards a " +
             "guessed place. They are drawn about a tenth of a second late, 0.2 seconds at most when they are near. " +

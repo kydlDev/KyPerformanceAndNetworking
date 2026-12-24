@@ -1,0 +1,168 @@
+// PieceParts.cs - What of a piece may be drawn together with others? (REN-01)
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using KyPerformanceAndNetworking.Features.Drawing.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
+
+/// <summary>
+///     What of a piece may be drawn together with others (REN-01)? Only plain pieces: walls, floors, beams, roofs.
+///     Everything that opens, burns, holds something, has text, is see-through or has a component that is not known
+///     here stays with the game.
+/// </summary>
+internal static class PieceParts
+{
+    private const string PieceShader = "Custom/Piece";
+    private const string OwnPlace = "_TriplanarLocalPos";
+
+    // a piece that flattens or mirrors its model needs other corners
+    private const float LeastScale = 0.01f;
+
+    private static readonly Type[] KnownTypes =
+    {
+        typeof(Transform), typeof(MeshFilter), typeof(MeshRenderer), typeof(Piece), typeof(WearNTear), typeof(ZNetView),
+        typeof(LODGroup), typeof(ParticleSystem), typeof(ParticleSystemRenderer), typeof(MaterialManNotifier)
+    };
+
+    private static readonly Dictionary<int, bool> Plain = new();
+    private static readonly List<Component> Found = new();
+    private static readonly List<Material> Now = new();
+
+    /// <summary>Expected outcome: everything the piece shows from afar; null when it stays with the game.</summary>
+    internal static List<Part> Of(WearNTear piece, float tangent)
+    {
+        List<Part> parts = null;
+        if (IsPlain(piece))
+        {
+            MeshRenderer[] all = piece.GetComponentsInChildren<MeshRenderer>(false).Where(one => one.enabled).ToArray();
+            parts = all.Length > 0 && Array.TrueForAll(all, MayBeJoined) ? Shown(piece, all, tangent) : null;
+        }
+
+        if (RuleLog.Due("PieceParts.Of", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("PieceParts.Of", RuleLog.DetailSeconds, $"PieceParts.Of: {piece.name}, {parts?.Count} " +
+                $"part(s)");
+        }
+
+        return parts;
+    }
+
+    internal static void Forget()
+    {
+        RuleLog.Verbose($"PieceParts.Forget: {Plain.Count} kind(s)");
+        Plain.Clear();
+        Found.Clear();
+        Now.Clear();
+    }
+
+    private static bool IsPlain(WearNTear piece)
+    {
+        int kind = Utils.GetPrefabName(piece.gameObject).GetStableHashCode();
+        if (!Plain.TryGetValue(kind, out bool plain))
+        {
+            Found.Clear();
+            piece.GetComponentsInChildren(true, Found);
+            plain = Found.TrueForAll(one => one is Collider || (one != null && KnownTypes.Contains(one.GetType())));
+            Plain[kind] = plain;
+            RuleLog.Verbose($"PieceParts.IsPlain: {piece.name} is plain={plain}");
+        }
+
+        if (RuleLog.Due("PieceParts.IsPlain.Known", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("PieceParts.IsPlain.Known", RuleLog.DetailSeconds, $"PieceParts.IsPlain.Known: " +
+                $"{piece.name}, returns {plain}");
+        }
+
+        return plain;
+    }
+
+    private static bool MayBeJoined(MeshRenderer part)
+    {
+        Matrix4x4 at = part.transform.localToWorldMatrix;
+        Vector3 scale = part.transform.lossyScale;
+        bool joined = !part.HasPropertyBlock() && part.additionalVertexStreams == null && at.determinant > 0f &&
+                      Mathf.Min(scale.x, scale.y, scale.z) > LeastScale &&
+                      part.TryGetComponent(out MeshFilter filter) && filter.sharedMesh != null &&
+                      Array.TrueForAll(part.sharedMaterials, IsPieceMaterial);
+        if (RuleLog.Due("PieceParts.MayBeJoined", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("PieceParts.MayBeJoined", RuleLog.DetailSeconds, $"PieceParts.MayBeJoined: {part.name}, " +
+                $"returns {joined}");
+        }
+
+        return joined;
+    }
+
+    // a pattern that starts at the piece's own corner would start at the block's corner
+    private static bool IsPieceMaterial(Material material) =>
+        material != null && material.shader.name == PieceShader &&
+        material.renderQueue <= (int)RenderQueue.GeometryLast &&
+        (!material.HasProperty(OwnPlace) || material.GetFloat(OwnPlace) <= 0f);
+
+    private static List<Part> Shown(WearNTear piece, MeshRenderer[] all, float tangent)
+    {
+        var drawn = new HashSet<Renderer>(all);
+        foreach (LODGroup group in piece.GetComponentsInChildren<LODGroup>(false))
+        {
+            LOD[] steps = group.GetLODs();
+            float size = group.size * group.transform.lossyScale.y;
+            int step = CellRules.DetailStep(size, CellRules.Far, tangent, QualitySettings.lodBias,
+                steps.Select(one => one.screenRelativeTransitionHeight).ToArray());
+            var kept = new HashSet<Renderer>(steps.Length == 0 ? Array.Empty<Renderer>() : steps[step].renderers);
+            drawn.RemoveWhere(one => !kept.Contains(one) && steps.Any(other => other.renderers.Contains(one)));
+        }
+
+        List<Part> parts = all.Select(one => new Part
+        {
+            Renderer = one, Drawn = drawn.Contains(one), Mesh = one.GetComponent<MeshFilter>().sharedMesh,
+            Materials = one.sharedMaterials, At = one.transform.localToWorldMatrix
+        }).ToList();
+        if (RuleLog.Due("PieceParts.Shown", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("PieceParts.Shown", RuleLog.DetailSeconds, $"PieceParts.Shown: {piece.name}, {drawn.Count} " +
+                $"of {all.Length} drawn");
+        }
+
+        return parts;
+    }
+
+    /// <summary>One model of a piece.</summary>
+    internal sealed class Part
+    {
+        internal MeshRenderer Renderer { get; set; }
+
+        /// <summary>False for a model the game shows only at another distance.</summary>
+        internal bool Drawn { get; set; }
+
+        internal Mesh Mesh { get; set; }
+
+        internal Material[] Materials { get; set; }
+
+        internal Matrix4x4 At { get; set; }
+
+        /// <summary>Is it still what was joined? Its own drawing is switched off, so that says nothing.</summary>
+        internal bool IsSame()
+        {
+            Now.Clear();
+            bool same = Renderer != null && Renderer.gameObject.activeInHierarchy && !Renderer.HasPropertyBlock() &&
+                        Renderer.transform.localToWorldMatrix.Equals(At);
+            if (same)
+            {
+                Renderer.GetSharedMaterials(Now);
+                same = Now.SequenceEqual(Materials);
+            }
+
+            if (RuleLog.Due("PieceParts.IsSame", RuleLog.DetailSeconds))
+            {
+                RuleLog.Every("PieceParts.IsSame", RuleLog.DetailSeconds, $"PieceParts.IsSame: returns {same}");
+            }
+
+            return same;
+        }
+    }
+}

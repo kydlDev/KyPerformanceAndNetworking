@@ -22,6 +22,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Calmer Memory Cleanup", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Lighter Mining", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Multiplayer", "key": "Even Movement Of Other Players", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Draw Far Buildings As Blocks", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Lighter Menus And Build Mode", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Game start", "key": "Write Settings Files Once", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Lighter Movement And Water", "value": "true" },

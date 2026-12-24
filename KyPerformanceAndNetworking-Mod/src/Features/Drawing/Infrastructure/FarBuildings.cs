@@ -1,0 +1,215 @@
+// FarBuildings.cs - Far buildings are drawn as blocks instead of thousands of single pieces (REN-02, REN-21).
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Drawing.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
+
+/// <summary>
+///     Far buildings are drawn as blocks instead of thousands of single pieces (REN-02). The engine looks at every
+///     piece for the picture and again for every shadow; with one model per material and block that is a fraction.
+///     Every block is compared with its pieces again and again (REN-21); after any difference the single pieces are
+///     back.
+/// </summary>
+internal static class FarBuildings
+{
+    private const int PiecesPerFrame = 200;
+    private const int CellsPerFrame = 20;
+    private const double BuildMs = 2d;
+    private const long Megabyte = 1024L * 1024L;
+    private const long MostMegabytes = 256L;
+
+    private static readonly Dictionary<(int, int, int), BuildingCell> Cells = new();
+    private static readonly Dictionary<WearNTear, BuildingCell> Homes = new();
+    private static readonly List<BuildingCell> InTurn = new();
+    private static readonly Stopwatch Clock = new();
+    private static int _nextPiece;
+    private static int _nextCell;
+    private static BuildingCell _building;
+    private static IEnumerator<int> _steps;
+
+    private static bool HasScreen { get; } = SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
+
+    internal static void Round(float now)
+    {
+        Camera camera = Utils.GetMainCamera();
+        bool works = HasScreen && camera != null && !SpareTime.Loading;
+        if (works)
+        {
+            FindPieces(now);
+            Look(camera.transform.position, now);
+            Build(camera, now);
+        }
+
+        if (RuleLog.Due("FarBuildings.Round", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarBuildings.Round", RuleLog.DetailSeconds, $"FarBuildings.Round: {Homes.Count} piece(s), " +
+                $"{Cells.Count} block(s), works={works}");
+        }
+    }
+
+    /// <summary>A piece goes away: its block shows single pieces at once.</summary>
+    internal static void Gone(WearNTear piece)
+    {
+        bool known = Homes.TryGetValue(piece, out BuildingCell cell);
+        if (known)
+        {
+            Homes.Remove(piece);
+            StopBuilding(cell);
+            cell.Remove(piece, Time.time);
+        }
+
+        if (RuleLog.Due("FarBuildings.Gone", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarBuildings.Gone", RuleLog.DetailSeconds, $"FarBuildings.Gone: {piece.name}, " +
+                $"known={known}");
+        }
+    }
+
+    internal static void Forget()
+    {
+        ModLog.Verbose($"FarBuildings.Forget: {Cells.Count} block(s)");
+        StopBuilding(_building);
+        InTurn.ForEach(cell => cell.Dissolve(0d));
+        Cells.Clear();
+        Homes.Clear();
+        InTurn.Clear();
+        ReadableMeshes.Forget();
+        PieceParts.Forget();
+    }
+
+    internal static string Text()
+    {
+        string text = $"{InTurn.Count(cell => cell.IsOne)} of {Cells.Count} blocks of buildings drawn as one, " +
+                      $"{InTurn.Sum(cell => cell.Bytes) / Megabyte} MB";
+        ModLog.Verbose($"FarBuildings.Text: {text}");
+        return text;
+    }
+
+    private static void FindPieces(float now)
+    {
+        List<WearNTear> all = WearNTear.GetAllInstances();
+        for (int i = 0; i < Math.Min(PiecesPerFrame, all.Count); i++)
+        {
+            _nextPiece = _nextPiece + 1 < all.Count ? _nextPiece + 1 : 0;
+            WearNTear piece = all[_nextPiece];
+            if (!Homes.ContainsKey(piece))
+            {
+                Vector3 place = piece.transform.position;
+                (int, int, int) at = CellRules.CellOf(place.x, place.y, place.z);
+                if (!Cells.TryGetValue(at, out BuildingCell cell))
+                {
+                    Cells[at] = cell = new BuildingCell(at);
+                    InTurn.Add(cell);
+                }
+
+                StopBuilding(cell);
+                cell.Add(piece, now);
+                Homes[piece] = cell;
+            }
+        }
+
+        if (RuleLog.Due("FarBuildings.FindPieces", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarBuildings.FindPieces", RuleLog.DetailSeconds, $"FarBuildings.FindPieces: {all.Count} " +
+                $"piece(s) in the world");
+        }
+    }
+
+    // near blocks show single pieces, far ones the one model when it still fits
+    private static void Look(Vector3 eye, float now)
+    {
+        for (int i = 0; i < Math.Min(CellsPerFrame, InTurn.Count); i++)
+        {
+            _nextCell = _nextCell + 1 < InTurn.Count ? _nextCell + 1 : 0;
+            BuildingCell cell = InTurn[_nextCell];
+            if (cell.IsBuilt && cell != _building)
+            {
+                bool one = CellRules.IsOne(cell.IsOne, CellRules.Distance(cell.Place, eye.x, eye.y, eye.z));
+
+                // before it is shown, and then one block in every frame
+                bool same = !one || (cell.IsOne && i > 0) || cell.IsSame();
+                if (same)
+                {
+                    cell.Show(one);
+                }
+                else
+                {
+                    cell.Dissolve(now);
+                }
+
+                DrawingFeature.Far.Counter.Count(one && same);
+            }
+        }
+
+        if (RuleLog.Due("FarBuildings.Look", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarBuildings.Look", RuleLog.DetailSeconds, $"FarBuildings.Look: at {now:0}s, block " +
+                $"{_nextCell} of {InTurn.Count}");
+        }
+    }
+
+    private static void Build(Camera camera, float now)
+    {
+        float tangent = Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+        Vector3 eye = camera.transform.position;
+        double budget = SpareTime.Grant(WorkPriority.Low, BuildMs, false);
+        Clock.Restart();
+        if (_building == null && InTurn.Sum(cell => cell.Bytes) < Most())
+        {
+            _building = InTurn.Find(cell => !cell.IsBuilt && !cell.IsBroken &&
+                                            CellRules.MayBuild(cell.Count, now - cell.ChangedAt,
+                                                CellRules.Distance(cell.Place, eye.x, eye.y, eye.z)));
+            _steps = _building?.Build(tangent);
+        }
+
+        while (_building != null && Clock.Elapsed.TotalMilliseconds < budget)
+        {
+            if (!_steps.MoveNext())
+            {
+                if (_building.IsBroken)
+                {
+                    _building.Dissolve(now);
+                }
+
+                _building = null;
+                _steps = null;
+            }
+        }
+
+        SpareTime.Spend(Clock.Elapsed.TotalMilliseconds);
+        if (RuleLog.Due("FarBuildings.Build", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarBuildings.Build", RuleLog.DetailSeconds, $"FarBuildings.Build: budget {budget:0.0}ms, " +
+                $"building={_building != null}");
+        }
+    }
+
+    // an eighth of the graphics card's memory, and never more than a quarter of a gigabyte
+    private static long Most() => Math.Min(MostMegabytes, SystemInfo.graphicsMemorySize / 8) * Megabyte;
+
+    private static void StopBuilding(BuildingCell cell)
+    {
+        bool stops = cell != null && cell == _building;
+        if (stops)
+        {
+            _building = null;
+            _steps = null;
+            cell.Dissolve(Time.time);
+        }
+
+        if (RuleLog.Due("FarBuildings.StopBuilding", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarBuildings.StopBuilding", RuleLog.DetailSeconds, $"FarBuildings.StopBuilding: returns " +
+                $"{stops}");
+        }
+    }
+}
