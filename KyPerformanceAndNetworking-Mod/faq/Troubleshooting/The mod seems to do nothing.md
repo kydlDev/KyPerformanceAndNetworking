@@ -1,3 +1,8 @@
 The mod seems to do nothing, what do I check?
 
-One short question as the first line (Hexium shows it as the title), the answer below it. Keep README.md for what the mod is and how to install it; put how-to and troubleshooting answers here, one file per question. Files go into faq/ at the zip root (or faq/<Section name>/ for a group), at most 100, Windows-safe file names. Delete this sample file when the mod has real entries.
+1. Is KydlCore installed too? The mod does not start without it.
+2. Look into `BepInEx/LogOutput.log` for the line "Features in this world". It lists every part and whether it is on.
+3. Is **Enable Mod** switched on, and the group you expect something from?
+4. Does the log say "another mod does this"? Then that part has made room for the other mod.
+
+In a small base on a fast PC there is little to gain. The difference shows in large bases, with many players, and while travelling.
