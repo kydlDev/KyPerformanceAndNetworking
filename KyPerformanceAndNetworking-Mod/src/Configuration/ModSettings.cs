@@ -42,6 +42,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> LighterMining { get; private set; }
 
+    internal static ConfigEntry<bool> LighterMenus { get; private set; }
+
     internal static ConfigEntry<bool> LighterSmeltersAndChests { get; private set; }
 
     internal static ConfigEntry<bool> LighterLightsAndSounds { get; private set; }
@@ -202,6 +204,10 @@ internal static class ModSettings
         LighterMining = c.Bind("General", "Enable Lighter Mining", true,
             "No freeze when a large ore deposit falls apart: its parts break over several frames, and its shape is " +
             "built once instead of once per part. The same parts break and give the same ore.");
+        LighterMenus = c.Bind("General", "Enable Lighter Menus And Build Mode", true,
+            "The build window, crafting window, item texts, status icons and the text under the crosshair are filled " +
+            "again when something in them changes, and ten times a second, instead of in every frame. Snapping looks " +
+            "at every near building piece once. Everything shows the same.");
         LighterSmeltersAndChests = c.Bind("General", "Enable Lighter Smelters And Chests", true,
             "Less stutter when you come back to a base with many smelters, and while a ship or cart with cargo " +
             "moves. Empty stations are no longer sent to every player each second. Smelters do not work faster: they " +

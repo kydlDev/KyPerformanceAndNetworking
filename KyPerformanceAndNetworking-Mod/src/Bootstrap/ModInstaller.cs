@@ -22,6 +22,7 @@ using KyPerformanceAndNetworking.Features.Mining.Infrastructure;
 using KyPerformanceAndNetworking.Features.Movement.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using KyPerformanceAndNetworking.Features.SlowFrames.Infrastructure;
+using KyPerformanceAndNetworking.Features.Panels.Infrastructure;
 using KyPerformanceAndNetworking.Features.Saving.Infrastructure;
 using KyPerformanceAndNetworking.Features.Stations.Infrastructure;
 
@@ -61,6 +62,7 @@ internal sealed class ModInstaller : KyModInstaller
             new FiguresFeature(),
             new MovementFeature(),
             new MiningFeature(),
+            new PanelsFeature(),
             new FixesFeature(),
             new LoadingFeature(),
             new PortalFeature(),

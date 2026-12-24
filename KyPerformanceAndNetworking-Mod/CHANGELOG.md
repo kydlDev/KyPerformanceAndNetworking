@@ -16,6 +16,8 @@
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
 - Loading: the loading screen of a portal or a login ends when the place is ready, not after a fixed eight seconds. It gives up on an object that cannot be created, and it does not forget your bed when it appears a moment late.
+- Menus and build mode: windows are filled again when something in them changes, and ten times a second, instead of in
+  every frame. Snapping looks at every near piece once.
 - Creatures: path maps are built again only where something changed, and once a minute, instead of every five seconds.
 - Grass: when ground changes, new grass is made over several frames, the nearest first, and the old stays until then.
 - Networking: what changed long ago and still waits goes to the front, whatever it is. Records go packed between two sides that both have the mod.
