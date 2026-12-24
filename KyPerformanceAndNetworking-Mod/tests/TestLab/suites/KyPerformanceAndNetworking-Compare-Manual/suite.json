@@ -1,0 +1,13 @@
+{
+  "name": "KyPerformanceAndNetworking-Compare-Manual",
+  "description": "Frame times with and without the mod (test plan, section 6). Started by hand on a quiet PC, never part of a full run.",
+  "include": [
+    "../KyPerformanceAndNetworking/suite.json"
+  ],
+  "resetBetweenTests": true,
+  "tests": [
+    "compare-base",
+    "compare-creatures",
+    "compare-empty"
+  ]
+}
