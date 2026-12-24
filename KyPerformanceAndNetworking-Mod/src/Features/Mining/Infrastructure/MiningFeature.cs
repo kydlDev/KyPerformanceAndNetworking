@@ -17,7 +17,8 @@ internal sealed class MiningFeature : IFeature
 
     internal MiningFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterMining, Shapes, Falls, Reading);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterMining, Shapes, Falls, Reading,
+            SameShapes);
         ModLog.Verbose($"MiningFeature: made, id={Id}");
     }
 
@@ -44,6 +45,11 @@ internal sealed class MiningFeature : IFeature
             "MineRock5.CheckSupport"),
         new HarmonyPatchPart("EXT-01b", typeof(DepositBreakPatch), "a deposit breaks in one frame",
             "MineRock5.DamageArea"));
+
+    /// <summary>REN-03, last part: undamaged deposits of one kind share one shape.</summary>
+    internal static FeatureUnit SameShapes { get; } = FeatureUnits.Make("REN-03a", SharedDeposits.Forget,
+        new HarmonyPatchPart("REN-03a", typeof(SharedDepositPatch), "every deposit builds its own shape",
+            "MineRock5.UpdateMesh"));
 
     /// <summary>EXT-01: the health of all parts is only read again when it changed.</summary>
     internal static FeatureUnit Reading { get; } = FeatureUnits.Make("EXT-01c", () => { },

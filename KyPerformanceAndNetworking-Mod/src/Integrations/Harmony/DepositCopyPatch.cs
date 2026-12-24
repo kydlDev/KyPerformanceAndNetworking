@@ -6,6 +6,7 @@ using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Memory.Infrastructure;
+using KyPerformanceAndNetworking.Features.Mining.Infrastructure;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
@@ -18,7 +19,11 @@ internal static class DepositCopyPatch
     {
         try
         {
-            CopyKeeper.Keep(__instance.gameObject, ___m_meshFilter.sharedMesh);
+            // a shape that several deposits share outlives each of them (REN-03)
+            if (!SharedDeposits.IsShared(___m_meshFilter.sharedMesh))
+            {
+                CopyKeeper.Keep(__instance.gameObject, ___m_meshFilter.sharedMesh);
+            }
         }
         catch (Exception ex)
         {
