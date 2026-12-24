@@ -104,6 +104,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> MergeDroppedItems { get; private set; }
 
+    internal static ConfigEntry<bool> CorrectFarMarks { get; private set; }
+
     internal static ConfigEntry<bool> MineWholeDeposit { get; private set; }
 
     internal static KyKey WholeDepositKey { get; private set; }
@@ -155,6 +157,13 @@ internal static class ModSettings
         WholeDepositKey = KyKey.Bind(c, GameplayChanges, "Mine Whole Deposit Key",
             new KeyboardShortcut(KeyCode.LeftAlt),
             "Hold it while you hit a deposit to mine all of it. Needs Mine Whole Deposit At Once").Context("mining");
+        CorrectFarMarks = c.Bind(GameplayChanges, "Correct Objects Loaded From Too Far Away", false, DecidedByServer(
+            "WARNING: this changes your saved world, and switching it off again does not undo it. Make a copy of the " +
+            "world first. Some saved objects are wrongly marked as visible from afar, so they load long before you " +
+            "are near them. With this on the server or host looks through the whole world once when it starts and " +
+            "takes that mark away. What it can mean: such objects no longer show in the distance and appear only " +
+            "when you come closer, also those that another mod marked on purpose. Nothing is deleted or moved, and " +
+            "objects of missing mods are left alone. The log says how many were found."));
         LessSmokeAndDust = c.Bind(GameplayChanges, "Less Smoke And Building Dust", false,
             "Fires in the open make a third of the smoke, and building or breaking pieces makes a third of the dust. " +
             "Smoke under a roof or between walls stays the same and still hurts. Only changes what you see.");

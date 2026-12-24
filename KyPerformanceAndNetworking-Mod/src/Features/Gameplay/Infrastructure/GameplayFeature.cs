@@ -41,6 +41,7 @@ internal sealed class GameplayFeature : IFeature
         Dust.EnterWorld = BuildingDust.Thin;
         Glow.EnterWorld = PlantLights.DarkenAll;
         Bees.EnterWorld = HiveBees.ThinAll;
+        Marks.EnterWorld = FarMarks.Begin;
         IFeature[] all =
         {
             new GameplayFeature("love-potion", () => ModSettings.LovePotionAttracts, Potion),
@@ -50,6 +51,7 @@ internal sealed class GameplayFeature : IFeature
             new GameplayFeature("raids", () => ModSettings.RaidsEndOnTime, Raids),
             new GameplayFeature("item-piles", () => ModSettings.MergeDroppedItems, Piles),
             new GameplayFeature("whole-deposit", () => ModSettings.MineWholeDeposit, Deposit),
+            new GameplayFeature("far-marks", () => ModSettings.CorrectFarMarks, Marks),
             new GameplayFeature("smoke-and-dust", () => ModSettings.LessSmokeAndDust, Dust),
             new GameplayFeature("plant-light", () => ModSettings.PlantsGiveNoLight, Glow),
             new GameplayFeature("bees", () => ModSettings.FewerBees, Bees)
@@ -91,6 +93,11 @@ internal sealed class GameplayFeature : IFeature
     internal static FeatureUnit Piles { get; } = FeatureUnits.Make("SIM-19", () => { },
         new HarmonyPatchPart("SIM-19", typeof(ItemPilesPatch), "equal items on the ground stay apart",
             "ItemDrop.SlowUpdate"));
+
+    /// <summary>FIX-30: objects that are wrongly marked as visible from afar. Changes the saved world.</summary>
+    internal static FeatureUnit Marks { get; } = FeatureUnits.Make("FIX-30", FarMarks.Forget,
+        new ListenerPart("FarMarks", () => FeatureBook.Ticked += FarMarks.Round,
+            () => FeatureBook.Ticked -= FarMarks.Round));
 
     /// <summary>EXT-02: one swing for a whole deposit.</summary>
     internal static FeatureUnit Deposit { get; } = FeatureUnits.Make("EXT-02", WholeDeposit.Forget,
