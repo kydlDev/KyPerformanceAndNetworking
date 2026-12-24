@@ -1,7 +1,6 @@
 // LightFlickerPatch.cs - A light whose reach is out of the picture does not flicker (REN-09).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Ambience.Infrastructure;
 using UnityEngine;
 
@@ -21,7 +20,7 @@ internal static class LightFlickerPatch
         if (RuleLog.Due("LightFlickerPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LightFlickerPatch", RuleLog.DetailSeconds, $"LightFlickerPatch: {__instance.name}, " +
-                $"plain={plain}, returns {run}");
+                                                                      $"plain={plain}, returns {run}");
         }
 
         return run;

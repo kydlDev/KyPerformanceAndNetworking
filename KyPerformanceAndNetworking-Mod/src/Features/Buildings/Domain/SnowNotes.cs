@@ -1,7 +1,6 @@
 // SnowNotes.cs - Snow that settles on a piece is told in steps instead of every second (BIO-01).
 
 using System.Collections.Generic;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Domain;
 
@@ -21,8 +20,9 @@ internal sealed class SnowNotes<TKey>
 
     internal int Count => _notes.Count;
 
-    /// <summary>The exact amount. Expected outcome: what is stored when nothing is noted or somebody changed
-    /// it.</summary>
+    /// <summary>
+    ///     The exact amount. Expected outcome: what is stored when nothing is noted or somebody changed it.
+    /// </summary>
     internal float Read(TKey piece, float stored)
     {
         float amount = _notes.TryGetValue(piece, out (float Stored, float Exact) note) && note.Stored.Equals(stored)
@@ -31,7 +31,7 @@ internal sealed class SnowNotes<TKey>
         if (RuleLog.Due("SnowNotes.Read", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SnowNotes.Read", RuleLog.DetailSeconds, $"SnowNotes.Read: stored {stored:0.000}, returns " +
-                $"{amount:0.000}");
+                                                                   $"{amount:0.000}");
         }
 
         return amount;
@@ -53,7 +53,7 @@ internal sealed class SnowNotes<TKey>
         if (RuleLog.Due("SnowNotes.MustStore", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SnowNotes.MustStore", RuleLog.DetailSeconds, $"SnowNotes.MustStore: {amount:0.000} for " +
-                $"{stored:0.000}, returns {must}");
+                                                                        $"{stored:0.000}, returns {must}");
         }
 
         return must;

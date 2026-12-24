@@ -12,8 +12,17 @@ internal readonly struct PlayerPc
     /// <param name="runs">How many creatures he takes care of.</param>
     /// <param name="distance">How far he is from the creature, in metres.</param>
     /// <param name="canRun">Is the creature in his area, and does he have it already?</param>
-    internal PlayerPc(long id, double delay, double penalty, bool silent, int runs, double distance, bool canRun) =>
+    internal PlayerPc(long id, double delay, double penalty, bool silent, int runs, double distance, bool canRun)
+    {
         (Id, Delay, Penalty, Silent, Runs, Distance, CanRun) = (id, delay, penalty, silent, runs, distance, canRun);
+
+        if (RuleLog.Due("PlayerPc.PlayerPc", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("PlayerPc.PlayerPc", RuleLog.DetailSeconds, $"PlayerPc.PlayerPc: {id}, " +
+                $"delay={delay:0.000}, penalty={penalty:0.0}, silent={silent}, runs={runs}, {distance:0}m, may " +
+                $"run={canRun}");
+        }
+    }
 
     internal long Id { get; }
 

@@ -7,7 +7,6 @@ using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
@@ -64,7 +63,7 @@ internal sealed class FarWalk
         if (RuleLog.Due("FarWalk.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarWalk.Round", RuleLog.DetailSeconds, $"FarWalk.Round: {_name}, {_things.Count} " +
-                $"object(s), {Gone} part(s) left out");
+                                                                  $"object(s), {Gone} part(s) left out");
         }
     }
 
@@ -135,7 +134,7 @@ internal sealed class FarWalk
         if (RuleLog.Due("FarWalk.Look", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarWalk.Look", RuleLog.DetailSeconds, $"FarWalk.Look: {_name}, here={here}, at " +
-                $"{distance:0}m, {parts?.Count} part(s)");
+                                                                 $"{distance:0}m, {parts?.Count} part(s)");
         }
     }
 }

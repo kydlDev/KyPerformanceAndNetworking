@@ -1,6 +1,5 @@
 // SceneCalmTests.cs - unit tests: the scene is looked at when it must (STR-01), markers slide evenly (MOT-08).
 
-using System;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 

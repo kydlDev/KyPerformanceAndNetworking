@@ -27,7 +27,8 @@ public class StationTests
 
             var work = new StationCatchUp(maxFuel, fuelPerProduct, secondsPerProduct, power)
             {
-                Fuel = fuel, Progress = progress
+                Fuel = fuel,
+                Progress = progress
             };
             int left = seconds;
             int products = 0;
@@ -83,12 +84,12 @@ public class StationTests
 
                 if (maxFuel > 0)
                 {
-                    float perFuel = (float)(secondsPerProduct / (float)fuelPerProduct);
-                    float fuel = (float)(Fuel - power / perFuel);
+                    float perFuel = secondsPerProduct / fuelPerProduct;
+                    float fuel = Fuel - power / perFuel;
                     Fuel = fuel < 0.0001f ? 0f : fuel;
                 }
 
-                Progress = (float)(Progress + power);
+                Progress = Progress + power;
                 if (Progress >= secondsPerProduct)
                 {
                     Progress = 0f;

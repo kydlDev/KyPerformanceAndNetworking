@@ -3,7 +3,6 @@
 using System;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Mining.Infrastructure;
 
@@ -34,7 +33,7 @@ internal static class DepositBreakPatch
         if (RuleLog.Due("DepositBreakPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("DepositBreakPatch", RuleLog.DetailSeconds, $"DepositBreakPatch: part {hitAreaIndex}, " +
-                $"returns {run}");
+                                                                      $"returns {run}");
         }
 
         return run;

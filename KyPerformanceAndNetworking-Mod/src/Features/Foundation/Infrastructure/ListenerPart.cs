@@ -29,10 +29,10 @@ internal sealed class ListenerPart : IPatchPart
         ModLog.Verbose($"ListenerPart: {name}");
     }
 
-    public string Name { get; }
-
     /// <summary>The feature it is a part of.</summary>
     internal FeatureUnit Owner { get; set; }
+
+    public string Name { get; }
 
     public IReadOnlyList<string> Methods { get; } = Array.Empty<string>();
 
@@ -62,5 +62,8 @@ internal sealed class ListenerPart : IPatchPart
         return !_listening;
     }
 
-    public string FindRival() => null;
+    public string FindRival()
+    {
+        return RuleLog.Decision("ListenerPart.FindRival", (string)null);
+    }
 }

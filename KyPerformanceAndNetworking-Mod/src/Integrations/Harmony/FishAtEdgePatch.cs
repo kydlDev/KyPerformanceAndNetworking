@@ -1,7 +1,6 @@
 // FishAtEdgePatch.cs - No fish appears where it would swim beyond the end of the world (OPT-02).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Gameplay.Domain;
 using KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;

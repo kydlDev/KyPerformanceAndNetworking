@@ -7,7 +7,6 @@ using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Creatures.Domain;
 using KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using UnityEngine;
 

@@ -4,7 +4,6 @@ using System;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;

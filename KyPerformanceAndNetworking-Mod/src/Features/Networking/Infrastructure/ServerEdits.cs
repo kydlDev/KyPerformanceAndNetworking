@@ -5,8 +5,6 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using UnityEngine;
 
@@ -49,10 +47,15 @@ internal static class ServerEdits
         }
     }
 
-    internal static bool Holds(ZDO record) => Edits.Holds(record.m_uid);
+    internal static bool Holds(ZDO record)
+    {
+        return RuleLog.Decision("ServerEdits.Holds", Edits.Holds(record.m_uid));
+    }
 
-    /// <summary>The owner's version is in the record now. Expected outcome: how far above both versions the next number
-    /// must be; 0 when nothing had to be put back.</summary>
+    /// <summary>
+    ///     The owner's version is in the record now. Expected outcome: how far above both versions the next number must
+    ///     be; 0 when nothing had to be put back.
+    /// </summary>
     internal static uint PutBack(ZDO record)
     {
         IReadOnlyList<((byte Kind, int Hash) Field, object Value)> back =
@@ -107,9 +110,25 @@ internal static class ServerEdits
     }
 
     /// <summary>The game's own sign of life went out: its timer starts at zero in that moment only.</summary>
-    internal static void PingSent(ZRpc side) => Signs.Sent(side);
+    internal static void PingSent(ZRpc side)
+    {
+        Signs.Sent(side);
 
-    internal static void PingBack(ZRpc side) => Signs.Back(side);
+        if (RuleLog.Due("ServerEdits.PingSent", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ServerEdits.PingSent", RuleLog.DetailSeconds, $"ServerEdits.PingSent: known={side != null}");
+        }
+    }
+
+    internal static void PingBack(ZRpc side)
+    {
+        Signs.Back(side);
+
+        if (RuleLog.Due("ServerEdits.PingBack", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ServerEdits.PingBack", RuleLog.DetailSeconds, $"ServerEdits.PingBack: known={side != null}");
+        }
+    }
 
     internal static void Forget()
     {
@@ -238,6 +257,9 @@ internal static class ServerEdits
         return number;
     }
 
-    private static bool IsServerWithPlayers() =>
-        ZNet.instance != null && ZNet.instance.IsServer() && ZNet.instance.GetPeers().Any();
+    private static bool IsServerWithPlayers()
+    {
+        bool result = ZNet.instance != null && ZNet.instance.IsServer() && ZNet.instance.GetPeers().Any();
+        return RuleLog.Decision("ServerEdits.IsServerWithPlayers", result);
+    }
 }

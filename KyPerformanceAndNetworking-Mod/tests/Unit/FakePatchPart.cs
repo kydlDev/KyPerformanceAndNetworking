@@ -38,5 +38,8 @@ internal sealed class FakePatchPart : IPatchPart
         return ComesOff;
     }
 
-    public string FindRival() => Rival;
+    public string FindRival()
+    {
+        return Rival;
+    }
 }

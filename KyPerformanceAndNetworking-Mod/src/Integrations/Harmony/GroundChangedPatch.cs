@@ -9,5 +9,14 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(Heightmap), "Regenerate")]
 internal static class GroundChangedPatch
 {
-    internal static void Postfix(Heightmap __instance) => GroundSupport.GroundChanged(__instance);
+    internal static void Postfix(Heightmap __instance)
+    {
+        GroundSupport.GroundChanged(__instance);
+
+        if (RuleLog.Due("GroundChangedPatch.Postfix", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("GroundChangedPatch.Postfix", RuleLog.DetailSeconds, $"GroundChangedPatch.Postfix: " +
+                $"{__instance.transform.position}");
+        }
+    }
 }

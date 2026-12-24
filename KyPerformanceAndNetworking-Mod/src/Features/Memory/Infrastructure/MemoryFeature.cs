@@ -24,14 +24,6 @@ internal sealed class MemoryFeature : IFeature
         ModLog.Verbose($"MemoryFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>SAV-12: garbage waits while loading and in a fight.</summary>
     internal static FeatureUnit Collecting { get; } = FeatureUnits.Make("SAV-12", Garbage.Forget,
         new ListenerPart("Garbage", () =>
@@ -71,4 +63,21 @@ internal sealed class MemoryFeature : IFeature
             "MeleeWeaponTrail.Start"),
         new HarmonyPatchPart("SAV-10", typeof(RagdollCopyPatch), "copies stay in memory for up to an hour",
             "Ragdoll.Awake"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("MemoryFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("MemoryFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("MemoryFeature.Stop", _group.Stop());
+    }
 }

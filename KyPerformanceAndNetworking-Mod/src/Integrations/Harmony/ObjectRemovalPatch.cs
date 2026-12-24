@@ -33,7 +33,7 @@ internal static class ObjectRemovalPatch
         if (RuleLog.Due("ObjectRemovalPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ObjectRemovalPatch", RuleLog.DetailSeconds, $"ObjectRemovalPatch: the game's method " +
-                $"runs={run}");
+                                                                       $"runs={run}");
         }
 
         return run;

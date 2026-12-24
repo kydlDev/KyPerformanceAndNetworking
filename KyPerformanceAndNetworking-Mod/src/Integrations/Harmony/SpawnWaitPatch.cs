@@ -9,8 +9,9 @@ using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
-/// <summary>The loading screen of a login ends when the place is ready, and waits for the bed (STR-17,
-/// STR-19).</summary>
+/// <summary>
+///     The loading screen of a login ends when the place is ready, and waits for the bed (STR-17, STR-19).
+/// </summary>
 [HarmonyPatch(typeof(Game), "FindSpawnPoint")]
 internal static class SpawnWaitPatch
 {
@@ -42,7 +43,7 @@ internal static class SpawnWaitPatch
         if (RuleLog.Due("SpawnWaitPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SpawnWaitPatch", RuleLog.DetailSeconds, $"SpawnWaitPatch: waited {___m_respawnWait:0.0}s, " +
-                $"returns {run}");
+                                                                   $"returns {run}");
         }
 
         return run;

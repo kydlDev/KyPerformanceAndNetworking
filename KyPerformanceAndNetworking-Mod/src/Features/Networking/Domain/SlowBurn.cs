@@ -19,6 +19,12 @@ internal sealed class SlowBurn
     /// <summary>When the fire was looked at last, in the game's ticks.</summary>
     internal long LookedAt { get; private set; }
 
+    /// <summary>Did it burn before this look?</summary>
+    internal bool Before { get; private set; }
+
+    /// <summary>When the look before was.</summary>
+    internal long BeforeAt { get; private set; }
+
     /// <summary>
     ///     A new look. Expected outcome: Wait while it burns on or stays out; Settle when it just went out or started,
     ///     so that the time before is counted as it really was; Store in all other cases.
@@ -54,10 +60,4 @@ internal sealed class SlowBurn
 
         return step;
     }
-
-    /// <summary>Did it burn before this look?</summary>
-    internal bool Before { get; private set; }
-
-    /// <summary>When the look before was.</summary>
-    internal long BeforeAt { get; private set; }
 }

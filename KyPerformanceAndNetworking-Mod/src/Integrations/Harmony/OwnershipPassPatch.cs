@@ -31,7 +31,7 @@ internal static class OwnershipPassPatch
         if (RuleLog.Due("OwnershipPassPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwnershipPassPatch", RuleLog.DetailSeconds, $"OwnershipPassPatch: the game's method " +
-                $"runs={run}");
+                                                                       $"runs={run}");
         }
 
         return run;

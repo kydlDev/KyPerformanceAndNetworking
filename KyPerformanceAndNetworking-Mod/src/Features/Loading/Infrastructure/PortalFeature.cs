@@ -21,14 +21,6 @@ internal sealed class PortalFeature : IFeature
         ModLog.Verbose($"PortalFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>STR-15: objects from the server, ground on the player's PC.</summary>
     internal static FeatureUnit Ahead { get; } = FeatureUnits.Make("STR-15", PortalAhead.Forget,
         new ListenerPart("PortalAhead", () =>
@@ -40,4 +32,21 @@ internal sealed class PortalFeature : IFeature
             FeatureBook.Ticked -= PortalAhead.Round;
             SendTurns.NextPlace = null;
         }));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("PortalFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("PortalFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("PortalFeature.Stop", _group.Stop());
+    }
 }

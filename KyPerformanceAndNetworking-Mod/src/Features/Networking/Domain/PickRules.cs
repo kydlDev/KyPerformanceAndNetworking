@@ -14,6 +14,8 @@ internal static class PickRules
     /// <summary>As long as its owner is nearer than this, he keeps it.</summary>
     internal const float Away = 24f;
 
-    internal static bool ChangesHands(float distance, float ownersDistance) =>
-        distance < Near && ownersDistance > Away;
+    internal static bool ChangesHands(float distance, float ownersDistance)
+    {
+        return RuleLog.Decision("PickRules.ChangesHands", distance < Near && ownersDistance > Away);
+    }
 }

@@ -21,14 +21,6 @@ internal sealed class FiguresFeature : IFeature
         ModLog.Verbose($"FiguresFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>SIM-21: animation values of figures that other players run.</summary>
     internal static FeatureUnit Animation { get; } = FeatureUnits.Make("SIM-21", AnimationSyncPatch.Forget,
         new HarmonyPatchPart("SIM-21", typeof(AnimationSyncPatch), "animation values are set again all the time",
@@ -40,4 +32,21 @@ internal sealed class FiguresFeature : IFeature
             "VisEquipment.UpdateVisuals"),
         new HarmonyPatchPart("SIM-22", typeof(FigureColorsPatch), "skin and hair are set again in every frame",
             "VisEquipment.UpdateColors"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("FiguresFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("FiguresFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("FiguresFeature.Stop", _group.Stop());
+    }
 }

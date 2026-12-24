@@ -9,6 +9,14 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(ZDO), nameof(ZDO.Set), typeof(int), typeof(int), typeof(bool))]
 internal static class ServerSetsIntPatch
 {
-    internal static void Prefix(ZDO __instance, int hash, int value) =>
+    internal static void Prefix(ZDO __instance, int hash, int value)
+    {
         ServerEdits.Look(__instance, RecordFields.Int, hash, value);
+
+        if (RuleLog.Due("ServerSetsIntPatch.Prefix", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ServerSetsIntPatch.Prefix", RuleLog.DetailSeconds, $"ServerSetsIntPatch.Prefix: " +
+                $"{__instance.m_uid}, field={hash}, value={value}");
+        }
+    }
 }

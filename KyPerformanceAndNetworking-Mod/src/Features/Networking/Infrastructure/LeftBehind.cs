@@ -43,8 +43,9 @@ internal static class LeftBehind
         }
     }
 
-    /// <summary>Somebody left. Expected outcome: everything he brought along is gone, and the slow search
-    /// begins.</summary>
+    /// <summary>
+    ///     Somebody left. Expected outcome: everything he brought along is gone, and the slow search begins.
+    /// </summary>
     internal static void Begin(ZDOMan man)
     {
         HashSet<long> here = PlayersHere();
@@ -93,7 +94,7 @@ internal static class LeftBehind
         if (RuleLog.Due("LeftBehind.Step", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LeftBehind.Step", RuleLog.DetailSeconds, $"LeftBehind.Step: searches={searches}, at " +
-                $"{_next}");
+                                                                    $"{_next}");
         }
     }
 
@@ -151,9 +152,20 @@ internal static class LeftBehind
         return abandoned;
     }
 
-    private static bool IsAbandoned(ZDO record, HashSet<long> here) =>
-        !record.Persistent && (!record.HasOwner() || !here.Contains(record.GetOwner()));
+    private static bool IsAbandoned(ZDO record, HashSet<long> here)
+    {
+        bool result = !record.Persistent && (!record.HasOwner() || !here.Contains(record.GetOwner()));
+        return RuleLog.Decision("LeftBehind.IsAbandoned", result);
+    }
 
-    private static HashSet<long> PlayersHere() =>
-        new(ZNet.instance.GetPeers().Select(peer => peer.m_uid)) { ZDOMan.GetSessionID() };
+    private static HashSet<long> PlayersHere()
+    {
+        if (RuleLog.Due("LeftBehind.PlayersHere", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("LeftBehind.PlayersHere", RuleLog.DetailSeconds, $"LeftBehind.PlayersHere: " +
+                $"{ZNet.instance.GetPeers().Count} other player(s)");
+        }
+
+        return new HashSet<long>(ZNet.instance.GetPeers().Select(peer => peer.m_uid)) { ZDOMan.GetSessionID() };
+    }
 }

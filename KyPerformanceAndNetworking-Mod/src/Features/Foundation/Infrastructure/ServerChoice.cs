@@ -1,6 +1,5 @@
 // ServerChoice.cs - May a change of the gameplay act in this world? Only when its server has the mod (rule of OPT).
 
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Configuration;
 
 namespace KyPerformanceAndNetworking.Features.Foundation.Infrastructure;

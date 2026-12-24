@@ -4,7 +4,6 @@
 
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.CreatureOwners.Infrastructure;
@@ -45,7 +44,7 @@ internal static class FightNotes
         if (RuleLog.Due("FightNotes.TargetOf", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FightNotes.TargetOf", RuleLog.DetailSeconds, $"FightNotes.TargetOf: {creature.name}, " +
-                $"hunts={target != null}");
+                                                                        $"hunts={target != null}");
         }
 
         return target;

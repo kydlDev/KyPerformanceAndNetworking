@@ -1,8 +1,5 @@
 // SailMemory.cs - Has a sail moved since its cloth was set up? (EXT-03)
 
-using System;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-
 namespace KyPerformanceAndNetworking.Features.Movement.Domain;
 
 /// <summary>
@@ -30,7 +27,7 @@ internal sealed class SailMemory
         if (RuleLog.Due("SailMemory.MustSet", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SailMemory.MustSet", RuleLog.DetailSeconds, $"SailMemory.MustSet: position " +
-                $"{position:0.00}, returns {must}");
+                                                                       $"{position:0.00}, returns {must}");
         }
 
         return must;

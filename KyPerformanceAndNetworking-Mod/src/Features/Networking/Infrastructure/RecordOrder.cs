@@ -67,16 +67,22 @@ internal static class RecordOrder
     }
 
     // a new owner, or a player or creature this player does not know yet; new walls and trees can wait
-    private static bool IsUrgent(ZDO record, SendClass kind, ZDOMan.ZDOPeer peer) =>
-        peer.m_zdos.TryGetValue(record.m_uid, out ZDOMan.ZDOPeer.PeerZDOInfo info)
+    private static bool IsUrgent(ZDO record, SendClass kind, ZDOMan.ZDOPeer peer)
+    {
+        bool result = peer.m_zdos.TryGetValue(record.m_uid, out ZDOMan.ZDOPeer.PeerZDOInfo info)
             ? record.OwnerRevision > info.m_ownerRevision
             : kind is SendClass.Fight or SendClass.Actor;
+        return RuleLog.Decision("RecordOrder.IsUrgent", result);
+    }
 
     // what this player does not know yet waits in line with its kind, or a new town would push everything aside
-    private static SendClass InTime(ZDO record, SendClass kind, ZDOMan.ZDOPeer peer, float now) =>
-        peer.m_zdos.TryGetValue(record.m_uid, out ZDOMan.ZDOPeer.PeerZDOInfo info)
+    private static SendClass InTime(ZDO record, SendClass kind, ZDOMan.ZDOPeer peer, float now)
+    {
+        SendClass result = peer.m_zdos.TryGetValue(record.m_uid, out ZDOMan.ZDOPeer.PeerZDOInfo info)
             ? SendLimits.Of(kind, true, now - info.m_syncTime)
             : kind;
+        return RuleLog.Decision("RecordOrder.InTime", result);
+    }
 
     private static float Value(ZDO record, Vector3 place, ZDOMan.ZDOPeer peer, float now)
     {
@@ -87,7 +93,7 @@ internal static class RecordOrder
         if (RuleLog.Due("RecordOrder.Value", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecordOrder.Value", RuleLog.DetailSeconds, $"RecordOrder.Value: waited={waited:0.0}s -> " +
-                $"{value:0.0}");
+                                                                      $"{value:0.0}");
         }
 
         return value;
@@ -141,6 +147,8 @@ internal static class RecordOrder
         return kind;
     }
 
-    private static bool HasAny(GameObject model, params Type[] parts) =>
-        Array.Exists(parts, part => model.GetComponent(part) != null);
+    private static bool HasAny(GameObject model, params Type[] parts)
+    {
+        return RuleLog.Decision("RecordOrder.HasAny", Array.Exists(parts, part => model.GetComponent(part) != null));
+    }
 }

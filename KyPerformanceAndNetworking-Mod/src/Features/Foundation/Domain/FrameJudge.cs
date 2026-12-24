@@ -21,9 +21,9 @@ internal sealed class FrameJudge
     private const double LongFrame = 2d;
 
     private readonly Dictionary<FrameLimit, int> _votes = new();
-    private double _roundEnds;
-    private FrameLimit _last;
     private int _equal;
+    private FrameLimit _last;
+    private double _roundEnds;
 
     internal FrameLimit Answer { get; private set; }
 
@@ -53,7 +53,8 @@ internal sealed class FrameJudge
         if (RuleLog.Due("FrameJudge.Vote", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FrameJudge.Vote", RuleLog.DetailSeconds, $"FrameJudge.Vote: frame {frameMs:0.0}, main " +
-                $"{mainMs:0.0}, render {renderMs:0.0}, card {cardMs:0.0} ms, returns {vote}");
+                                                                    $"{mainMs:0.0}, render {renderMs:0.0}, card " +
+                                                                    $"{cardMs:0.0} ms, returns {vote}");
         }
 
         return vote;

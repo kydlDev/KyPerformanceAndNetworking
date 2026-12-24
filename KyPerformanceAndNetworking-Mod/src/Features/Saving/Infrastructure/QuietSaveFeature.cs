@@ -21,14 +21,6 @@ internal sealed class QuietSaveFeature : IFeature
         ModLog.Verbose($"QuietSaveFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>SAV-05: the automatic save of a host waits for a calm moment.</summary>
     internal static FeatureUnit Moment { get; } = FeatureUnits.Make("SAV-05", AutosaveMoment.Forget,
         new HarmonyPatchPart("SAV-05", typeof(AutosavePatch), "the automatic save comes in the middle of a fight",
@@ -45,4 +37,21 @@ internal sealed class QuietSaveFeature : IFeature
         new SaveFormatPart(),
         new HarmonyPatchPart("SAV-15", typeof(CloudBlockPatch), "a cloud save takes 100 MB for every file",
             "SteamCloud.WriteFile"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("QuietSaveFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("QuietSaveFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("QuietSaveFeature.Stop", _group.Stop());
+    }
 }

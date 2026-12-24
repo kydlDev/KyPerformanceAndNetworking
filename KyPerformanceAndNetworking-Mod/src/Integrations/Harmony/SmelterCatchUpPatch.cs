@@ -30,7 +30,7 @@ internal static class SmelterCatchUpPatch
         if (RuleLog.Due("SmelterCatchUpPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SmelterCatchUpPatch", RuleLog.DetailSeconds, $"SmelterCatchUpPatch: the game's method " +
-                $"runs={run}");
+                                                                        $"runs={run}");
         }
 
         return run;

@@ -125,9 +125,15 @@ public class PostmanTests
 
         internal int StillWaiting => _pcs.Sum(pc => pc.Postman.Waiting);
 
-        internal bool HasMod(long pc) => _mods == Mods.Everybody || (_mods == Mods.ServerOnly && pc == Server);
+        internal bool HasMod(long pc)
+        {
+            return _mods == Mods.Everybody || (_mods == Mods.ServerOnly && pc == Server);
+        }
 
-        internal Pc At(long id) => _pcs[(int)(id - Server)];
+        internal Pc At(long id)
+        {
+            return _pcs[(int)(id - Server)];
+        }
 
         internal void Run(int hits)
         {
@@ -182,7 +188,10 @@ public class PostmanTests
             int thing = _random.Next(Objects);
             var letter = new Letter<long, int>
             {
-                Content = _number, Id = _number, About = thing, Patience = NoOwners ? OwnerMessages.Item : 3d
+                Content = _number,
+                Id = _number,
+                About = thing,
+                Patience = NoOwners ? OwnerMessages.Item : 3d
             };
             if (!HasMod(from) || !pc.Postman.Leaves(letter, Now))
             {
@@ -270,11 +279,20 @@ public class PostmanTests
 
         public bool ServerDelivers => _world.HasMod(Server);
 
-        public long OwnerOf(int about) => Owners[about];
+        public long OwnerOf(int about)
+        {
+            return Owners[about];
+        }
 
-        public void FindOwner(int about) => _world.Find(about);
+        public void FindOwner(int about)
+        {
+            _world.Find(about);
+        }
 
-        public bool IsHere(int about) => (int)(_world.Now * 10d + about) % 7 != 0 || !_world.HasMod(Self);
+        public bool IsHere(int about)
+        {
+            return (int)(_world.Now * 10d + about) % 7 != 0 || !_world.HasMod(Self);
+        }
 
         public bool OwnerKnows(int about, long owner)
         {
@@ -282,9 +300,15 @@ public class PostmanTests
             return _world.At(owner).Told[about];
         }
 
-        public void TellOwner(int about, long owner) => _world.At(owner).HandOutNews(double.MaxValue);
+        public void TellOwner(int about, long owner)
+        {
+            _world.At(owner).HandOutNews(double.MaxValue);
+        }
 
-        public void Apply(Letter<long, int> letter) => _world.Counted.Add(letter.Id);
+        public void Apply(Letter<long, int> letter)
+        {
+            _world.Counted.Add(letter.Id);
+        }
 
         public void Send(Letter<long, int> letter, long target)
         {
@@ -305,7 +329,10 @@ public class PostmanTests
             }
         }
 
-        public void GiveUp(Letter<long, int> letter) => _world.GivenUp++;
+        public void GiveUp(Letter<long, int> letter)
+        {
+            _world.GivenUp++;
+        }
 
         internal void Act(Letter<long, int> letter)
         {
@@ -376,10 +403,17 @@ public class PostmanTests
             }
         }
 
-        private static Letter<long, int> Copy(Letter<long, int> letter, long target) => new()
+        private static Letter<long, int> Copy(Letter<long, int> letter, long target)
         {
-            Content = letter.Content, Id = letter.Id, About = letter.About, Patience = letter.Patience,
-            CameToAll = target == 0L, CameToMe = target != 0L
-        };
+            return new Letter<long, int>
+            {
+                Content = letter.Content,
+                Id = letter.Id,
+                About = letter.About,
+                Patience = letter.Patience,
+                CameToAll = target == 0L,
+                CameToMe = target != 0L
+            };
+        }
     }
 }

@@ -6,8 +6,6 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -63,7 +61,7 @@ internal static class SmallShadows
         if (RuleLog.Due("SmallShadows.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SmallShadows.Round", RuleLog.DetailSeconds, $"SmallShadows.Round: {Things.Count} small " +
-                $"thing(s), {Off.Count} without a shadow");
+                                                                       $"thing(s), {Off.Count} without a shadow");
         }
     }
 
@@ -113,7 +111,7 @@ internal static class SmallShadows
         if (RuleLog.Due("SmallShadows.Look", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SmallShadows.Look", RuleLog.DetailSeconds, $"SmallShadows.Look: here={here}, at " +
-                $"{distance:0}m, was off={off}");
+                                                                      $"{distance:0}m, was off={off}");
         }
     }
 
@@ -130,7 +128,7 @@ internal static class SmallShadows
         if (RuleLog.Due("SmallShadows.GiveBack", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SmallShadows.GiveBack", RuleLog.DetailSeconds, $"SmallShadows.GiveBack: " +
-                $"{Off[thing].Count} part(s)");
+                                                                          $"{Off[thing].Count} part(s)");
         }
     }
 
@@ -152,7 +150,7 @@ internal static class SmallShadows
         if (RuleLog.Due("SmallShadows.IsSmall", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SmallShadows.IsSmall", RuleLog.DetailSeconds, $"SmallShadows.IsSmall: kind {kind}, " +
-                $"returns {small}");
+                                                                         $"returns {small}");
         }
 
         return small;

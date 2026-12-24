@@ -1,7 +1,6 @@
 // MessageGuard.cs - A side that sends too much or too large is not listened to for the rest of the second (NET-19).
 
 using System.Collections.Generic;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 

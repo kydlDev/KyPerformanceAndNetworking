@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 

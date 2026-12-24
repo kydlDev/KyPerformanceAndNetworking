@@ -33,7 +33,7 @@ internal static class SceneLook
         if (RuleLog.Due("SceneLook.Begin", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SceneLook.Begin", RuleLog.DetailSeconds, $"SceneLook.Begin: zone {zone.x}/{zone.y}, " +
-                $"returns {look}");
+                                                                    $"returns {look}");
         }
 
         return look;
@@ -52,7 +52,7 @@ internal static class SceneLook
         if (RuleLog.Due("SceneLook.End", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SceneLook.End", RuleLog.DetailSeconds, $"SceneLook.End: safety={safety}, {waiting} to " +
-                $"come, {ObjectRemoval.Left} to go");
+                                                                  $"come, {ObjectRemoval.Left} to go");
         }
     }
 
@@ -104,7 +104,7 @@ internal static class SceneLook
         if (RuleLog.Due("SceneLook.Waiting", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SceneLook.Waiting", RuleLog.DetailSeconds, $"SceneLook.Waiting: {waiting} of " +
-                $"{records.Count}");
+                                                                      $"{records.Count}");
         }
 
         return waiting;

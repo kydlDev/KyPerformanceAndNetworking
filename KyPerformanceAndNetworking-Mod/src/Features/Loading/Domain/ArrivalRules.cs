@@ -1,7 +1,5 @@
 // ArrivalRules.cs - When may a loading screen end? (STR-17, STR-18, STR-19)
 
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-
 namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 
 /// <summary>
@@ -35,7 +33,8 @@ internal static class ArrivalRules
         if (RuleLog.Due("ArrivalRules.MayEnd", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ArrivalRules.MayEnd", RuleLog.DetailSeconds, $"ArrivalRules.MayEnd: waited {waited:0.0}s, " +
-                $"ground={ground}, known={everythingKnown}, quiet {quietFor:0.0}s, returns {may}");
+                                                                        $"ground={ground}, known={everythingKnown}, " +
+                                                                        $"quiet {quietFor:0.0}s, returns {may}");
         }
 
         return may;

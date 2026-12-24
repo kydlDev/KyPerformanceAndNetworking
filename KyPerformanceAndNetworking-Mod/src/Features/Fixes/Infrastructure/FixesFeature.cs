@@ -9,8 +9,9 @@ using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
 
-/// <summary>Repairs faults of the game that other features do not cover (FIX; each unit below names its
-/// fault).</summary>
+/// <summary>
+///     Repairs faults of the game that other features do not cover (FIX; each unit below names its fault).
+/// </summary>
 internal sealed class FixesFeature : IFeature
 {
     internal const string FeatureId = "fixes";
@@ -23,14 +24,6 @@ internal sealed class FixesFeature : IFeature
             Lines);
         ModLog.Verbose($"FixesFeature: made, id={Id}");
     }
-
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
 
     /// <summary>FIX-05: a creature with a broken health value can die again.</summary>
     internal static FeatureUnit Health { get; } = FeatureUnits.Make("FIX-05", () => { },
@@ -114,4 +107,21 @@ internal sealed class FixesFeature : IFeature
     internal static FeatureUnit Feasts { get; } = FeatureUnits.Make("FIX-20", () => { },
         new HarmonyPatchPart("FIX-20", typeof(FeastPortionsPatch), "feasts show old portions to other players",
             "Feast.RPC_OnEat"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("FixesFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("FixesFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("FixesFeature.Stop", _group.Stop());
+    }
 }

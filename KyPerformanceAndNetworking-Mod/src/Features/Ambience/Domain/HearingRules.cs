@@ -12,6 +12,8 @@ internal static class HearingRules
     ///     Expected outcome: whether the sound should pause now. Between both limits it stays as it is, so that a step
     ///     to and fro does not switch it all the time.
     /// </summary>
-    internal static bool Pauses(float distance, float reach, bool paused) =>
-        distance > reach * (paused ? HeardWithin : SilentBeyond);
+    internal static bool Pauses(float distance, float reach, bool paused)
+    {
+        return RuleLog.Decision("HearingRules.Pauses", distance > reach * (paused ? HeardWithin : SilentBeyond));
+    }
 }

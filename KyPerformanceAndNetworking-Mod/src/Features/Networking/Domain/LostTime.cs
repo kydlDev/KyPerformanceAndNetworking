@@ -1,7 +1,6 @@
 // LostTime.cs - How much time did the engine leave out in a slow frame? (NET-21)
 
 using System;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 

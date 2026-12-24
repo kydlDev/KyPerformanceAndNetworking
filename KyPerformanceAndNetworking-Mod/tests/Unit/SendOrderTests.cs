@@ -53,7 +53,7 @@ public class SendOrderTests
         var result = new List<string> { "old" };
         order.MoveTo(result, false);
         Assert.That(result, Is.EquivalentTo(all));
-        List<string> first = result.Take(245).ToList();
+        var first = result.Take(245).ToList();
         Assert.That(first.Count(name => name.StartsWith("Fight")), Is.EqualTo(56));
         Assert.That(first.Count(name => name.StartsWith("Actor")), Is.EqualTo(42));
         Assert.That(first.Count(name => name.StartsWith("World")), Is.EqualTo(14));

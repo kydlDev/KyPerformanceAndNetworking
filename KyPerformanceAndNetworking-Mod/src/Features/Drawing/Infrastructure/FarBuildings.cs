@@ -52,7 +52,7 @@ internal static class FarBuildings
         if (RuleLog.Due("FarBuildings.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarBuildings.Round", RuleLog.DetailSeconds, $"FarBuildings.Round: {Homes.Count} piece(s), " +
-                $"{Cells.Count} block(s), works={works}");
+                                                                       $"{Cells.Count} block(s), works={works}");
         }
     }
 
@@ -70,7 +70,7 @@ internal static class FarBuildings
         if (RuleLog.Due("FarBuildings.Gone", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarBuildings.Gone", RuleLog.DetailSeconds, $"FarBuildings.Gone: {piece.name}, " +
-                $"known={known}");
+                                                                      $"known={known}");
         }
     }
 
@@ -120,7 +120,7 @@ internal static class FarBuildings
         if (RuleLog.Due("FarBuildings.FindPieces", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarBuildings.FindPieces", RuleLog.DetailSeconds, $"FarBuildings.FindPieces: {all.Count} " +
-                $"piece(s) in the world");
+                                                                            $"piece(s) in the world");
         }
     }
 
@@ -153,7 +153,7 @@ internal static class FarBuildings
         if (RuleLog.Due("FarBuildings.Look", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarBuildings.Look", RuleLog.DetailSeconds, $"FarBuildings.Look: at {now:0}s, block " +
-                $"{_nextCell} of {InTurn.Count}");
+                                                                      $"{_nextCell} of {InTurn.Count}");
         }
     }
 
@@ -189,12 +189,16 @@ internal static class FarBuildings
         if (RuleLog.Due("FarBuildings.Build", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarBuildings.Build", RuleLog.DetailSeconds, $"FarBuildings.Build: budget {budget:0.0}ms, " +
-                $"building={_building != null}");
+                                                                       $"building={_building != null}");
         }
     }
 
     // an eighth of the graphics card's memory, and never more than a quarter of a gigabyte
-    private static long Most() => Math.Min(MostMegabytes, SystemInfo.graphicsMemorySize / 8) * Megabyte;
+    private static long Most()
+    {
+        long result = Math.Min(MostMegabytes, SystemInfo.graphicsMemorySize / 8) * Megabyte;
+        return RuleLog.Decision("FarBuildings.Most", result);
+    }
 
     private static void StopBuilding(BuildingCell cell)
     {
@@ -209,7 +213,7 @@ internal static class FarBuildings
         if (RuleLog.Due("FarBuildings.StopBuilding", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarBuildings.StopBuilding", RuleLog.DetailSeconds, $"FarBuildings.StopBuilding: returns " +
-                $"{stops}");
+                                                                              $"{stops}");
         }
     }
 }

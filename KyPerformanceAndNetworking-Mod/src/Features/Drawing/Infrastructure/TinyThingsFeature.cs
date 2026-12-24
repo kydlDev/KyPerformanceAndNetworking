@@ -22,9 +22,18 @@ internal sealed class TinyThingsFeature : IFeature
 
     public string Id => FeatureId;
 
-    public bool IsEnabled() => _group.IsEnabled();
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("TinyThingsFeature.IsEnabled", _group.IsEnabled());
+    }
 
-    public bool Start() => _group.Start();
+    public bool Start()
+    {
+        return RuleLog.Decision("TinyThingsFeature.Start", _group.Start());
+    }
 
-    public bool Stop() => _group.Stop();
+    public bool Stop()
+    {
+        return RuleLog.Decision("TinyThingsFeature.Stop", _group.Stop());
+    }
 }

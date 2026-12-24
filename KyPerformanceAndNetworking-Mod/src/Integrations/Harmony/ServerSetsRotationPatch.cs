@@ -10,6 +10,14 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(ZDO), nameof(ZDO.Set), typeof(int), typeof(Quaternion))]
 internal static class ServerSetsRotationPatch
 {
-    internal static void Prefix(ZDO __instance, int hash, Quaternion value) =>
+    internal static void Prefix(ZDO __instance, int hash, Quaternion value)
+    {
         ServerEdits.Look(__instance, RecordFields.Rotation, hash, value);
+
+        if (RuleLog.Due("ServerSetsRotationPatch.Prefix", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ServerSetsRotationPatch.Prefix", RuleLog.DetailSeconds, $"ServerSetsRotationPatch.Prefix: " +
+                $"{__instance.m_uid}, field={hash}, value={value}");
+        }
+    }
 }

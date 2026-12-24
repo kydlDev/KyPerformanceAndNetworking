@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
-using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 
@@ -67,8 +66,12 @@ internal static class UrgentGround
         return found;
     }
 
-    private static bool IsSame(HeightmapBuilder.HMBuildData tile, HeightmapBuilder.HMBuildData wanted) =>
-        tile.IsEqual(wanted.m_center, wanted.m_width, wanted.m_scale, wanted.m_distantLod, wanted.m_worldGen);
+    private static bool IsSame(HeightmapBuilder.HMBuildData tile, HeightmapBuilder.HMBuildData wanted)
+    {
+        bool result = tile.IsEqual(wanted.m_center, wanted.m_width, wanted.m_scale, wanted.m_distantLod,
+            wanted.m_worldGen);
+        return RuleLog.Decision("UrgentGround.IsSame", result);
+    }
 
     // the builder thread works on the first one of the queue and removes it when it is done
     private static bool TakeFromQueue(List<HeightmapBuilder.HMBuildData> waiting, HeightmapBuilder.HMBuildData wanted)

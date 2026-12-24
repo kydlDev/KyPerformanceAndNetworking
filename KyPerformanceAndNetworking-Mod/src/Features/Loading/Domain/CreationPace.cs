@@ -37,7 +37,7 @@ internal sealed class CreationPace
         {
             RuleLog.Every("CreationPace.Allowed", RuleLog.StatusSeconds,
                 $"CreationPace.Allowed: game={gameNumber}, budget={budgetMs:0.0}ms, cost={CostMs:0.000}ms -> " +
-                    $"{allowed}");
+                $"{allowed}");
         }
 
         return allowed;

@@ -1,7 +1,6 @@
 // SenderClock.cs - When was a message sent, on our own clock? (MOT-01)
 
 using System;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Motion.Domain;
 
@@ -18,11 +17,12 @@ internal sealed class SenderClock
     internal const double NewClockSeconds = 2d;
 
     private double _before = double.PositiveInfinity;
-    private double _now = double.PositiveInfinity;
     private double _ends = double.NegativeInfinity;
+    private double _now = double.PositiveInfinity;
 
-    /// <summary>Expected outcome: the time of sending on our clock, never later than
-    /// <paramref name="arrived" />.</summary>
+    /// <summary>
+    ///     Expected outcome: the time of sending on our clock, never later than <paramref name="arrived" />.
+    /// </summary>
     /// <param name="stamp">Seconds on the sender's clock.</param>
     /// <param name="arrived">Seconds on our clock.</param>
     internal double Map(double stamp, double arrived)
@@ -48,7 +48,7 @@ internal sealed class SenderClock
         if (RuleLog.Due("SenderClock.Map", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SenderClock.Map", RuleLog.DetailSeconds, $"SenderClock.Map: arrived " +
-                $"{arrived - sent:0.000}s late");
+                                                                    $"{arrived - sent:0.000}s late");
         }
 
         return sent;

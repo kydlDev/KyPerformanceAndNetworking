@@ -1,7 +1,6 @@
 // ZoneSteps.cs - Did a player step into another zone? (OWN-02)
 
 using System.Collections.Generic;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -27,7 +26,23 @@ internal sealed class ZoneSteps<TPlayer>
         return stepped;
     }
 
-    internal void Left(TPlayer player) => _zones.Remove(player);
+    internal void Left(TPlayer player)
+    {
+        _zones.Remove(player);
 
-    internal void Clear() => _zones.Clear();
+        if (RuleLog.Due("ZoneSteps.Left", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ZoneSteps.Left", RuleLog.DetailSeconds, $"ZoneSteps.Left: {player}, {_zones.Count} left");
+        }
+    }
+
+    internal void Clear()
+    {
+        if (RuleLog.Due("ZoneSteps.Clear", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ZoneSteps.Clear", RuleLog.DetailSeconds, $"ZoneSteps.Clear: {_zones.Count} player(s)");
+        }
+
+        _zones.Clear();
+    }
 }

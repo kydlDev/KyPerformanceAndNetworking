@@ -1,5 +1,6 @@
 // PackingTests.cs - unit tests: a pack gives back the same bytes, and nothing broken or poisoned is taken (NET-10).
 
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
@@ -26,8 +27,8 @@ public class PackingTests
     [Test]
     public void Pack_LeavesWhatDoesNotShrink()
     {
-        var noise = new byte[5000];
-        new System.Random(1).NextBytes(noise);
+        byte[] noise = new byte[5000];
+        new Random(1).NextBytes(noise);
         Assert.That(Packing.Pack(noise), Is.Null);
         Assert.That(Packing.Pack(new byte[100]), Is.Null);
         Assert.That(Packing.Pack(new byte[Packing.Most + 1]), Is.Null);
@@ -39,13 +40,13 @@ public class PackingTests
         byte[] data = Records(8000, 2);
         byte[] packed = Packing.Pack(data);
         uint check = Packing.Check(data);
-        var random = new System.Random(4);
+        var random = new Random(4);
         for (int round = 0; round < 3000; round++)
         {
             byte[] broken = packed.ToArray();
             broken[random.Next(broken.Length)] ^= (byte)random.Next(1, 256);
             bool taken = Packing.TryUnpack(broken, data.Length, check, out byte[] back);
-            Assert.That(!taken || back.SequenceEqual(data), Is.True);
+            Assert.That(!taken || Enumerable.SequenceEqual(back, data), Is.True);
         }
 
         Assert.That(Packing.TryUnpack(packed.Take(packed.Length / 2).ToArray(), data.Length, check, out _), Is.False);
@@ -95,7 +96,7 @@ public class PackingTests
     {
         byte[] data = Records(10000, 3);
         Packing.Pack(data);
-        Stopwatch clock = Stopwatch.StartNew();
+        var clock = Stopwatch.StartNew();
         for (int i = 0; i < 100; i++)
         {
             Packing.Check(data);
@@ -110,7 +111,7 @@ public class PackingTests
     // like records of the game: an id, numbers of versions, a place, and fields named by the same few hashes
     private static byte[] Records(int size, int seed)
     {
-        var random = new System.Random(seed);
+        var random = new Random(seed);
         int[] fields = Enumerable.Range(0, 12).Select(_ => random.Next()).ToArray();
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);

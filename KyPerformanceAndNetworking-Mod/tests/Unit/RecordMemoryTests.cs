@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
@@ -134,7 +135,7 @@ public class RecordMemoryTests
         byte[][] messages = Enumerable.Range(0, 400).Select(_ => world.Message()).ToArray();
         RecordMemory here = new();
         RecordMemory there = new();
-        System.Diagnostics.Stopwatch clock = new();
+        Stopwatch clock = new();
         double shrink = 0d;
         foreach (byte[] message in messages)
         {
@@ -187,8 +188,8 @@ public class RecordMemoryTests
     // records that move, and sometimes get a new, longer or shorter field
     private sealed class World
     {
-        private readonly Random _random;
         private readonly byte[][] _fields;
+        private readonly Random _random;
         private uint _version;
 
         internal World(int seed)
@@ -205,7 +206,7 @@ public class RecordMemoryTests
                 Change(number);
                 using var stream = new MemoryStream();
                 using var to = new BinaryWriter(stream);
-                to.Write(987654321L + (number % 3));
+                to.Write(987654321L + number % 3);
                 to.Write((uint)number + 1u);
                 to.Write((ushort)3);
                 to.Write(++_version);
@@ -250,7 +251,7 @@ public class RecordMemoryTests
 
         private byte[] Bytes(int count)
         {
-            var bytes = new byte[count];
+            byte[] bytes = new byte[count];
             _random.NextBytes(bytes);
             return bytes;
         }

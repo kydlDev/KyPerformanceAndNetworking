@@ -15,41 +15,52 @@ internal static class LifecycleRules
 
     private static readonly Dictionary<FeatureSignal, LifecycleStep> FromOff = new()
     {
-        [FeatureSignal.SwitchedOn] = new(FeatureState.Starting, LifecycleAction.Attach, "switched on")
+        [FeatureSignal.SwitchedOn] = new LifecycleStep(FeatureState.Starting, LifecycleAction.Attach, "switched on")
     };
 
     private static readonly Dictionary<FeatureSignal, LifecycleStep> FromStarting = new()
     {
-        [FeatureSignal.Attached] = new(FeatureState.On, LifecycleAction.None, "every patch is attached"),
-        [FeatureSignal.AttachFailed] = new(FeatureState.Failed, LifecycleAction.None, "a patch did not attach"),
-        [FeatureSignal.ConflictFound] = new(FeatureState.StoodDown, LifecycleAction.Detach, "another mod does this"),
-        [FeatureSignal.SwitchedOff] = new(FeatureState.Off, LifecycleAction.Detach, "switched off"),
-        [FeatureSignal.ErrorThrown] = new(FeatureState.Failed, LifecycleAction.Detach, "an unexpected error")
+        [FeatureSignal.Attached] = new LifecycleStep(FeatureState.On, LifecycleAction.None, "every patch is attached"),
+        [FeatureSignal.AttachFailed] =
+            new LifecycleStep(FeatureState.Failed, LifecycleAction.None, "a patch did not attach"),
+        [FeatureSignal.ConflictFound] =
+            new LifecycleStep(FeatureState.StoodDown, LifecycleAction.Detach, "another mod does this"),
+        [FeatureSignal.SwitchedOff] = new LifecycleStep(FeatureState.Off, LifecycleAction.Detach, "switched off"),
+        [FeatureSignal.ErrorThrown] =
+            new LifecycleStep(FeatureState.Failed, LifecycleAction.Detach, "an unexpected error")
     };
 
     private static readonly Dictionary<FeatureSignal, LifecycleStep> FromOn = new()
     {
-        [FeatureSignal.CheckStarted] = new(FeatureState.Checking, LifecycleAction.None, "check mode on"),
-        [FeatureSignal.ConflictFound] = new(FeatureState.StoodDown, LifecycleAction.Detach, "another mod does this"),
-        [FeatureSignal.SwitchedOff] = new(FeatureState.Off, LifecycleAction.Detach, "switched off"),
-        [FeatureSignal.ErrorThrown] = new(FeatureState.Failed, LifecycleAction.Detach, "an unexpected error"),
-        [FeatureSignal.WorldClosed] = new(FeatureState.On, LifecycleAction.ClearWorld, "the world was closed")
+        [FeatureSignal.CheckStarted] = new LifecycleStep(FeatureState.Checking, LifecycleAction.None, "check mode on"),
+        [FeatureSignal.ConflictFound] =
+            new LifecycleStep(FeatureState.StoodDown, LifecycleAction.Detach, "another mod does this"),
+        [FeatureSignal.SwitchedOff] = new LifecycleStep(FeatureState.Off, LifecycleAction.Detach, "switched off"),
+        [FeatureSignal.ErrorThrown] =
+            new LifecycleStep(FeatureState.Failed, LifecycleAction.Detach, "an unexpected error"),
+        [FeatureSignal.WorldClosed] =
+            new LifecycleStep(FeatureState.On, LifecycleAction.ClearWorld, "the world was closed")
     };
 
     private static readonly Dictionary<FeatureSignal, LifecycleStep> FromChecking = new()
     {
-        [FeatureSignal.CheckEnded] = new(FeatureState.On, LifecycleAction.None, "check mode off"),
-        [FeatureSignal.DifferenceFound] = new(FeatureState.Failed, LifecycleAction.Detach, "not the game's result"),
-        [FeatureSignal.ConflictFound] = new(FeatureState.StoodDown, LifecycleAction.Detach, "another mod does this"),
-        [FeatureSignal.SwitchedOff] = new(FeatureState.Off, LifecycleAction.Detach, "switched off"),
-        [FeatureSignal.ErrorThrown] = new(FeatureState.Failed, LifecycleAction.Detach, "an unexpected error"),
-        [FeatureSignal.WorldClosed] = new(FeatureState.Checking, LifecycleAction.ClearWorld, "the world was closed")
+        [FeatureSignal.CheckEnded] = new LifecycleStep(FeatureState.On, LifecycleAction.None, "check mode off"),
+        [FeatureSignal.DifferenceFound] =
+            new LifecycleStep(FeatureState.Failed, LifecycleAction.Detach, "not the game's result"),
+        [FeatureSignal.ConflictFound] =
+            new LifecycleStep(FeatureState.StoodDown, LifecycleAction.Detach, "another mod does this"),
+        [FeatureSignal.SwitchedOff] = new LifecycleStep(FeatureState.Off, LifecycleAction.Detach, "switched off"),
+        [FeatureSignal.ErrorThrown] =
+            new LifecycleStep(FeatureState.Failed, LifecycleAction.Detach, "an unexpected error"),
+        [FeatureSignal.WorldClosed] =
+            new LifecycleStep(FeatureState.Checking, LifecycleAction.ClearWorld, "the world was closed")
     };
 
     private static readonly Dictionary<FeatureSignal, LifecycleStep> FromStoodDown = new()
     {
-        [FeatureSignal.SwitchedOff] = new(FeatureState.Off, LifecycleAction.None, "switched off"),
-        [FeatureSignal.WorldClosed] = new(FeatureState.Off, LifecycleAction.None, "asked again in the next world")
+        [FeatureSignal.SwitchedOff] = new LifecycleStep(FeatureState.Off, LifecycleAction.None, "switched off"),
+        [FeatureSignal.WorldClosed] =
+            new LifecycleStep(FeatureState.Off, LifecycleAction.None, "asked again in the next world")
     };
 
     private static readonly Dictionary<FeatureSignal, LifecycleStep> FromFailed = new();

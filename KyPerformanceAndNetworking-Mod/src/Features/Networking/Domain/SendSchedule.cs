@@ -55,8 +55,13 @@ internal sealed class SendSchedule<TPeer>
     }
 
     /// <summary>How many turns in a row had nothing for this player, the one that ends now included.</summary>
-    internal int IdleTurns(TPeer peer, bool sent) =>
-        sent || !_turns.TryGetValue(peer, out (double Due, double Last, int Idle) turn) ? 0 : turn.Idle + 1;
+    internal int IdleTurns(TPeer peer, bool sent)
+    {
+        int result = sent || !_turns.TryGetValue(peer, out (double Due, double Last, int Idle) turn)
+            ? 0
+            : turn.Idle + 1;
+        return RuleLog.Decision("SendSchedule.IdleTurns", result);
+    }
 
     /// <summary>The player had his turn. Expected outcome: the time of his next one.</summary>
     internal double Served(TPeer peer, double now, double interval, bool sent)
@@ -100,7 +105,7 @@ internal sealed class SendSchedule<TPeer>
     /// <summary>Forgets players who left. Expected outcome: how many are still known.</summary>
     internal int KeepOnly(ICollection<TPeer> peers)
     {
-        List<TPeer> gone = _turns.Keys.Where(peer => !peers.Contains(peer)).ToList();
+        var gone = _turns.Keys.Where(peer => !peers.Contains(peer)).ToList();
         foreach (TPeer peer in gone)
         {
             _turns.Remove(peer);

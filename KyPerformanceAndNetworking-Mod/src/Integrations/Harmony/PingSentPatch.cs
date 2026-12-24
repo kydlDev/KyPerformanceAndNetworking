@@ -1,7 +1,6 @@
 // PingSentPatch.cs - Counts the game's signs of life that go out (NET-23).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;

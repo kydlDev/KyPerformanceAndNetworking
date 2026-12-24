@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using UnityEngine;
 
@@ -47,7 +46,10 @@ internal static class Talk
     }
 
     /// <summary>Do both sides have it, and does it work on both?</summary>
-    internal static bool Has(ZNetPeer peer, string ability) => peer != null && Sides.Both(peer.m_rpc, ability);
+    internal static bool Has(ZNetPeer peer, string ability)
+    {
+        return RuleLog.Decision("Talk.Has", peer != null && Sides.Both(peer.m_rpc, ability));
+    }
 
     internal static void Send(ZNetPeer peer, string ability, Action<ZPackage> write)
     {
@@ -65,7 +67,7 @@ internal static class Talk
     /// <summary>For players who were here before the feature was switched on.</summary>
     internal static void Begin()
     {
-        List<ZNetPeer> peers = ZNet.instance.GetPeers().Where(peer => peer.IsReady()).ToList();
+        var peers = ZNet.instance.GetPeers().Where(peer => peer.IsReady()).ToList();
         ModLog.Verbose($"Talk.Begin: {peers.Count} connection(s)");
         Sides.OwnIs(Working());
         peers.ForEach(Joined);
@@ -109,15 +111,22 @@ internal static class Talk
     /// <summary>The feature is switched off, or the world ends: the others stop using anything.</summary>
     internal static void Forget()
     {
-        List<ZRpc> known = Sides.Known.Where(side => ZNet.instance != null && side.IsConnected()).ToList();
+        var known = Sides.Known.Where(side => ZNet.instance != null && side.IsConnected()).ToList();
         ModLog.Verbose($"Talk.Forget: tells {known.Count} side(s)");
         known.ForEach(side => SayHello(side, Array.Empty<string>()));
         Sides.Clear();
         _nextLook = 0f;
     }
 
-    private static IEnumerable<string> Working() =>
-        Offers.Where(offer => offer.Value.Works()).Select(offer => offer.Key);
+    private static IEnumerable<string> Working()
+    {
+        if (RuleLog.Due("Talk.Working", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Talk.Working", RuleLog.DetailSeconds, $"Talk.Working: {Offers.Count} offer(s)");
+        }
+
+        return Offers.Where(offer => offer.Value.Works()).Select(offer => offer.Key);
+    }
 
     private static void SayHello(ZRpc side, IReadOnlyCollection<string> abilities)
     {
@@ -162,7 +171,7 @@ internal static class Talk
     {
         int kind = package.ReadInt();
         bool known = kind == Hello || (Names.TryGetValue(kind, out string ability) &&
-                                      (Has(peer, ability) || Data.Contains(ability)));
+                                       (Has(peer, ability) || Data.Contains(ability)));
         if (kind == Hello)
         {
             ReadHello(peer, package);
@@ -190,7 +199,7 @@ internal static class Talk
             count = 0;
         }
 
-        List<string> abilities = Enumerable.Range(0, count).Select(_ => package.ReadString()).ToList();
+        var abilities = Enumerable.Range(0, count).Select(_ => package.ReadString()).ToList();
         Sides.Heard(peer.m_rpc, form, abilities);
         ModLog.Info($"{peer.m_playerName} has this mod too, both can: " +
                     string.Join(", ", abilities.Where(ability => Has(peer, ability)).DefaultIfEmpty("nothing " +

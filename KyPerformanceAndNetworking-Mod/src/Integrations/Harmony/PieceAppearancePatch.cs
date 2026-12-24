@@ -40,7 +40,7 @@ internal static class PieceAppearancePatch
         if (RuleLog.Due("PieceAppearancePatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PieceAppearancePatch", RuleLog.DetailSeconds, $"PieceAppearancePatch: the game's method " +
-                $"runs={run}");
+                                                                         $"runs={run}");
         }
 
         return run;

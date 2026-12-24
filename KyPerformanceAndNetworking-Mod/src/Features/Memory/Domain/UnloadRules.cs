@@ -1,7 +1,5 @@
 // UnloadRules.cs - When does the hourly cleanup of unused things run? (SAV-11)
 
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-
 namespace KyPerformanceAndNetworking.Features.Memory.Domain;
 
 /// <summary>
@@ -41,7 +39,8 @@ internal static class UnloadRules
         if (RuleLog.Due("UnloadRules.Runs", RuleLog.DetailSeconds))
         {
             RuleLog.Every("UnloadRules.Runs", RuleLog.DetailSeconds, $"UnloadRules.Runs: waited {waited:0}s, " +
-                $"unnoticed={unnoticed}, pressing={pressing}, {freeMegabytes} MB free");
+                                                                     $"unnoticed={unnoticed}, pressing={pressing}, " +
+                                                                     $"{freeMegabytes} MB free");
         }
 
         return unnoticed || pressing;

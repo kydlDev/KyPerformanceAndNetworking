@@ -138,14 +138,23 @@ internal static class RoomsByTime
         }
     }
 
-    private static Array RoomsOf(DungeonGenerator dungeon) => (Array)Rooms.GetValue(dungeon);
+    private static Array RoomsOf(DungeonGenerator dungeon)
+    {
+        if (RuleLog.Due("RoomsByTime.RoomsOf", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("RoomsByTime.RoomsOf", RuleLog.DetailSeconds, $"RoomsByTime.RoomsOf: rooms of " +
+                $"{dungeon.name}");
+        }
+
+        return (Array)Rooms.GetValue(dungeon);
+    }
 
     // one broken room does not take the others with it
     private static void PlaceOne(DungeonGenerator dungeon, object room)
     {
         try
         {
-            Place.Invoke(dungeon, new object[]
+            Place.Invoke(dungeon, new[]
             {
                 Model.GetValue(room), Spot.GetValue(room), Turn.GetValue(room), null, ZoneSystem.SpawnMode.Client
             });

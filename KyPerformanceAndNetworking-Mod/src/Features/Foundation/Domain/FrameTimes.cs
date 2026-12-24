@@ -17,7 +17,16 @@ internal sealed class FrameTimes
     private int _count;
 
     /// <summary>Only a store into an array: this runs in every frame.</summary>
-    internal void Add(float milliseconds) => _times[_count++ % Most] = milliseconds;
+    internal void Add(float milliseconds)
+    {
+        _times[_count++ % Most] = milliseconds;
+
+        if (RuleLog.Due("FrameTimes.Add", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FrameTimes.Add", RuleLog.DetailSeconds, $"FrameTimes.Add: {milliseconds:0.0} ms, {_count} " +
+                $"frame(s)");
+        }
+    }
 
     /// <summary>The numbers since the last call; they start again.</summary>
     internal (int Frames, float Usual, float WorstHundredth, float Worst) Take()

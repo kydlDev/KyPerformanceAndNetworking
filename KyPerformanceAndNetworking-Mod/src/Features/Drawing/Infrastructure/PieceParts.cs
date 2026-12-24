@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -46,7 +45,7 @@ internal static class PieceParts
         if (RuleLog.Due("PieceParts.Of", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PieceParts.Of", RuleLog.DetailSeconds, $"PieceParts.Of: {piece.name}, {parts?.Count} " +
-                $"part(s)");
+                                                                  $"part(s)");
         }
 
         return parts;
@@ -75,7 +74,7 @@ internal static class PieceParts
         if (RuleLog.Due("PieceParts.IsPlain.Known", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PieceParts.IsPlain.Known", RuleLog.DetailSeconds, $"PieceParts.IsPlain.Known: " +
-                $"{piece.name}, returns {plain}");
+                                                                             $"{piece.name}, returns {plain}");
         }
 
         return plain;
@@ -92,17 +91,20 @@ internal static class PieceParts
         if (RuleLog.Due("PieceParts.MayBeJoined", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PieceParts.MayBeJoined", RuleLog.DetailSeconds, $"PieceParts.MayBeJoined: {part.name}, " +
-                $"returns {joined}");
+                                                                           $"returns {joined}");
         }
 
         return joined;
     }
 
     // a pattern that starts at the piece's own corner would start at the block's corner
-    private static bool IsPieceMaterial(Material material) =>
-        material != null && material.shader.name == PieceShader &&
-        material.renderQueue <= (int)RenderQueue.GeometryLast &&
-        (!material.HasProperty(OwnPlace) || material.GetFloat(OwnPlace) <= 0f);
+    private static bool IsPieceMaterial(Material material)
+    {
+        bool result = material != null && material.shader.name == PieceShader &&
+            material.renderQueue <= (int)RenderQueue.GeometryLast &&
+            (!material.HasProperty(OwnPlace) || material.GetFloat(OwnPlace) <= 0f);
+        return RuleLog.Decision("PieceParts.IsPieceMaterial", result);
+    }
 
     private static List<Part> Shown(WearNTear piece, MeshRenderer[] all, float tangent)
     {
@@ -117,15 +119,18 @@ internal static class PieceParts
             drawn.RemoveWhere(one => !kept.Contains(one) && steps.Any(other => other.renderers.Contains(one)));
         }
 
-        List<Part> parts = all.Select(one => new Part
+        var parts = all.Select(one => new Part
         {
-            Renderer = one, Drawn = drawn.Contains(one), Mesh = one.GetComponent<MeshFilter>().sharedMesh,
-            Materials = one.sharedMaterials, At = one.transform.localToWorldMatrix
+            Renderer = one,
+            Drawn = drawn.Contains(one),
+            Mesh = one.GetComponent<MeshFilter>().sharedMesh,
+            Materials = one.sharedMaterials,
+            At = one.transform.localToWorldMatrix
         }).ToList();
         if (RuleLog.Due("PieceParts.Shown", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PieceParts.Shown", RuleLog.DetailSeconds, $"PieceParts.Shown: {piece.name}, {drawn.Count} " +
-                $"of {all.Length} drawn");
+                                                                     $"of {all.Length} drawn");
         }
 
         return parts;

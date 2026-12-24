@@ -23,6 +23,9 @@ internal static class FullFirePatch
         ModLog.Verbose($"FullFirePatch: {__instance.name}, full={full}");
     }
 
-    private static bool IsFull(Fireplace station, ZDO record) => 
-        Mathf.CeilToInt(record.GetFloat(ZDOVars.s_fuel)) >= station.m_maxFuel;
+    private static bool IsFull(Fireplace station, ZDO record)
+    {
+        bool result = Mathf.CeilToInt(record.GetFloat(ZDOVars.s_fuel)) >= station.m_maxFuel;
+        return RuleLog.Decision("FullFirePatch.IsFull", result);
+    }
 }

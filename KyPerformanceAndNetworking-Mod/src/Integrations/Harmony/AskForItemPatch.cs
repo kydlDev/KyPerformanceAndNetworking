@@ -1,7 +1,6 @@
 // AskForItemPatch.cs - An item that does not fit is not asked for (OWN-08).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;

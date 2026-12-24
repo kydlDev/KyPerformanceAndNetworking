@@ -28,7 +28,7 @@ internal static class GroundTenantsPatch
         if (RuleLog.Due("GroundTenantsPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GroundTenantsPatch", RuleLog.DetailSeconds, $"GroundTenantsPatch: {__instance.name}, " +
-                $"joined={joined}");
+                                                                       $"joined={joined}");
         }
 
         return !joined;

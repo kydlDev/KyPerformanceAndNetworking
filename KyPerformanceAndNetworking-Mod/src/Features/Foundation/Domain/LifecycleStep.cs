@@ -22,5 +22,8 @@ internal readonly struct LifecycleStep
 
     internal string Reason { get; }
 
-    public override string ToString() => $"{State}, do {Action} ({Reason})";
+    public override string ToString()
+    {
+        return RuleLog.Decision("LifecycleStep.ToString", $"{State}, do {Action} ({Reason})");
+    }
 }

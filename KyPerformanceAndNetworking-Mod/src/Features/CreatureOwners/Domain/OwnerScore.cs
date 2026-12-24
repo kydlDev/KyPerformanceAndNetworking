@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.CreatureOwners.Domain;
 
@@ -36,16 +35,16 @@ internal static class OwnerScore
 
     internal static double Cost(PlayerPc owner, IReadOnlyCollection<PlayerPc> players)
     {
-        List<PlayerPc> viewers = players.Where(player => player.Distance < Far).ToList();
+        var viewers = players.Where(player => player.Distance < Far).ToList();
         double nearest = viewers.Count == 0 ? 0d : viewers.Min(player => player.Distance);
         double all = viewers.Sum(player => Weight(player, nearest));
         double delay = viewers.Sum(player => Weight(player, nearest) * Way(owner, player));
         double cost = (all > 0d ? delay / all : 0d) + owner.Penalty + (owner.Silent ? SilentCosts : 0d) +
-                      (Math.Max(0, owner.Runs - FreeCreatures) * PerCreature);
+                      Math.Max(0, owner.Runs - FreeCreatures) * PerCreature;
         if (RuleLog.Due("OwnerScore.Cost", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwnerScore.Cost", RuleLog.DetailSeconds, $"OwnerScore.Cost: {viewers.Count} viewer(s), " +
-                $"returns {cost:0}ms");
+                                                                    $"returns {cost:0}ms");
         }
 
         return cost;
@@ -59,17 +58,24 @@ internal static class OwnerScore
         if (RuleLog.Due("OwnerScore.Best", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwnerScore.Best", RuleLog.DetailSeconds, $"OwnerScore.Best: {players.Count} player(s), " +
-                $"returns {best.Cost:0}ms");
+                                                                    $"returns {best.Cost:0}ms");
         }
 
         return best;
     }
 
     // there and back is measured; news go one way to the server and one way on
-    private static double Way(PlayerPc owner, PlayerPc viewer) =>
-        owner.Id == viewer.Id ? 0d : (owner.Delay + viewer.Delay) / 2d;
+    private static double Way(PlayerPc owner, PlayerPc viewer)
+    {
+        return RuleLog.Decision("OwnerScore.Way", owner.Id == viewer.Id ? 0d : (owner.Delay + viewer.Delay) / 2d);
+    }
 
-    private static double Weight(PlayerPc player, double nearest) =>
-        (player.Distance <= Near ? 1d : 1d - ((1d - LeastWeight) * (player.Distance - Near) / (Far - Near))) *
-        (player.Distance <= nearest ? NearestCounts : 1d);
+    private static double Weight(PlayerPc player, double nearest)
+    {
+        double byDistance = player.Distance <= Near
+            ? 1d
+            : 1d - (1d - LeastWeight) * (player.Distance - Near) / (Far - Near);
+        double result = byDistance * (player.Distance <= nearest ? NearestCounts : 1d);
+        return RuleLog.Decision("OwnerScore.Weight", result);
+    }
 }

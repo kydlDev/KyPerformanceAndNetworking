@@ -3,7 +3,6 @@
 using System;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Movement.Infrastructure;
 using UnityEngine;
@@ -33,7 +32,7 @@ internal static class RestingThingsPatch
         if (RuleLog.Due("RestingThingsPatch.Prefix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RestingThingsPatch.Prefix", RuleLog.DetailSeconds, $"RestingThingsPatch.Prefix: returns " +
-                $"{run}");
+                                                                              $"{run}");
         }
 
         return run;
@@ -66,7 +65,7 @@ internal static class RestingThingsPatch
         if (RuleLog.Due("RestingThingsPatch.Postfix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RestingThingsPatch.Postfix", RuleLog.DetailSeconds, $"RestingThingsPatch.Postfix: " +
-                $"rested={__state.Rests}");
+                                                                               $"rested={__state.Rests}");
         }
     }
 }

@@ -49,7 +49,7 @@ internal static class PlayerInRangePatch
         if (RuleLog.Due("PlayerInRangePatch.Postfix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PlayerInRangePatch.Postfix", RuleLog.DetailSeconds, $"PlayerInRangePatch.Postfix: " +
-                $"{compare}");
+                                                                               $"{compare}");
         }
     }
 }

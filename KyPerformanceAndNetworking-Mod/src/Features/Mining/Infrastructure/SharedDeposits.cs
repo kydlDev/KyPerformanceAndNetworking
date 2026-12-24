@@ -20,7 +20,10 @@ internal static class SharedDeposits
     private static readonly HashSet<Mesh> Shared = new();
     private static readonly List<(GameObject Deposit, MeshFilter Filter)> Users = new();
 
-    internal static bool IsShared(Mesh mesh) => mesh != null && Shared.Contains(mesh);
+    internal static bool IsShared(Mesh mesh)
+    {
+        return RuleLog.Decision("SharedDeposits.IsShared", mesh != null && Shared.Contains(mesh));
+    }
 
     /// <summary>The shape for this deposit; null when the game must join it.</summary>
     internal static Mesh Find(MineRock5 deposit, IList parts, MeshRenderer drawn)
@@ -107,5 +110,8 @@ internal static class SharedDeposits
         Shapes.Clear();
     }
 
-    private static string KindOf(MineRock5 deposit) => Utils.GetPrefabName(deposit.gameObject);
+    private static string KindOf(MineRock5 deposit)
+    {
+        return RuleLog.Decision("SharedDeposits.KindOf", Utils.GetPrefabName(deposit.gameObject));
+    }
 }

@@ -1,5 +1,6 @@
 // PathTurnsTests.cs - unit tests: a herd does not look for its way in one frame, and nobody waits long (SIM-11).
 
+using System;
 using System.Linq;
 using KyPerformanceAndNetworking.Features.Creatures.Domain;
 
@@ -56,7 +57,7 @@ public class PathTurnsTests
                 double since = now - last[i];
                 if (since >= 1d && !turns.Waits(frame, false, true, since, Far))
                 {
-                    longest = System.Math.Max(longest, since);
+                    longest = Math.Max(longest, since);
                     last[i] = now;
                 }
             }

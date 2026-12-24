@@ -136,8 +136,8 @@ public class HeldEditsTests
 
     private sealed class Side
     {
-        internal int Owners;
         internal uint OtherHas;
+        internal int Owners;
         internal uint Revision = 1u;
         internal int Servers;
     }
@@ -147,10 +147,10 @@ public class HeldEditsTests
         private const double Turn = 0.05d;
         private readonly double _delay;
         private readonly HeldEdits<int> _held = new();
-        private readonly Echoes<int> _signs = new();
         private readonly Side _here = new() { OtherHas = 1u };
         private readonly double _ownerEvery;
         private readonly Random _random;
+        private readonly Echoes<int> _signs = new();
         private readonly Side _there = new() { OtherHas = 1u };
         private readonly List<(double At, Action Do)> _toOwner = new();
         private readonly List<(double At, Action Do)> _toServer = new();
@@ -217,11 +217,12 @@ public class HeldEditsTests
 
             if (_way == Way.AskOwner)
             {
-                _toOwner.Add((now + _delay, () =>
+                Action arrive = () =>
                 {
                     _there.Revision += _there.Servers == 1 ? 0u : 1u;
                     _there.Servers = 1;
-                }));
+                };
+                _toOwner.Add((now + _delay, arrive));
                 _held.Sent(1, Sign(now));
             }
         }

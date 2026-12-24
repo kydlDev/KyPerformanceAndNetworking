@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -18,10 +17,10 @@ internal sealed class BuildingCell
 {
     private const int BytesPerPoint = 60;
     private const int SmallNumbers = 65535;
+    private readonly List<Mesh> _meshes = new();
+    private readonly List<PieceParts.Part> _parts = new();
 
     private readonly HashSet<WearNTear> _pieces = new();
-    private readonly List<PieceParts.Part> _parts = new();
-    private readonly List<Mesh> _meshes = new();
     private GameObject _one;
 
     internal BuildingCell((int X, int Y, int Z) place)
@@ -55,7 +54,7 @@ internal sealed class BuildingCell
         if (RuleLog.Due("BuildingCell.Add", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BuildingCell.Add", RuleLog.DetailSeconds, $"BuildingCell.Add: {Place}, {_pieces.Count} " +
-                $"piece(s)");
+                                                                     $"piece(s)");
         }
     }
 
@@ -66,7 +65,7 @@ internal sealed class BuildingCell
         if (RuleLog.Due("BuildingCell.Remove", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BuildingCell.Remove", RuleLog.DetailSeconds, $"BuildingCell.Remove: {Place}, " +
-                $"{_pieces.Count} piece(s)");
+                                                                        $"{_pieces.Count} piece(s)");
         }
     }
 
@@ -94,7 +93,7 @@ internal sealed class BuildingCell
         if (RuleLog.Due("BuildingCell.IsSame", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BuildingCell.IsSame", RuleLog.DetailSeconds, $"BuildingCell.IsSame: {Place}, " +
-                $"{_parts.Count} part(s), returns {same}");
+                                                                        $"{_parts.Count} part(s), returns {same}");
         }
 
         return same;
@@ -116,7 +115,7 @@ internal sealed class BuildingCell
         if (RuleLog.Due("BuildingCell.Show", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BuildingCell.Show", RuleLog.DetailSeconds, $"BuildingCell.Show: {Place}, one={one}, " +
-                $"changes={changes}");
+                                                                      $"changes={changes}");
         }
     }
 
@@ -128,7 +127,7 @@ internal sealed class BuildingCell
     {
         var groups = new Dictionary<(Material, int, ShadowCastingMode, bool), List<CombineInstance>>();
         Vector3 center = new Vector3(Place.X + 0.5f, Place.Y + 0.5f, Place.Z + 0.5f) * CellRules.Side;
-        Matrix4x4 toCell = Matrix4x4.Translate(-center);
+        var toCell = Matrix4x4.Translate(-center);
         foreach (WearNTear piece in _pieces.Where(piece => piece != null).ToList())
         {
             Collect(PieceParts.Of(piece, tangent), toCell, groups);
@@ -151,7 +150,7 @@ internal sealed class BuildingCell
     private void Collect(List<PieceParts.Part> parts, Matrix4x4 toCell,
         Dictionary<(Material, int, ShadowCastingMode, bool), List<CombineInstance>> groups)
     {
-        List<PieceParts.Part> drawn = parts?.Where(part => part.Drawn).ToList();
+        var drawn = parts?.Where(part => part.Drawn).ToList();
         if (drawn != null && drawn.TrueForAll(part => ReadableMeshes.Of(part.Mesh) != null))
         {
             _parts.AddRange(parts);
@@ -160,7 +159,8 @@ internal sealed class BuildingCell
                 Mesh mesh = ReadableMeshes.Of(part.Mesh);
                 for (int i = 0; i < Mathf.Min(mesh.subMeshCount, part.Materials.Length); i++)
                 {
-                    var key = (part.Materials[i], part.Renderer.gameObject.layer, part.Renderer.shadowCastingMode,
+                    (Material, int layer, ShadowCastingMode shadowCastingMode, bool receiveShadows) key = (
+                        part.Materials[i], part.Renderer.gameObject.layer, part.Renderer.shadowCastingMode,
                         part.Renderer.receiveShadows);
                     if (!groups.TryGetValue(key, out List<CombineInstance> group))
                     {
@@ -175,7 +175,8 @@ internal sealed class BuildingCell
         if (RuleLog.Due("BuildingCell.Collect", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BuildingCell.Collect", RuleLog.DetailSeconds, $"BuildingCell.Collect: {Place}, " +
-                $"{drawn?.Count} drawn, {groups.Count} material(s)");
+                                                                         $"{drawn?.Count} drawn, {groups.Count} " +
+                                                                         $"material(s)");
         }
     }
 

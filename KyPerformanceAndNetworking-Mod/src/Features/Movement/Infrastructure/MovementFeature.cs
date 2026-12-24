@@ -22,14 +22,6 @@ internal sealed class MovementFeature : IFeature
         ModLog.Verbose($"MovementFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>SIM-06: things of other players that stand still.</summary>
     internal static FeatureUnit Resting { get; } = FeatureUnits.Make("SIM-06", RestingThings.Forget,
         new HarmonyPatchPart("SIM-06", typeof(RestingThingsPatch), "things that stand still are moved all the time",
@@ -56,4 +48,21 @@ internal sealed class MovementFeature : IFeature
     internal static FeatureUnit Sails { get; } = FeatureUnits.Make("EXT-03", ShipSails.Forget,
         new HarmonyPatchPart("EXT-03", typeof(SailPatch), "sails are set up again 50 times a second",
             "Ship.UpdateSailSize"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("MovementFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("MovementFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("MovementFeature.Stop", _group.Stop());
+    }
 }

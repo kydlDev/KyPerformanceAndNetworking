@@ -1,13 +1,14 @@
 // DistantGround.cs - The far land is prepared piece by piece and shown in one frame (STR-10).
 
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 
@@ -18,7 +19,7 @@ namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 /// </summary>
 internal static class DistantGround
 {
-    private static readonly System.Type Region = AccessTools.Inner(typeof(TerrainLod), "HeightmapWithOffset");
+    private static readonly Type Region = AccessTools.Inner(typeof(TerrainLod), "HeightmapWithOffset");
 
     private static readonly AccessTools.FieldRef<object, Heightmap> Ground =
         AccessTools.FieldRefAccess<Heightmap>(Region, "m_heightmap");
@@ -59,7 +60,7 @@ internal static class DistantGround
     /// <summary>Expected outcome: true when the prepared picture is shown; false leaves it to the game.</summary>
     internal static bool TryShow(Heightmap ground)
     {
-        bool known = Ready.TryGetValue(ground, out var ready);
+        bool known = Ready.TryGetValue(ground, out (Vector3 Place, Mesh Mesh, List<float> Heights) ready);
         bool fits = known && ready.Mesh != null && ready.Place == ground.transform.position &&
                     ready.Heights.SequenceEqual(Heights(ground));
         bool show = fits && !CheckMode.On;
@@ -93,7 +94,7 @@ internal static class DistantGround
         if (RuleLog.Due("DistantGround.TryShow", RuleLog.DetailSeconds))
         {
             RuleLog.Every("DistantGround.TryShow", RuleLog.DetailSeconds, $"DistantGround.TryShow: known={known}, " +
-                $"fits={fits}, returns {show}");
+                                                                          $"fits={fits}, returns {show}");
         }
 
         return show;
@@ -102,7 +103,8 @@ internal static class DistantGround
     /// <summary>Check mode: the game has drawn it, is ours the same?</summary>
     internal static void Check(Heightmap ground)
     {
-        bool known = Ready.TryGetValue(ground, out var ready) && ready.Mesh != null;
+        bool known = Ready.TryGetValue(ground, out (Vector3 Place, Mesh Mesh, List<float> Heights) ready) &&
+                     ready.Mesh != null;
         if (known)
         {
             Mesh game = Picture(ground);
@@ -132,14 +134,21 @@ internal static class DistantGround
         Ready.Clear();
     }
 
-    private static int Number(Color32 color) => (color.r << 24) | (color.g << 16) | (color.b << 8) | color.a;
+    private static int Number(Color32 color)
+    {
+        return RuleLog.Decision("DistantGround.Number", (color.r << 24) | (color.g << 16) | (color.b << 8) | color.a);
+    }
 
-    private static bool Has(Heightmap ground, Vector3 place) =>
-        Ready.TryGetValue(ground, out var ready) && ready.Place == place;
+    private static bool Has(Heightmap ground, Vector3 place)
+    {
+        bool result = Ready.TryGetValue(ground, out (Vector3 Place, Mesh Mesh, List<float> Heights) ready) &&
+            ready.Place == place;
+        return RuleLog.Decision("DistantGround.Has", result);
+    }
 
     private static void Prepare(Heightmap ground, Vector3 place)
     {
-        if (Ready.TryGetValue(ground, out var old))
+        if (Ready.TryGetValue(ground, out (Vector3 Place, Mesh Mesh, List<float> Heights) old))
         {
             Object.Destroy(old.Mesh);
         }
@@ -167,9 +176,9 @@ internal static class DistantGround
             for (int x = 0; x < side; x++)
             {
                 points.Add(new Vector3(half, 0f, half) +
-                           new Vector3((float)(x * scale), data.m_baseHeights[(z * side) + x], (float)(z * scale)));
-                colors.Add(Heightmap.GetBiomeColor(data.m_worldGen.GetBiomeSector((float)(corner.x + (x * scale)),
-                    (float)(corner.z + (z * scale)))));
+                           new Vector3((float)(x * scale), data.m_baseHeights[z * side + x], (float)(z * scale)));
+                colors.Add(Heightmap.GetBiomeColor(data.m_worldGen.GetBiomeSector((float)(corner.x + x * scale),
+                    (float)(corner.z + z * scale))));
                 texture.Add(new Vector2((float)(x / (double)data.m_width), (float)(z / (double)data.m_width)));
             }
         }
@@ -188,13 +197,13 @@ internal static class DistantGround
 
     private static int[] Triangles(int width)
     {
-        var corners = new int[width * width * 6];
+        int[] corners = new int[width * width * 6];
         int next = 0;
         for (int z = 0; z < width; z++)
         {
             for (int x = 0; x < width; x++)
             {
-                int here = (z * (width + 1)) + x;
+                int here = z * (width + 1) + x;
                 int above = here + width + 1;
                 foreach (int corner in new[] { here, above, here + 1, here + 1, above, above + 1 })
                 {

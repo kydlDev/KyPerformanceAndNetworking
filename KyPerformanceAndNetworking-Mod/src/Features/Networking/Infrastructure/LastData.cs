@@ -38,7 +38,7 @@ internal static class LastData
     private static bool Wait(ZNetPeer server, ZSteamSocket line)
     {
         var wait = new LeaveWait();
-        Stopwatch clock = Stopwatch.StartNew();
+        var clock = Stopwatch.StartNew();
         SendDestroyed(ZDOMan.instance);
         SendRecords(ZDOMan.instance);
         line.Flush();

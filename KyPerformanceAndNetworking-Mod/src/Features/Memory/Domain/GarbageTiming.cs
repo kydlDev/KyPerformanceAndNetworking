@@ -1,6 +1,6 @@
 // GarbageTiming.cs - When is garbage collected? Not while loading and not in a fight, with limits (SAV-12).
 
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using System;
 
 namespace KyPerformanceAndNetworking.Features.Memory.Domain;
 
@@ -35,15 +35,6 @@ internal sealed class GarbageTiming
         RuleLog.Verbose($"GarbageTiming: up to {loadingBytes >> 20} MB while loading");
     }
 
-    private enum Phase
-    {
-        Usual,
-        Loading,
-        Loaded,
-        Fight,
-        Parts
-    }
-
     /// <param name="loading">Is a loading screen up?</param>
     /// <param name="ready">Is it about to go away?</param>
     /// <param name="fight">Is the player in a fight, and can this PC collect in parts?</param>
@@ -56,7 +47,8 @@ internal sealed class GarbageTiming
         if (RuleLog.Due("GarbageTiming.Next", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GarbageTiming.Next", RuleLog.DetailSeconds, $"GarbageTiming.Next: loading={loading}, " +
-                $"ready={ready}, fight={fight}, {used >> 20} MB, {_phase}, returns {step}");
+                                                                       $"ready={ready}, fight={fight}, {used >> 20} " +
+                                                                       $"MB, {_phase}, returns {step}");
         }
 
         return step;
@@ -85,11 +77,11 @@ internal sealed class GarbageTiming
         }
 
         // after a full one the next frame tells how much is left
-        _base = step == GarbageStep.Full ? long.MaxValue : System.Math.Min(_base, used);
+        _base = step == GarbageStep.Full ? long.MaxValue : Math.Min(_base, used);
         if (RuleLog.Due("GarbageTiming.WhileLoading", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GarbageTiming.WhileLoading", RuleLog.DetailSeconds, $"GarbageTiming.WhileLoading: " +
-                $"{_phase}, returns {step}");
+                                                                               $"{_phase}, returns {step}");
         }
 
         return step;
@@ -97,7 +89,7 @@ internal sealed class GarbageTiming
 
     private GarbageStep InPlay(bool fight, long used, bool moreParts, double now)
     {
-        var step = GarbageStep.Usual;
+        GarbageStep step = GarbageStep.Usual;
         switch (_phase)
         {
             case Phase.Loading:
@@ -139,7 +131,7 @@ internal sealed class GarbageTiming
         if (RuleLog.Due("GarbageTiming.InPlay", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GarbageTiming.InPlay", RuleLog.DetailSeconds, $"GarbageTiming.InPlay: {_phase}, returns " +
-                $"{step}");
+                                                                         $"{step}");
         }
 
         return step;
@@ -151,5 +143,14 @@ internal sealed class GarbageTiming
         _phase = phase;
         _base = used;
         _since = now;
+    }
+
+    private enum Phase
+    {
+        Usual,
+        Loading,
+        Loaded,
+        Fight,
+        Parts
     }
 }

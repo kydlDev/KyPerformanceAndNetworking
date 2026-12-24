@@ -41,8 +41,9 @@ internal sealed class UploadShare
         return (idle, share);
     }
 
-    /// <summary>A new look at all lines. Expected outcome: the total for the next moment, never above the
-    /// limit.</summary>
+    /// <summary>
+    ///     A new look at all lines. Expected outcome: the total for the next moment, never above the limit.
+    /// </summary>
     /// <param name="now">Seconds.</param>
     /// <param name="limit">What the host allows, in bytes per second.</param>
     /// <param name="players">Players whose line is known.</param>

@@ -3,9 +3,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
@@ -34,7 +32,7 @@ internal static class FarPictures
         if (RuleLog.Due("FarPictures.Models", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarPictures.Models", RuleLog.DetailSeconds, $"FarPictures.Models: returns {parts.Count} " +
-                $"part(s)");
+                                                                       $"part(s)");
         }
 
         return parts;
@@ -51,7 +49,7 @@ internal static class FarPictures
         if (RuleLog.Due("FarPictures.Loops", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarPictures.Loops", RuleLog.DetailSeconds, $"FarPictures.Loops: returns {parts.Count} " +
-                $"part(s)");
+                                                                      $"part(s)");
         }
 
         return parts;

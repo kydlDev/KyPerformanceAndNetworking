@@ -30,8 +30,9 @@ internal sealed class Postman<T, TKey>
 
     internal int Waiting => _waiting.Count;
 
-    /// <summary>A message is about to leave this PC. Expected outcome: false when the game can send it
-    /// itself.</summary>
+    /// <summary>
+    ///     A message is about to leave this PC. Expected outcome: false when the game can send it itself.
+    /// </summary>
     internal bool Leaves(Letter<T, TKey> letter, double now)
     {
         long owner = _post.OwnerOf(letter.About);
@@ -51,6 +52,7 @@ internal sealed class Postman<T, TKey>
             RuleLog.Every("Postman.Leaves", RuleLog.DetailSeconds,
                 $"Postman.Leaves: message {letter.Id} about {letter.About}, returns {taken}");
         }
+
         return taken;
     }
 
@@ -74,6 +76,7 @@ internal sealed class Postman<T, TKey>
             RuleLog.Every("Postman.Passes", RuleLog.DetailSeconds,
                 $"Postman.Passes: message {letter.Id} about {letter.About}, returns {!right}");
         }
+
         return !right;
     }
 
@@ -95,11 +98,13 @@ internal sealed class Postman<T, TKey>
             RuleLog.Every("Postman.Arrives", RuleLog.DetailSeconds,
                 $"Postman.Arrives: message {letter.Id} about {letter.About}, returns {act}");
         }
+
         return act;
     }
 
-    /// <summary>Tries again with everything that waits, in the order it came, and gives up what waited too
-    /// long.</summary>
+    /// <summary>
+    ///     Tries again with everything that waits, in the order it came, and gives up what waited too long.
+    /// </summary>
     internal void Round(double now)
     {
         _stuck.Clear();
@@ -140,7 +145,10 @@ internal sealed class Postman<T, TKey>
         _passedOn.Clear();
     }
 
-    private bool Waits(TKey about) => _waiting.Exists(letter => letter.About.Equals(about));
+    private bool Waits(TKey about)
+    {
+        return RuleLog.Decision("Postman.Waits", _waiting.Exists(letter => letter.About.Equals(about)));
+    }
 
     private void Hold(Letter<T, TKey> letter, double now)
     {
@@ -184,6 +192,7 @@ internal sealed class Postman<T, TKey>
             RuleLog.Every("Postman.Deliver", RuleLog.DetailSeconds,
                 $"Postman.Deliver: message {letter.Id} about {letter.About}, returns {done}");
         }
+
         return done;
     }
 
@@ -204,6 +213,7 @@ internal sealed class Postman<T, TKey>
             RuleLog.Every("Postman.SendFromServer", RuleLog.DetailSeconds,
                 $"Postman.SendFromServer: message {letter.Id} about {letter.About}, returns {knows}");
         }
+
         return knows;
     }
 
@@ -223,6 +233,7 @@ internal sealed class Postman<T, TKey>
             RuleLog.Every("Postman.SendOn", RuleLog.DetailSeconds,
                 $"Postman.SendOn: message {letter.Id} about {letter.About}, returns {done}");
         }
+
         return done;
     }
 }

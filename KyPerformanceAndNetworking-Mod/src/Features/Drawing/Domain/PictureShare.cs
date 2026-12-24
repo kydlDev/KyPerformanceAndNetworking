@@ -1,7 +1,6 @@
 // PictureShare.cs - How large is something in the picture, and is that worth drawing? (BIO-02, BIO-03)
 
 using System;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 
@@ -22,8 +21,10 @@ internal static class PictureShare
     /// <param name="size">Its largest side, in metres.</param>
     /// <param name="distance">In metres.</param>
     /// <param name="tangent">The tangent of half the camera's angle.</param>
-    internal static float Of(float size, float distance, float tangent) =>
-        size / (2f * Math.Max(Nearest, distance) * tangent);
+    internal static float Of(float size, float distance, float tangent)
+    {
+        return RuleLog.Decision("PictureShare.Of", size / (2f * Math.Max(Nearest, distance) * tangent));
+    }
 
     /// <summary>Expected outcome: true when it may be left out.</summary>
     internal static bool MayGo(bool gone, float share, float limit)
@@ -32,7 +33,8 @@ internal static class PictureShare
         if (RuleLog.Due("PictureShare.MayGo", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PictureShare.MayGo", RuleLog.DetailSeconds, $"PictureShare.MayGo: gone={gone}, share " +
-                $"{share:0.0000} of {limit:0.0000}, returns {may}");
+                                                                       $"{share:0.0000} of {limit:0.0000}, returns " +
+                                                                       $"{may}");
         }
 
         return may;

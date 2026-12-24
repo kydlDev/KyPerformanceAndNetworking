@@ -6,5 +6,8 @@ namespace KyPerformanceAndNetworking.Features.Gameplay.Domain;
 internal static class RaidArea
 {
     /// <summary>Expected outcome: true inside the circle of the raid, measured flat like the game does.</summary>
-    internal static bool Holds(float east, float north, float range) => east * east + north * north < range * range;
+    internal static bool Holds(float east, float north, float range)
+    {
+        return RuleLog.Decision("RaidArea.Holds", east * east + north * north < range * range);
+    }
 }

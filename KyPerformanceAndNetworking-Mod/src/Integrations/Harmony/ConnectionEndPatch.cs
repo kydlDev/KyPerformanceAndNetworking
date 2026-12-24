@@ -20,7 +20,7 @@ internal static class ConnectionEndPatch
 {
     internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
-        List<CodeInstruction> code = instructions.ToList();
+        var code = instructions.ToList();
         CodeInstruction sleep = code[PlaceOf(code, "Sleep")];
         sleep.operand = AccessTools.Method(typeof(LeavingPlayers), nameof(LeavingPlayers.Pause));
 
@@ -39,7 +39,7 @@ internal static class ConnectionEndPatch
 
     private static int PlaceOf(List<CodeInstruction> code, string call)
     {
-        List<int> places = Enumerable.Range(0, code.Count)
+        var places = Enumerable.Range(0, code.Count)
             .Where(i => code[i].operand is MethodInfo method && method.Name == call).ToList();
         if (places.Count != 1)
         {

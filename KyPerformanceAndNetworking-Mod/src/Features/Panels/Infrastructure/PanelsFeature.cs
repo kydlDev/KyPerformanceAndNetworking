@@ -22,14 +22,6 @@ internal sealed class PanelsFeature : IFeature
         ModLog.Verbose($"PanelsFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>SIM-24: the window of the chosen piece.</summary>
     internal static FeatureUnit Build { get; } = FeatureUnits.Make("SIM-24a", () => { },
         new HarmonyPatchPart("SIM-24a", typeof(BuildPanelPatch), "the build window is filled in every frame",
@@ -61,4 +53,21 @@ internal sealed class PanelsFeature : IFeature
     internal static FeatureUnit Snapping { get; } = FeatureUnits.Make("SIM-24f", SnapPoints.Forget,
         new HarmonyPatchPart("SIM-24f", typeof(SnapPointsPatch), "snap points are searched per collider",
             "Piece.GetSnapPoints"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("PanelsFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("PanelsFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("PanelsFeature.Stop", _group.Stop());
+    }
 }

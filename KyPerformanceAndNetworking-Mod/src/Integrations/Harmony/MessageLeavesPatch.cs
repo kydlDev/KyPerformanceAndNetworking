@@ -28,7 +28,7 @@ internal static class MessageLeavesPatch
         if (RuleLog.Due("MessageLeavesPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MessageLeavesPatch", RuleLog.DetailSeconds, $"MessageLeavesPatch: the game's method " +
-                $"runs={run}");
+                                                                       $"runs={run}");
         }
 
         return run;

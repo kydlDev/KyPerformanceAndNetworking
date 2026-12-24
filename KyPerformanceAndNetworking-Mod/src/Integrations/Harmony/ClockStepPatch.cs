@@ -1,7 +1,6 @@
 // ClockStepPatch.cs - Every step of the world clock takes a small part of the correction with it (NET-21).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;

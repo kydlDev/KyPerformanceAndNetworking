@@ -29,7 +29,7 @@ internal static class GroundSavePatch
         if (RuleLog.Due("GroundSavePatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GroundSavePatch", RuleLog.DetailSeconds, $"GroundSavePatch: the game's method runs={run}, " +
-                $"frame {Time.frameCount}");
+                                                                    $"frame {Time.frameCount}");
         }
 
         return run;

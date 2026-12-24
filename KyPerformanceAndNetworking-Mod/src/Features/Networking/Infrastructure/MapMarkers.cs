@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using UnityEngine;
 
@@ -35,7 +34,7 @@ internal static class MapMarkers
         if (tells)
         {
             _nextTell = now + TellEvery;
-            List<ZNetPeer> listeners = ZNet.instance.GetPeers().Where(peer => Talk.Has(peer, Ability)).ToList();
+            var listeners = ZNet.instance.GetPeers().Where(peer => Talk.Has(peer, Ability)).ToList();
             if (listeners.Count > 0)
             {
                 List<(ZDOID Who, Vector3 Place)> places = PublicPlaces();
@@ -64,7 +63,7 @@ internal static class MapMarkers
         if (RuleLog.Due("MapMarkers.Take", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MapMarkers.Take", RuleLog.DetailSeconds, $"MapMarkers.Take: {count} place(s) from " +
-                $"{server.m_uid}");
+                                                                    $"{server.m_uid}");
         }
     }
 
@@ -92,7 +91,7 @@ internal static class MapMarkers
         if (RuleLog.Due("MapMarkers.Place", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MapMarkers.Place", RuleLog.DetailSeconds, $"MapMarkers.Place: {pins.Count} marker(s), " +
-                $"moved={moved}");
+                                                                     $"moved={moved}");
         }
 
         return moved;
@@ -120,7 +119,7 @@ internal static class MapMarkers
         if (RuleLog.Due("MapMarkers.PublicPlaces", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MapMarkers.PublicPlaces", RuleLog.DetailSeconds, $"MapMarkers.PublicPlaces: returns " +
-                $"{places.Count}");
+                                                                            $"{places.Count}");
         }
 
         return places;

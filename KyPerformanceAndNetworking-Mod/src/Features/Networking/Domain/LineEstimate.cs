@@ -66,7 +66,13 @@ internal sealed class LineEstimate
     /// <summary>Bytes per second that really go out; set it before a reading.</summary>
     internal float Sending { get; set; }
 
-    internal bool IsDue(double now) => now >= _readAt;
+    // a line that carries no more than before gets no larger window: the data would only wait
+    private bool Carries => Window <= Sending * (LowestPing + TurnGapMs) / MsPerSecond * SpareWindow;
+
+    internal bool IsDue(double now)
+    {
+        return RuleLog.Decision("LineEstimate.IsDue", now >= _readAt);
+    }
 
     /// <summary>A new reading. Expected outcome: the window after it.</summary>
     /// <param name="now">Seconds.</param>
@@ -127,9 +133,6 @@ internal sealed class LineEstimate
 
         return reported;
     }
-
-    // a line that carries no more than before gets no larger window: the data would only wait
-    private bool Carries => Window <= Sending * (LowestPing + TurnGapMs) / MsPerSecond * SpareWindow;
 
     private int Direction(double queueMs)
     {

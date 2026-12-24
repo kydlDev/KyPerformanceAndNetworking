@@ -39,8 +39,9 @@ internal sealed class FeatureUnit
 
     internal FeatureState State { get; private set; }
 
-    /// <summary>Do the settings ask for the feature? A feature that stood down is asked again in the next
-    /// world.</summary>
+    /// <summary>
+    ///     Do the settings ask for the feature? A feature that stood down is asked again in the next world.
+    /// </summary>
     internal bool Wanted { get; set; }
 
     /// <summary>What the feature did, for the report.</summary>
@@ -54,6 +55,9 @@ internal sealed class FeatureUnit
 
     /// <summary>Results compared with the game's own in check mode (FND-06).</summary>
     internal long Compared { get; private set; }
+
+    /// <summary>Why the feature is in its state, for the status screen.</summary>
+    internal string Reason { get; private set; } = "not switched on yet";
 
     /// <summary>
     ///     Check mode: was our result the game's own (FND-06)? Expected outcome: the same answer; after a difference
@@ -77,10 +81,10 @@ internal sealed class FeatureUnit
     }
 
     /// <summary>Another mod that does the same job, or null.</summary>
-    internal string FindRival() => _group.FindRival();
-
-    /// <summary>Why the feature is in its state, for the status screen.</summary>
-    internal string Reason { get; private set; } = "not switched on yet";
+    internal string FindRival()
+    {
+        return RuleLog.Decision("FeatureUnit.FindRival", _group.FindRival());
+    }
 
     /// <summary>
     ///     Something happened to the feature. Expected outcome: the state after it, with the patches attached exactly
@@ -124,9 +128,6 @@ internal sealed class FeatureUnit
                 break;
             case LifecycleAction.ClearWorld:
                 _clearWorld();
-                break;
-            default:
-                // a change of state that needs nothing done to the game
                 break;
         }
 

@@ -1,7 +1,6 @@
 // PingBackPatch.cs - Counts the answers to the signs of life (NET-23).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;

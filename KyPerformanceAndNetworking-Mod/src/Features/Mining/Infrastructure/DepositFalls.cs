@@ -53,7 +53,7 @@ internal static class DepositFalls
         if (RuleLog.Due("DepositFalls.TooMany", RuleLog.DetailSeconds))
         {
             RuleLog.Every("DepositFalls.TooMany", RuleLog.DetailSeconds, $"DepositFalls.TooMany: {_direct} in this " +
-                $"frame, returns {many}");
+                                                                         $"frame, returns {many}");
         }
 
         return many;
@@ -67,7 +67,7 @@ internal static class DepositFalls
         if (RuleLog.Due("DepositFalls.Ask", RuleLog.DetailSeconds))
         {
             RuleLog.Every("DepositFalls.Ask", RuleLog.DetailSeconds, $"DepositFalls.Ask: {deposit.name}, " +
-                $"first={first}");
+                                                                     $"first={first}");
         }
     }
 
@@ -78,7 +78,7 @@ internal static class DepositFalls
         if (RuleLog.Due("DepositFalls.Falls", RuleLog.DetailSeconds))
         {
             RuleLog.Every("DepositFalls.Falls", RuleLog.DetailSeconds, $"DepositFalls.Falls: {deposit.name} part " +
-                $"{part}, {Falling.Count} waiting");
+                                                                       $"{part}, {Falling.Count} waiting");
         }
     }
 
@@ -97,8 +97,7 @@ internal static class DepositFalls
             do
             {
                 BreakNext();
-            }
-            while (Falling.Count > 0 && Clock.Elapsed.TotalMilliseconds < budget);
+            } while (Falling.Count > 0 && Clock.Elapsed.TotalMilliseconds < budget);
 
             SpareTime.Spend(Clock.Elapsed.TotalMilliseconds);
         }
@@ -106,7 +105,7 @@ internal static class DepositFalls
         if (RuleLog.Due("DepositFalls.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("DepositFalls.Round", RuleLog.DetailSeconds, $"DepositFalls.Round: at {now:0}s, " +
-                $"{Falling.Count} part(s) waiting");
+                                                                       $"{Falling.Count} part(s) waiting");
         }
     }
 
@@ -150,7 +149,7 @@ internal static class DepositFalls
         if (RuleLog.Due("DepositFalls.LookAt", RuleLog.DetailSeconds))
         {
             RuleLog.Every("DepositFalls.LookAt", RuleLog.DetailSeconds, $"DepositFalls.LookAt: {Falling.Count} " +
-                $"part(s) fall");
+                                                                        $"part(s) fall");
         }
     }
 
@@ -179,7 +178,7 @@ internal static class DepositFalls
         if (RuleLog.Due("DepositFalls.BreakNext", RuleLog.DetailSeconds))
         {
             RuleLog.Every("DepositFalls.BreakNext", RuleLog.DetailSeconds, $"DepositFalls.BreakNext: part {part}, " +
-                $"returns {breaks}, {Falling.Count} left");
+                                                                           $"returns {breaks}, {Falling.Count} left");
         }
     }
 }

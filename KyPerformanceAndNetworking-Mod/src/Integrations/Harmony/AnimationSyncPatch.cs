@@ -44,7 +44,7 @@ internal static class AnimationSyncPatch
         if (RuleLog.Due("AnimationSyncPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("AnimationSyncPatch", RuleLog.DetailSeconds, $"AnimationSyncPatch: the game's method " +
-                $"runs={run}");
+                                                                       $"runs={run}");
         }
 
         return run;

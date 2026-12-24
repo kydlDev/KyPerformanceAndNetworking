@@ -25,7 +25,10 @@ internal static class GroundSupport
     private static readonly GroundNumbers Numbers = new();
 
     /// <summary>Another number than before when the ground there has changed its shape.</summary>
-    internal static int RevisionAt(Vector3 place) => Numbers.At(place.x, place.z);
+    internal static int RevisionAt(Vector3 place)
+    {
+        return RuleLog.Decision("GroundSupport.RevisionAt", Numbers.At(place.x, place.z));
+    }
 
     /// <summary>This piece of ground was built again.</summary>
     internal static event Action<Heightmap> Rebuilt;
@@ -127,8 +130,11 @@ internal static class GroundSupport
     }
 
     // only ground that tells us about a change: other solid things on this layer can move or break
-    private static bool IsGround(Collider found) =>
-        !found.isTrigger && found.attachedRigidbody == null && found.GetComponent<Heightmap>() != null;
+    private static bool IsGround(Collider found)
+    {
+        bool result = !found.isTrigger && found.attachedRigidbody == null && found.GetComponent<Heightmap>() != null;
+        return RuleLog.Decision("GroundSupport.IsGround", result);
+    }
 
     private readonly struct Stamp
     {

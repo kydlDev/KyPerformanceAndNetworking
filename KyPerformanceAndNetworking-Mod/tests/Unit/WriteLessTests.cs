@@ -97,7 +97,12 @@ public class WriteLessTests
             lit = random.Next(40) == 0 ? !lit : lit;
             bool burns = lit && fuel > 0d;
             gameFuel = Math.Max(0d, gameFuel - (lit && now > 0L ? 2d / PerFuel : 0d));
-            double Since(long until) => Math.Max(0d, TimeSpan.FromTicks(until - storedAt).TotalSeconds);
+
+            double Since(long until)
+            {
+                return Math.Max(0d, TimeSpan.FromTicks(until - storedAt).TotalSeconds);
+            }
+
             SlowBurnStep step = burn.Look(now, burns, Since(now), fuel, PerFuel);
             if (step == SlowBurnStep.Settle)
             {

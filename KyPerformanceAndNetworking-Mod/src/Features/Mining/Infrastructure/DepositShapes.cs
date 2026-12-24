@@ -6,7 +6,6 @@ using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Mining.Infrastructure;
@@ -42,7 +41,8 @@ internal static class DepositShapes
         if (RuleLog.Due("DepositShapes.PartChanged", RuleLog.DetailSeconds))
         {
             RuleLog.Every("DepositShapes.PartChanged", RuleLog.DetailSeconds, $"DepositShapes.PartChanged: " +
-                $"{deposit.name} part {index}, health {health:0}, first={first}");
+                                                                              $"{deposit.name} part {index}, health " +
+                                                                              $"{health:0}, first={first}");
         }
     }
 
@@ -61,7 +61,7 @@ internal static class DepositShapes
         if (RuleLog.Due("DepositShapes.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("DepositShapes.Round", RuleLog.DetailSeconds, $"DepositShapes.Round: at {now:0}s, " +
-                $"{Changed.Count} left");
+                                                                        $"{Changed.Count} left");
         }
     }
 

@@ -2,9 +2,9 @@
 
 using System;
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
@@ -13,7 +13,7 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 internal static class HalfPlacedZonePatch
 {
     internal static void Prefix(ZoneSystem __instance, Vector2s zoneID, ZoneSystem.SpawnMode mode,
-        out (uint First, UnityEngine.Random.State Luck, bool HadPlace)? __state)
+        out (uint First, Random.State Luck, bool HadPlace)? __state)
     {
         __state = HalfPlacedZone.Remember(__instance, zoneID, mode);
         if (RuleLog.Due("HalfPlacedZonePatch", RuleLog.DetailSeconds))
@@ -25,7 +25,7 @@ internal static class HalfPlacedZonePatch
 
     internal static Exception Finalizer(ZoneSystem __instance, Vector2s zoneID, ZoneSystem.SpawnMode mode,
         ref GameObject root, ref bool __result, Exception __exception,
-        (uint First, UnityEngine.Random.State Luck, bool HadPlace)? __state)
+        (uint First, Random.State Luck, bool HadPlace)? __state)
     {
         bool ours = __exception != null && __state.HasValue;
         if (ours)

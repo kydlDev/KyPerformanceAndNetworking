@@ -93,7 +93,7 @@ public class MotionTests
         for (int i = 1; i < 200; i++)
         {
             double sent = i * 0.05d;
-            double mapped = clock.Map(100d + sent, 5.03d + sent + (random.NextDouble() * 0.1d));
+            double mapped = clock.Map(100d + sent, 5.03d + sent + random.NextDouble() * 0.1d);
             Assert.That(mapped, Is.EqualTo(5.03d + sent).Within(0.001d));
         }
 
@@ -118,10 +118,15 @@ public class MotionTests
         Assert.That(late.Count, Is.Zero);
     }
 
-    private static Spot Straight(double time) => new((float)(time * 5d), 30f, 0f);
+    private static Spot Straight(double time)
+    {
+        return new Spot((float)(time * 5d), 30f, 0f);
+    }
 
-    private static Spot Round(double time) =>
-        new((float)Math.Cos(time * 1.2d) * 5f, 30f, (float)Math.Sin(time * 1.2d) * 5f);
+    private static Spot Round(double time)
+    {
+        return new Spot((float)Math.Cos(time * 1.2d) * 5f, 30f, (float)Math.Sin(time * 1.2d) * 5f);
+    }
 
     // a sender with 20 messages a second over a line that holds them up by up to "uneven" seconds, in order
     private static Result Play(double uneven, bool stamped, Func<double, Spot> way, double seconds)
@@ -131,7 +136,7 @@ public class MotionTests
         double last = 0d;
         for (double time = 0d; time < seconds; time += 0.05d)
         {
-            last = Math.Max(last, time + 0.05d + (random.NextDouble() * uneven));
+            last = Math.Max(last, time + 0.05d + random.NextDouble() * uneven);
             line.Enqueue((last, time + 1000d, way(time), (way(time + 0.001d) - way(time - 0.001d)) * 500f));
         }
 
@@ -165,8 +170,8 @@ public class MotionTests
 
     private sealed class Result
     {
-        private int _frames;
         private int _fast;
+        private int _frames;
 
         internal int Jumps { get; private set; }
 
@@ -180,8 +185,11 @@ public class MotionTests
 
         internal double TooFast => _fast / (double)_frames;
 
-        internal string Text() => $"{Slowest:0.00} to {Fastest:0.00} m/s, {TooFast:0.000} too fast, delay " +
-                                  $"{Delay:0.000} s, {Error:0.000} m beside the way";
+        internal string Text()
+        {
+            return $"{Slowest:0.00} to {Fastest:0.00} m/s, {TooFast:0.000} too fast, delay {Delay:0.000} s, " +
+                   $"{Error:0.000} m beside the way";
+        }
 
         // the first seconds are for learning the line
         internal void Note(double now, double speed, double delay, Spot place, Func<double, Spot> way)
@@ -195,7 +203,7 @@ public class MotionTests
                 Slowest = Math.Min(Slowest, speed);
                 Fastest = Math.Max(Fastest, speed);
                 Delay = Math.Max(Delay, delay);
-                double beside = Enumerable.Range(0, 100).Min(i => (way(now - (i * 0.004d)) - place).Length);
+                double beside = Enumerable.Range(0, 100).Min(i => (way(now - i * 0.004d) - place).Length);
                 Error = Math.Max(Error, beside);
             }
         }

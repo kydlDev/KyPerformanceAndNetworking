@@ -6,7 +6,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using UnityEngine;
 
@@ -33,12 +32,12 @@ internal static class HandOver
 
     private static readonly Dictionary<ZDOID, double> Asked = new();
 
-    /// <summary>A creature has another owner now: which one, and who had it before.</summary>
-    internal static event Action<ZDOID, long> Passed;
-
     private static double Now => Time.realtimeSinceStartupAsDouble;
 
     private static long Self => ZDOMan.GetSessionID();
+
+    /// <summary>A creature has another owner now: which one, and who had it before.</summary>
+    internal static event Action<ZDOID, long> Passed;
 
     /// <summary>May the server move it at all? Without the mod on the owner's side only a calm creature.</summary>
     internal static bool CanAsk(ZDO record, long owner)
@@ -50,14 +49,15 @@ internal static class HandOver
         if (RuleLog.Due("HandOver.CanAsk", RuleLog.DetailSeconds))
         {
             RuleLog.Every("HandOver.CanAsk", RuleLog.DetailSeconds, $"HandOver.CanAsk: {record.m_uid}, calm={calm}, " +
-                $"returns {can}");
+                                                                    $"returns {can}");
         }
 
         return can;
     }
 
-    /// <summary>The server wants another owner. Expected outcome: true when the creature has him now or was asked
-    /// for.</summary>
+    /// <summary>
+    ///     The server wants another owner. Expected outcome: true when the creature has him now or was asked for.
+    /// </summary>
     internal static bool Begin(ZDO record, long to, bool ownerIsSilent)
     {
         long from = record.GetOwner();
@@ -132,7 +132,7 @@ internal static class HandOver
         if (RuleLog.Due("HandOver.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("HandOver.Round", RuleLog.DetailSeconds, $"HandOver.Round: at {now:0}s, {Waiting.Count} " +
-                $"note(s), {Watched.Count} watched");
+                                                                   $"note(s), {Watched.Count} watched");
         }
     }
 

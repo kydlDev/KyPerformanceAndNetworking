@@ -46,7 +46,7 @@ internal static class SpawnTurns
         if (RuleLog.Due("SpawnTurns.Expects", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SpawnTurns.Expects", RuleLog.DetailSeconds, $"SpawnTurns.Expects: {prefab.name}, returns " +
-                $"{expects}");
+                                                                       $"{expects}");
         }
 
         return expects;
@@ -61,8 +61,7 @@ internal static class SpawnTurns
             do
             {
                 Next();
-            }
-            while (Waiting.Count > 0 && Clock.Elapsed.TotalMilliseconds < budget);
+            } while (Waiting.Count > 0 && Clock.Elapsed.TotalMilliseconds < budget);
 
             SpareTime.Spend(Clock.Elapsed.TotalMilliseconds);
         }
@@ -70,7 +69,7 @@ internal static class SpawnTurns
         if (RuleLog.Due("SpawnTurns.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SpawnTurns.Round", RuleLog.DetailSeconds, $"SpawnTurns.Round: at {now:0}s, " +
-                $"{Waiting.Count} waiting");
+                                                                     $"{Waiting.Count} waiting");
         }
     }
 

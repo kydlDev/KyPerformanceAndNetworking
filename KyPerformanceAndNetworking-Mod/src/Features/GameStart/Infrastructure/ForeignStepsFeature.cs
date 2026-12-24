@@ -21,9 +21,18 @@ internal sealed class ForeignStepsFeature : IFeature
 
     public string Id => FeatureId;
 
-    public bool IsEnabled() => _group.IsEnabled();
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("ForeignStepsFeature.IsEnabled", _group.IsEnabled());
+    }
 
-    public bool Start() => _group.Start();
+    public bool Start()
+    {
+        return RuleLog.Decision("ForeignStepsFeature.Start", _group.Start());
+    }
 
-    public bool Stop() => _group.Stop();
+    public bool Stop()
+    {
+        return RuleLog.Decision("ForeignStepsFeature.Stop", _group.Stop());
+    }
 }

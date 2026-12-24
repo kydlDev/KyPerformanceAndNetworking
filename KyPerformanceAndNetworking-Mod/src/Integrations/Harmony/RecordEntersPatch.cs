@@ -26,7 +26,7 @@ internal static class RecordEntersPatch
         if (RuleLog.Due("RecordEntersPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecordEntersPatch", RuleLog.DetailSeconds, $"RecordEntersPatch: zones " +
-                $"watched={Changes.Zones.Watched}");
+                                                                      $"watched={Changes.Zones.Watched}");
         }
     }
 }

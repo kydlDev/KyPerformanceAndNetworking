@@ -1,10 +1,9 @@
 // IdleOvenPatch.cs - An empty cooking station does not write its record every second (SIM-17).
 
+using System.Linq;
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Stations.Domain;
 using KyPerformanceAndNetworking.Features.Stations.Infrastructure;
-using System.Linq;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
@@ -34,7 +33,7 @@ internal static class IdleOvenPatch
         if (RuleLog.Due("IdleOvenPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("IdleOvenPatch", RuleLog.DetailSeconds, $"IdleOvenPatch: {__instance.name}, idle={idle}, " +
-                $"returns {!rests}");
+                                                                  $"returns {!rests}");
         }
 
         return !rests;
@@ -49,7 +48,7 @@ internal static class IdleOvenPatch
         if (RuleLog.Due("IdleOvenPatch.IsIdle", RuleLog.DetailSeconds))
         {
             RuleLog.Every("IdleOvenPatch.IsIdle", RuleLog.DetailSeconds, $"IdleOvenPatch.IsIdle: burns={burns}, " +
-                $"returns {idle}");
+                                                                         $"returns {idle}");
         }
 
         return idle;

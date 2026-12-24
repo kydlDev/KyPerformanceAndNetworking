@@ -1,5 +1,6 @@
 // UploadShareTests.cs - unit tests: the upload is shared by need and finds its own limit (NET-04).
 
+using System;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 
 namespace KyPerformanceAndNetworking.Tests.Unit;
@@ -44,7 +45,7 @@ public class UploadShareTests
         for (int i = 1; i <= Looks; i++)
         {
             bool full = total > RealUpload;
-            total = upload.Look(i * 0.25d, Limit, 10, full ? 10 : 0, System.Math.Min(total, RealUpload));
+            total = upload.Look(i * 0.25d, Limit, 10, full ? 10 : 0, Math.Min(total, RealUpload));
             sum += i > 40 ? total : 0d;
         }
 

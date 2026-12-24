@@ -122,7 +122,10 @@ internal sealed class NearestFew<T>
         return worst;
     }
 
-    private void Swap(int a, int b) => (_heap[a], _heap[b]) = (_heap[b], _heap[a]);
+    private void Swap(int a, int b)
+    {
+        (_heap[a], _heap[b]) = (_heap[b], _heap[a]);
+    }
 
     private readonly struct Entry
     {
@@ -142,7 +145,9 @@ internal sealed class NearestFew<T>
 
         internal T Item { get; }
 
-        internal bool IsBetterThan(Entry other) =>
-            _value < other._value || (_value.Equals(other._value) && _place < other._place);
+        internal bool IsBetterThan(Entry other)
+        {
+            return _value < other._value || (_value.Equals(other._value) && _place < other._place);
+        }
     }
 }

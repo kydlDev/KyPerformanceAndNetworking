@@ -1,7 +1,6 @@
 // UnknownAttackerPatch.cs - A hit counts also when the attacker is not there on this PC (OWN-06).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 

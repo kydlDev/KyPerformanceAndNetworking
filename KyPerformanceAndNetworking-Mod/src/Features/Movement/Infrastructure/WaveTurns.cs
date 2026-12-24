@@ -1,7 +1,6 @@
 // WaveTurns.cs - The height of the waves is calculated once per physics step, not once per picture (SIM-15).
 
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Movement.Infrastructure;
@@ -16,8 +15,9 @@ internal static class WaveTurns
     private static bool _needed = true;
     private static float _step = -1f;
 
-    /// <summary>Has a physics step used the heights since they were calculated? The same for all water of a
-    /// frame.</summary>
+    /// <summary>
+    ///     Has a physics step used the heights since they were calculated? The same for all water of a frame.
+    /// </summary>
     internal static bool IsNeeded()
     {
         if (_frame != Time.frameCount)
@@ -31,7 +31,7 @@ internal static class WaveTurns
         if (RuleLog.Due("WaveTurns.IsNeeded", RuleLog.DetailSeconds))
         {
             RuleLog.Every("WaveTurns.IsNeeded", RuleLog.DetailSeconds, $"WaveTurns.IsNeeded: step at {_step:0.00}s, " +
-                $"returns {_needed}");
+                                                                       $"returns {_needed}");
         }
 
         return _needed;

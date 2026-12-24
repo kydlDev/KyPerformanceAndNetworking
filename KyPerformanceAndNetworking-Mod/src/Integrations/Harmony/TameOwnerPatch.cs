@@ -3,6 +3,7 @@
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
@@ -17,7 +18,7 @@ internal static class TameOwnerPatch
 {
     internal static void Postfix(MonsterAI ___m_monsterAI, ZNetView ___m_nview, Character ___m_character)
     {
-        UnityEngine.GameObject target = ___m_monsterAI != null ? ___m_monsterAI.GetFollowTarget() : null;
+        GameObject target = ___m_monsterAI != null ? ___m_monsterAI.GetFollowTarget() : null;
         Player leader = target != null ? target.GetComponent<Player>() : null;
         long to = leader != null ? leader.GetZDOID().UserID : 0L;
         bool gives = to != 0L && ___m_nview.IsOwner() && to != ZDOMan.GetSessionID() && !___m_character.InAttack();

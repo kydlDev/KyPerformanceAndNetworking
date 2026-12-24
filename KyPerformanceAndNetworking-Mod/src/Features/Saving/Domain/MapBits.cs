@@ -1,7 +1,6 @@
 // MapBits.cs - The explored map as the character file wants it: one byte for every point (SAV-04).
 
 using System;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Saving.Domain;
 
@@ -20,7 +19,7 @@ internal static class MapBits
             uint number = (uint)bits[i];
 
             // most of a map is not explored
-            for (int k = (i * BitsPerNumber) + from; number != 0u; k++)
+            for (int k = i * BitsPerNumber + from; number != 0u; k++)
             {
                 target[k] = (byte)(number & 1u);
                 set += target[k];

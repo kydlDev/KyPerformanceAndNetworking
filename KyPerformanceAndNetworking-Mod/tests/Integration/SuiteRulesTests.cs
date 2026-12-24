@@ -102,7 +102,7 @@ public class SuiteRulesTests
                 : new List<object>();
             Dictionary<string, object> first = steps.Count > 0 ? steps[0] as Dictionary<string, object> : null;
             Assert.That(first != null && Equals(first["do"], "hook") && Equals(first["name"], "KyPerformanceAndNetwor" +
-                "king.aren" +
+                    "king.aren" +
                     "a"), Is.True,
                 Path.GetFileName(f) + ": the first step must be the KyPerformanceAndNetworking.arena hook (every " +
                 "test starts on the arena spot, away from the lab start)");
@@ -130,7 +130,7 @@ public class SuiteRulesTests
         foreach (string f in TestFiles())
         {
             foreach (Match m in Regex.Matches(File.ReadAllText(f), @"""name""\s*:\s*""(?<n>KyPerformanceAndNetworking" +
-                @"\.[^""]+)"""))
+                                                                   @"\.[^""]+)"""))
             {
                 Assert.That(declared, Does.Contain(m.Groups["n"].Value), Path.GetFileName(f) + " calls a hook that " +
                                                                          "does not exist");

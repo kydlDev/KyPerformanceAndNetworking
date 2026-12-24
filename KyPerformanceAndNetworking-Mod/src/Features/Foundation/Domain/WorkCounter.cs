@@ -26,8 +26,9 @@ internal sealed class WorkCounter
         }
     }
 
-    /// <summary>The features whose work was asked for again most often without any change, the worst first
-    /// (FND-13).</summary>
+    /// <summary>
+    ///     The features whose work was asked for again most often without any change, the worst first (FND-13).
+    /// </summary>
     internal static string WorstRepeats(IEnumerable<(string Id, WorkCounter Counter)> all)
     {
         string worst = string.Join(", ", all.Where(one => one.Counter.Skipped > 0)

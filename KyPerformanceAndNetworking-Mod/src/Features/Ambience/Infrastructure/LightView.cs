@@ -24,8 +24,9 @@ internal static class LightView
     private static int _frame = -1;
     private static bool _known;
 
-    /// <summary>Expected outcome: true when the light may be in the picture, or nothing is known about the
-    /// picture.</summary>
+    /// <summary>
+    ///     Expected outcome: true when the light may be in the picture, or nothing is known about the picture.
+    /// </summary>
     internal static bool Reaches(LightFlicker flicker, Light light)
     {
         Look();
@@ -34,7 +35,7 @@ internal static class LightView
         if (RuleLog.Due("LightView.Reaches", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LightView.Reaches", RuleLog.DetailSeconds, $"LightView.Reaches: {flicker.name}, returns " +
-                $"{reaches}");
+                                                                      $"{reaches}");
         }
 
         return reaches;
@@ -64,7 +65,7 @@ internal static class LightView
         if (RuleLog.Due("LightView.Look", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LightView.Look", RuleLog.DetailSeconds, $"LightView.Look: frame {_frame}, a " +
-                $"camera={_known}");
+                                                                   $"camera={_known}");
         }
     }
 
@@ -84,7 +85,7 @@ internal static class LightView
         if (RuleLog.Due("LightView.PlaceOf", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LightView.PlaceOf", RuleLog.DetailSeconds, $"LightView.PlaceOf: {Places.Count} known, at " +
-                $"{last.Place}");
+                                                                      $"{last.Place}");
         }
 
         return last.Place;
@@ -101,7 +102,7 @@ internal static class LightView
         if (RuleLog.Due("LightView.InView", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LightView.InView", RuleLog.DetailSeconds, $"LightView.InView: {place}, reach {reach:0}, " +
-                $"returns {inside}");
+                                                                     $"returns {inside}");
         }
 
         return inside;

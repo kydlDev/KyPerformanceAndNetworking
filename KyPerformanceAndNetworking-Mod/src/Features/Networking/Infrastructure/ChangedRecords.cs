@@ -1,10 +1,8 @@
 // ChangedRecords.cs - Only what changed in a record goes to a side that also has the mod (NET-09).
 
-using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
@@ -52,7 +50,9 @@ internal static class ChangedRecords
         if (RuleLog.Due("ChangedRecords.TrySend", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ChangedRecords.TrySend", RuleLog.DetailSeconds, $"ChangedRecords.TrySend: " +
-                $"{records.Size()} bytes, changes {small?.Length}, packed {packed?.Length}, sent={sent}");
+                                                                           $"{records.Size()} bytes, changes " +
+                                                                           $"{small?.Length}, packed " +
+                                                                           $"{packed?.Length}, sent={sent}");
         }
 
         return sent;
@@ -78,7 +78,7 @@ internal static class ChangedRecords
         if (RuleLog.Due("ChangedRecords.Take", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ChangedRecords.Take", RuleLog.DetailSeconds, $"ChangedRecords.Take: kind {kind}, start " +
-                $"{start}");
+                                                                        $"{start}");
         }
     }
 
@@ -119,7 +119,7 @@ internal static class ChangedRecords
         if (RuleLog.Due("ChangedRecords.Read", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ChangedRecords.Read", RuleLog.DetailSeconds, $"ChangedRecords.Read: {size} bytes, " +
-                $"right={whole != null}");
+                                                                        $"right={whole != null}");
         }
     }
 
@@ -127,7 +127,7 @@ internal static class ChangedRecords
     private static void Restart(ZNetPeer peer, byte start)
     {
         RecordLine line = _out.GetOrCreateValue(peer.m_rpc);
-        List<ZDOID> sent = line.Memory.Known.Select(one => new ZDOID(one.User, one.Id)).ToList();
+        var sent = line.Memory.Known.Select(one => new ZDOID(one.User, one.Id)).ToList();
         if (line.Restart(start))
         {
             sent.ForEach(record => ZDOMan.instance.ForceSendZDO(peer.m_uid, record));

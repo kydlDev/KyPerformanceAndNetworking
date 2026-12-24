@@ -23,7 +23,7 @@ public class SettingsTests
     {
         var list = new List<object>();
         foreach (FieldInfo f in ModAssembly.Type("KyPerformanceAndNetworking.Configuration.ModSetting" +
-            "s").GetFields(Static))
+                                                 "s").GetFields(Static))
         {
             if (f.FieldType.IsGenericType && f.FieldType.GetGenericTypeDefinition().Name == "Tunable`1")
             {
@@ -89,7 +89,8 @@ public class SettingsTests
             Assert.That(first.Success && first.Groups["k"].Value == "Enable Mod", Is.True,
                 "the first [General] entry bound must be 'Enable Mod'");
             Assert.That(Regex.IsMatch(src, @"""Enable " +
-                @"Mod""\s*,\s*(?:true|(?:\w+\.)?Old\([^)]*\))\s*,\s*ConfigOrder\.First\("), Is.True,
+                                           @"Mod""\s*,\s*(?:true|(?:\w+\.)?Old\([^)]*\))\s*,\s*ConfigOrder\.First\("),
+                Is.True,
                 "'Enable Mod' carries the F1 order tag (ConfigOrder.First)");
         }
     }

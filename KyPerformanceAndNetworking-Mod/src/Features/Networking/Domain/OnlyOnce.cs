@@ -32,7 +32,7 @@ internal sealed class OnlyOnce
         if (RuleLog.Due("OnlyOnce.IsNew", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OnlyOnce.IsNew", RuleLog.DetailSeconds, $"OnlyOnce.IsNew: {id}, returns {isNew}, " +
-                $"remembers {Count}");
+                                                                   $"remembers {Count}");
         }
 
         return isNew;

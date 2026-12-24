@@ -78,7 +78,7 @@ public class MemoryRulesTests
     [Test]
     public void OldEntries_GoAfterHalfAnHour_AFewAtATime()
     {
-        Dictionary<int, long> list = Enumerable.Range(0, 700).ToDictionary(i => i, _ => 1L);
+        var list = Enumerable.Range(0, 700).ToDictionary(i => i, _ => 1L);
         var old = new OldEntries<int>();
         Assert.That(old.Forget(list, 0d), Is.Zero);
         list[900] = 5L; // younger

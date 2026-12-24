@@ -44,7 +44,7 @@ internal static class QuietMovers
         if (RuleLog.Due("QuietMovers.Tells", RuleLog.DetailSeconds))
         {
             RuleLog.Every("QuietMovers.Tells", RuleLog.DetailSeconds, $"QuietMovers.Tells: {thing.name}, returns " +
-                $"{tells}");
+                                                                      $"{tells}");
         }
 
         return tells;
@@ -64,7 +64,7 @@ internal static class QuietMovers
         if (RuleLog.Due("QuietMovers.IsBusy", RuleLog.DetailSeconds))
         {
             RuleLog.Every("QuietMovers.IsBusy", RuleLog.DetailSeconds, $"QuietMovers.IsBusy: {creature.name}, " +
-                $"returns {busy}");
+                                                                       $"returns {busy}");
         }
 
         return busy;
@@ -72,7 +72,7 @@ internal static class QuietMovers
 
     private static Mover Make(ZSyncTransform thing)
     {
-        var creature = thing.GetComponent<Character>();
+        Character creature = thing.GetComponent<Character>();
         bool carries = thing.GetComponent<Container>() != null || thing.GetComponent<Ship>() != null ||
                        thing.GetComponent<Vagon>() != null || thing.GetComponent<Projectile>() != null ||
                        thing.GetComponentInChildren<Sadle>(true) != null;

@@ -49,7 +49,7 @@ internal static class SlowFires
         if (RuleLog.Due("SlowFires.Stores", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SlowFires.Stores", RuleLog.DetailSeconds, $"SlowFires.Stores: {fire.name}, returns " +
-                $"{stores}");
+                                                                     $"{stores}");
         }
 
         return stores;

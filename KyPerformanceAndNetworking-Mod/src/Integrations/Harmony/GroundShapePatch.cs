@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 using UnityEngine;

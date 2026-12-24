@@ -2,6 +2,7 @@
 
 using HarmonyLib;
 using KyPerformanceAndNetworking.Features.SlowFrames.Infrastructure;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
@@ -9,5 +10,14 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(Game), "Update")]
 internal static class CatchUpLimitPatch
 {
-    internal static void Postfix() => CatchUpLimit.Frame();
+    internal static void Postfix()
+    {
+        CatchUpLimit.Frame();
+
+        if (RuleLog.Due("CatchUpLimitPatch.Postfix", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("CatchUpLimitPatch.Postfix", RuleLog.DetailSeconds, $"CatchUpLimitPatch.Postfix: frame of " +
+                $"{Time.unscaledDeltaTime * 1000f:0.0} ms");
+        }
+    }
 }

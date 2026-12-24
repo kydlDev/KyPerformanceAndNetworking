@@ -1,7 +1,5 @@
 // PathTurns.cs - How many creatures may look for a new way in one frame? (SIM-11)
 
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-
 namespace KyPerformanceAndNetworking.Features.Creatures.Domain;
 
 /// <summary>

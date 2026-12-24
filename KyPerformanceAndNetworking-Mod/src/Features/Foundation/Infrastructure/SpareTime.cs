@@ -10,11 +10,11 @@ namespace KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 internal static class SpareTime
 {
     private const double MsPerSecond = 1000d;
-    private static readonly FrameBudget Budget = new();
-    private static int _frame = -1;
 
     // with less than this in all, the last frames came late
     private const double TightMs = 2d;
+    private static readonly FrameBudget Budget = new();
+    private static int _frame = -1;
 
     /// <summary>
     ///     Is a black screen up? Then a frame may take much longer. Never on a dedicated server: it has no player and
@@ -46,7 +46,15 @@ internal static class SpareTime
         return granted;
     }
 
-    internal static void Spend(double spentMs) => Budget.Spend(spentMs);
+    internal static void Spend(double spentMs)
+    {
+        Budget.Spend(spentMs);
+
+        if (RuleLog.Due("SpareTime.Spend", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SpareTime.Spend", RuleLog.DetailSeconds, $"SpareTime.Spend: {spentMs:0.00} ms");
+        }
+    }
 
     internal static void Forget()
     {
@@ -55,5 +63,9 @@ internal static class SpareTime
         Budget.Clear();
     }
 
-    internal static string Text() => $"usual frame {Budget.UsualFrameMs:0.0} ms, spare time {Budget.TotalMs:0.0} ms";
+    internal static string Text()
+    {
+        string result = $"usual frame {Budget.UsualFrameMs:0.0} ms, spare time " + $"{Budget.TotalMs:0.0} ms";
+        return RuleLog.Decision("SpareTime.Text", result);
+    }
 }

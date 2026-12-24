@@ -1,7 +1,5 @@
 // BagRoom.cs - Walking over items asks only for what can be taken (OWN-08).
 
-using KydlCore.Common;
-
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
 /// <summary>

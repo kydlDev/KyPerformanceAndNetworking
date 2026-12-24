@@ -28,7 +28,7 @@ internal static class MissingMods
         if (RuleLog.Due("MissingMods.TakeOut", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MissingMods.TakeOut", RuleLog.DetailSeconds, $"MissingMods.TakeOut: {kept} of {before} " +
-                $"kept, {Kept.Count} kind(s)");
+                                                                        $"kept, {Kept.Count} kind(s)");
         }
 
         return kept;

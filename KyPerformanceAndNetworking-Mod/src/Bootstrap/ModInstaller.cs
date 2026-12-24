@@ -23,9 +23,9 @@ using KyPerformanceAndNetworking.Features.Mining.Infrastructure;
 using KyPerformanceAndNetworking.Features.Motion.Infrastructure;
 using KyPerformanceAndNetworking.Features.Movement.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
-using KyPerformanceAndNetworking.Features.SlowFrames.Infrastructure;
 using KyPerformanceAndNetworking.Features.Panels.Infrastructure;
 using KyPerformanceAndNetworking.Features.Saving.Infrastructure;
+using KyPerformanceAndNetworking.Features.SlowFrames.Infrastructure;
 using KyPerformanceAndNetworking.Features.Stations.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Bootstrap;

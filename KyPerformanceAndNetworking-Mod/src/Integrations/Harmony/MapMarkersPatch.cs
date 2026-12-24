@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
@@ -18,7 +17,7 @@ internal static class MapMarkersPatch
         if (RuleLog.Due("MapMarkersPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MapMarkersPatch", RuleLog.DetailSeconds, $"MapMarkersPatch: {___m_playerPins.Count} " +
-                $"marker(s)");
+                                                                    $"marker(s)");
         }
     }
 }

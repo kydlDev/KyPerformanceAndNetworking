@@ -1,7 +1,6 @@
 // PieceAddedPatch.cs - A building piece appeared (FND-01).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;

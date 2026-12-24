@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.CreatureOwners.Domain;
 
@@ -81,11 +80,15 @@ internal sealed class PcHealth
         if (RuleLog.Due("PcHealth.Report", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PcHealth.Report", RuleLog.DetailSeconds, $"PcHealth.Report: frame {frameMs:0}ms, {pauses} " +
-                $"pause(s), struggles={Struggles}");
+                                                                    $"pause(s), struggles={Struggles}");
         }
     }
 
     /// <summary>What it costs that he runs a creature, in milliseconds.</summary>
-    internal double Penalty(double now) =>
-        Math.Max(0d, _frameMs - UsualMs) + (Struggles && now - _since < GiveUpSeconds ? StruggleCosts : 0d);
+    internal double Penalty(double now)
+    {
+        double struggle = Struggles && now - _since < GiveUpSeconds ? StruggleCosts : 0d;
+        double result = Math.Max(0d, _frameMs - UsualMs) + struggle;
+        return RuleLog.Decision("PcHealth.Penalty", result);
+    }
 }

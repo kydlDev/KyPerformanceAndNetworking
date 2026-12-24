@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.CreatureOwners.Domain;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using UnityEngine;
@@ -50,7 +49,7 @@ internal static class OwnerChoice
         if (RuleLog.Due("OwnerChoice.See", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwnerChoice.See", RuleLog.DetailSeconds, $"OwnerChoice.See: {Seen.Count - before} more " +
-                $"creature(s)");
+                                                                    $"creature(s)");
         }
     }
 
@@ -77,7 +76,7 @@ internal static class OwnerChoice
         if (RuleLog.Due("OwnerChoice.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwnerChoice.Round", RuleLog.DetailSeconds, $"OwnerChoice.Round: at {now:0}s, " +
-                $"{Turns.Count} waiting");
+                                                                      $"{Turns.Count} waiting");
         }
     }
 
@@ -117,7 +116,7 @@ internal static class OwnerChoice
         if (RuleLog.Due("OwnerChoice.BeginPass", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwnerChoice.BeginPass", RuleLog.DetailSeconds, $"OwnerChoice.BeginPass: {_players.Count} " +
-                $"player(s), {Turns.Count} creature(s)");
+                                                                          $"player(s), {Turns.Count} creature(s)");
         }
     }
 
@@ -142,7 +141,7 @@ internal static class OwnerChoice
         if (RuleLog.Due("OwnerChoice.Judge", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwnerChoice.Judge", RuleLog.DetailSeconds, $"OwnerChoice.Judge: {players.Count} " +
-                $"player(s), moved={moved}");
+                                                                      $"player(s), moved={moved}");
         }
     }
 
@@ -161,7 +160,7 @@ internal static class OwnerChoice
         if (RuleLog.Due("OwnerChoice.TryMove", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwnerChoice.TryMove", RuleLog.DetailSeconds, $"OwnerChoice.TryMove: wanted={wanted}, " +
-                $"returns {moves}");
+                                                                        $"returns {moves}");
         }
 
         return moves;
@@ -179,7 +178,7 @@ internal static class OwnerChoice
         if (RuleLog.Due("OwnerChoice.View", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwnerChoice.View", RuleLog.DetailSeconds, $"OwnerChoice.View: {player.Id}, has it={has}, " +
-                $"runs {runs}");
+                                                                     $"runs {runs}");
         }
 
         return new PlayerPc(player.Id, player.Delay, penalty, player.Silent, runs,
@@ -205,7 +204,7 @@ internal static class OwnerChoice
         if (RuleLog.Due("OwnerChoice.Players", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwnerChoice.Players", RuleLog.DetailSeconds, $"OwnerChoice.Players: returns " +
-                $"{players.Count}");
+                                                                        $"{players.Count}");
         }
 
         return players;
@@ -218,7 +217,7 @@ internal static class OwnerChoice
         if (RuleLog.Due("OwnerChoice.DelayOf", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwnerChoice.DelayOf", RuleLog.DetailSeconds, $"OwnerChoice.DelayOf: {peer.m_playerName}, " +
-                $"returns {delay:0}ms");
+                                                                        $"returns {delay:0}ms");
         }
 
         return delay;
@@ -236,7 +235,7 @@ internal static class OwnerChoice
         if (RuleLog.Due("OwnerChoice.IsCreature", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwnerChoice.IsCreature", RuleLog.DetailSeconds, $"OwnerChoice.IsCreature: {prefab}, " +
-                $"returns {creature}");
+                                                                           $"returns {creature}");
         }
 
         return creature;

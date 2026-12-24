@@ -1,7 +1,6 @@
 // SupportClearedPatch.cs - The game forgets what holds a piece up, so do we (SIM-01).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;

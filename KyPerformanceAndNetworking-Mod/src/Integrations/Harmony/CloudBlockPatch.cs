@@ -30,8 +30,8 @@ internal static class CloudBlockPatch
 
     internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
-        List<CodeInstruction> code = instructions.ToList();
-        List<int> places = Enumerable.Range(0, code.Count)
+        var code = instructions.ToList();
+        var places = Enumerable.Range(0, code.Count)
             .Where(i => code[i].opcode == OpCodes.Newarr && Equals(code[i].operand, typeof(byte))).ToList();
         if (places.Count != 1)
         {

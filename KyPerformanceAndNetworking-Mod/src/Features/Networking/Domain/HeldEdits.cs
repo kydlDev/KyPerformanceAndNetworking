@@ -4,7 +4,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -29,7 +28,10 @@ internal sealed class HeldEdits<TRecord>
 
     internal IReadOnlyList<TRecord> Records => _held.Keys.ToList();
 
-    internal bool Holds(TRecord record) => _held.ContainsKey(record);
+    internal bool Holds(TRecord record)
+    {
+        return RuleLog.Decision("HeldEdits.Holds", _held.ContainsKey(record));
+    }
 
     /// <summary>The server changed a value. Expected outcome: false when there are too many already.</summary>
     internal bool Note(TRecord record, (byte Kind, int Hash) field, object before, object value, double now)
@@ -95,14 +97,28 @@ internal sealed class HeldEdits<TRecord>
     ///     How far above both versions the next one must be. The owner of a moving object is several versions ahead
     ///     when ours arrives, so every further try jumps twice as far.
     /// </summary>
-    internal uint Step(TRecord record) => 1u << Math.Min(_held[record].Tries, LargestStep);
+    internal uint Step(TRecord record)
+    {
+        return RuleLog.Decision("HeldEdits.Step", 1u << Math.Min(_held[record].Tries, LargestStep));
+    }
 
     /// <summary>Everything that is held of a record.</summary>
-    internal IReadOnlyList<((byte Kind, int Hash) Field, object Value)> Of(TRecord record) =>
-        _held[record].Fields.Select(one => (one.Key, one.Value.Value)).ToList();
+    internal IReadOnlyList<((byte Kind, int Hash) Field, object Value)> Of(TRecord record)
+    {
+        if (RuleLog.Due("HeldEdits.Of", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("HeldEdits.Of", RuleLog.DetailSeconds, $"HeldEdits.Of: {_held[record].Fields.Count} " +
+                $"field(s) held");
+        }
+
+        return _held[record].Fields.Select(one => (one.Key, one.Value.Value)).ToList();
+    }
 
     /// <summary>The number of the echo that proves that the owner knows it; null while it is not sent.</summary>
-    internal long? Ticket(TRecord record) => _held[record].Ticket;
+    internal long? Ticket(TRecord record)
+    {
+        return RuleLog.Decision("HeldEdits.Ticket", _held[record].Ticket);
+    }
 
     internal void Sent(TRecord record, long ticket)
     {
@@ -135,7 +151,7 @@ internal sealed class HeldEdits<TRecord>
     /// <summary>Expected outcome: how many were given up because their time was over.</summary>
     internal int Expire(double now)
     {
-        List<TRecord> old = _held.Where(one => one.Value.Until < now).Select(one => one.Key).ToList();
+        var old = _held.Where(one => one.Value.Until < now).Select(one => one.Key).ToList();
         old.ForEach(Release);
         if (RuleLog.Due("HeldEdits.Expire", RuleLog.DetailSeconds))
         {
@@ -152,8 +168,10 @@ internal sealed class HeldEdits<TRecord>
     }
 
     // bytes are equal when their content is; everything else knows it by itself
-    private static bool Same(object one, object other) =>
-        StructuralComparisons.StructuralEqualityComparer.Equals(one, other);
+    private static bool Same(object one, object other)
+    {
+        return RuleLog.Decision("HeldEdits.Same", StructuralComparisons.StructuralEqualityComparer.Equals(one, other));
+    }
 
     private sealed class Held
     {

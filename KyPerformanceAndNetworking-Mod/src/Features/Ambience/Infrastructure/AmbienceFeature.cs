@@ -22,14 +22,6 @@ internal sealed class AmbienceFeature : IFeature
         ModLog.Verbose($"AmbienceFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>REN-09: the flicker of lights out of the picture.</summary>
     internal static FeatureUnit Lights { get; } = FeatureUnits.Make("REN-09", LightView.Forget,
         new HarmonyPatchPart("REN-09", typeof(LightFlickerPatch), "every torch flickers, seen or not",
@@ -53,4 +45,21 @@ internal sealed class AmbienceFeature : IFeature
     internal static FeatureUnit Sounds { get; } = FeatureUnits.Make("SIM-20", FarSounds.Forget,
         new ListenerPart("FarSounds", () => FeatureBook.Ticked += FarSounds.Look,
             () => FeatureBook.Ticked -= FarSounds.Look));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("AmbienceFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("AmbienceFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("AmbienceFeature.Stop", _group.Stop());
+    }
 }

@@ -37,7 +37,7 @@ public class GovernorTests
         var governor = new Governor(5);
         for (int second = 0; second < 200; second++)
         {
-            governor.Second(second, 22d - (governor.Taken.Count * 2d), Wanted, false);
+            governor.Second(second, 22d - governor.Taken.Count * 2d, Wanted, false);
         }
 
         Assert.That(governor.Taken, Is.EqualTo(new[] { 0, 1 }), "18 ms is within 8 % of the wanted 16.7");
@@ -62,7 +62,7 @@ public class GovernorTests
         int second = 0;
         for (; second < 60; second++)
         {
-            governor.Second(second, 30d - (governor.Taken.Count * 2d), Wanted, false);
+            governor.Second(second, 30d - governor.Taken.Count * 2d, Wanted, false);
         }
 
         int most = governor.Taken.Count;

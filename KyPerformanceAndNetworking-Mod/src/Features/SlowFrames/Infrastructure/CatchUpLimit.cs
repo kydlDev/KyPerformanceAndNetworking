@@ -31,7 +31,7 @@ internal static class CatchUpLimit
         if (RuleLog.Due("CatchUpLimit.Frame", RuleLog.DetailSeconds))
         {
             RuleLog.Every("CatchUpLimit.Frame", RuleLog.DetailSeconds, $"CatchUpLimit.Frame: allowed={allowed}, " +
-                $"on={now}");
+                                                                       $"on={now}");
         }
     }
 

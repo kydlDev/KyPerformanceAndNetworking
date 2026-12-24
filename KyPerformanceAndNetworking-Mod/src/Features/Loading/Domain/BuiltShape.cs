@@ -1,7 +1,6 @@
 // BuiltShape.cs - The heights a piece of ground was built from (STR-09).
 
 using System.Collections.Generic;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 
@@ -28,7 +27,7 @@ internal sealed class BuiltShape
         if (RuleLog.Due("BuiltShape.Matches", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BuiltShape.Matches", RuleLog.DetailSeconds, $"BuiltShape.Matches: {heights.Count} " +
-                $"height(s), returns {same}");
+                                                                       $"height(s), returns {same}");
         }
 
         return same;
@@ -51,7 +50,7 @@ internal sealed class BuiltShape
         if (RuleLog.Due("BuiltShape.Remember", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BuiltShape.Remember", RuleLog.DetailSeconds, $"BuiltShape.Remember: {heights.Count} " +
-                $"height(s) at {x:0}/{z:0}");
+                                                                        $"height(s) at {x:0}/{z:0}");
         }
     }
 }

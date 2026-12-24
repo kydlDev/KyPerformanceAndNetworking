@@ -20,16 +20,25 @@ internal sealed class SavingFeature : IFeature
         ModLog.Verbose($"SavingFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>SAV-03: a record that came from another player marks its area for the next save.</summary>
     internal static FeatureUnit Received { get; } = FeatureUnits.Make("SAV-03", () => { },
         new ListenerPart("ReceivedRecords", () => Changes.Received += ReceivedRecords.Mark,
             () => Changes.Received -= ReceivedRecords.Mark));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("SavingFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("SavingFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("SavingFeature.Stop", _group.Stop());
+    }
 }

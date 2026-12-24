@@ -12,6 +12,8 @@ internal static class HitRules
     /// <param name="victimIsPlayer">Was a player hit?</param>
     /// <param name="attackerKnown">Is there at least a record of the attacker?</param>
     /// <param name="attackerIsPlayer">Is that record a player's?</param>
-    internal static bool Counts(bool victimIsPlayer, bool attackerKnown, bool attackerIsPlayer) =>
-        !victimIsPlayer || (attackerKnown && !attackerIsPlayer);
+    internal static bool Counts(bool victimIsPlayer, bool attackerKnown, bool attackerIsPlayer)
+    {
+        return RuleLog.Decision("HitRules.Counts", !victimIsPlayer || (attackerKnown && !attackerIsPlayer));
+    }
 }

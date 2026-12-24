@@ -1,7 +1,6 @@
 // MarkerSlide.cs - Where to draw a player's marker on the map between two messages (MOT-08).
 
 using System;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -20,9 +19,9 @@ internal sealed class MarkerSlide
     private const double Learn = 0.3d;
 
     private double _begins = double.NegativeInfinity;
+    private (float East, float North) _from;
     private double _gap;
     private double _lasts = Longest;
-    private (float East, float North) _from;
     private (float East, float North) _to;
 
     /// <summary>A place came in.</summary>
@@ -41,7 +40,7 @@ internal sealed class MarkerSlide
         if (RuleLog.Due("MarkerSlide.Heard", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MarkerSlide.Heard", RuleLog.DetailSeconds, $"MarkerSlide.Heard: {east:0}/{north:0}, " +
-                $"jumps={jumps}, slides {_lasts:0.0}s");
+                                                                      $"jumps={jumps}, slides {_lasts:0.0}s");
         }
     }
 

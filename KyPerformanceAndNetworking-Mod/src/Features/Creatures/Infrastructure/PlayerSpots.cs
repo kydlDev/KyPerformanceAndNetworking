@@ -35,7 +35,7 @@ internal static class PlayerSpots
         if (RuleLog.Due("PlayerSpots.Nearest", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PlayerSpots.Nearest", RuleLog.DetailSeconds, $"PlayerSpots.Nearest: {Spots.Count} " +
-                $"player(s), found={nearest != null}");
+                                                                        $"player(s), found={nearest != null}");
         }
 
         return nearest;
@@ -48,7 +48,7 @@ internal static class PlayerSpots
         if (RuleLog.Due("PlayerSpots.AnyWithin", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PlayerSpots.AnyWithin", RuleLog.DetailSeconds, $"PlayerSpots.AnyWithin: {Spots.Count} " +
-                $"player(s), returns {any}");
+                                                                          $"player(s), returns {any}");
         }
 
         return any;
@@ -78,7 +78,7 @@ internal static class PlayerSpots
         if (RuleLog.Due("PlayerSpots.Refresh", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PlayerSpots.Refresh", RuleLog.DetailSeconds, $"PlayerSpots.Refresh: known={known}, " +
-                $"{Spots.Count} player(s)");
+                                                                        $"{Spots.Count} player(s)");
         }
     }
 }

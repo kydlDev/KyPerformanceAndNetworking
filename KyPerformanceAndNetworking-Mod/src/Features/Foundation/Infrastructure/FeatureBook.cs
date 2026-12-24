@@ -6,6 +6,7 @@ using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
@@ -27,6 +28,12 @@ internal static class FeatureBook
     /// <summary>The lines of the last minutes, the newest at the end.</summary>
     internal static IReadOnlyCollection<string> LastMinutes => Minutes.All;
 
+    /// <summary>The feature that begins to listen in this moment.</summary>
+    internal static FeatureUnit Listening { get; set; }
+
+    /// <summary>Is a world open? Other mods are only looked for then, because all of them have loaded.</summary>
+    internal static bool InWorld { get; private set; }
+
     /// <summary>
     ///     Once a frame in a world, with the time since the start of the game. An error in one of them ends only the
     ///     feature it belongs to.
@@ -44,12 +51,6 @@ internal static class FeatureBook
             ModLog.Verbose($"FeatureBook.Ticked: {_rounds.Length} round(s) left");
         }
     }
-
-    /// <summary>The feature that begins to listen in this moment.</summary>
-    internal static FeatureUnit Listening { get; set; }
-
-    /// <summary>Is a world open? Other mods are only looked for then, because all of them have loaded.</summary>
-    internal static bool InWorld { get; private set; }
 
     internal static FeatureUnit Add(FeatureUnit unit)
     {
@@ -124,9 +125,9 @@ internal static class FeatureBook
     /// <summary>One line for every feature, for the status command.</summary>
     internal static IReadOnlyList<string> Status()
     {
-        List<string> lines = Units.Select(unit =>
+        var lines = Units.Select(unit =>
             $"{unit.Id}: {unit.State}, {unit.Counter.Done} done, {unit.Counter.Skipped} skipped, {unit.Compared} " +
-                $"compared - {unit.Reason}").ToList();
+            $"compared - {unit.Reason}").ToList();
         lines.Insert(0, $"{lines.Count} features, {SpareTime.Text()}, {FrameWatch.Text()}");
         ModLog.Verbose($"FeatureBook.Status: returns {lines.Count} line(s)");
         return lines;
@@ -141,7 +142,7 @@ internal static class FeatureBook
                 $"FeatureBook.Tick: {Units.Count} feature(s), next report in {_nextReport - now:0}s");
         }
 
-        Frames.Add(UnityEngine.Time.unscaledDeltaTime * 1000f);
+        Frames.Add(Time.unscaledDeltaTime * 1000f);
         FrameWatch.Frame(now);
         RunRounds(now);
         if (now >= _nextReport)

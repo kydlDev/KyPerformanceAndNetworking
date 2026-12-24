@@ -3,7 +3,6 @@
 using System;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Movement.Infrastructure;
 
@@ -52,7 +51,7 @@ internal static class StandsFallPatch
         if (RuleLog.Due("StandsFallPatch.Postfix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("StandsFallPatch.Postfix", RuleLog.DetailSeconds, $"StandsFallPatch.Postfix: " +
-                $"checked={__runOriginal}");
+                                                                            $"checked={__runOriginal}");
         }
     }
 }

@@ -1,7 +1,6 @@
 // UntameableBreedingPatch.cs - A creature that breeds but cannot be tamed no longer writes errors (FIX-07).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;

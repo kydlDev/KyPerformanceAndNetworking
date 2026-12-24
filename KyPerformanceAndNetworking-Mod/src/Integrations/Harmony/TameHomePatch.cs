@@ -1,7 +1,6 @@
 // TameHomePatch.cs - A tame animal is at home where it is, so it does not give up a chase (OPT-03).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
 using UnityEngine;

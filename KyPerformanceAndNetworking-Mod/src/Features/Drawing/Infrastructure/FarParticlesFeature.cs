@@ -21,9 +21,18 @@ internal sealed class FarParticlesFeature : IFeature
 
     public string Id => FeatureId;
 
-    public bool IsEnabled() => _group.IsEnabled();
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("FarParticlesFeature.IsEnabled", _group.IsEnabled());
+    }
 
-    public bool Start() => _group.Start();
+    public bool Start()
+    {
+        return RuleLog.Decision("FarParticlesFeature.Start", _group.Start());
+    }
 
-    public bool Stop() => _group.Stop();
+    public bool Stop()
+    {
+        return RuleLog.Decision("FarParticlesFeature.Stop", _group.Stop());
+    }
 }

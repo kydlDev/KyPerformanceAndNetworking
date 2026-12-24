@@ -40,7 +40,7 @@ internal static class TeleportEndPatch
         if (RuleLog.Due("TeleportEndPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("TeleportEndPatch", RuleLog.DetailSeconds, $"TeleportEndPatch: " +
-                $"teleporting={___m_teleporting}");
+                                                                     $"teleporting={___m_teleporting}");
         }
     }
 }

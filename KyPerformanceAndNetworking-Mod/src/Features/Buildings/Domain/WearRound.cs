@@ -22,14 +22,17 @@ internal sealed class WearRound
     private double _credit;
     private double _startedAt = double.NaN;
 
-    /// <summary>Is the round already longer than it should be? Then the checks may not wait any more.</summary>
-    internal bool IsLate(double now) => now - _startedAt > RoundSeconds;
-
     /// <summary>The piece that is next.</summary>
     internal int Index { get; private set; }
 
     /// <summary>Seconds the last full round took: the real time since a piece was checked before.</summary>
     internal double LastRoundSeconds { get; private set; } = RoundSeconds;
+
+    /// <summary>Is the round already longer than it should be? Then the checks may not wait any more.</summary>
+    internal bool IsLate(double now)
+    {
+        return RuleLog.Decision("WearRound.IsLate", now - _startedAt > RoundSeconds);
+    }
 
     /// <summary>
     ///     How many pieces this frame should check. Expected outcome: the share for the frame's length, at most one
@@ -73,8 +76,9 @@ internal sealed class WearRound
         return ended;
     }
 
-    /// <summary>May the frame go on? The clock is only asked for every tenth piece, because asking costs time
-    /// too.</summary>
+    /// <summary>
+    ///     May the frame go on? The clock is only asked for every tenth piece, because asking costs time too.
+    /// </summary>
     internal static bool MayGoOn(int done, double spentMs, double budgetMs)
     {
         bool more = done < Fewest || spentMs < budgetMs;

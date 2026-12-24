@@ -2,7 +2,6 @@
 
 using System.Runtime.CompilerServices;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
@@ -34,7 +33,7 @@ internal static class StationLines
         if (RuleLog.Due("StationLines.Must", RuleLog.DetailSeconds))
         {
             RuleLog.Every("StationLines.Must", RuleLog.DetailSeconds, $"StationLines.Must: {from.name}, returns " +
-                $"{must}");
+                                                                      $"{must}");
         }
 
         return must;

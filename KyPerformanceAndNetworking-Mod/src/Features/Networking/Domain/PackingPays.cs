@@ -1,7 +1,5 @@
 // PackingPays.cs - Does packing pay for this connection? (NET-10)
 
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
 /// <summary>
@@ -15,7 +13,10 @@ internal sealed class PackingPays
     private int _failed;
     private double _restUntil = double.NegativeInfinity;
 
-    internal bool MayTry(double now) => now >= _restUntil;
+    internal bool MayTry(double now)
+    {
+        return RuleLog.Decision("PackingPays.MayTry", now >= _restUntil);
+    }
 
     internal void Tried(bool gained, double now)
     {
@@ -29,7 +30,7 @@ internal sealed class PackingPays
         if (RuleLog.Due("PackingPays.Tried", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PackingPays.Tried", RuleLog.DetailSeconds, $"PackingPays.Tried: gained={gained}, " +
-                $"{_failed} in vain");
+                                                                      $"{_failed} in vain");
         }
     }
 }

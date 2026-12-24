@@ -1,6 +1,5 @@
 // GameplayConsent.cs - The checkbox above [Gameplay changes]: while it is off, nothing in the category works (D-020).
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using BepInEx.Configuration;
@@ -33,8 +32,9 @@ internal static class GameplayConsent
 
     private static bool Server => _server != null && _server.Value;
 
-    /// <summary>May this change of the gameplay act? Expected outcome: false while the checkbox that counts is
-    /// off.</summary>
+    /// <summary>
+    ///     May this change of the gameplay act? Expected outcome: false while the checkbox that counts is off.
+    /// </summary>
     internal static bool Allows(ConfigEntryBase change)
     {
         bool serverDecides = ServerDecides.Contains(change);

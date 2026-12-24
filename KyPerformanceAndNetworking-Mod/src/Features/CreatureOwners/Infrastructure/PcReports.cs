@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.CreatureOwners.Domain;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using UnityEngine;
 
@@ -41,7 +40,7 @@ internal static class PcReports
         if (RuleLog.Due("PcReports.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PcReports.Round", RuleLog.DetailSeconds, $"PcReports.Round: usual frame {_average:0}ms, " +
-                $"{_pauses} pause(s)");
+                                                                    $"{_pauses} pause(s)");
         }
     }
 
@@ -65,13 +64,16 @@ internal static class PcReports
         if (RuleLog.Due("PcReports.HealthOf", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PcReports.HealthOf", RuleLog.DetailSeconds, $"PcReports.HealthOf: {player}, " +
-                $"struggles={health.Struggles}");
+                                                                       $"struggles={health.Struggles}");
         }
 
         return health;
     }
 
-    internal static bool IsSilent(ZNetPeer peer) => peer.m_rpc.GetTimeSinceLastPing() > SilentSeconds;
+    internal static bool IsSilent(ZNetPeer peer)
+    {
+        return RuleLog.Decision("PcReports.IsSilent", peer.m_rpc.GetTimeSinceLastPing() > SilentSeconds);
+    }
 
     internal static void Forget()
     {
@@ -104,7 +106,7 @@ internal static class PcReports
         if (RuleLog.Due("PcReports.Tell", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PcReports.Tell", RuleLog.DetailSeconds, $"PcReports.Tell: usual frame {_average:0}ms, " +
-                $"{_pauses} pause(s)");
+                                                                   $"{_pauses} pause(s)");
         }
     }
 }

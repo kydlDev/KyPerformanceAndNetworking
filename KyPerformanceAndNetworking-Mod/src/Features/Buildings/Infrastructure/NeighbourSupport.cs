@@ -46,14 +46,15 @@ internal static class NeighbourSupport
         if (RuleLog.Due("NeighbourSupport.Holds", RuleLog.DetailSeconds))
         {
             RuleLog.Every("NeighbourSupport.Holds", RuleLog.DetailSeconds, $"NeighbourSupport.Holds: {piece.name} -> " +
-                $"{holds}, known={Stamps.Count}");
+                                                                           $"{holds}, known={Stamps.Count}");
         }
 
         return holds;
     }
 
-    /// <summary>The game has just checked the piece. Expected outcome: true when all it touches is
-    /// remembered.</summary>
+    /// <summary>
+    ///     The game has just checked the piece. Expected outcome: true when all it touches is remembered.
+    /// </summary>
     internal static bool Remember(WearNTear piece, float support, int groundRevision)
     {
         // the game's own memory answers the next check without physics
@@ -81,7 +82,10 @@ internal static class NeighbourSupport
         if (RuleLog.Due("NeighbourSupport.Remember", RuleLog.DetailSeconds))
         {
             RuleLog.Every("NeighbourSupport.Remember", RuleLog.DetailSeconds, $"NeighbourSupport.Remember: " +
-                $"{piece.name}, the game knows={gameKnows}, remembered={takes}, touches={Touching.Count}");
+                                                                              $"{piece.name}, the game " +
+                                                                              $"knows={gameKnows}, " +
+                                                                              $"remembered={takes}, " +
+                                                                              $"touches={Touching.Count}");
         }
 
         return takes;
@@ -94,7 +98,7 @@ internal static class NeighbourSupport
         if (RuleLog.Due("NeighbourSupport.Drop", RuleLog.DetailSeconds))
         {
             RuleLog.Every("NeighbourSupport.Drop", RuleLog.DetailSeconds, $"NeighbourSupport.Drop: {piece.name}, " +
-                $"known={known}");
+                                                                          $"known={known}");
         }
     }
 
@@ -120,39 +124,56 @@ internal static class NeighbourSupport
         if (RuleLog.Due("NeighbourSupport.Collect", RuleLog.DetailSeconds))
         {
             RuleLog.Every("NeighbourSupport.Collect", RuleLog.DetailSeconds, $"NeighbourSupport.Collect: " +
-                $"{piece.name} touches {Touching.Count}, complete={complete}");
+                                                                             $"{piece.name} touches " +
+                                                                             $"{Touching.Count}, complete={complete}");
         }
 
         return complete;
     }
 
-    private static bool Counts(Collider found, WearNTear piece) =>
-        found.attachedRigidbody == null && !found.isTrigger && !found.transform.IsChildOf(piece.transform);
+    private static bool Counts(Collider found, WearNTear piece)
+    {
+        bool result = found.attachedRigidbody == null && !found.isTrigger &&
+                      !found.transform.IsChildOf(piece.transform);
+        return RuleLog.Decision("NeighbourSupport.Counts", result);
+    }
 
     private static Touch TouchOf(Collider found)
     {
         WearNTear other = found.GetComponentInParent<WearNTear>();
         var touch = new Touch
         {
-            Thing = found, Piece = other, IsPiece = other != null, Place = found.transform.position,
-            Support = other != null ? SupportOf(other) : 0f, Supports = other != null && other.m_supports
+            Thing = found,
+            Piece = other,
+            IsPiece = other != null,
+            Place = found.transform.position,
+            Support = other != null ? SupportOf(other) : 0f,
+            Supports = other != null && other.m_supports
         };
         if (RuleLog.Due("NeighbourSupport.TouchOf", RuleLog.DetailSeconds))
         {
             RuleLog.Every("NeighbourSupport.TouchOf", RuleLog.DetailSeconds, $"NeighbourSupport.TouchOf: " +
-                $"{found.name}, a piece={touch.IsPiece}, support={touch.Support:0.0}");
+                                                                             $"{found.name}, a " +
+                                                                             $"piece={touch.IsPiece}, " +
+                                                                             $"support={touch.Support:0.0}");
         }
 
         return touch;
     }
 
-    private static bool IsSame(Touch touch) =>
-        touch.Thing != null && touch.Thing.enabled && touch.Thing.gameObject.activeInHierarchy &&
-        touch.Thing.transform.position == touch.Place && (!touch.IsPiece || IsSamePiece(touch));
+    private static bool IsSame(Touch touch)
+    {
+        bool result = touch.Thing != null && touch.Thing.enabled && touch.Thing.gameObject.activeInHierarchy &&
+            touch.Thing.transform.position == touch.Place && (!touch.IsPiece || IsSamePiece(touch));
+        return RuleLog.Decision("NeighbourSupport.IsSame", result);
+    }
 
-    private static bool IsSamePiece(Touch touch) =>
-        touch.Piece != null && touch.Piece.m_supports == touch.Supports &&
-        SupportOf(touch.Piece).Equals(touch.Support);
+    private static bool IsSamePiece(Touch touch)
+    {
+        bool result = touch.Piece != null && touch.Piece.m_supports == touch.Supports &&
+            SupportOf(touch.Piece).Equals(touch.Support);
+        return RuleLog.Decision("NeighbourSupport.IsSamePiece", result);
+    }
 
     private sealed class Stamp
     {

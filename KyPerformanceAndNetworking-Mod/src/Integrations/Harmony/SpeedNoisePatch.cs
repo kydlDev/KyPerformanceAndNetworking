@@ -1,7 +1,6 @@
 // SpeedNoisePatch.cs - The speed of a creature is only stored when the others can see a difference (NET-07).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using UnityEngine;

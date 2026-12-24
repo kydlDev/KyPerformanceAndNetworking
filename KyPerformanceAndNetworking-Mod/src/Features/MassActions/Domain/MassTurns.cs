@@ -1,7 +1,6 @@
 // MassTurns.cs - Which of very many actions in one moment happen now, and which wait a few frames? (EXT-02)
 
 using System.Collections.Generic;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.MassActions.Domain;
 
@@ -20,8 +19,9 @@ internal sealed class MassTurns<TThing, TAction>
     /// <summary>Time of a frame, in milliseconds, for all of them together.</summary>
     internal const double FrameMs = 4d;
 
-    private readonly Queue<(TThing Thing, TAction Action)> _waiting = new();
     private readonly Dictionary<TThing, int> _perThing = new();
+
+    private readonly Queue<(TThing Thing, TAction Action)> _waiting = new();
     private int _frame = -1;
     private int _now;
     private double _spent;
@@ -40,7 +40,7 @@ internal sealed class MassTurns<TThing, TAction>
         if (RuleLog.Due("MassTurns.MayNow", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MassTurns.MayNow", RuleLog.DetailSeconds, $"MassTurns.MayNow: {_now} now, {_spent:0.0}ms, " +
-                $"{_waiting.Count} wait, returns {may}");
+                                                                     $"{_waiting.Count} wait, returns {may}");
         }
 
         return may;
@@ -54,7 +54,7 @@ internal sealed class MassTurns<TThing, TAction>
         if (RuleLog.Due("MassTurns.Spent", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MassTurns.Spent", RuleLog.DetailSeconds, $"MassTurns.Spent: {milliseconds:0.00}ms, " +
-                $"together {_spent:0.0}ms");
+                                                                    $"together {_spent:0.0}ms");
         }
 
         return _spent;
@@ -68,7 +68,7 @@ internal sealed class MassTurns<TThing, TAction>
         if (RuleLog.Due("MassTurns.Wait", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MassTurns.Wait", RuleLog.DetailSeconds, $"MassTurns.Wait: {_waiting.Count} wait, on " +
-                $"{_perThing.Count} thing(s)");
+                                                                   $"{_perThing.Count} thing(s)");
         }
     }
 
@@ -89,7 +89,7 @@ internal sealed class MassTurns<TThing, TAction>
         if (RuleLog.Due("MassTurns.Next", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MassTurns.Next", RuleLog.DetailSeconds, $"MassTurns.Next: returns the oldest one, " +
-                $"{_waiting.Count} wait");
+                                                                   $"{_waiting.Count} wait");
         }
 
         return (thing, action);

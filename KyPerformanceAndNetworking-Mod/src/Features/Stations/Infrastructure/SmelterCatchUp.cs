@@ -109,7 +109,7 @@ internal static class SmelterCatchUp
 
     private static Action<Smelter> Call(string method)
     {
-        var call = AccessTools.MethodDelegate<Action<Smelter>>(AccessTools.Method(typeof(Smelter), method));
+        Action<Smelter> call = AccessTools.MethodDelegate<Action<Smelter>>(AccessTools.Method(typeof(Smelter), method));
         ModLog.Verbose($"SmelterCatchUp.Call: {method}, found={call != null}");
         return call;
     }

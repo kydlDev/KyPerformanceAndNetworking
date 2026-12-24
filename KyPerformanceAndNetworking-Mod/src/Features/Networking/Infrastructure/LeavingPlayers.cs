@@ -32,6 +32,10 @@ internal static class LeavingPlayers
         return may;
     }
 
-    private static bool Serving() =>
-        ZNet.instance != null && ZNet.instance.IsServer() && Game.instance != null && !Game.instance.IsShuttingDown();
+    private static bool Serving()
+    {
+        bool result = ZNet.instance != null && ZNet.instance.IsServer() && Game.instance != null &&
+            !Game.instance.IsShuttingDown();
+        return RuleLog.Decision("LeavingPlayers.Serving", result);
+    }
 }

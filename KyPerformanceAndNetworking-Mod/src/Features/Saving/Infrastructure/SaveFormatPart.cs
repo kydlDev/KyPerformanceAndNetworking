@@ -25,7 +25,14 @@ internal sealed class SaveFormatPart : IPatchPart
         return fits;
     }
 
-    public bool Detach() => true;
+    public bool Detach()
+    {
+        // it patches nothing, so nothing can be left
+        return RuleLog.Decision("SaveFormatPart.Detach", Methods.Count == 0);
+    }
 
-    public string FindRival() => null;
+    public string FindRival()
+    {
+        return RuleLog.Decision("SaveFormatPart.FindRival", (string)null);
+    }
 }

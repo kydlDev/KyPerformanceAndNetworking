@@ -1,6 +1,5 @@
 // FloorBelow.cs - Is something built under a thing that lies below the ground? (FIX-01)
 
-using KydlCore.Common;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Fixes.Infrastructure;

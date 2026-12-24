@@ -22,14 +22,6 @@ internal sealed class BuildingsFeature : IFeature
         ModLog.Verbose($"BuildingsFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>BIO-01: snow that settles is told in steps.</summary>
     internal static FeatureUnit Snow { get; } = FeatureUnits.Make("BIO-01", SettlingSnow.Forget,
         new HarmonyPatchPart("BIO-01", typeof(SettlingSnowPatch), "snow on buildings is sent and saved every second",
@@ -79,4 +71,21 @@ internal sealed class BuildingsFeature : IFeature
     internal static FeatureUnit Appearance { get; } = FeatureUnits.Make("SIM-04", PieceAppearancePatch.Forget,
         new HarmonyPatchPart("SIM-04", typeof(PieceAppearancePatch), "looks are set again on every check",
             "WearNTear.UpdateVisual"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("BuildingsFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("BuildingsFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("BuildingsFeature.Stop", _group.Stop());
+    }
 }

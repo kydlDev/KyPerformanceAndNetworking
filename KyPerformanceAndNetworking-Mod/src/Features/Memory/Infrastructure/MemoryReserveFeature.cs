@@ -21,15 +21,24 @@ internal sealed class MemoryReserveFeature : IFeature
         ModLog.Verbose($"MemoryReserveFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>SAV-12, last part: garbage is collected less often. Off by default.</summary>
     internal static FeatureUnit Reserve { get; } = FeatureUnits.Make("SAV-12b", MemoryReserve.Forget,
         new ListenerPart("MemoryReserve", () => { }, () => { }));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("MemoryReserveFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("MemoryReserveFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("MemoryReserveFeature.Stop", _group.Stop());
+    }
 }

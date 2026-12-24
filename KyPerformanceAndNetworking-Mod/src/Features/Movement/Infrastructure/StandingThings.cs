@@ -26,12 +26,12 @@ internal static class StandingThings
         bool stands = !thing.m_checkSolids && Works &&
                       Standing.TryGetValue(thing.GetInstanceID(), out (int Ground, Vector3 Place) last) &&
                       last.Ground == GroundSupport.RevisionAt(last.Place) &&
-                     last.Place.Equals(thing.transform.position);
+                      last.Place.Equals(thing.transform.position);
         MovementFeature.Standing.Counter.Count(!stands);
         if (RuleLog.Due("StandingThings.Stands", RuleLog.DetailSeconds))
         {
             RuleLog.Every("StandingThings.Stands", RuleLog.DetailSeconds, $"StandingThings.Stands: {thing.name}, " +
-                $"returns {stands}");
+                                                                          $"returns {stands}");
         }
 
         return stands;
@@ -55,7 +55,7 @@ internal static class StandingThings
         if (RuleLog.Due("StandingThings.Note", RuleLog.DetailSeconds))
         {
             RuleLog.Every("StandingThings.Note", RuleLog.DetailSeconds, $"StandingThings.Note: {thing.name}, " +
-                $"looked={looked}, {Standing.Count} stand");
+                                                                        $"looked={looked}, {Standing.Count} stand");
         }
     }
 

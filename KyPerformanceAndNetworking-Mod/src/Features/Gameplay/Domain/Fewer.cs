@@ -17,12 +17,21 @@ internal static class Fewer
     private const float MostCover = 0.3f;
 
     /// <summary>A number of particles made at once. Expected outcome: never none where there were some.</summary>
-    internal static float Count(float usual, float share) => usual <= 0f ? usual : Math.Max(1f, usual * share);
+    internal static float Count(float usual, float share)
+    {
+        return RuleLog.Decision("Fewer.Count", usual <= 0f ? usual : Math.Max(1f, usual * share));
+    }
 
     /// <summary>Is this the one puff of smoke in every so many that is made?</summary>
     /// <param name="made">Puffs asked for so far.</param>
-    internal static bool IsKept(long made) => made % 3L == 0L;
+    internal static bool IsKept(long made)
+    {
+        return RuleLog.Decision("Fewer.IsKept", made % 3L == 0L);
+    }
 
     /// <summary>Can smoke hurt nobody here? Not under a roof, and not between walls.</summary>
-    internal static bool IsOpen(bool underRoof, float cover) => !underRoof && cover <= MostCover;
+    internal static bool IsOpen(bool underRoof, float cover)
+    {
+        return RuleLog.Decision("Fewer.IsOpen", !underRoof && cover <= MostCover);
+    }
 }

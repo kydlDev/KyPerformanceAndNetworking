@@ -1,7 +1,6 @@
 // WorldClock.cs - The world's time neither falls behind nor jumps (NET-21).
 
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using UnityEngine;
 
@@ -31,14 +30,20 @@ internal static class WorldClock
         if (RuleLog.Due("WorldClock.AddLost", RuleLog.DetailSeconds))
         {
             RuleLog.Every("WorldClock.AddLost", RuleLog.DetailSeconds, $"WorldClock.AddLost: at {now:0}s, " +
-                $"{lost:0.000}s");
+                                                                       $"{lost:0.000}s");
         }
     }
 
     /// <summary>Expected outcome: the time that this PC takes over at once.</summary>
-    internal static double Heard(double server, double own) => own + Ease.Heard(server, own);
+    internal static double Heard(double server, double own)
+    {
+        return RuleLog.Decision("WorldClock.Heard", own + Ease.Heard(server, own));
+    }
 
-    internal static double Step(float seconds) => ZNet.instance.IsServer() ? 0d : Ease.Step(seconds);
+    internal static double Step(float seconds)
+    {
+        return RuleLog.Decision("WorldClock.Step", ZNet.instance.IsServer() ? 0d : Ease.Step(seconds));
+    }
 
     internal static void Forget()
     {

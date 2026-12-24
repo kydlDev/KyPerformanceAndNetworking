@@ -1,7 +1,6 @@
 // PanelTurns.cs - Which window of the game must be filled in this frame? (SIM-24)
 
 using System.Collections.Generic;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Panels.Domain;
 using UnityEngine;
 
@@ -32,7 +31,7 @@ internal static class PanelTurns
         if (RuleLog.Due("PanelTurns.MustBuild", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PanelTurns.MustBuild", RuleLog.DetailSeconds, $"PanelTurns.MustBuild: menu={menuOpen}, " +
-                $"returns {must}");
+                                                                         $"returns {must}");
         }
 
         return must;
@@ -49,7 +48,7 @@ internal static class PanelTurns
         if (RuleLog.Due("PanelTurns.MustCrosshair", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PanelTurns.MustCrosshair", RuleLog.DetailSeconds, $"PanelTurns.MustCrosshair: " +
-                $"bow={bow:0.0}, returns {must}");
+                                                                             $"bow={bow:0.0}, returns {must}");
         }
 
         return must;
@@ -69,7 +68,7 @@ internal static class PanelTurns
         if (RuleLog.Due("PanelTurns.MustIcons", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PanelTurns.MustIcons", RuleLog.DetailSeconds, $"PanelTurns.MustIcons: {effects.Count} " +
-                $"effect(s), returns {must}");
+                                                                         $"effect(s), returns {must}");
         }
 
         return must;
@@ -85,14 +84,23 @@ internal static class PanelTurns
         if (RuleLog.Due("PanelTurns.MustRecipe", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PanelTurns.MustRecipe", RuleLog.DetailSeconds, $"PanelTurns.MustRecipe: " +
-                $"timer={craftTimer:0.0}, returns {must}");
+                                                                          $"timer={craftTimer:0.0}, returns {must}");
         }
 
         return must;
     }
 
     /// <summary>Another recipe was chosen, or the list was made again.</summary>
-    internal static void RecipeChosen() => Recipe.Void();
+    internal static void RecipeChosen()
+    {
+        Recipe.Void();
+
+        if (RuleLog.Due("PanelTurns.RecipeChosen", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("PanelTurns.RecipeChosen", RuleLog.DetailSeconds, $"PanelTurns.RecipeChosen: due again at " +
+                $"{Time.unscaledTime:0.0}s");
+        }
+    }
 
     /// <summary>The long text of the item under the mouse.</summary>
     internal static bool MustTooltip(ItemDrop.ItemData item, UITooltip tooltip)
@@ -105,11 +113,14 @@ internal static class PanelTurns
         if (RuleLog.Due("PanelTurns.MustTooltip", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PanelTurns.MustTooltip", RuleLog.DetailSeconds, $"PanelTurns.MustTooltip: " +
-                $"{item.m_shared.m_name}, returns {must}");
+                                                                           $"{item.m_shared.m_name}, returns {must}");
         }
 
         return must;
     }
 
-    private static int Number(Object thing) => thing == null ? 0 : thing.GetInstanceID();
+    private static int Number(Object thing)
+    {
+        return RuleLog.Decision("PanelTurns.Number", thing == null ? 0 : thing.GetInstanceID());
+    }
 }

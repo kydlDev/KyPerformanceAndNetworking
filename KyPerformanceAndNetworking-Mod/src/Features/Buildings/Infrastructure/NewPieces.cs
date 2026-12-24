@@ -26,7 +26,10 @@ internal static class NewPieces
         }
     }
 
-    internal static int NumberAt(Vector3 place) => Grid.NumberAt(place.x, place.z);
+    internal static int NumberAt(Vector3 place)
+    {
+        return RuleLog.Decision("NewPieces.NumberAt", Grid.NumberAt(place.x, place.z));
+    }
 
     internal static void Forget()
     {

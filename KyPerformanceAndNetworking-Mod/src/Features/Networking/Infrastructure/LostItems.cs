@@ -11,8 +11,9 @@ namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 /// </summary>
 internal static class LostItems
 {
-    /// <summary>The item inside a message to a station. Expected outcome: true when it lies on the ground
-    /// now.</summary>
+    /// <summary>
+    ///     The item inside a message to a station. Expected outcome: true when it lies on the ground now.
+    /// </summary>
     internal static bool Return(ZRoutedRpc.RoutedRPCData message)
     {
         ZDO station = ZDOMan.instance.GetZDO(message.m_targetZDO);

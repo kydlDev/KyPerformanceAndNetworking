@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using UnityEngine;
 
@@ -46,7 +45,7 @@ internal static class ArrivalDesk
         if (RuleLog.Due("ArrivalDesk.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ArrivalDesk.Round", RuleLog.DetailSeconds, $"ArrivalDesk.Round: at {now:0}s, " +
-                $"{Waiting.Count} waiting");
+                                                                      $"{Waiting.Count} waiting");
         }
     }
 
@@ -75,7 +74,7 @@ internal static class ArrivalDesk
         if (RuleLog.Due("ArrivalDesk.Serve", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ArrivalDesk.Serve", RuleLog.DetailSeconds, $"ArrivalDesk.Serve: question {question}, " +
-                $"gone={gone}, complete={complete}");
+                                                                      $"gone={gone}, complete={complete}");
         }
     }
 
@@ -96,7 +95,8 @@ internal static class ArrivalDesk
         if (RuleLog.Due("ArrivalDesk.HasEverything", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ArrivalDesk.HasEverything", RuleLog.DetailSeconds, $"ArrivalDesk.HasEverything: " +
-                $"made={made}, {Records.Count} record(s), returns {complete}");
+                                                                              $"made={made}, {Records.Count} " +
+                                                                              $"record(s), returns {complete}");
         }
 
         return complete;
@@ -110,7 +110,7 @@ internal static class ArrivalDesk
         if (RuleLog.Due("ArrivalDesk.IsMade", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ArrivalDesk.IsMade", RuleLog.DetailSeconds, $"ArrivalDesk.IsMade: {zone.x}/{zone.y}, " +
-                $"returns {all}");
+                                                                       $"returns {all}");
         }
 
         return all;

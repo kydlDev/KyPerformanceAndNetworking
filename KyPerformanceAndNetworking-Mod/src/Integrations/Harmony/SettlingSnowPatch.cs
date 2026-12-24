@@ -20,9 +20,9 @@ internal static class SettlingSnowPatch
 {
     internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
-        List<CodeInstruction> code = instructions.ToList();
+        var code = instructions.ToList();
         FieldInfo snow = AccessTools.Field(typeof(ZDOVars), "s_snow");
-        List<int> places = Enumerable.Range(0, code.Count).Where(i => Equals(code[i].operand, snow)).ToList();
+        var places = Enumerable.Range(0, code.Count).Where(i => Equals(code[i].operand, snow)).ToList();
         if (places.Count != 2)
         {
             throw new InvalidOperationException($"expected the snow at two places, found {places.Count}");

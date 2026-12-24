@@ -1,14 +1,14 @@
 // RaidClockPatch.cs - A raid ends on time, also when everybody ran away (FIX-24).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
-/// <summary>A raid ends on time, also when everybody ran away (FIX-24). In the game its clock stands still
-/// then.</summary>
+/// <summary>
+///     A raid ends on time, also when everybody ran away (FIX-24). In the game its clock stands still then.
+/// </summary>
 [HarmonyPatch(typeof(RandomEvent), nameof(RandomEvent.Update))]
 internal static class RaidClockPatch
 {

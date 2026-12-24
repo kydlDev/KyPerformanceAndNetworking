@@ -1,5 +1,6 @@
 // IdleTimes.cs - Until when did a station have nothing to do? (SIM-17)
 
+using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 
@@ -14,7 +15,16 @@ internal static class IdleTimes
     private static readonly Dictionary<ZDOID, long> Until = new();
 
     /// <summary>It was looked at and had nothing to do.</summary>
-    internal static void Note(ZDO record) => Until[record.m_uid] = ZNet.instance.GetTime().Ticks;
+    internal static void Note(ZDO record)
+    {
+        Until[record.m_uid] = ZNet.instance.GetTime().Ticks;
+
+        if (RuleLog.Due("IdleTimes.Note", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("IdleTimes.Note", RuleLog.DetailSeconds, $"IdleTimes.Note: {record.m_uid}, {Until.Count} " +
+                $"known");
+        }
+    }
 
     /// <summary>It has work now. Expected outcome: its record says that the work begins where the rest ended.</summary>
     internal static void End(ZDO record)
@@ -36,11 +46,11 @@ internal static class IdleTimes
     internal static double Since(ZDO record, int field)
     {
         long now = ZNet.instance.GetTime().Ticks;
-        double since = new System.TimeSpan(now - record.GetLong(field, now)).TotalSeconds;
+        double since = new TimeSpan(now - record.GetLong(field, now)).TotalSeconds;
         if (RuleLog.Due("IdleTimes.Since", RuleLog.DetailSeconds))
         {
             RuleLog.Every("IdleTimes.Since", RuleLog.DetailSeconds, $"IdleTimes.Since: {record.m_uid}, returns " +
-                $"{since:0.0}s");
+                                                                    $"{since:0.0}s");
         }
 
         return since;

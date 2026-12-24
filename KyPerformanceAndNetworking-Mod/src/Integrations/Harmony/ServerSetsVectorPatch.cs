@@ -10,6 +10,14 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(ZDO), nameof(ZDO.Set), typeof(int), typeof(Vector3))]
 internal static class ServerSetsVectorPatch
 {
-    internal static void Prefix(ZDO __instance, int hash, Vector3 value) =>
+    internal static void Prefix(ZDO __instance, int hash, Vector3 value)
+    {
         ServerEdits.Look(__instance, RecordFields.Vector, hash, value);
+
+        if (RuleLog.Due("ServerSetsVectorPatch.Prefix", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ServerSetsVectorPatch.Prefix", RuleLog.DetailSeconds, $"ServerSetsVectorPatch.Prefix: " +
+                $"{__instance.m_uid}, field={hash}, value={value}");
+        }
+    }
 }

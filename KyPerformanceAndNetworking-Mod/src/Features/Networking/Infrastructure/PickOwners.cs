@@ -75,7 +75,7 @@ internal static class PickOwners
         if (RuleLog.Due("PickOwners.PlaceOf", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PickOwners.PlaceOf", RuleLog.DetailSeconds, $"PickOwners.PlaceOf: {owner}, " +
-                $"peer={peer != null}");
+                                                                       $"peer={peer != null}");
         }
 
         return peer?.m_refPos ?? elsewhere;
@@ -93,7 +93,7 @@ internal static class PickOwners
         if (RuleLog.Due("PickOwners.IsPickable", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PickOwners.IsPickable", RuleLog.DetailSeconds, $"PickOwners.IsPickable: {prefab} -> " +
-                $"{pickable}");
+                                                                          $"{pickable}");
         }
 
         return pickable;

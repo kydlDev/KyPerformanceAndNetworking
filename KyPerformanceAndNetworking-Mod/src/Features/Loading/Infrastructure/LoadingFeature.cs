@@ -4,8 +4,8 @@ using KydlCore.Common;
 using KydlCore.Core;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
-using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using KyPerformanceAndNetworking.Integrations.Harmony;
 
@@ -26,14 +26,6 @@ internal sealed class LoadingFeature : IFeature
         Talk.Offer(Arrival.Ability, () => LifecycleRules.IsAttached(Arriving.State), Arrival.Take);
         ModLog.Verbose($"LoadingFeature: made, id={Id}");
     }
-
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
 
     /// <summary>STR-01: nothing is looked at while nothing changed.</summary>
     internal static FeatureUnit Look { get; } = FeatureUnits.Make("STR-01", SceneLook.Forget,
@@ -133,4 +125,21 @@ internal sealed class LoadingFeature : IFeature
     internal static FeatureUnit Zones { get; } = FeatureUnits.Make("STR-07", ZonesAround.Forget,
         new HarmonyPatchPart("STR-07", typeof(ZonesAroundPatch), "zones are made in the game's order",
             "ZoneSystem.CreateLocalZones"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("LoadingFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("LoadingFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("LoadingFeature.Stop", _group.Stop());
+    }
 }

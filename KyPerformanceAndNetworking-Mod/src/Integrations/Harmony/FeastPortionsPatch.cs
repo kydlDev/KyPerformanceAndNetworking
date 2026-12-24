@@ -22,6 +22,6 @@ internal static class FeastPortionsPatch
         __instance.Invoke(nameof(Feast.UpdateVisual), LateSeconds);
         FixesFeature.Feasts.Counter.Count(true);
         ModLog.Verbose($"FeastPortionsPatch: {__instance.name} is drawn again after {SoonSeconds:0}s and " +
-            $"{LateSeconds:0}s");
+                       $"{LateSeconds:0}s");
     }
 }

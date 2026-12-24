@@ -2,7 +2,6 @@
 
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Saving.Domain;
 using UnityEngine;
 
@@ -43,7 +42,7 @@ internal static class AutosaveMoment
         if (RuleLog.Due("AutosaveMoment.Waits", RuleLog.DetailSeconds))
         {
             RuleLog.Every("AutosaveMoment.Waits", RuleLog.DetailSeconds, $"AutosaveMoment.Waits: due={due}, returns " +
-                $"{waits}");
+                                                                         $"{waits}");
         }
 
         return waits;

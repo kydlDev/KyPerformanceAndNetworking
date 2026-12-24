@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
+using Random = System.Random;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 
@@ -48,11 +49,11 @@ internal static class WorldMapPicture
         bool made = false;
         if (rival == null)
         {
-            Stopwatch clock = Stopwatch.StartNew();
+            var clock = Stopwatch.StartNew();
             int size = map.m_textureSize;
             var mask = new Color32[size * size];
             var points = new Color32[size * size];
-            var height = new float[size * size];
+            float[] height = new float[size * size];
             WorldGenerator land = WorldGenerator.instance;
             var limit = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
             Parallel.For(0, size, limit, row =>
@@ -77,27 +78,38 @@ internal static class WorldMapPicture
     }
 
     // four million calls on many threads: these write no log
-    private static (Color32 Mask, Color32 Color, float Height) Point(Minimap map, WorldGenerator land, int index) =>
-        Point(map, land, Metres(map, index % map.m_textureSize), Metres(map, index / map.m_textureSize));
+    private static (Color32 Mask, Color32 Color, float Height) Point(Minimap map, WorldGenerator land, int index)
+    {
+        return Point(map, land, Metres(map, index % map.m_textureSize), Metres(map, index / map.m_textureSize));
+    }
 
     private static (Color32 Mask, Color32 Color, float Height) Point(Minimap map, WorldGenerator land, float east,
-        float north) => Point(map, land, east, north, land.GetBiome(east, north));
+        float north)
+    {
+        return Point(map, land, east, north, land.GetBiome(east, north));
+    }
 
     private static (Color32 Mask, Color32 Color, float Height) Point(Minimap map, WorldGenerator land, float east,
-        float north, Heightmap.Biome biome) =>
-        Point(map, east, north, biome, land.GetBiomeHeight(biome, east, north, out _));
+        float north, Heightmap.Biome biome)
+    {
+        return Point(map, east, north, biome, land.GetBiomeHeight(biome, east, north, out _));
+    }
 
     private static (Color32 Mask, Color32 Color, float Height) Point(Minimap map, float east, float north,
-        Heightmap.Biome biome, float height) =>
-        (MaskColor(map, east, north, height, biome), PointColor(map, biome), height);
+        Heightmap.Biome biome, float height)
+    {
+        return (MaskColor(map, east, north, height, biome), PointColor(map, biome), height);
+    }
 
-    private static float Metres(Minimap map, int line) =>
-        ((line - (map.m_textureSize / 2)) * map.m_pixelSize) + (map.m_pixelSize / 2f);
+    private static float Metres(Minimap map, int line)
+    {
+        return (line - map.m_textureSize / 2) * map.m_pixelSize + map.m_pixelSize / 2f;
+    }
 
     // the same points again, by this thread alone
     private static bool Proves(Minimap map, WorldGenerator land, Color32[] mask, Color32[] points, float[] height)
     {
-        var random = new System.Random(points.Length);
+        var random = new Random(points.Length);
         bool proves = Enumerable.Range(0, Samples).Select(_ => random.Next(points.Length))
             .All(i => Point(map, land, i).Equals((mask[i], points[i], height[i])));
         ModLog.Verbose($"WorldMapPicture.Proves: {Samples} points, returns {proves}");
@@ -124,7 +136,7 @@ internal static class WorldMapPicture
 
     private static string Rival(MethodBase formula)
     {
-        Patches patches = HarmonyLib.Harmony.GetPatchInfo(formula);
+        Patches patches = Harmony.GetPatchInfo(formula);
         string rival = patches?.Owners.FirstOrDefault();
         ModLog.Verbose($"WorldMapPicture.Rival: {formula?.Name}, returns {rival ?? "<none>"}");
         return rival;

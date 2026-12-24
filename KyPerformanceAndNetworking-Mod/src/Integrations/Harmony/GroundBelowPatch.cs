@@ -5,7 +5,6 @@
 using System;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Movement.Domain;
 using KyPerformanceAndNetworking.Features.Movement.Infrastructure;
@@ -47,7 +46,7 @@ internal static class GroundBelowPatch
         if (RuleLog.Due("GroundBelowPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GroundBelowPatch", RuleLog.DetailSeconds, $"GroundBelowPatch: {__instance.name}, returns " +
-                $"{run}");
+                                                                     $"{run}");
         }
 
         return run;

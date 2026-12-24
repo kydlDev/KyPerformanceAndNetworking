@@ -1,7 +1,6 @@
 // SlowBeehivePatch.cs - A beehive writes its progress once a minute instead of every ten seconds (SIM-17).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Stations.Domain;
 using KyPerformanceAndNetworking.Features.Stations.Infrastructure;
 
@@ -18,13 +17,13 @@ internal static class SlowBeehivePatch
     {
         ZDO record = ___m_nview.GetZDO();
         bool waits = VisitRules.MayWait(IdleTimes.Since(record, ZDOVars.s_lastTime),
-                         record.GetFloat(ZDOVars.s_product), __instance.m_secPerUnit);
+            record.GetFloat(ZDOVars.s_product), __instance.m_secPerUnit);
         __result = 0f;
         StationsFeature.Collectors.Counter.Count(waits);
         if (RuleLog.Due("SlowBeehivePatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SlowBeehivePatch", RuleLog.DetailSeconds, $"SlowBeehivePatch: {__instance.name}, returns " +
-                $"{!waits}");
+                                                                     $"{!waits}");
         }
 
         return !waits;

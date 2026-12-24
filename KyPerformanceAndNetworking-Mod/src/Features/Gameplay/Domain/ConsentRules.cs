@@ -13,19 +13,26 @@ internal static class ConsentRules
     /// <param name="ownWorld">Is this PC the server, the host, or not in a world of somebody else?</param>
     /// <param name="own">The checkbox on this PC.</param>
     /// <param name="server">The checkbox of the server.</param>
-    internal static bool Allows(bool serverDecides, bool ownWorld, bool own, bool server) =>
-        serverDecides && !ownWorld ? server : own;
+    internal static bool Allows(bool serverDecides, bool ownWorld, bool own, bool server)
+    {
+        return RuleLog.Decision("ConsentRules.Allows", serverDecides && !ownWorld ? server : own);
+    }
 
     /// <summary>
     ///     Expected outcome: true when the checkbox on this PC also counts for the server: on the server itself, and
     ///     for an admin who plays there.
     /// </summary>
-    internal static bool CountsForServer(bool ownWorld, bool admin) => ownWorld || admin;
+    internal static bool CountsForServer(bool ownWorld, bool admin)
+    {
+        return RuleLog.Decision("ConsentRules.CountsForServer", ownWorld || admin);
+    }
 
     /// <summary>
     ///     An admin who said yes on his own PC switches a change of the server on. Expected outcome: true when the
     ///     server has to be told that he said yes, because its own checkbox is still off.
     /// </summary>
-    internal static bool TellsServer(bool switchedOn, bool ownWorld, bool admin, bool own, bool server) =>
-        switchedOn && !ownWorld && admin && own && !server;
+    internal static bool TellsServer(bool switchedOn, bool ownWorld, bool admin, bool own, bool server)
+    {
+        return RuleLog.Decision("ConsentRules.TellsServer", switchedOn && !ownWorld && admin && own && !server);
+    }
 }

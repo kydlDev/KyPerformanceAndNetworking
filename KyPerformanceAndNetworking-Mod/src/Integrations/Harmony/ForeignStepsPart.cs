@@ -49,7 +49,10 @@ internal sealed class ForeignStepsPart : IPatchPart
         return removed;
     }
 
-    public string FindRival() => null;
+    public string FindRival()
+    {
+        return RuleLog.Decision("ForeignStepsPart.FindRival", (string)null);
+    }
 
     // the menu: all mods have started; the world: some add their steps only then
     private void SceneLoaded(Scene scene, LoadSceneMode mode)
@@ -124,8 +127,10 @@ internal sealed class ForeignStepsPart : IPatchPart
         return guarded;
     }
 
-    private static Exception Caught(Exception __exception, MethodBase __originalMethod) =>
-        Tell(__exception, __originalMethod);
+    private static Exception Caught(Exception __exception, MethodBase __originalMethod)
+    {
+        return RuleLog.Decision("ForeignStepsPart.Caught", Tell(__exception, __originalMethod));
+    }
 
     private static Exception CaughtWithAnswer(Exception __exception, MethodBase __originalMethod, ref bool __result)
     {

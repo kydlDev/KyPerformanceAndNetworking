@@ -1,6 +1,5 @@
 // SendList.cs - What the server still has to send to each player, without going through every record (NET-06).
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
@@ -39,7 +38,15 @@ internal static class SendList
         }
     }
 
-    internal static void End() => _asked = null;
+    internal static void End()
+    {
+        if (RuleLog.Due("SendList.End", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SendList.End", RuleLog.DetailSeconds, $"SendList.End: asked={_asked != null}");
+        }
+
+        _asked = null;
+    }
 
     /// <summary>
     ///     The game asks for the records around a place. Expected outcome: true when it was asked for a player's send

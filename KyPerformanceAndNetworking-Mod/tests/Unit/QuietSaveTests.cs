@@ -1,6 +1,7 @@
 // QuietSaveTests.cs - unit tests: the map in the character file, the moment of a save, piles of items (SAV-04, SAV-05,
 // SIM-19).
 
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,9 +16,9 @@ public class QuietSaveTests
     [TestCase(100)]
     public void Map_IsOneBytePerPoint(int points)
     {
-        var random = new System.Random(points);
+        var random = new Random(points);
         bool[] map = Enumerable.Range(0, points).Select(_ => random.Next(3) == 0).ToArray();
-        var bits = new int[(points + 31) / 32];
+        int[] bits = new int[(points + 31) / 32];
         new BitArray(map).CopyTo(bits, 0);
         byte[] target = Enumerable.Repeat((byte)7, points + 8).ToArray();
         MapBits.Spread(bits, points, target, 4);

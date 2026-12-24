@@ -49,7 +49,7 @@ internal static class GroundRecords
     {
         doubles.RemoveWhere(one => one == null || !View(one).IsValid());
         Vector2s zone = ZoneSystem.GetZone(area.transform.position);
-        List<TerrainComp> here = doubles.Where(one => ZoneSystem.GetZone(one.transform.position) == zone)
+        var here = doubles.Where(one => ZoneSystem.GetZone(one.transform.position) == zone)
             .OrderBy(one => View(one).GetZDO().m_uid.UserID).ThenBy(one => View(one).GetZDO().m_uid.ID).ToList();
         if (doubles.Contains(area) && here.Count > 1)
         {

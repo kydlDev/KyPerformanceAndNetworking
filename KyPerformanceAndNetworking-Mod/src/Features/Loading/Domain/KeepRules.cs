@@ -15,6 +15,8 @@ internal static class KeepRules
     internal const int Most = 6000;
 
     /// <summary>Expected outcome: false for everything that can move, and always behind a loading screen.</summary>
-    internal static bool Keeps(bool still, float secondsOut, int kept, bool loading) =>
-        still && !loading && secondsOut < Seconds && kept < Most;
+    internal static bool Keeps(bool still, float secondsOut, int kept, bool loading)
+    {
+        return RuleLog.Decision("KeepRules.Keeps", still && !loading && secondsOut < Seconds && kept < Most);
+    }
 }

@@ -21,14 +21,6 @@ internal sealed class MotionFeature : IFeature
         ModLog.Verbose($"MotionFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>MOT-02: figures of others, drawn between known places.</summary>
     internal static FeatureUnit Figures { get; } = FeatureUnits.Make("MOT-02", SmoothFigures.Forget,
         new ListenerPart("SmoothFigures", () => FeatureBook.Ticked += SmoothFigures.Round,
@@ -37,4 +29,21 @@ internal sealed class MotionFeature : IFeature
             "ZSyncTransform.SyncPosition"),
         new HarmonyPatchPart("MOT-02", typeof(LateActionPatch), "other players move as in the game",
             "ZSyncAnimation.RPC_SetTrigger"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("MotionFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("MotionFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("MotionFeature.Stop", _group.Stop());
+    }
 }

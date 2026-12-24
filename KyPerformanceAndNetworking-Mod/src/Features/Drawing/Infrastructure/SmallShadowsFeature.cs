@@ -21,9 +21,18 @@ internal sealed class SmallShadowsFeature : IFeature
 
     public string Id => FeatureId;
 
-    public bool IsEnabled() => _group.IsEnabled();
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("SmallShadowsFeature.IsEnabled", _group.IsEnabled());
+    }
 
-    public bool Start() => _group.Start();
+    public bool Start()
+    {
+        return RuleLog.Decision("SmallShadowsFeature.Start", _group.Start());
+    }
 
-    public bool Stop() => _group.Stop();
+    public bool Stop()
+    {
+        return RuleLog.Decision("SmallShadowsFeature.Stop", _group.Stop());
+    }
 }

@@ -22,17 +22,26 @@ internal sealed class SaveCopyFeature : IFeature
         ModLog.Verbose($"SaveCopyFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>SAV-01: the copy a save is written from.</summary>
     internal static FeatureUnit Copying { get; } = FeatureUnits.Make("SAV-01", () => { },
         new SaveFormatPart(),
         new HarmonyPatchPart("SAV-01", typeof(SaveCopyPatch), "a save copies the whole world",
             "ZDOExtraData.PrepareSave"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("SaveCopyFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("SaveCopyFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("SaveCopyFeature.Stop", _group.Stop());
+    }
 }

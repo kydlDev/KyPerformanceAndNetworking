@@ -7,7 +7,6 @@ using System.Diagnostics;
 using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.MassActions.Domain;
@@ -56,7 +55,7 @@ internal static class MassActions
         if (RuleLog.Due("MassActions.Arrives", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MassActions.Arrives", RuleLog.DetailSeconds, $"MassActions.Arrives: {view.name}, returns " +
-                $"{now}, {Turns.Count} wait");
+                                                                        $"{now}, {Turns.Count} wait");
         }
 
         return now;
@@ -101,7 +100,7 @@ internal static class MassActions
         if (RuleLog.Due("MassActions.MayShow", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MassActions.MayShow", RuleLog.DetailSeconds, $"MassActions.MayShow: late={_late}, returns " +
-                $"{may}");
+                                                                        $"{may}");
         }
 
         return may;
@@ -113,7 +112,7 @@ internal static class MassActions
         {
             double budget = SpareTime.Grant(WorkPriority.High, MassTurns<ZNetView, ZRoutedRpc.RoutedRPCData>.FrameMs,
                 false);
-            Stopwatch clock = Stopwatch.StartNew();
+            var clock = Stopwatch.StartNew();
             int done = 0;
             do
             {
@@ -129,7 +128,7 @@ internal static class MassActions
         if (RuleLog.Due("MassActions.Round.Idle", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MassActions.Round.Idle", RuleLog.StatusSeconds, $"MassActions.Round: at {now:0}s, " +
-                $"{Turns.Count} wait");
+                                                                           $"{Turns.Count} wait");
         }
     }
 
@@ -185,7 +184,7 @@ internal static class MassActions
         if (RuleLog.Due("MassActions.DoNext", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MassActions.DoNext", RuleLog.DetailSeconds, $"MassActions.DoNext: there={there}, " +
-                $"{Turns.Count} wait");
+                                                                       $"{Turns.Count} wait");
         }
     }
 }

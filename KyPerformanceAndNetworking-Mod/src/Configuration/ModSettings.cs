@@ -134,8 +134,8 @@ internal static class ModSettings
     internal static bool FeatureOn(ConfigEntry<bool> ownEnable)
     {
         bool on = On && (ownEnable == null || (ownEnable.Value &&
-                                              (ownEnable.Definition.Section != GameplayChanges ||
-                                               GameplayConsent.Allows(ownEnable))));
+                                               (ownEnable.Definition.Section != GameplayChanges ||
+                                                GameplayConsent.Allows(ownEnable))));
         if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.FeatureOn", RuleLog.DetailSeconds))
         {
             ModLog.Every("ModSettings.FeatureOn", RuleLog.DetailSeconds,
@@ -374,7 +374,7 @@ internal static class ModSettings
             "a new house stops rotting at once, and you see right away whether a roof covers what it should.",
             "when a roof breaks or is taken away, rain begins to damage the pieces below it sooner than in the game."));
         SlowMotionInsteadOfFreezes = c.Bind(GameplayChanges, "Slow Motion Instead Of " +
-            "Freezes", false, SettingText.OwnChange(
+                                                             "Freezes", false, SettingText.OwnChange(
             "For slow PCs that join other players: when the game stays below 20 FPS for a moment, movement and " +
             "physics on your PC run in slight slow motion until it has recovered. Does nothing on the server, for a " +
             "host, or in single player.",
@@ -393,13 +393,13 @@ internal static class ModSettings
             "no fish that nobody can catch, and fewer objects in the world.",
             "the outermost water of the world has no new fish."));
         TamesForgetHome = c.Bind(GameplayChanges, "Tamed Animals Forget Their Old " +
-            "Home", false, SettingText.ServerChange(
+                                                  "Home", false, SettingText.ServerChange(
             "A tamed animal no longer gives up a fight because it is far from the place where it was found.",
             "animals you take along or keep somewhere else fight at your side to the end.",
             "they no longer break off a fight for that reason, so they can follow an enemy farther and die more " +
             "easily."));
         HarvestIntoInventory = c.Bind(GameplayChanges, "Harvested Crops Go Into " +
-            "Inventory", false, SettingText.ServerChange(
+                                                       "Inventory", false, SettingText.ServerChange(
             "Crops you harvest go straight into your inventory. What does not fit or is too heavy falls to the " +
             "ground. When another player's PC takes care of the area, they fall to the ground as usual.",
             "no picking up after a harvest, and far fewer objects on the ground in large fields.",
@@ -419,7 +419,7 @@ internal static class ModSettings
             "items you laid out next to each other, for decoration or to sort them, become one stack too, and an " +
             "item can jump up to 4 meters."));
         CorrectFarMarks = c.Bind(GameplayChanges, "Correct Objects Loaded From Too Far " +
-            "Away", false, SettingText.ServerChange(
+                                                  "Away", false, SettingText.ServerChange(
             "WARNING: this changes your saved world, and switching it off again does not undo it. Make a copy of the " +
             "world first. Some saved objects are wrongly marked as visible from afar, so they load long before you " +
             "are near them. With this on the server or host looks through the whole world once when it starts and " +

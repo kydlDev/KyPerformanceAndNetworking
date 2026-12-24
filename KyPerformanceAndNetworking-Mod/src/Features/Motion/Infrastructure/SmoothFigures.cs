@@ -5,7 +5,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Motion.Domain;
 using UnityEngine;
@@ -48,7 +47,7 @@ internal static class SmoothFigures
         if (RuleLog.Due("SmoothFigures.Takes", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SmoothFigures.Takes", RuleLog.DetailSeconds, $"SmoothFigures.Takes: {thing.name}, returns " +
-                $"{takes}");
+                                                                        $"{takes}");
         }
 
         return takes;
@@ -70,7 +69,7 @@ internal static class SmoothFigures
         if (RuleLog.Due("SmoothFigures.TryLater", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SmoothFigures.TryLater", RuleLog.DetailSeconds, $"SmoothFigures.TryLater: {figure.name}, " +
-                $"{action}, returns {later}");
+                                                                           $"{action}, returns {later}");
         }
 
         return later;
@@ -99,7 +98,7 @@ internal static class SmoothFigures
         if (RuleLog.Due("SmoothFigures.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SmoothFigures.Round", RuleLog.DetailSeconds, $"SmoothFigures.Round: {Figures.Count} " +
-                $"figure(s), {Gone.Count} gone");
+                                                                        $"figure(s), {Gone.Count} gone");
         }
     }
 
@@ -129,17 +128,17 @@ internal static class SmoothFigures
         if (RuleLog.Due("SmoothFigures.Act", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SmoothFigures.Act", RuleLog.DetailSeconds, $"SmoothFigures.Act: {action}, {Actions.Count} " +
-                $"wait");
+                                                                      $"wait");
         }
     }
 
     private sealed class Figure
     {
-        private readonly Track<Quaternion> _track = new();
-        private readonly SenderClock _sender = new();
         private readonly PlayClock _play = new();
-        private uint _revision;
+        private readonly SenderClock _sender = new();
+        private readonly Track<Quaternion> _track = new();
         private Vector3 _place;
+        private uint _revision;
         private Vector3 _speed;
         private Quaternion _turn;
 
@@ -171,7 +170,7 @@ internal static class SmoothFigures
             Vector3 drawn = body.position;
             Spot place = Approach.Step(new Spot(drawn.x, drawn.y, drawn.z), wanted, speed, Time.deltaTime,
                 Approach.JumpAt(meters));
-            Quaternion turn = Quaternion.Slerp(from, to, share);
+            var turn = Quaternion.Slerp(from, to, share);
             Vector3 next = new(place.X, place.Y, place.Z);
             if (!next.Equals(drawn) || !turn.Equals(body.rotation))
             {
@@ -181,7 +180,8 @@ internal static class SmoothFigures
             if (RuleLog.Due("SmoothFigures.Move", RuleLog.DetailSeconds))
             {
                 RuleLog.Every("SmoothFigures.Move", RuleLog.DetailSeconds, $"SmoothFigures.Move: {body.name}, " +
-                    $"{_play.Delay:0.000}s late, {Vector3.Distance(next, drawn):0.000}m");
+                                                                           $"{_play.Delay:0.000}s late, " +
+                                                                           $"{Vector3.Distance(next, drawn):0.000}m");
             }
         }
 
@@ -212,7 +212,7 @@ internal static class SmoothFigures
             if (RuleLog.Due("SmoothFigures.Read", RuleLog.DetailSeconds))
             {
                 RuleLog.Every("SmoothFigures.Read", RuleLog.DetailSeconds, $"SmoothFigures.Read: {View.name}, " +
-                    $"news={news}");
+                                                                           $"news={news}");
             }
         }
     }

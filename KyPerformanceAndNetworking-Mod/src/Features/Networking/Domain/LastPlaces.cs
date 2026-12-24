@@ -5,8 +5,9 @@ using System.Collections.Generic;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
-/// <summary>Where a player was before he jumped to another place (NET-14). For a few seconds he counts at
-/// both.</summary>
+/// <summary>
+///     Where a player was before he jumped to another place (NET-14). For a few seconds he counts at both.
+/// </summary>
 internal sealed class LastPlaces
 {
     internal const double KeepSeconds = 10d;
@@ -42,7 +43,7 @@ internal sealed class LastPlaces
         if (RuleLog.Due("LastPlaces.CameFrom", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LastPlaces.CameFrom", RuleLog.DetailSeconds, $"LastPlaces.CameFrom: zone {x}/{y} -> " +
-                $"{jumped}");
+                                                                        $"{jumped}");
         }
 
         return jumped;

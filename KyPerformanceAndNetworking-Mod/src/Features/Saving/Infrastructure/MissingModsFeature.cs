@@ -21,17 +21,26 @@ internal sealed class MissingModsFeature : IFeature
         ModLog.Verbose($"MissingModsFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>SAV-06: what the server would delete is kept.</summary>
     internal static FeatureUnit Kept { get; } = FeatureUnits.Make("SAV-06", MissingMods.Forget,
         new SaveFormatPart(),
         new HarmonyPatchPart("SAV-06", typeof(MissingModsPatch), "objects of missing mods are deleted for good",
             "ZNetScene.CreateObjects"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("MissingModsFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("MissingModsFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("MissingModsFeature.Stop", _group.Stop());
+    }
 }

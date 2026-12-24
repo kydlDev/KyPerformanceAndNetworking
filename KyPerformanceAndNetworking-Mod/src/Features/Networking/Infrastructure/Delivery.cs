@@ -9,8 +9,9 @@ using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
-/// <summary>Messages for the owner of an object: which ones, and the three places they are looked at (OWN-06,
-/// OWN-07).</summary>
+/// <summary>
+///     Messages for the owner of an object: which ones, and the three places they are looked at (OWN-06, OWN-07).
+/// </summary>
 internal static class Delivery
 {
     private static readonly AccessTools.FieldRef<ZRoutedRpc, int> NextNumber =
@@ -21,8 +22,9 @@ internal static class Delivery
 
     private static double Now => Time.realtimeSinceStartupAsDouble;
 
-    /// <summary>An object of this PC wants to tell its owner something. Expected outcome: true when it waits
-    /// here.</summary>
+    /// <summary>
+    ///     An object of this PC wants to tell its owner something. Expected outcome: true when it waits here.
+    /// </summary>
     internal static bool Leaves(ZNetView view, string method, object[] parameters)
     {
         ZDO record = view.GetZDO();
@@ -111,7 +113,10 @@ internal static class Delivery
 
     // the usual case is asked first, so that nothing is written twice: the owner is somebody else, and a player's PC
     // cannot know more
-    private static bool MayWait(ZDO record) => ZNet.instance.IsServer() ? !record.IsOwner() : !record.HasOwner();
+    private static bool MayWait(ZDO record)
+    {
+        return RuleLog.Decision("Delivery.MayWait", ZNet.instance.IsServer() ? !record.IsOwner() : !record.HasOwner());
+    }
 
     private static bool IsKnown(int method, out double patience)
     {
@@ -133,6 +138,14 @@ internal static class Delivery
     }
 
     private static Letter<ZRoutedRpc.RoutedRPCData, ZDOID> LetterOf(ZRoutedRpc.RoutedRPCData message,
-        double patience) =>
-        new() { Content = message, Id = message.m_msgID, About = message.m_targetZDO, Patience = patience };
+        double patience)
+    {
+        return new Letter<ZRoutedRpc.RoutedRPCData, ZDOID>
+        {
+            Content = message,
+            Id = message.m_msgID,
+            About = message.m_targetZDO,
+            Patience = patience
+        };
+    }
 }

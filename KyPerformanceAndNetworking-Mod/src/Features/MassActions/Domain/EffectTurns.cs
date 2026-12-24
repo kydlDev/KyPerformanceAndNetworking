@@ -1,7 +1,5 @@
 // EffectTurns.cs - How many effects does a moment with very many actions show? (EXT-02, SIM-23)
 
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-
 namespace KyPerformanceAndNetworking.Features.MassActions.Domain;
 
 /// <summary>
@@ -33,7 +31,8 @@ internal sealed class EffectTurns
         if (RuleLog.Due("EffectTurns.MayShow", RuleLog.DetailSeconds))
         {
             RuleLog.Every("EffectTurns.MayShow", RuleLog.DetailSeconds, $"EffectTurns.MayShow: {_inFrame} in this " +
-                $"frame, {_inSecond} in this second, returns {may}");
+                                                                        $"frame, {_inSecond} in this second, returns " +
+                                                                        $"{may}");
         }
 
         return may;

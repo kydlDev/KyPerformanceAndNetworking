@@ -59,7 +59,7 @@ internal static class QualitySteps
         if (RuleLog.Due("QualitySteps.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("QualitySteps.Round", RuleLog.DetailSeconds, $"QualitySteps.Round: {Done.Count} step(s) " +
-                $"taken");
+                                                                       $"taken");
         }
     }
 
@@ -97,11 +97,11 @@ internal static class QualitySteps
 
     private sealed class Step
     {
+        private readonly Func<float, float> _less;
         private readonly Func<float> _read;
         private readonly Action<float> _write;
-        private readonly Func<float, float> _less;
-        private float _before;
         private float _after;
+        private float _before;
 
         internal Step(string name, Func<float> read, Action<float> write, Func<float, float> less)
         {

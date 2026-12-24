@@ -35,8 +35,9 @@ internal static class OwnershipPass
     private static readonly OneByOne<Turn> Round = new();
     private static readonly ZoneSteps<long> Steps = new();
 
-    /// <summary>The game has just gone through everything around a player: its list, valid only for this
-    /// call.</summary>
+    /// <summary>
+    ///     The game has just gone through everything around a player: its list, valid only for this call.
+    /// </summary>
     internal static event Action<List<ZDO>> WentThrough;
 
     internal static void Run(ZDOMan man, float seconds)

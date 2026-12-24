@@ -2,8 +2,9 @@
 
 namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 
-/// <summary>How much removing and preparing one run may do, in play and behind a loading screen (STR-03,
-/// STR-07).</summary>
+/// <summary>
+///     How much removing and preparing one run may do, in play and behind a loading screen (STR-03, STR-07).
+/// </summary>
 internal static class WorkLimit
 {
     // the engine does the larger part of a removal after the frame, so the number is limited too

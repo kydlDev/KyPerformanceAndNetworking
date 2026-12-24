@@ -1,7 +1,5 @@
 // LeaveWait.cs - How long to wait for the last data before the connection is closed (NET-16).
 
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
 /// <summary>How long to wait for the last data before the connection is closed (NET-16).</summary>

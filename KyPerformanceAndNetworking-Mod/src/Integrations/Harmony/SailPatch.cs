@@ -22,8 +22,8 @@ internal static class SailPatch
 
     internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
-        List<CodeInstruction> code = instructions.ToList();
-        List<int> places = Enumerable.Range(0, code.Count)
+        var code = instructions.ToList();
+        var places = Enumerable.Range(0, code.Count)
             .Where(i => code[i].operand is MethodInfo method && method.Name == GameCall).ToList();
         ModLog.Verbose($"SailPatch: {GameCall} stands at {places.Count} place(s)");
         if (places.Count != 1)

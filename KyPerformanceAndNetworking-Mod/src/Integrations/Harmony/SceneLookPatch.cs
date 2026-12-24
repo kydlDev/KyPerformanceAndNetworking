@@ -51,7 +51,7 @@ internal static class SceneLookPatch
         if (RuleLog.Due("SceneLookPatch.Postfix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SceneLookPatch.Postfix", RuleLog.DetailSeconds, $"SceneLookPatch.Postfix: " +
-                $"looked={__runOriginal}");
+                                                                           $"looked={__runOriginal}");
         }
     }
 }

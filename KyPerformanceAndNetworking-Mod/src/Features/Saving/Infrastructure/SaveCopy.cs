@@ -28,8 +28,9 @@ internal static class SaveCopy
 
     private static readonly Stopwatch Clock = new();
 
-    /// <summary>Expected outcome: true when everything the save reads was copied; false leaves it to the
-    /// game.</summary>
+    /// <summary>
+    ///     Expected outcome: true when everything the save reads was copied; false leaves it to the game.
+    /// </summary>
     internal static bool TryRun()
     {
         Clock.Restart();

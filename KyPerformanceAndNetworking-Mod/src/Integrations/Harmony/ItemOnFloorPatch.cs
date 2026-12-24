@@ -1,7 +1,6 @@
 // ItemOnFloorPatch.cs - An item on a floor below the ground stays there (FIX-01).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
@@ -19,7 +18,7 @@ internal static class ItemOnFloorPatch
         if (RuleLog.Due("ItemOnFloorPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ItemOnFloorPatch", RuleLog.DetailSeconds, $"ItemOnFloorPatch: {__instance.name}, returns " +
-                $"{lift}");
+                                                                     $"{lift}");
         }
 
         return lift;

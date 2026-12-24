@@ -49,7 +49,7 @@ internal static class NearestPlayerPatch
         if (RuleLog.Due("NearestPlayerPatch.Postfix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("NearestPlayerPatch.Postfix", RuleLog.DetailSeconds, $"NearestPlayerPatch.Postfix: " +
-                $"{compare}");
+                                                                               $"{compare}");
         }
     }
 }

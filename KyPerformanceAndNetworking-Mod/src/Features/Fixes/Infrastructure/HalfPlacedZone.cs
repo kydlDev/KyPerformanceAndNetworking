@@ -7,6 +7,8 @@ using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Fixes.Domain;
 using UnityEngine;
+using Object = UnityEngine.Object;
+using Random = UnityEngine.Random;
 
 namespace KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
 
@@ -34,7 +36,7 @@ internal static class HalfPlacedZone
     ///     What is needed to undo: the first new record number, the game's luck, and whether the place in the zone was
     ///     there already. Empty when nothing new is placed.
     /// </summary>
-    internal static (uint First, UnityEngine.Random.State Luck, bool HadPlace)? Remember(
+    internal static (uint First, Random.State Luck, bool HadPlace)? Remember(
         ZoneSystem zones, Vector2s zone, ZoneSystem.SpawnMode mode)
     {
         bool places = mode != ZoneSystem.SpawnMode.Client && !Finished(zones).Contains(zone);
@@ -45,17 +47,18 @@ internal static class HalfPlacedZone
         }
 
         // null: the zone was made before, an error in it cannot double anything
-        return places ? (NextNumber(ZDOMan.instance), UnityEngine.Random.state, HasPlace(zones, zone)) : null;
+        return places ? (NextNumber(ZDOMan.instance), Random.state, HasPlace(zones, zone)) : null;
     }
 
-    /// <summary>Expected outcome: true when the zone stays as it is and counts as finished; otherwise nothing of it is
-    /// left.</summary>
+    /// <summary>
+    ///     Expected outcome: true when the zone stays as it is and counts as finished; otherwise nothing of it is left.
+    /// </summary>
     internal static bool Settle(ZoneSystem zones, Vector2s zone, ZoneSystem.SpawnMode mode, ref GameObject root,
-        (uint First, UnityEngine.Random.State Luck, bool HadPlace) start, Exception fault)
+        (uint First, Random.State Luck, bool HadPlace) start, Exception fault)
     {
         ZNetView.FinishGhostInit();
         WearNTear.m_randomInitialDamage = false;
-        UnityEngine.Random.state = start.Luck;
+        Random.state = start.Luck;
         bool again = Tries.Again(zone);
         ModLog.Warn($"Zone {zone.x}/{zone.y} could not be finished " +
                     $"({(again ? "next try follows" : "stays as it is")}): {fault}");
@@ -71,11 +74,11 @@ internal static class HalfPlacedZone
         }
 
         // the game's own end of a zone that is only made for somebody else
-        Ghosts(zones).ForEach(UnityEngine.Object.Destroy);
+        Ghosts(zones).ForEach(Object.Destroy);
         Ghosts(zones).Clear();
         if ((again || mode == ZoneSystem.SpawnMode.Ghost) && root != null)
         {
-            UnityEngine.Object.Destroy(root);
+            Object.Destroy(root);
             root = null;
         }
 
@@ -122,8 +125,12 @@ internal static class HalfPlacedZone
         }
     }
 
-    private static bool HasPlace(ZoneSystem zones, Vector2s zone) =>
-        zones.m_locationInstances.TryGetValue(zone, out ZoneSystem.LocationInstance place) && place.m_placed;
+    private static bool HasPlace(ZoneSystem zones, Vector2s zone)
+    {
+        bool result = zones.m_locationInstances.TryGetValue(zone, out ZoneSystem.LocationInstance place) &&
+                      place.m_placed;
+        return RuleLog.Decision("HalfPlacedZone.HasPlace", result);
+    }
 
     private static void SetPlace(ZoneSystem zones, Vector2s zone, bool placed)
     {

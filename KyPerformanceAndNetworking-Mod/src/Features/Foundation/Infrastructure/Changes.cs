@@ -19,6 +19,12 @@ internal static class Changes
     /// <summary>What changed in the zones that somebody watches.</summary>
     internal static ZoneLogs<ZDO> Zones { get; } = new();
 
+    internal static FeatureUnit Unit { get; } = FeatureUnits.Make("FND-01", Forget,
+        new HarmonyPatchPart("FND-01", typeof(RecordEntersPatch), Lost, "ZDOMan.AddToSector"),
+        new HarmonyPatchPart("FND-01", typeof(RecordChangedPatch), Lost, "ZDOMan.SetDirtySector"),
+        new HarmonyPatchPart("FND-01", typeof(RecordReceivedPatch), Lost, "ZDO.Deserialize"),
+        new HarmonyPatchPart("FND-01", typeof(RecordOwnerPatch), Lost, "ZDO.SetOwnerInternal"));
+
     /// <summary>Another PC takes care of the record now; the owner of before is still in it.</summary>
     internal static event Action<ZDO> OwnerChanges;
 
@@ -27,12 +33,6 @@ internal static class Changes
 
     /// <summary>New values of the record came from another PC.</summary>
     internal static event Action<ZDO> Received;
-
-    internal static FeatureUnit Unit { get; } = FeatureUnits.Make("FND-01", Forget,
-        new HarmonyPatchPart("FND-01", typeof(RecordEntersPatch), Lost, "ZDOMan.AddToSector"),
-        new HarmonyPatchPart("FND-01", typeof(RecordChangedPatch), Lost, "ZDOMan.SetDirtySector"),
-        new HarmonyPatchPart("FND-01", typeof(RecordReceivedPatch), Lost, "ZDO.Deserialize"),
-        new HarmonyPatchPart("FND-01", typeof(RecordOwnerPatch), Lost, "ZDO.SetOwnerInternal"));
 
     /// <summary>The record is in this zone since now: made, moved, or come from another PC.</summary>
     internal static void Entered(ZDO record, uint zone)
@@ -66,7 +66,7 @@ internal static class Changes
         if (RuleLog.Due("Changes.CameIn", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Changes.CameIn", RuleLog.DetailSeconds, $"Changes.CameIn: somebody " +
-                $"listens={Received != null}");
+                                                                   $"listens={Received != null}");
         }
     }
 

@@ -3,7 +3,6 @@
 
 using KydlCore.Common;
 using KydlCore.Core;
-using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Integrations.Harmony;
 
@@ -35,9 +34,18 @@ internal sealed class FoundationFeature : IFeature
 
     public string Id => FeatureId;
 
-    public bool IsEnabled() => _group.IsEnabled();
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("FoundationFeature.IsEnabled", _group.IsEnabled());
+    }
 
-    public bool Start() => _group.Start();
+    public bool Start()
+    {
+        return RuleLog.Decision("FoundationFeature.Start", _group.Start());
+    }
 
-    public bool Stop() => _group.Stop();
+    public bool Stop()
+    {
+        return RuleLog.Decision("FoundationFeature.Stop", _group.Stop());
+    }
 }

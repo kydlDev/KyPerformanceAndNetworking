@@ -10,7 +10,7 @@ public class SignsOfLifeTests
     public void Heard_OnlyWhenSomethingArrivedSinceTheLastQuestion()
     {
         var life = new SignsOfLife<object>();
-        var one = new object();
+        object one = new();
         Assert.That(life.Heard(one, 5), Is.False);
         Assert.That(life.Heard(one, 5), Is.False);
         Assert.That(life.Heard(one, 6), Is.True);

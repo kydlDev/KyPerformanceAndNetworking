@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
@@ -21,10 +20,11 @@ internal static class Arrival
 {
     internal const string Ability = "arrive-1";
 
+    private const float BedReach = 5f;
+
     private static readonly Func<Game, Vector3, float, Bed> BedNear =
         AccessTools.MethodDelegate<Func<Game, Vector3, float, Bed>>(AccessTools.Method(typeof(Game), "FindBedNearby"));
 
-    private const float BedReach = 5f;
     private static bool _answered;
     private static double _bedMissingSince = double.NaN;
     private static double _began = double.NegativeInfinity;
@@ -34,10 +34,10 @@ internal static class Arrival
     private static double _toldAt = double.NegativeInfinity;
     private static double _waited = double.PositiveInfinity;
 
+    private static double Now => Time.realtimeSinceStartupAsDouble;
+
     /// <summary>The loading screen is about to go away.</summary>
     internal static event Action Ready;
-
-    private static double Now => Time.realtimeSinceStartupAsDouble;
 
     /// <summary>A loading screen is up for this place. Expected outcome: true when it may end now.</summary>
     internal static bool IsReady(Vector3 target, double waited)
@@ -63,7 +63,7 @@ internal static class Arrival
         if (RuleLog.Due("Arrival.IsReady", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Arrival.IsReady", RuleLog.DetailSeconds, $"Arrival.IsReady: {target}, waited " +
-                $"{waited:0.0}s, returns {ready}");
+                                                                    $"{waited:0.0}s, returns {ready}");
         }
 
         return ready;
@@ -97,12 +97,13 @@ internal static class Arrival
         if (RuleLog.Due("Arrival.Moved", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Arrival.Moved", RuleLog.DetailSeconds, $"Arrival.Moved: {record.m_uid}, last new at " +
-                $"{_lastNew:0.0}s");
+                                                                  $"{_lastNew:0.0}s");
         }
     }
 
-    /// <summary>The area is not complete. Expected outcome: true when what is missing will never come
-    /// (STR-18).</summary>
+    /// <summary>
+    ///     The area is not complete. Expected outcome: true when what is missing will never come (STR-18).
+    /// </summary>
     internal static bool GivesUp(Vector3 place)
     {
         bool gives = SpareTime.Loading && Now - _began > ArrivalRules.GiveUp && Vector3.Distance(place, _target) < 1f &&
@@ -147,7 +148,7 @@ internal static class Arrival
         if (RuleLog.Due("Arrival.WaitsForBed", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Arrival.WaitsForBed", RuleLog.DetailSeconds, $"Arrival.WaitsForBed: missing={missing}, " +
-                $"returns {waits}");
+                                                                        $"returns {waits}");
         }
 
         return waits;

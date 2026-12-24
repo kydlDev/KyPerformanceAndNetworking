@@ -32,7 +32,7 @@ internal static class GroundTenants
     /// <summary>Expected outcome: true when the piece belongs to a group now; false leaves it to the game.</summary>
     internal static bool Join(WearNTear piece)
     {
-        Heightmap ground = Heightmap.FindHeightmap(piece.transform.position);
+        var ground = Heightmap.FindHeightmap(piece.transform.position);
         if (ground != null)
         {
             GroupOf(ground).Add(piece);
@@ -42,14 +42,16 @@ internal static class GroundTenants
         if (RuleLog.Due("GroundTenants.Join", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GroundTenants.Join", RuleLog.DetailSeconds, $"GroundTenants.Join: {piece.name}, " +
-                $"ground={ground != null}, {Groups.Count} group(s)");
+                                                                       $"ground={ground != null}, {Groups.Count} " +
+                                                                       $"group(s)");
         }
 
         return ground != null;
     }
 
-    /// <summary>The world ends, or the feature is switched off: then every piece is linked the game's way
-    /// again.</summary>
+    /// <summary>
+    ///     The world ends, or the feature is switched off: then every piece is linked the game's way again.
+    /// </summary>
     internal static void Forget()
     {
         ModLog.Verbose($"GroundTenants.Forget: {Groups.Count} group(s)");
@@ -74,7 +76,7 @@ internal static class GroundTenants
         if (RuleLog.Due("GroundTenants.GroupOf", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GroundTenants.GroupOf", RuleLog.DetailSeconds, $"GroundTenants.GroupOf: {Groups.Count} " +
-                $"group(s)");
+                                                                          $"group(s)");
         }
 
         return group;
@@ -97,7 +99,7 @@ internal static class GroundTenants
             if (RuleLog.Due("GroundTenants.Add", RuleLog.DetailSeconds))
             {
                 RuleLog.Every("GroundTenants.Add", RuleLog.DetailSeconds, $"GroundTenants.Add: {_pieces.Count} " +
-                    $"piece(s), cleans at {_cleanAt}");
+                                                                          $"piece(s), cleans at {_cleanAt}");
             }
         }
 

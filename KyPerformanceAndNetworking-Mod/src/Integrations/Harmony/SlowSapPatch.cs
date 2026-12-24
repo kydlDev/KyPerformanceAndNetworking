@@ -1,7 +1,6 @@
 // SlowSapPatch.cs - A sap collector writes its progress once a minute instead of every five seconds (SIM-17).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Stations.Domain;
 using KyPerformanceAndNetworking.Features.Stations.Infrastructure;
 

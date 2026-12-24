@@ -9,6 +9,14 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(ZDO), nameof(ZDO.Set), typeof(int), typeof(float))]
 internal static class ServerSetsFloatPatch
 {
-    internal static void Prefix(ZDO __instance, int hash, float value) =>
+    internal static void Prefix(ZDO __instance, int hash, float value)
+    {
         ServerEdits.Look(__instance, RecordFields.Float, hash, value);
+
+        if (RuleLog.Due("ServerSetsFloatPatch.Prefix", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ServerSetsFloatPatch.Prefix", RuleLog.DetailSeconds, $"ServerSetsFloatPatch.Prefix: " +
+                $"{__instance.m_uid}, field={hash}, value={value}");
+        }
+    }
 }

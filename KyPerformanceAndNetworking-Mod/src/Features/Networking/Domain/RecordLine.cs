@@ -1,7 +1,5 @@
 // RecordLine.cs - One direction of a connection on which only changes go (NET-09).
 
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
 /// <summary>
@@ -32,7 +30,7 @@ internal sealed class RecordLine
         if (RuleLog.Due("RecordLine.Follow", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecordLine.Follow", RuleLog.DetailSeconds, $"RecordLine.Follow: start {start}, " +
-                $"broken={Broken}");
+                                                                      $"broken={Broken}");
         }
 
         return !Broken;

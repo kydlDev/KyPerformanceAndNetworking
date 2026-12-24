@@ -60,7 +60,7 @@ internal static class FarMarks
         if (RuleLog.Due("FarMarks.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarMarks.Round", RuleLog.DetailSeconds, $"FarMarks.Round: at {now:0}s, area {_area}, " +
-                $"{Wrong.Count} to correct, {_corrected} done");
+                                                                   $"{Wrong.Count} to correct, {_corrected} done");
         }
     }
 
@@ -112,7 +112,8 @@ internal static class FarMarks
         if (RuleLog.Due("FarMarks.CountArea", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarMarks.CountArea", RuleLog.DetailSeconds, $"FarMarks.CountArea: {_area} of " +
-                $"{areas.Length}, {_looked} object(s), {Wrong.Count} wrong");
+                                                                       $"{areas.Length}, {_looked} object(s), " +
+                                                                       $"{Wrong.Count} wrong");
         }
     }
 
@@ -158,12 +159,16 @@ internal static class FarMarks
         if (RuleLog.Due("FarMarks.CorrectNext", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarMarks.CorrectNext", RuleLog.DetailSeconds, $"FarMarks.CorrectNext: wrong={wrong}, " +
-                $"{Wrong.Count} left");
+                                                                         $"{Wrong.Count} left");
         }
     }
 
-    private static bool IsWrong(ZDO record) =>
-        FarMarkRules.IsWrong(record.Distant, KindHasMark(record.GetPrefab()), record.HasOwner() && !record.IsOwner());
+    private static bool IsWrong(ZDO record)
+    {
+        bool result = FarMarkRules.IsWrong(record.Distant, KindHasMark(record.GetPrefab()),
+            record.HasOwner() && !record.IsOwner());
+        return RuleLog.Decision("FarMarks.IsWrong", result);
+    }
 
     private static bool? KindHasMark(int kind)
     {
@@ -178,7 +183,7 @@ internal static class FarMarks
         if (RuleLog.Due("FarMarks.KindHasMark", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarMarks.KindHasMark", RuleLog.DetailSeconds, $"FarMarks.KindHasMark: {kind}, returns " +
-                $"{mark}");
+                                                                         $"{mark}");
         }
 
         return mark;

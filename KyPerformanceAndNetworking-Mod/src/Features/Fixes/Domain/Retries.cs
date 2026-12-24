@@ -10,7 +10,15 @@ internal sealed class Retries<TKey>
     private readonly Dictionary<TKey, int> _failed = new();
     private readonly int _most;
 
-    internal Retries(int most) => _most = most;
+    internal Retries(int most)
+    {
+        _most = most;
+
+        if (RuleLog.Due("Retries.Retries", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Retries.Retries", RuleLog.DetailSeconds, $"Retries.Retries: at most {most}");
+        }
+    }
 
     /// <summary>It failed once more. Expected outcome: true while another try is left.</summary>
     internal bool Again(TKey key)
@@ -21,5 +29,13 @@ internal sealed class Retries<TKey>
         return before + 1 < _most;
     }
 
-    internal void Clear() => _failed.Clear();
+    internal void Clear()
+    {
+        if (RuleLog.Due("Retries.Clear", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Retries.Clear", RuleLog.DetailSeconds, $"Retries.Clear: {_failed.Count} noted");
+        }
+
+        _failed.Clear();
+    }
 }

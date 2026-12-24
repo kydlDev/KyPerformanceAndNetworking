@@ -1,6 +1,5 @@
 // CheckMode.cs - Lets the game calculate too and compares the results (FND-06). Off in normal play.
 
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
@@ -22,14 +21,15 @@ internal static class CheckMode
         if (RuleLog.Due("CheckMode.GameRunsToo", RuleLog.DetailSeconds))
         {
             RuleLog.Every("CheckMode.GameRunsToo", RuleLog.DetailSeconds, $"CheckMode.GameRunsToo: {unit.Id} -> " +
-                $"{runs}");
+                                                                          $"{runs}");
         }
 
         return runs;
     }
 
-    /// <summary>May a result be compared: check mode is on, the game's method ran, and the feature still
-    /// works?</summary>
+    /// <summary>
+    ///     May a result be compared: check mode is on, the game's method ran, and the feature still works?
+    /// </summary>
     internal static bool CanCompare(FeatureUnit unit, bool gameRan)
     {
         bool can = On && gameRan && LifecycleRules.IsAttached(unit.State);

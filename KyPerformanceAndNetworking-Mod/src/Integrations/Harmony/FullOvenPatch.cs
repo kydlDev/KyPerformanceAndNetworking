@@ -23,6 +23,10 @@ internal static class FullOvenPatch
         ModLog.Verbose($"FullOvenPatch: {__instance.name}, full={full}");
     }
 
-    private static bool IsFull(CookingStation station, ZDO record) => 
-        Enumerable.Range(0, station.m_slots.Length).All(slot => record.GetString($"slot{slot}").Length > 0);
+    private static bool IsFull(CookingStation station, ZDO record)
+    {
+        bool result = Enumerable.Range(0, station.m_slots.Length).All(slot => record.GetString($"slo" +
+            $"t{slot}").Length > 0);
+        return RuleLog.Decision("FullOvenPatch.IsFull", result);
+    }
 }

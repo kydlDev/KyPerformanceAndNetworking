@@ -110,9 +110,15 @@ public class OwedRecordsTests
 
         internal List<Player> Players { get; }
 
-        internal uint AnyZone() => (uint)_random.Next(Width * Width);
+        internal uint AnyZone()
+        {
+            return (uint)_random.Next(Width * Width);
+        }
 
-        internal int Next(int below) => _random.Next(below);
+        internal int Next(int below)
+        {
+            return _random.Next(below);
+        }
 
         internal void Change()
         {
@@ -170,11 +176,20 @@ public class OwedRecordsTests
             return ReallyOwes(record);
         }
 
-        public uint ZoneOf(Item record) => record.Zone;
+        public uint ZoneOf(Item record)
+        {
+            return record.Zone;
+        }
 
-        public bool IsSeenFromFar(Item record) => record.Far;
+        public bool IsSeenFromFar(Item record)
+        {
+            return record.Far;
+        }
 
-        public void Walk(uint zone, List<Item> all) => all.AddRange(_world.Items.Where(item => item.Zone == zone));
+        public void Walk(uint zone, List<Item> all)
+        {
+            all.AddRange(_world.Items.Where(item => item.Zone == zone));
+        }
 
         internal void Turn()
         {
@@ -194,7 +209,10 @@ public class OwedRecordsTests
             }
         }
 
-        internal void GetEverything() => _world.Items.ForEach(item => _has[item] = item.Revision);
+        internal void GetEverything()
+        {
+            _world.Items.ForEach(item => _has[item] = item.Revision);
+        }
 
         internal (List<Item> Near, List<Item> Far) Collect()
         {
@@ -204,10 +222,15 @@ public class OwedRecordsTests
             return (near, far);
         }
 
-        private bool IsIn(Item item, bool near) => Around.TryGetValue(item.Zone, out bool isNear) && isNear == near;
+        private bool IsIn(Item item, bool near)
+        {
+            return Around.TryGetValue(item.Zone, out bool isNear) && isNear == near;
+        }
 
-        private bool ReallyOwes(Item item) =>
-            !item.Gone && (!_has.TryGetValue(item, out int has) || has < item.Revision);
+        private bool ReallyOwes(Item item)
+        {
+            return !item.Gone && (!_has.TryGetValue(item, out int has) || has < item.Revision);
+        }
 
         private void Move()
         {

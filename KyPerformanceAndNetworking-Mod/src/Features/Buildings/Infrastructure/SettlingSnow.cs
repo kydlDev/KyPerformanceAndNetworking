@@ -2,7 +2,6 @@
 
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Buildings.Domain;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 
@@ -27,7 +26,7 @@ internal static class SettlingSnow
         if (RuleLog.Due("SettlingSnow.Store", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SettlingSnow.Store", RuleLog.DetailSeconds, $"SettlingSnow.Store: {amount:0.000}, " +
-                $"stored={must}, {Notes.Count} note(s)");
+                                                                       $"stored={must}, {Notes.Count} note(s)");
         }
     }
 

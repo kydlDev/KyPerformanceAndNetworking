@@ -3,14 +3,15 @@
 using System;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Panels.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
-/// <summary>The chosen recipe is filled when something changed (SIM-24). Runs last, so that other mods with the same
-/// window come first.</summary>
+/// <summary>
+///     The chosen recipe is filled when something changed (SIM-24). Runs last, so that other mods with the same window
+///     come first.
+/// </summary>
 [HarmonyPatch(typeof(InventoryGui), "UpdateRecipe")]
 internal static class RecipePanelPatch
 {

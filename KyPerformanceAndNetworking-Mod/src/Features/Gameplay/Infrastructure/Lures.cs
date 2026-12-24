@@ -62,7 +62,10 @@ internal static class Lures
         return result;
     }
 
-    private static ZDO RecordOf(Player player) => player.GetComponent<ZNetView>().GetZDO();
+    private static ZDO RecordOf(Player player)
+    {
+        return RuleLog.Decision("Lures.RecordOf", player.GetComponent<ZNetView>().GetZDO());
+    }
 
     private static int PotionOf(Player self)
     {
@@ -84,7 +87,7 @@ internal static class Lures
     {
         ZDO record = RecordOf(player);
         int potion = record == null ? 0 : record.GetInt(Key);
-        var effect = potion == 0 ? null : ObjectDB.instance.GetStatusEffect(potion) as SE_Stats;
+        SE_Stats effect = potion == 0 ? null : ObjectDB.instance.GetStatusEffect(potion) as SE_Stats;
         SE_Stats found = effect != null && effect.m_pheromoneTarget != null ? effect : null;
         if (RuleLog.Due("Lures.PotionNear", RuleLog.DetailSeconds))
         {

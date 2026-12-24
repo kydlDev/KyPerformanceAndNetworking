@@ -26,7 +26,7 @@ internal static class RecordReceivedPatch
         if (RuleLog.Due("RecordReceivedPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecordReceivedPatch", RuleLog.DetailSeconds, $"RecordReceivedPatch: zones " +
-                $"watched={Changes.Zones.Watched}");
+                                                                        $"watched={Changes.Zones.Watched}");
         }
     }
 }

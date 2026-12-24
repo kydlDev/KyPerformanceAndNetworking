@@ -2,7 +2,6 @@
 
 using System;
 using System.IO;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -60,7 +59,8 @@ internal static class ChangedBytes
         if (RuleLog.Due("ChangedBytes.Write", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ChangedBytes.Write", RuleLog.DetailSeconds, $"ChangedBytes.Write: {length} -> " +
-                $"{to.BaseStream.Position - place} bytes, returns {used}");
+                                                                       $"{to.BaseStream.Position - place} bytes, " +
+                                                                       $"returns {used}");
         }
 
         return used;
@@ -80,7 +80,7 @@ internal static class ChangedBytes
         if (RuleLog.Due("ChangedBytes.Read", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ChangedBytes.Read", RuleLog.DetailSeconds, $"ChangedBytes.Read: kind {kind}, returns " +
-                $"{data?.Length} bytes");
+                                                                      $"{data?.Length} bytes");
         }
 
         return data;
@@ -119,7 +119,7 @@ internal static class ChangedBytes
         if (RuleLog.Due("ChangedBytes.ReadNumber", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ChangedBytes.ReadNumber", RuleLog.DetailSeconds, $"ChangedBytes.ReadNumber: returns " +
-                $"{result}");
+                                                                            $"{result}");
         }
 
         return result;
@@ -147,7 +147,7 @@ internal static class ChangedBytes
         if (RuleLog.Due("ChangedBytes.WriteRuns", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ChangedBytes.WriteRuns", RuleLog.DetailSeconds, $"ChangedBytes.WriteRuns: {old.Length} " +
-                $"bytes compared");
+                                                                           $"bytes compared");
         }
     }
 
@@ -191,7 +191,8 @@ internal static class ChangedBytes
         if (RuleLog.Due("ChangedBytes.WriteMiddle", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ChangedBytes.WriteMiddle", RuleLog.DetailSeconds, $"ChangedBytes.WriteMiddle: {front} " +
-                $"equal, {length - front - back} new, {back} equal");
+                                                                             $"equal, {length - front - back} new, " +
+                                                                             $"{back} equal");
         }
     }
 
@@ -203,7 +204,7 @@ internal static class ChangedBytes
         if (RuleLog.Due("ChangedBytes.ReadWhole", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ChangedBytes.ReadWhole", RuleLog.DetailSeconds, $"ChangedBytes.ReadWhole: {length} bytes, " +
-                $"returns {result?.Length}");
+                                                                           $"returns {result?.Length}");
         }
 
         return result;
@@ -211,7 +212,7 @@ internal static class ChangedBytes
 
     private static byte[] ReadRuns(byte[] old, BinaryReader from)
     {
-        var data = (byte[])old.Clone();
+        byte[] data = (byte[])old.Clone();
         int place = 0;
         bool right = true;
         while (right && place < data.Length)
@@ -231,7 +232,7 @@ internal static class ChangedBytes
         if (RuleLog.Due("ChangedBytes.ReadRuns", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ChangedBytes.ReadRuns", RuleLog.DetailSeconds, $"ChangedBytes.ReadRuns: {data.Length} " +
-                $"bytes, right={right}");
+                                                                          $"bytes, right={right}");
         }
 
         return right ? data : null;
@@ -256,7 +257,8 @@ internal static class ChangedBytes
         if (RuleLog.Due("ChangedBytes.ReadMiddle", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ChangedBytes.ReadMiddle", RuleLog.DetailSeconds, $"ChangedBytes.ReadMiddle: {front} " +
-                $"equal, {middle} new, {back} equal, right={right}");
+                                                                            $"equal, {middle} new, {back} equal, " +
+                                                                            $"right={right}");
         }
 
         return right ? data : null;

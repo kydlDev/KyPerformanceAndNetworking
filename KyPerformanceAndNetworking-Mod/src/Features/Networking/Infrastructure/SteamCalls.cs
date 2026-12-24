@@ -3,7 +3,6 @@
 using System;
 using System.Runtime.InteropServices;
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using Steamworks;
 
@@ -20,6 +19,8 @@ internal static class SteamCalls
 
     private static readonly AccessTools.FieldRef<ZSteamSocket, HSteamNetConnection> Handle =
         AccessTools.FieldRefAccess<ZSteamSocket, HSteamNetConnection>("m_con");
+
+    private static bool Dedicated => ZNet.instance != null && ZNet.instance.IsDedicated();
 
     /// <summary>Gives the line a new reading. Expected outcome: false when Steam says nothing about it.</summary>
     internal static bool Read(ZSteamSocket socket, LineEstimate line, double now)
@@ -66,17 +67,18 @@ internal static class SteamCalls
         return set;
     }
 
-    private static bool Dedicated => ZNet.instance != null && ZNet.instance.IsDedicated();
-
     // Steam says -1 as long as it does not know
-    private static float Known(float quality) => quality < 0f ? 1f : quality;
+    private static float Known(float quality)
+    {
+        return RuleLog.Decision("SteamCalls.Known", quality < 0f ? 1f : quality);
+    }
 
     private static bool Set(ZSteamSocket socket, ESteamNetworkingConfigValue what, int value)
     {
         const ESteamNetworkingConfigScope Scope = ESteamNetworkingConfigScope.k_ESteamNetworkingConfig_Connection;
         const ESteamNetworkingConfigDataType Kind = ESteamNetworkingConfigDataType.k_ESteamNetworkingConfig_Int32;
         var target = new IntPtr(Handle(socket).m_HSteamNetConnection);
-        GCHandle pinned = GCHandle.Alloc(value, GCHandleType.Pinned);
+        var pinned = GCHandle.Alloc(value, GCHandleType.Pinned);
         bool set;
         try
         {

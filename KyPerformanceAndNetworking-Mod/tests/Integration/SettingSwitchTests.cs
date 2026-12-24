@@ -1,6 +1,7 @@
 // SettingSwitchTests.cs - the settings and features of the built mod: every feature has a checkbox that works.
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -28,8 +29,9 @@ public class SettingSwitchTests
     private static readonly string[] NoFeature =
         { "Enable Mod", Understood, "Roofs Protect Within Seconds", "Enable", "Compare Results With The Game" };
 
-    private ConfigFile _file;
     private Dictionary<string, Func<bool>> _features;
+
+    private ConfigFile _file;
     private string _path;
 
     private IEnumerable<ConfigEntry<bool>> Checkboxes =>
@@ -182,7 +184,7 @@ public class SettingSwitchTests
         const BindingFlags any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
         Type installer = ModAssembly.Type("KyPerformanceAndNetworking.Bootstrap.ModInstaller");
         object made = Activator.CreateInstance(installer, any, null, new object[] { file }, null);
-        var features = (System.Collections.IEnumerable)installer.GetMethod("CreateFeatures", any).Invoke(made, null);
+        var features = (IEnumerable)installer.GetMethod("CreateFeatures", any).Invoke(made, null);
         return features.Cast<object>().ToDictionary(
             feature => (string)feature.GetType().GetProperty("Id", any).GetValue(feature),
             feature => (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), feature,

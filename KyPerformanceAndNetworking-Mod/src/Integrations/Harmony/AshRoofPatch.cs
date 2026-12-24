@@ -1,7 +1,6 @@
 // AshRoofPatch.cs - Looks for a roof against ash only when something changed (SIM-03).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using UnityEngine;
@@ -43,7 +42,7 @@ internal static class AshRoofPatch
         if (RuleLog.Due("AshRoofPatch.Postfix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("AshRoofPatch.Postfix", RuleLog.DetailSeconds, $"AshRoofPatch.Postfix: {__instance.name}, " +
-                $"roof={__result}, looked={__runOriginal}");
+                                                                         $"roof={__result}, looked={__runOriginal}");
         }
     }
 }

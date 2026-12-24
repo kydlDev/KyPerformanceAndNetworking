@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Memory.Domain;
 
@@ -41,13 +40,13 @@ internal sealed class OldEntries<TKey>
         for (int i = 0; i < AtOnce && _old.Count > 0; i++)
         {
             // with another value it was added again in the meantime
-            forgotten += ((ICollection<KeyValuePair<TKey, long>>)list).Remove(_old.Dequeue()) ? 1 : 0;
+            forgotten += list.Remove(_old.Dequeue()) ? 1 : 0;
         }
 
         if (RuleLog.Due("OldEntries.Forget.Done", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OldEntries.Forget.Done", RuleLog.DetailSeconds, $"OldEntries.Forget.Done: returns " +
-                $"{forgotten}, {_old.Count} to go");
+                                                                           $"{forgotten}, {_old.Count} to go");
         }
 
         return forgotten;

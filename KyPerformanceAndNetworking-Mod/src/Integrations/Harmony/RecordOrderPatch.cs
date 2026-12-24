@@ -1,12 +1,12 @@
 // RecordOrderPatch.cs - Every kind of thing gets its share of what is sent to a player (NET-05).
 
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;

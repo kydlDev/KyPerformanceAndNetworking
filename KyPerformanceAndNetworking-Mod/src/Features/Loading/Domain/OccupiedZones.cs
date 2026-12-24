@@ -42,9 +42,20 @@ internal sealed class OccupiedZones<TZone>
         }
     }
 
-    internal void Add(TZone zone) => _zones.Add(zone);
+    internal void Add(TZone zone)
+    {
+        _zones.Add(zone);
 
-    internal bool Holds(TZone zone) => _zones.Contains(zone);
+        if (RuleLog.Due("OccupiedZones.Add", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("OccupiedZones.Add", RuleLog.DetailSeconds, $"OccupiedZones.Add: {zone}, now {_zones.Count}");
+        }
+    }
+
+    internal bool Holds(TZone zone)
+    {
+        return RuleLog.Decision("OccupiedZones.Holds", _zones.Contains(zone));
+    }
 
     internal void Clear()
     {

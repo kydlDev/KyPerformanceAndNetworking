@@ -59,8 +59,9 @@ internal sealed class OwedRecords<T>
         }
     }
 
-    /// <summary>Everything he still has to get. Expected outcome: exactly what a look at every record would
-    /// find.</summary>
+    /// <summary>
+    ///     Everything he still has to get. Expected outcome: exactly what a look at every record would find.
+    /// </summary>
     internal void Collect(IRecordView<T> view, List<T> near, List<T> far)
     {
         int read = 0;
@@ -81,7 +82,7 @@ internal sealed class OwedRecords<T>
         {
             RuleLog.Every("OwedRecords.Collect", RuleLog.DetailSeconds,
                 $"OwedRecords.Collect: {read} of {Zones} zone(s) changed, {_near.Count} near and {_far.Count} far " +
-                    $"wait");
+                $"wait");
         }
     }
 
@@ -104,7 +105,7 @@ internal sealed class OwedRecords<T>
         if (RuleLog.Due("OwedRecords.Check", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwedRecords.Check", RuleLog.DetailSeconds, $"OwedRecords.Check: {zones} zone(s), missed " +
-                $"{missed}");
+                                                                      $"{missed}");
         }
 
         return missed;
@@ -160,9 +161,12 @@ internal sealed class OwedRecords<T>
         return isNew;
     }
 
-    private bool StillOwed(T record, bool near, IRecordView<T> view) =>
-        view.Owes(record) && _zones.TryGetValue(view.ZoneOf(record), out Zone zone) && zone.Near == near &&
-        (near || view.IsSeenFromFar(record));
+    private bool StillOwed(T record, bool near, IRecordView<T> view)
+    {
+        bool result = view.Owes(record) && _zones.TryGetValue(view.ZoneOf(record), out Zone zone) &&
+                      zone.Near == near && (near || view.IsSeenFromFar(record));
+        return RuleLog.Decision("OwedRecords.StillOwed", result);
+    }
 
     private sealed class Zone
     {
@@ -179,8 +183,14 @@ internal sealed class OwedRecords<T>
     // the game uses its record objects again for other records, so nothing inside them may count
     private sealed class SameObject : IEqualityComparer<T>
     {
-        public bool Equals(T x, T y) => ReferenceEquals(x, y);
+        public bool Equals(T x, T y)
+        {
+            return ReferenceEquals(x, y);
+        }
 
-        public int GetHashCode(T obj) => RuntimeHelpers.GetHashCode(obj);
+        public int GetHashCode(T obj)
+        {
+            return RuntimeHelpers.GetHashCode(obj);
+        }
     }
 }

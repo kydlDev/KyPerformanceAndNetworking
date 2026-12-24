@@ -3,9 +3,8 @@
 using System;
 using System.Collections;
 using HarmonyLib;
-using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace KyPerformanceAndNetworking.Features.Ambience.Infrastructure;
 
@@ -19,6 +18,7 @@ internal static class FloatingTexts
     internal const int Most = 100;
 
     private static readonly Type Kind = AccessTools.Inner(typeof(DamageText), "WorldTextInstance");
+
     private static readonly AccessTools.FieldRef<object, float> Age = AccessTools.FieldRefAccess<float>(Kind, "m_time" +
         "r");
 
@@ -36,7 +36,7 @@ internal static class FloatingTexts
             object text = texts[i];
             if (Age(text) > Life(text))
             {
-                UnityEngine.Object.Destroy(Shape(text));
+                Object.Destroy(Shape(text));
                 texts.RemoveAt(i);
             }
         }
@@ -45,7 +45,7 @@ internal static class FloatingTexts
         if (RuleLog.Due("FloatingTexts.RemoveFaded", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FloatingTexts.RemoveFaded", RuleLog.DetailSeconds, $"FloatingTexts.RemoveFaded: " +
-                $"{texts.Count} of {before} left");
+                                                                              $"{texts.Count} of {before} left");
         }
     }
 
@@ -55,7 +55,8 @@ internal static class FloatingTexts
         if (RuleLog.Due("FloatingTexts.HasRoom", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FloatingTexts.HasRoom", RuleLog.DetailSeconds, $"FloatingTexts.HasRoom: {texts.Count} " +
-                $"text(s), {distance:0}m away, returns {room}");
+                                                                          $"text(s), {distance:0}m away, returns " +
+                                                                          $"{room}");
         }
 
         return room;

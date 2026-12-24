@@ -43,7 +43,7 @@ internal sealed class OpenSky
         if (RuleLog.Due("OpenSky.IsStillOpen", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OpenSky.IsStillOpen", RuleLog.DetailSeconds, $"OpenSky.IsStillOpen: {_name}, " +
-                $"{piece.name}, returns {open}");
+                                                                        $"{piece.name}, returns {open}");
         }
 
         return open;
@@ -72,7 +72,7 @@ internal sealed class OpenSky
         if (RuleLog.Due("OpenSky.Note", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OpenSky.Note", RuleLog.DetailSeconds, $"OpenSky.Note: {_name}, {piece.name}, roof={roof}, " +
-                $"{_open.Count} in the open");
+                                                                 $"{_open.Count} in the open");
         }
     }
 

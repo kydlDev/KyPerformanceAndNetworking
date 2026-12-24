@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
 using KydlCore.Common;
@@ -19,9 +20,9 @@ internal static class RecordMeetingPatch
 {
     internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
-        List<CodeInstruction> code = instructions.ToList();
-        var number = AccessTools.PropertyGetter(typeof(ZDO), nameof(ZDO.DataRevision));
-        var readOwner = AccessTools.Method(typeof(ZPackage), nameof(ZPackage.ReadUShort));
+        var code = instructions.ToList();
+        MethodInfo number = AccessTools.PropertyGetter(typeof(ZDO), nameof(ZDO.DataRevision));
+        MethodInfo readOwner = AccessTools.Method(typeof(ZPackage), nameof(ZPackage.ReadUShort));
 
         // "data <= record.DataRevision": the message's number, the record, its own number
         int compare = code.FindIndex(line => line.Calls(number));
@@ -46,9 +47,12 @@ internal static class RecordMeetingPatch
     {
         var short1 = new Dictionary<OpCode, OpCode>
         {
-            [OpCodes.Stloc_0] = OpCodes.Ldloc_0, [OpCodes.Stloc_1] = OpCodes.Ldloc_1,
-            [OpCodes.Stloc_2] = OpCodes.Ldloc_2, [OpCodes.Stloc_3] = OpCodes.Ldloc_3,
-            [OpCodes.Stloc_S] = OpCodes.Ldloc_S, [OpCodes.Stloc] = OpCodes.Ldloc
+            [OpCodes.Stloc_0] = OpCodes.Ldloc_0,
+            [OpCodes.Stloc_1] = OpCodes.Ldloc_1,
+            [OpCodes.Stloc_2] = OpCodes.Ldloc_2,
+            [OpCodes.Stloc_3] = OpCodes.Ldloc_3,
+            [OpCodes.Stloc_S] = OpCodes.Ldloc_S,
+            [OpCodes.Stloc] = OpCodes.Ldloc
         };
         ModLog.Verbose($"RecordMeetingPatch.Load: for {store}");
         return new CodeInstruction(short1[store.opcode], store.operand);

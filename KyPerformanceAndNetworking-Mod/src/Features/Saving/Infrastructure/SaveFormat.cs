@@ -103,9 +103,16 @@ internal static class SaveFormat
         return print;
     }
 
-    private static IEnumerable<string> ValuesOf(Type type) =>
-        Enum.GetNames(type).Select(one => $"{one}={Convert.ToInt64(Enum.Parse(type, one))}")
+    private static IEnumerable<string> ValuesOf(Type type)
+    {
+        if (RuleLog.Due("SaveFormat.ValuesOf", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SaveFormat.ValuesOf", RuleLog.DetailSeconds, $"SaveFormat.ValuesOf: {type.Name}");
+        }
+
+        return Enum.GetNames(type).Select(one => $"{one}={Convert.ToInt64(Enum.Parse(type, one))}")
             .OrderBy(one => one, StringComparer.Ordinal);
+    }
 
     private static IEnumerable<string> StepsOf(Type type, string method)
     {
@@ -121,9 +128,13 @@ internal static class SaveFormat
     }
 
     // a method for any type can only be read for a certain one
-    private static MethodInfo Concrete(MethodInfo method) => method.IsGenericMethodDefinition
-        ? method.MakeGenericMethod(method.GetGenericArguments().Select(_ => typeof(int)).ToArray())
-        : method;
+    private static MethodInfo Concrete(MethodInfo method)
+    {
+        MethodInfo result = method.IsGenericMethodDefinition
+            ? method.MakeGenericMethod(method.GetGenericArguments().Select(_ => typeof(int)).ToArray())
+            : method;
+        return RuleLog.Decision("SaveFormat.Concrete", result);
+    }
 
     // what is called on a save, in its order; small methods inside a method are followed
     private static IEnumerable<string> StepsOf(MethodBase method)

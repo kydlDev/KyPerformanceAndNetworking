@@ -31,7 +31,7 @@ internal sealed class SignsOfLife<TConnection>
         if (RuleLog.Due("SignsOfLife.Heard", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SignsOfLife.Heard", RuleLog.DetailSeconds, $"SignsOfLife.Heard: packages={packages} -> " +
-                $"{heard}");
+                                                                      $"{heard}");
         }
 
         return heard;

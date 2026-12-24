@@ -1,7 +1,6 @@
 // AreaReadyPatch.cs - A loading screen does not wait for ever for an object that cannot be created (STR-18).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 using UnityEngine;
 

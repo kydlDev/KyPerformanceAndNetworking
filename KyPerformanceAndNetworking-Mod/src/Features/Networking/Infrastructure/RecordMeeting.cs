@@ -2,7 +2,6 @@
 
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
-using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using UnityEngine;
 

@@ -59,7 +59,8 @@ internal static class PackedRecords
         if (RuleLog.Due("PackedRecords.TrySend", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PackedRecords.TrySend", RuleLog.DetailSeconds, $"PackedRecords.TrySend: {records.Size()} " +
-                $"bytes, may={may}, packed to {packed?.Length}");
+                                                                          $"bytes, may={may}, packed to " +
+                                                                          $"{packed?.Length}");
         }
 
         return packed != null || changes;
@@ -93,7 +94,7 @@ internal static class PackedRecords
         if (RuleLog.Due("PackedRecords.Take", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PackedRecords.Take", RuleLog.DetailSeconds, $"PackedRecords.Take: {size} bytes, " +
-                $"right={right}");
+                                                                       $"right={right}");
         }
     }
 

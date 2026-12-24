@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Memory.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Memory.Infrastructure;
@@ -34,7 +33,7 @@ internal static class DeletedObjects
         if (RuleLog.Due("DeletedObjects.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("DeletedObjects.Round", RuleLog.DetailSeconds, $"DeletedObjects.Round: at {now:0}s, next " +
-                $"look at {_nextLook:0}s");
+                                                                         $"look at {_nextLook:0}s");
         }
     }
 

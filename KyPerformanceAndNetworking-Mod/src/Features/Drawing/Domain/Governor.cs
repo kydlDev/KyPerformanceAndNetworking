@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 
@@ -26,13 +25,13 @@ internal sealed class Governor
     private const double Helps = 0.97d;
     private const double Slow = 1.08d;
     private const double Easy = 0.8d;
-
-    private readonly double[] _uselessUntil;
     private readonly List<int> _taken = new();
     private readonly List<double> _tried = new();
+
+    private readonly double[] _uselessUntil;
     private int _bad;
-    private int _good;
     private double _before;
+    private int _good;
     private bool _trying;
 
     /// <param name="steps">How many steps there are; the first is the one nobody sees.</param>
@@ -59,7 +58,7 @@ internal sealed class Governor
         if (RuleLog.Due("Governor.Second", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Governor.Second", RuleLog.DetailSeconds, $"Governor.Second: frame {frameMs:0.0}ms, bad " +
-                $"{_bad}, good {_good}, {_taken.Count} step(s)");
+                                                                    $"{_bad}, good {_good}, {_taken.Count} step(s)");
         }
 
         return changed;
@@ -99,7 +98,7 @@ internal sealed class Governor
         if (RuleLog.Due("Governor.Move", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Governor.Move", RuleLog.DetailSeconds, $"Governor.Move: next step {next}, down={down}, " +
-                $"up={up}");
+                                                                  $"up={up}");
         }
 
         return down || up;
@@ -125,7 +124,7 @@ internal sealed class Governor
         if (RuleLog.Due("Governor.Judge", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Governor.Judge", RuleLog.DetailSeconds, $"Governor.Judge: {_tried.Count} second(s) tried, " +
-                $"useless={useless}");
+                                                                   $"useless={useless}");
         }
 
         return useless;

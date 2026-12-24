@@ -1,7 +1,6 @@
 // FullPower.cs - Behind a loading screen pictures and models go to the graphics card at full speed (STR-23).
 
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using UnityEngine;
 

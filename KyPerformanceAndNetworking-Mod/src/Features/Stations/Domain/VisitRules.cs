@@ -21,13 +21,17 @@ internal static class VisitRules
     internal const double Slow = 60d;
 
     /// <summary>Expected outcome: true when the time that passed may wait for a later visit.</summary>
-    internal static bool Rests(double since, bool idle, bool far) =>
-        since >= 0d && ((idle && since < Idle) || (far && since < Far));
+    internal static bool Rests(double since, bool idle, bool far)
+    {
+        return RuleLog.Decision("VisitRules.Rests", since >= 0d && ((idle && since < Idle) || (far && since < Far)));
+    }
 
     /// <summary>
     ///     A beehive or a sap collector: may it wait? Its record says what was there at which time, so nothing is lost
     ///     when it waits, also when another PC goes on.
     /// </summary>
-    internal static bool MayWait(double since, double product, double perUnit) =>
-        since >= 0d && since < Slow && product + since <= perUnit;
+    internal static bool MayWait(double since, double product, double perUnit)
+    {
+        return RuleLog.Decision("VisitRules.MayWait", since >= 0d && since < Slow && product + since <= perUnit);
+    }
 }

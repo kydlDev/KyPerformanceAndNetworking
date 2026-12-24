@@ -11,6 +11,7 @@ namespace KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
 internal sealed class ParticleShare
 {
     private const int LookForGoneAt = 256;
+
     private readonly List<(ParticleSystem System, float Rate, float DistanceRate, int Most,
         ParticleSystem.Burst[] Bursts)> _changed = new();
 
@@ -49,7 +50,8 @@ internal sealed class ParticleShare
     internal void Restore()
     {
         ModLog.Verbose($"ParticleShare.Restore: {_changed.Count} effect(s)");
-        foreach (var original in _changed)
+        foreach ((ParticleSystem System, float Rate, float DistanceRate, int Most, ParticleSystem.Burst[] Bursts)
+                 original in _changed)
         {
             if (original.System != null)
             {

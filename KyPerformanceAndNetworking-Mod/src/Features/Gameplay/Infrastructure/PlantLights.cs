@@ -16,7 +16,10 @@ internal static class PlantLights
     private static readonly List<KeyValuePair<Behaviour, bool>> Changed = new();
     private static int _lookForGoneAt = LookForGoneAt;
 
-    internal static bool IsPlant(Pickable pickable) => pickable.m_harvestable || pickable.m_respawnTimeMinutes > 0f;
+    internal static bool IsPlant(Pickable pickable)
+    {
+        return RuleLog.Decision("PlantLights.IsPlant", pickable.m_harvestable || pickable.m_respawnTimeMinutes > 0f);
+    }
 
     /// <summary>Every plant that is there already, when the setting is switched on in a world.</summary>
     internal static void DarkenAll()

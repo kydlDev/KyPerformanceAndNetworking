@@ -65,7 +65,7 @@ internal static class SendWindow
         if (RuleLog.Due("SendWindow.RealQueue", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SendWindow.RealQueue", RuleLog.DetailSeconds, $"SendWindow.RealQueue: said={said}B, " +
-                $"real={real}B");
+                                                                         $"real={real}B");
         }
 
         return real;

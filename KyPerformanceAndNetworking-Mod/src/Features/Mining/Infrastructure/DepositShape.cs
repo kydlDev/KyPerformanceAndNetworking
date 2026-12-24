@@ -1,11 +1,13 @@
 // DepositShape.cs - The joined shape of one kind of undamaged deposit, and what it was joined from (REN-03).
 
+using System;
 using System.Collections;
 using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace KyPerformanceAndNetworking.Features.Mining.Infrastructure;
 
@@ -15,7 +17,7 @@ internal sealed class DepositShape
     // places of the same model in the same kind of deposit are equal to the last digit
     private const float Tolerance = 0.0001f;
     private const int Numbers = 16;
-    private static readonly System.Type Kind = AccessTools.Inner(typeof(MineRock5), "HitArea");
+    private static readonly Type Kind = AccessTools.Inner(typeof(MineRock5), "HitArea");
     private static readonly FieldInfo Health = AccessTools.Field(Kind, "m_health");
     private static readonly FieldInfo Solid = AccessTools.Field(Kind, "m_collider");
     private static readonly FieldInfo Drawn = AccessTools.Field(Kind, "m_meshRenderer");
@@ -40,7 +42,11 @@ internal sealed class DepositShape
     internal Mesh Shared { get; }
 
     /// <summary>Is no part broken?</summary>
-    internal static bool IsWhole(IList parts) => parts.Cast<object>().All(part => (float)Health.GetValue(part) > 0f);
+    internal static bool IsWhole(IList parts)
+    {
+        bool result = parts.Cast<object>().All(part => (float)Health.GetValue(part) > 0f);
+        return RuleLog.Decision("DepositShape.IsWhole", result);
+    }
 
     /// <summary>Expected outcome: true when the game would join exactly the same shape.</summary>
     internal bool Fits(MineRock5 deposit, IList parts, Material[] materials)
@@ -83,6 +89,9 @@ internal sealed class DepositShape
         return (model.sharedMesh, ((MeshRenderer)Drawn.GetValue(part)).sharedMaterial, at);
     }
 
-    private static bool IsNear(Matrix4x4 one, Matrix4x4 other) =>
-        Enumerable.Range(0, Numbers).All(i => Mathf.Abs(one[i] - other[i]) < Tolerance);
+    private static bool IsNear(Matrix4x4 one, Matrix4x4 other)
+    {
+        bool result = Enumerable.Range(0, Numbers).All(i => Mathf.Abs(one[i] - other[i]) < Tolerance);
+        return RuleLog.Decision("DepositShape.IsNear", result);
+    }
 }

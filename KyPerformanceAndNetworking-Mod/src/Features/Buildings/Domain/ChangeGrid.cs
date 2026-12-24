@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Domain;
 
@@ -36,13 +35,16 @@ internal sealed class ChangeGrid
         if (RuleLog.Due("ChangeGrid.Added", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ChangeGrid.Added", RuleLog.DetailSeconds, $"ChangeGrid.Added: {_raised} added, " +
-                $"{_numbers.Count} square(s)");
+                                                                     $"{_numbers.Count} square(s)");
         }
     }
 
     /// <summary>The number of the square; it only ever rises.</summary>
-    internal int NumberAt(float east, float north) =>
-        _numbers.TryGetValue((Square(east), Square(north)), out int number) ? number : 0;
+    internal int NumberAt(float east, float north)
+    {
+        int result = _numbers.TryGetValue((Square(east), Square(north)), out int number) ? number : 0;
+        return RuleLog.Decision("ChangeGrid.NumberAt", result);
+    }
 
     internal void Clear()
     {
@@ -50,5 +52,8 @@ internal sealed class ChangeGrid
         _numbers.Clear();
     }
 
-    private static int Square(float metres) => (int)Math.Floor(metres / Side);
+    private static int Square(float metres)
+    {
+        return RuleLog.Decision("ChangeGrid.Square", (int)Math.Floor(metres / Side));
+    }
 }

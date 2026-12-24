@@ -4,8 +4,6 @@
 
 using System.Collections.Generic;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Movement.Domain;
 using UnityEngine;
 
@@ -37,7 +35,7 @@ internal static class RestingThings
         if (RuleLog.Due("RestingThings.Rests", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RestingThings.Rests", RuleLog.DetailSeconds, $"RestingThings.Rests: {thing.name}, returns " +
-                $"{rests}");
+                                                                        $"{rests}");
         }
 
         return rests;
@@ -68,7 +66,7 @@ internal static class RestingThings
         if (RuleLog.Due("RestingThings.Note", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RestingThings.Note", RuleLog.DetailSeconds, $"RestingThings.Note: {thing.name}, guessed " +
-                $"{guessed:0.0}s, {States.Count} thing(s)");
+                                                                       $"{guessed:0.0}s, {States.Count} thing(s)");
         }
     }
 
@@ -80,7 +78,7 @@ internal static class RestingThings
         if (RuleLog.Due("RestingThings.Compare", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RestingThings.Compare", RuleLog.DetailSeconds, $"RestingThings.Compare: {thing.name} at " +
-                $"{after}");
+                                                                          $"{after}");
         }
     }
 
@@ -96,7 +94,7 @@ internal static class RestingThings
         if (RuleLog.Due("RestingThings.Where", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RestingThings.Where", RuleLog.DetailSeconds, $"RestingThings.Where: {thing.name} at " +
-                $"{place}");
+                                                                        $"{place}");
         }
 
         return (place, turn);
@@ -113,7 +111,7 @@ internal static class RestingThings
         if (RuleLog.Due("RestingThings.Limit", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RestingThings.Limit", RuleLog.DetailSeconds, $"RestingThings.Limit: {States.Count} " +
-                $"thing(s)");
+                                                                        $"thing(s)");
         }
     }
 }

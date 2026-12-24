@@ -29,7 +29,7 @@ internal static class SlowFirePatch
         if (RuleLog.Due("SlowFirePatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SlowFirePatch", RuleLog.DetailSeconds, $"SlowFirePatch: the game's method runs={run}, " +
-                $"frame {Time.frameCount}");
+                                                                  $"frame {Time.frameCount}");
         }
 
         return run;

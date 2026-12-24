@@ -9,5 +9,14 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(Container), "OnContainerChanged")]
 internal static class ContentChangedPatch
 {
-    internal static void Prefix(Container __instance) => ContentMemory.Changed(__instance);
+    internal static void Prefix(Container __instance)
+    {
+        ContentMemory.Changed(__instance);
+
+        if (RuleLog.Due("ContentChangedPatch.Prefix", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ContentChangedPatch.Prefix", RuleLog.DetailSeconds, $"ContentChangedPatch.Prefix: " +
+                $"{__instance.name}");
+        }
+    }
 }

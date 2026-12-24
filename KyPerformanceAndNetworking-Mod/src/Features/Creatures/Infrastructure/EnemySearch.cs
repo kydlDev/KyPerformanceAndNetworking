@@ -3,7 +3,6 @@
 // kydl:read-only-observer - it reads creatures and answers which one is nearest; the game sets the target and moves
 // them.
 
-using System;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Creatures.Domain;
@@ -84,7 +83,7 @@ internal static class EnemySearch
 
     private static Character HuntedPlayer(Vector3 place)
     {
-        Player player = Player.GetClosestPlayer(place, HuntDistance);
+        var player = Player.GetClosestPlayer(place, HuntDistance);
         bool hidden = player != null && (player.InDebugFlyMode() || player.InGhostMode());
         if (RuleLog.Due("EnemySearch.HuntedPlayer", RuleLog.DetailSeconds))
         {

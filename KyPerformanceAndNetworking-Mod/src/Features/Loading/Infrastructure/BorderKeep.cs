@@ -38,7 +38,7 @@ internal static class BorderKeep
         if (RuleLog.Due("BorderKeep.NextRun", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BorderKeep.NextRun", RuleLog.DetailSeconds, $"BorderKeep.NextRun: run {_run}, {Out.Count} " +
-                $"known");
+                                                                       $"known");
         }
     }
 
@@ -54,7 +54,7 @@ internal static class BorderKeep
         if (RuleLog.Due("BorderKeep.Keeps", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BorderKeep.Keeps", RuleLog.DetailSeconds, $"BorderKeep.Keeps: {view.name}, still={still}, " +
-                $"returns {keeps}");
+                                                                     $"returns {keeps}");
         }
 
         return keeps;
@@ -77,7 +77,7 @@ internal static class BorderKeep
         if (RuleLog.Due("BorderKeep.Since", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BorderKeep.Since", RuleLog.DetailSeconds, $"BorderKeep.Since: {view.name}, out for " +
-                $"{Time.time - since:0.0}s");
+                                                                     $"{Time.time - since:0.0}s");
         }
 
         return since;
@@ -96,7 +96,7 @@ internal static class BorderKeep
         if (RuleLog.Due("BorderKeep.IsStill", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BorderKeep.IsStill", RuleLog.DetailSeconds, $"BorderKeep.IsStill: {prefab}, returns " +
-                $"{still}");
+                                                                       $"{still}");
         }
 
         return still;

@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Creatures.Domain;
 
@@ -46,7 +45,7 @@ internal sealed class PathMapRules
         if (RuleLog.Due("PathMapRules.Changed", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PathMapRules.Changed", RuleLog.DetailSeconds, $"PathMapRules.Changed: {_changed.Count} " +
-                $"piece(s) of land changed");
+                                                                         $"piece(s) of land changed");
         }
     }
 
@@ -61,7 +60,8 @@ internal sealed class PathMapRules
         if (RuleLog.Due("PathMapRules.MustBuild", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PathMapRules.MustBuild", RuleLog.DetailSeconds, $"PathMapRules.MustBuild: {x}/{z}, built " +
-                $"{now - builtAt:0}s ago, changed={changed}, returns {must}");
+                                                                           $"{now - builtAt:0}s ago, " +
+                                                                           $"changed={changed}, returns {must}");
         }
 
         return must;
@@ -73,5 +73,8 @@ internal sealed class PathMapRules
         _changed.Clear();
     }
 
-    private static int Tile(float metres) => (int)Math.Floor((metres + (Side / 2f)) / Side);
+    private static int Tile(float metres)
+    {
+        return RuleLog.Decision("PathMapRules.Tile", (int)Math.Floor((metres + Side / 2f) / Side));
+    }
 }

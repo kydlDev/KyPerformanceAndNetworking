@@ -10,8 +10,9 @@ using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
-/// <summary>A piece whose ground and neighbours did not change keeps its support without a new check
-/// (SIM-01).</summary>
+/// <summary>
+///     A piece whose ground and neighbours did not change keeps its support without a new check (SIM-01).
+/// </summary>
 [HarmonyPatch(typeof(WearNTear), "UpdateSupport")]
 internal static class GroundSupportPatch
 {
@@ -27,8 +28,8 @@ internal static class GroundSupportPatch
         {
             // a piece that was just placed must tell its neighbours, which only the game's method does
             run = ___m_clearCachedSupport || !(GroundSupport.Holds(__instance, ___m_support) ||
-                                              NeighbourSupport.Holds(__instance, ___m_support,
-                                                  GroundSupport.RevisionAt(__instance.transform.position)));
+                                               NeighbourSupport.Holds(__instance, ___m_support,
+                                                   GroundSupport.RevisionAt(__instance.transform.position)));
             BuildingsFeature.Support.Counter.Count(run);
             if (!run && CheckMode.On)
             {
@@ -46,7 +47,7 @@ internal static class GroundSupportPatch
         if (RuleLog.Due("GroundSupportPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GroundSupportPatch", RuleLog.DetailSeconds, $"GroundSupportPatch: the game's method " +
-                $"runs={run}");
+                                                                       $"runs={run}");
         }
 
         return run;

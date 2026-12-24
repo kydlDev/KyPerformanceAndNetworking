@@ -1,8 +1,8 @@
 // Packing.cs - Makes data smaller for the way, and takes nothing broken or poisoned on the other side (NET-10).
 
+using System;
 using System.IO;
 using System.IO.Compression;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -44,7 +44,7 @@ internal static class Packing
         if (RuleLog.Due("Packing.Pack", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Packing.Pack", RuleLog.DetailSeconds, $"Packing.Pack: {data.Length} -> {packed?.Length} " +
-                $"bytes");
+                                                                 $"bytes");
         }
 
         return packed;
@@ -73,7 +73,7 @@ internal static class Packing
         if (RuleLog.Due("Packing.TryUnpack", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Packing.TryUnpack", RuleLog.DetailSeconds, $"Packing.TryUnpack: {packed.Length} -> {size} " +
-                $"bytes, possible={possible}, right={right}");
+                                                                      $"bytes, possible={possible}, right={right}");
         }
 
         return right;
@@ -102,14 +102,14 @@ internal static class Packing
     // never reads more than was said, so a small message cannot fill the memory
     private static byte[] Read(byte[] packed, int size)
     {
-        var data = new byte[size];
+        byte[] data = new byte[size];
         using var stream = new DeflateStream(new MemoryStream(packed), CompressionMode.Decompress);
         int all = 0;
-        int read = stream.Read(data, 0, System.Math.Min(Block, size));
+        int read = stream.Read(data, 0, Math.Min(Block, size));
         while (read > 0)
         {
             all += read;
-            read = all < size ? stream.Read(data, all, System.Math.Min(Block, size - all)) : 0;
+            read = all < size ? stream.Read(data, all, Math.Min(Block, size - all)) : 0;
         }
 
         bool whole = all == size && stream.ReadByte() < 0;

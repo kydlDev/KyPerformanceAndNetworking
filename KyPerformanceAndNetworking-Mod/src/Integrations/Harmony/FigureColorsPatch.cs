@@ -47,7 +47,7 @@ internal static class FigureColorsPatch
         if (RuleLog.Due("FigureColorsPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FigureColorsPatch", RuleLog.DetailSeconds, $"FigureColorsPatch: the game's method " +
-                $"runs={run}");
+                                                                      $"runs={run}");
         }
 
         return run;
@@ -98,8 +98,11 @@ internal static class FigureColorsPatch
 
         internal float FullAt { get; }
 
-        internal bool Matches(Colours other) =>
-            _skin.Equals(other._skin) && _hair.Equals(other._hair) &&
-            ReferenceEquals(_beardObject, other._beardObject) && ReferenceEquals(_hairObject, other._hairObject);
+        internal bool Matches(Colours other)
+        {
+            bool result = _skin.Equals(other._skin) && _hair.Equals(other._hair) &&
+                ReferenceEquals(_beardObject, other._beardObject) && ReferenceEquals(_hairObject, other._hairObject);
+            return RuleLog.Decision("FigureColorsPatch.Matches", result);
+        }
     }
 }

@@ -1,7 +1,5 @@
 // PanelPace.cs - A window is filled again when something in it changed, otherwise ten times a second (SIM-24).
 
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-
 namespace KyPerformanceAndNetworking.Features.Panels.Domain;
 
 /// <summary>
@@ -43,8 +41,14 @@ internal sealed class PanelPace
     }
 
     /// <summary>One number for two.</summary>
-    internal static int Mix(int first, int second) => unchecked((first * 397) ^ second);
+    internal static int Mix(int first, int second)
+    {
+        return RuleLog.Decision("PanelPace.Mix", unchecked((first * 397) ^ second));
+    }
 
     /// <summary>One number for a number and an answer.</summary>
-    internal static int Mix(int first, bool second) => Mix(first, second ? 1 : 2);
+    internal static int Mix(int first, bool second)
+    {
+        return RuleLog.Decision("PanelPace.Mix", Mix(first, second ? 1 : 2));
+    }
 }

@@ -43,7 +43,7 @@ internal static class RecordsAroundPatch
         if (RuleLog.Due("RecordsAroundPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecordsAroundPatch", RuleLog.DetailSeconds, $"RecordsAroundPatch: the game's method " +
-                $"runs={run}");
+                                                                       $"runs={run}");
         }
 
         return run;

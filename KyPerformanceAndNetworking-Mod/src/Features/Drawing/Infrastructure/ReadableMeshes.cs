@@ -48,13 +48,13 @@ internal static class ReadableMeshes
         for (int stream = 0; stream < mesh.vertexBufferCount; stream++)
         {
             using GraphicsBuffer points = mesh.GetVertexBuffer(stream);
-            var bytes = new byte[points.count * points.stride];
+            byte[] bytes = new byte[points.count * points.stride];
             points.GetData(bytes);
             copy.SetVertexBufferData(bytes, 0, 0, bytes.Length, stream);
         }
 
         using GraphicsBuffer corners = mesh.GetIndexBuffer();
-        var numbers = new byte[corners.count * corners.stride];
+        byte[] numbers = new byte[corners.count * corners.stride];
         corners.GetData(numbers);
         copy.SetIndexBufferParams(corners.count, mesh.indexFormat);
         copy.SetIndexBufferData(numbers, 0, 0, numbers.Length);

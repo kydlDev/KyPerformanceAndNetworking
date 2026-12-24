@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using UnityEngine;
 
@@ -56,7 +55,7 @@ internal static class SnapPoints
         if (RuleLog.Due("SnapPoints.TryFill", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SnapPoints.TryFill", RuleLog.DetailSeconds, $"SnapPoints.TryFill: {Seen.Count} piece(s), " +
-                $"{points.Count} point(s), own={own}");
+                                                                       $"{points.Count} point(s), own={own}");
         }
 
         return own;
@@ -94,7 +93,7 @@ internal static class SnapPoints
         if (RuleLog.Due("SnapPoints.Add", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SnapPoints.Add", RuleLog.DetailSeconds, $"SnapPoints.Add: {part.name}, {points.Count} " +
-                $"point(s)");
+                                                                   $"point(s)");
         }
     }
 
@@ -111,7 +110,7 @@ internal static class SnapPoints
         if (RuleLog.Due("SnapPoints.Of", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SnapPoints.Of", RuleLog.DetailSeconds, $"SnapPoints.Of: {piece.name}, {snaps.Length} " +
-                $"point(s)");
+                                                                  $"point(s)");
         }
 
         return snaps;

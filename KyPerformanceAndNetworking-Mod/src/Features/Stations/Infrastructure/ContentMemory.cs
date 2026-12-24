@@ -92,7 +92,10 @@ internal static class ContentMemory
         return content;
     }
 
-    internal static bool IsStill(Container chest, byte[] before) => SameContent.Is(before, Pack(chest));
+    internal static bool IsStill(Container chest, byte[] before)
+    {
+        return RuleLog.Decision("ContentMemory.IsStill", SameContent.Is(before, Pack(chest)));
+    }
 
     internal static void Forget()
     {

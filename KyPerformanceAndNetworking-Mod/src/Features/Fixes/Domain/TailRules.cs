@@ -17,8 +17,11 @@ internal static class TailRules
     ///     The part of the way a segment goes in one frame. Expected outcome: the game's own part at 60 frames a
     ///     second, and after the same time the same place at any other frame rate.
     /// </summary>
-    internal static float PartOfWay(float perFrame, float frameSeconds) =>
-        perFrame is <= 0f or >= 1f
+    internal static float PartOfWay(float perFrame, float frameSeconds)
+    {
+        float result = perFrame is <= 0f or >= 1f
             ? perFrame
             : (float)(1d - Math.Pow(1d - perFrame, Math.Min(LongestFrame, frameSeconds) * Usual));
+        return RuleLog.Decision("TailRules.PartOfWay", result);
+    }
 }

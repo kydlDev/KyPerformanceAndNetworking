@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.CreatureOwners.Domain;
 
@@ -24,7 +23,7 @@ internal sealed class MoveLimits
         if (RuleLog.Due("MoveLimits.Allows", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MoveLimits.Allows", RuleLog.DetailSeconds, $"MoveLimits.Allows: {_all} in all, {before} " +
-                $"of {runs} from him, returns {allows}");
+                                                                      $"of {runs} from him, returns {allows}");
         }
 
         return allows;

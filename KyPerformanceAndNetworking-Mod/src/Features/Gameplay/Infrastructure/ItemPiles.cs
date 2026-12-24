@@ -3,8 +3,6 @@
 using System;
 using System.Linq;
 using HarmonyLib;
-using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Gameplay.Domain;
 using UnityEngine;
 
@@ -58,8 +56,8 @@ internal static class ItemPiles
         if (merges)
         {
             // the pile disappears when the younger of the two would have
-            long born = Math.Max(record.GetLong(ZDOVars.s_spawnTime, 0L),
-                view.GetZDO().GetLong(ZDOVars.s_spawnTime, 0L));
+            long born = Math.Max(record.GetLong(ZDOVars.s_spawnTime),
+                view.GetZDO().GetLong(ZDOVars.s_spawnTime));
             record.Set(ZDOVars.s_spawnTime, born);
             here.m_stack += there.m_stack;
             there.m_stack = 0;
@@ -69,21 +67,27 @@ internal static class ItemPiles
         if (RuleLog.Due("ItemPiles.Merge", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ItemPiles.Merge", RuleLog.DetailSeconds, $"ItemPiles.Merge: {other.name}, returns " +
-                $"{merges}, now {here.m_stack}");
+                                                                    $"{merges}, now {here.m_stack}");
         }
 
         return merges;
     }
 
     // lies on the ground, and this PC takes care of it
-    private static bool IsLoose(ItemDrop item, ZNetView view) =>
-        view != null && view.IsValid() && view.IsOwner() && item.m_itemData.m_stack > 0 &&
-        item.m_itemData.m_shared.m_autoStack && !item.IsPiece();
+    private static bool IsLoose(ItemDrop item, ZNetView view)
+    {
+        bool result = view != null && view.IsValid() && view.IsOwner() && item.m_itemData.m_stack > 0 &&
+            item.m_itemData.m_shared.m_autoStack && !item.IsPiece();
+        return RuleLog.Decision("ItemPiles.IsLoose", result);
+    }
 
-    private static bool IsSame(ItemDrop.ItemData here, ItemDrop.ItemData there) =>
-        here.m_shared.m_name == there.m_shared.m_name && here.m_quality == there.m_quality &&
-        here.m_variant == there.m_variant && here.m_worldLevel == there.m_worldLevel &&
-        here.m_cheated == there.m_cheated && here.m_crafterID == there.m_crafterID &&
-        here.m_dropPrefab == there.m_dropPrefab && here.m_durability.Equals(there.m_durability) &&
-        PileRules.SameNotes(here.m_customData, there.m_customData);
+    private static bool IsSame(ItemDrop.ItemData here, ItemDrop.ItemData there)
+    {
+        bool result = here.m_shared.m_name == there.m_shared.m_name && here.m_quality == there.m_quality &&
+            here.m_variant == there.m_variant && here.m_worldLevel == there.m_worldLevel &&
+            here.m_cheated == there.m_cheated && here.m_crafterID == there.m_crafterID &&
+            here.m_dropPrefab == there.m_dropPrefab && here.m_durability.Equals(there.m_durability) &&
+            PileRules.SameNotes(here.m_customData, there.m_customData);
+        return RuleLog.Decision("ItemPiles.IsSame", result);
+    }
 }

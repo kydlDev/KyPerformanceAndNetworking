@@ -1,7 +1,5 @@
 // SendLimits.cs - How long may a change of each kind wait before it goes to the front? (NET-05)
 
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
 /// <summary>How long may a change of each kind wait before it goes to the front (NET-05)?</summary>
@@ -19,7 +17,7 @@ internal static class SendLimits
         if (RuleLog.Due("SendLimits.Of", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SendLimits.Of", RuleLog.DetailSeconds, $"SendLimits.Of: {kind}, known={known}, waited " +
-                $"{waited:0.0}s, returns {now}");
+                                                                  $"{waited:0.0}s, returns {now}");
         }
 
         return now;

@@ -1,10 +1,10 @@
 // SettingsOpenedPatch.cs - The settings files of all mods are written once at the start (STR-21).
 
 using System;
-using HarmonyLib;
-using KydlCore.Common;
 using BepInEx;
 using BepInEx.Configuration;
+using HarmonyLib;
+using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.GameStart.Infrastructure;
 

@@ -40,7 +40,7 @@ internal static class FarSounds
         if (RuleLog.Due("FarSounds.Look", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarSounds.Look", RuleLog.DetailSeconds, $"FarSounds.Look: at {now:0}s, {share} of " +
-                $"{all.Count}, {Paused.Count} pause");
+                                                                   $"{all.Count}, {Paused.Count} pause");
         }
     }
 
@@ -83,7 +83,7 @@ internal static class FarSounds
         if (RuleLog.Due("FarSounds.LookAt", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarSounds.LookAt", RuleLog.DetailSeconds, $"FarSounds.LookAt: {sound.name}, fits={fits}, " +
-                $"paused {paused} -> {pauses}");
+                                                                     $"paused {paused} -> {pauses}");
         }
     }
 
@@ -102,7 +102,7 @@ internal static class FarSounds
         if (RuleLog.Due("FarSounds.Known", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarSounds.Known", RuleLog.DetailSeconds, $"FarSounds.Known: {Sources.Count} known, " +
-                $"fits={known.Fits}");
+                                                                    $"fits={known.Fits}");
         }
 
         return known;

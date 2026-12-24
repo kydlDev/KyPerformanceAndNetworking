@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
 using KydlCore.Common;
@@ -21,9 +22,10 @@ internal static class IceFacingPatch
 {
     internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
-        List<CodeInstruction> code = instructions.ToList();
-        var engine = AccessTools.Method(typeof(Quaternion), nameof(Quaternion.LookRotation), new[] { typeof(Vector3) });
-        List<int> places = Enumerable.Range(0, code.Count).Where(i => code[i].Calls(engine)).ToList();
+        var code = instructions.ToList();
+        MethodInfo engine = AccessTools.Method(typeof(Quaternion), nameof(Quaternion.LookRotation),
+            new[] { typeof(Vector3) });
+        var places = Enumerable.Range(0, code.Count).Where(i => code[i].Calls(engine)).ToList();
         if (places.Count != 1)
         {
             throw new InvalidOperationException($"expected 1 place, found {places.Count}");

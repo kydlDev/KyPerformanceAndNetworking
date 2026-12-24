@@ -11,6 +11,11 @@ internal sealed class StationCatchUp
 {
     private const float NoFuel = 0.0001f;
 
+    private readonly int _fuelPerProduct;
+    private readonly int _maxFuel;
+    private readonly float _progressPerSecond;
+    private readonly float _secondsPerProduct;
+
     /// <param name="maxFuel">The fuel a station can hold; 0 for one that needs none.</param>
     /// <param name="fuelPerProduct">Fuel for one product.</param>
     /// <param name="secondsPerProduct">Seconds for one product; the caller makes sure that it is more than 0.</param>
@@ -26,11 +31,6 @@ internal sealed class StationCatchUp
             RuleLog.Verbose($"StationCatchUp: {secondsPerProduct:0.0}s per product, power={progressPerSecond:0.00}");
         }
     }
-
-    private readonly int _fuelPerProduct;
-    private readonly int _maxFuel;
-    private readonly float _progressPerSecond;
-    private readonly float _secondsPerProduct;
 
     internal float Fuel { get; set; }
 
@@ -63,17 +63,17 @@ internal sealed class StationCatchUp
         return counted;
     }
 
-    // the casts keep the rounding of a value that was stored and read again, as in the game
+    // fuel and progress are stored as floats after every step: that is the rounding the game has, too
     private void Second()
     {
         if (_maxFuel > 0)
         {
-            float secondsPerFuel = (float)(_secondsPerProduct / (float)_fuelPerProduct);
-            Fuel = (float)(Fuel - _progressPerSecond / secondsPerFuel);
+            float secondsPerFuel = _secondsPerProduct / _fuelPerProduct;
+            Fuel = Fuel - _progressPerSecond / secondsPerFuel;
             Fuel = Fuel < NoFuel ? 0f : Fuel;
         }
 
-        Progress = (float)(Progress + _progressPerSecond);
+        Progress = Progress + _progressPerSecond;
         Finished = Progress >= _secondsPerProduct;
         Progress = Finished ? 0f : Progress;
         if (RuleLog.Due("StationCatchUp.Second", RuleLog.DetailSeconds))

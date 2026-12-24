@@ -78,13 +78,20 @@ internal static class BuildingDust
     }
 
     // spreading fires look for smoke right around them, whoever it is from
-    private static bool Spreads(SmokeSpawner fire) =>
-        Fire.s_fires.Exists(one => one != null &&
-                                   Vector3.Distance(one.transform.position, fire.transform.position) < SmokeReach);
+    private static bool Spreads(SmokeSpawner fire)
+    {
+        bool result = Fire.s_fires.Exists(one => one != null &&
+            Vector3.Distance(one.transform.position, fire.transform.position) <
+            SmokeReach);
+        return RuleLog.Decision("BuildingDust.Spreads", result);
+    }
 
     // the same test the game makes before every puff
-    private static bool IsBlocked(SmokeSpawner fire) =>
-        Physics.CheckSphere(fire.transform.position, fire.m_testRadius, fire.m_testMask.value);
+    private static bool IsBlocked(SmokeSpawner fire)
+    {
+        bool result = Physics.CheckSphere(fire.transform.position, fire.m_testRadius, fire.m_testMask.value);
+        return RuleLog.Decision("BuildingDust.IsBlocked", result);
+    }
 
     private static void Collect(HashSet<GameObject> effects, EffectList list)
     {

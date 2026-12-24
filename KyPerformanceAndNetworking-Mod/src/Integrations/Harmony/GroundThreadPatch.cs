@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.Emit;
 using HarmonyLib;
 using KydlCore.Common;
 
@@ -26,7 +27,7 @@ internal static class GroundThreadPatch
 
     internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
-        List<CodeInstruction> code = instructions.ToList();
+        var code = instructions.ToList();
         Replace(code, GameKept, Kept);
         Replace(code, GameRest, Rest);
         ModLog.Verbose($"GroundThreadPatch: keeps {Kept} piece(s), rests {Rest} ms");
@@ -35,14 +36,14 @@ internal static class GroundThreadPatch
 
     private static void Replace(List<CodeInstruction> code, int game, int own)
     {
-        List<CodeInstruction> places = code.Where(line => line.LoadsConstant(game)).ToList();
+        var places = code.Where(line => line.LoadsConstant(game)).ToList();
         ModLog.Verbose($"GroundThreadPatch.Replace: {game} stands at {places.Count} place(s)");
         if (places.Count != 1)
         {
             throw new InvalidOperationException($"expected {game} at one place, found {places.Count}");
         }
 
-        places[0].opcode = System.Reflection.Emit.OpCodes.Ldc_I4;
+        places[0].opcode = OpCodes.Ldc_I4;
         places[0].operand = own;
     }
 }

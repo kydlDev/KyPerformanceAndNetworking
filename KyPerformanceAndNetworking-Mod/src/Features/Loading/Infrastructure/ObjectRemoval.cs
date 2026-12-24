@@ -119,7 +119,10 @@ internal static class ObjectRemoval
         }
     }
 
-    private static bool Moves(ZNetView view) => view.TryGetComponent(out Rigidbody body) && !body.isKinematic;
+    private static bool Moves(ZNetView view)
+    {
+        return RuleLog.Decision("ObjectRemoval.Moves", view.TryGetComponent(out Rigidbody body) && !body.isKinematic);
+    }
 
     private static void Remove(Dictionary<ZDO, ZNetView> instances, ZNetView view)
     {

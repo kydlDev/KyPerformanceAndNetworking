@@ -22,6 +22,8 @@ internal static class FullFermenterPatch
         ModLog.Verbose($"FullFermenterPatch: {__instance.name}, full={full}");
     }
 
-    private static bool IsFull(Fermenter station, ZDO record) => 
-        station.enabled && record.GetInt(ZDOVars.s_content) != 0;
+    private static bool IsFull(Fermenter station, ZDO record)
+    {
+        return RuleLog.Decision("FullFermenterPatch.IsFull", station.enabled && record.GetInt(ZDOVars.s_content) != 0);
+    }
 }

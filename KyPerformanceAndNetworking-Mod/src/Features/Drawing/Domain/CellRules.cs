@@ -1,7 +1,6 @@
 // CellRules.cs - When is a block of buildings drawn as one? (REN-02)
 
 using System;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 
@@ -25,8 +24,12 @@ internal static class CellRules
     /// <summary>With fewer pieces there is nothing to gain.</summary>
     internal const int LeastPieces = 12;
 
-    internal static (int X, int Y, int Z) CellOf(float x, float y, float z) =>
-        ((int)Math.Floor(x / Side), (int)Math.Floor(y / Side), (int)Math.Floor(z / Side));
+    internal static (int X, int Y, int Z) CellOf(float x, float y, float z)
+    {
+        (int X, int Y, int Z) result = ((int)Math.Floor(x / Side), (int)Math.Floor(y / Side),
+            (int)Math.Floor(z / Side));
+        return RuleLog.Decision("CellRules.CellOf", result);
+    }
 
     /// <summary>The distance from a point to the nearest side of a block; 0 inside.</summary>
     internal static float Distance((int X, int Y, int Z) cell, float x, float y, float z)
@@ -34,20 +37,26 @@ internal static class CellRules
         float east = Beside(cell.X, x);
         float up = Beside(cell.Y, y);
         float north = Beside(cell.Z, z);
-        float distance = (float)Math.Sqrt((east * east) + (up * up) + (north * north));
+        float distance = (float)Math.Sqrt(east * east + up * up + north * north);
         if (RuleLog.Due("CellRules.Distance", RuleLog.DetailSeconds))
         {
             RuleLog.Every("CellRules.Distance", RuleLog.DetailSeconds, $"CellRules.Distance: {cell}, returns " +
-                $"{distance:0}m");
+                                                                       $"{distance:0}m");
         }
 
         return distance;
     }
 
-    internal static bool IsOne(bool before, float distance) => distance > (before ? Near : Far);
+    internal static bool IsOne(bool before, float distance)
+    {
+        return RuleLog.Decision("CellRules.IsOne", distance > (before ? Near : Far));
+    }
 
-    internal static bool MayBuild(int pieces, double quietFor, float distance) =>
-        pieces >= LeastPieces && quietFor >= QuietSeconds && distance > Near;
+    internal static bool MayBuild(int pieces, double quietFor, float distance)
+    {
+        bool result = pieces >= LeastPieces && quietFor >= QuietSeconds && distance > Near;
+        return RuleLog.Decision("CellRules.MayBuild", result);
+    }
 
     /// <summary>Which model of a piece does the game show at this distance? The number of its detail step.</summary>
     /// <param name="size">The size of the piece, in metres.</param>
@@ -63,12 +72,15 @@ internal static class CellRules
         if (RuleLog.Due("CellRules.DetailStep", RuleLog.DetailSeconds))
         {
             RuleLog.Every("CellRules.DetailStep", RuleLog.DetailSeconds, $"CellRules.DetailStep: {size:0.0}m at " +
-                $"{distance:0}m, returns {result} of {steps.Length}");
+                                                                         $"{distance:0}m, returns {result} of " +
+                                                                         $"{steps.Length}");
         }
 
         return result;
     }
 
-    private static float Beside(int cell, float at) =>
-        Math.Max(0f, Math.Max((cell * Side) - at, at - ((cell + 1) * Side)));
+    private static float Beside(int cell, float at)
+    {
+        return RuleLog.Decision("CellRules.Beside", Math.Max(0f, Math.Max(cell * Side - at, at - (cell + 1) * Side)));
+    }
 }

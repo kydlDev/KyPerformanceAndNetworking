@@ -4,7 +4,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
@@ -30,7 +29,7 @@ internal static class EqualThings
                 .SelectMany(thing => thing.GetComponentsInChildren<MeshRenderer>(true))
                 .SelectMany(part => part.sharedMaterials).Where(material => material != null).Distinct().ToList()
             : new List<Material>();
-        List<Material> single = all.Where(material => !material.enableInstancing).ToList();
+        var single = all.Where(material => !material.enableInstancing).ToList();
         foreach (Material material in single.Where(Knows))
         {
             material.enableInstancing = true;
@@ -54,9 +53,12 @@ internal static class EqualThings
     }
 
     // a shader without it would draw nothing, or everything in one place
-    private static bool Knows(Material material) =>
-        material.shader != null && material.shader.isSupported &&
-        material.shader.keywordSpace.keywordNames.Contains(Together);
+    private static bool Knows(Material material)
+    {
+        bool result = material.shader != null && material.shader.isSupported &&
+            material.shader.keywordSpace.keywordNames.Contains(Together);
+        return RuleLog.Decision("EqualThings.Knows", result);
+    }
 
     private static bool IsNature(GameObject thing)
     {

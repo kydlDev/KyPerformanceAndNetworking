@@ -32,7 +32,7 @@ internal static class NightSkipPatch
         if (RuleLog.Due("NightSkipPatch", RuleLog.StatusSeconds))
         {
             RuleLog.Every("NightSkipPatch", RuleLog.StatusSeconds, $"NightSkipPatch: game={game:0.000}s -> " +
-                $"{dt:0.000}s");
+                                                                   $"{dt:0.000}s");
         }
     }
 }

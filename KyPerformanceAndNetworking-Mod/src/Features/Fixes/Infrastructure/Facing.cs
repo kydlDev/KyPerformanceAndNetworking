@@ -1,6 +1,5 @@
 // Facing.cs - Somebody who does not move keeps looking where he looked (FIX-17).
 
-using KydlCore.Common;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Fixes.Infrastructure;

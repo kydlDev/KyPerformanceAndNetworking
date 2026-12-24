@@ -22,14 +22,6 @@ internal sealed class MiningFeature : IFeature
         ModLog.Verbose($"MiningFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>EXT-01: one new shape per frame.</summary>
     internal static FeatureUnit Shapes { get; } = FeatureUnits.Make("EXT-01a", DepositShapes.Finish,
         new ListenerPart("DepositShapes", () => FeatureBook.Ticked += DepositShapes.Round,
@@ -55,4 +47,21 @@ internal sealed class MiningFeature : IFeature
     internal static FeatureUnit Reading { get; } = FeatureUnits.Make("EXT-01c", () => { },
         new HarmonyPatchPart("EXT-01c", typeof(DepositHealthPatch), "a deposit is read again on every hit",
             "MineRock5.LoadHealth"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("MiningFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("MiningFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("MiningFeature.Stop", _group.Stop());
+    }
 }

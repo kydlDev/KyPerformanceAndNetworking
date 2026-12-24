@@ -21,15 +21,24 @@ internal sealed class SlowFramesFeature : IFeature
         ModLog.Verbose($"SlowFramesFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>SIM-25: a limit for physics while the frames are very slow.</summary>
     internal static FeatureUnit Brake { get; } = FeatureUnits.Make("SIM-25", CatchUpLimit.Forget,
         new HarmonyPatchPart("SIM-25", typeof(CatchUpLimitPatch), "very slow frames can last longer", "Game.Update"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("SlowFramesFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("SlowFramesFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("SlowFramesFeature.Stop", _group.Stop());
+    }
 }

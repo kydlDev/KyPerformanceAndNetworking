@@ -27,7 +27,7 @@ internal static class ForcedRecordPatch
         if (RuleLog.Due("ForcedRecordPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ForcedRecordPatch", RuleLog.DetailSeconds, $"ForcedRecordPatch: for " +
-                $"{__instance.m_peer?.m_playerName}");
+                                                                      $"{__instance.m_peer?.m_playerName}");
         }
     }
 }

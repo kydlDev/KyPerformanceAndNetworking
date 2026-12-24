@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Motion.Domain;
 
@@ -93,7 +92,7 @@ internal sealed class Track<T>
         if (RuleLog.Due("Track.At", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Track.At", RuleLog.DetailSeconds, $"Track.At: message {next} of {_known.Count}, speed " +
-                $"{result.Speed:0.0}");
+                                                             $"{result.Speed:0.0}");
         }
 
         return result;
@@ -103,14 +102,14 @@ internal sealed class Track<T>
         (double Time, Spot Place, Spot Speed, T Turn) last, double time)
     {
         double ahead = Math.Min(time - last.Time, GuessSeconds);
-        double way = ahead - (ahead * ahead / (2d * GuessSeconds));
-        float speed = last.Speed.Length * (float)(1d - (ahead / GuessSeconds));
+        double way = ahead - ahead * ahead / (2d * GuessSeconds);
+        float speed = last.Speed.Length * (float)(1d - ahead / GuessSeconds);
         if (RuleLog.Due("Track.Guess", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Track.Guess", RuleLog.DetailSeconds, $"Track.Guess: {ahead:0.000}s ahead");
         }
 
-        return (last.Place + (last.Speed * (float)way), speed, last.Turn, last.Turn, 0f);
+        return (last.Place + last.Speed * (float)way, speed, last.Turn, last.Turn, 0f);
     }
 
     private static (Spot Place, float Speed, T From, T To, float Share) Between(
@@ -123,16 +122,16 @@ internal sealed class Track<T>
         float span = (float)length;
 
         // speeds that do not fit the way would make a loop: a push, a wall, a jump down
-        float most = (way.Length * 1.5f) + 0.05f;
-        bool round = length <= RoundSeconds && (((from.Speed * span) - way).Length <= most) &&
-                     (((to.Speed * span) - way).Length <= most);
+        float most = way.Length * 1.5f + 0.05f;
+        bool round = length <= RoundSeconds && (from.Speed * span - way).Length <= most &&
+                     (to.Speed * span - way).Length <= most;
         Spot place = round
             ? Curve(from.Place, from.Speed * span, to.Place, to.Speed * span, share)
-            : from.Place + (way * share);
+            : from.Place + way * share;
         if (RuleLog.Due("Track.Between", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Track.Between", RuleLog.DetailSeconds, $"Track.Between: share {share:0.00} of " +
-                $"{length:0.000}s, round={round}");
+                                                                  $"{length:0.000}s, round={round}");
         }
 
         return (place, way.Length / span, from.Turn, to.Turn, share);
@@ -142,8 +141,8 @@ internal sealed class Track<T>
     {
         float two = share * share;
         float three = two * share;
-        Spot place = (start * ((2f * three) - (3f * two) + 1f)) + (leave * (three - (2f * two) + share)) +
-                     (end * ((3f * two) - (2f * three))) + (arrive * (three - two));
+        Spot place = start * (2f * three - 3f * two + 1f) + leave * (three - 2f * two + share) +
+                     end * (3f * two - 2f * three) + arrive * (three - two);
         if (RuleLog.Due("Track.Curve", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Track.Curve", RuleLog.DetailSeconds, $"Track.Curve: share {share:0.00}");

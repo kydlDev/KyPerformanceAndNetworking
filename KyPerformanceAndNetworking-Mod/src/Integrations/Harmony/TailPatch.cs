@@ -1,7 +1,6 @@
 // TailPatch.cs - Serpents and other long bodies move the same at any frame rate (FIX-26).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Fixes.Domain;
 using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
 
@@ -23,5 +22,14 @@ internal static class TailPatch
     }
 
     // also after an error in the game's method: the value belongs to the creature
-    internal static void Finalizer(ref float ___m_smoothness, float __state) => ___m_smoothness = __state;
+    internal static void Finalizer(ref float ___m_smoothness, float __state)
+    {
+        ___m_smoothness = __state;
+
+        if (RuleLog.Due("TailPatch.Finalizer", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("TailPatch.Finalizer", RuleLog.DetailSeconds, $"TailPatch.Finalizer: smoothness " +
+                $"{__state:0.000}");
+        }
+    }
 }

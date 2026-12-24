@@ -27,37 +27,6 @@ internal sealed class GameplayFeature : IFeature
         ModLog.Verbose($"GameplayFeature: made, id={Id}");
     }
 
-    public string Id { get; }
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
-    internal static IFeature[] All()
-    {
-        Dust.EnterWorld = BuildingDust.Thin;
-        Glow.EnterWorld = PlantLights.DarkenAll;
-        Bees.EnterWorld = HiveBees.ThinAll;
-        Marks.EnterWorld = FarMarks.Begin;
-        IFeature[] all =
-        {
-            new GameplayFeature("love-potion", () => ModSettings.LovePotionAttracts, Potion),
-            new GameplayFeature("fish-at-the-edge", () => ModSettings.NoFishBeyondEdge, Fish),
-            new GameplayFeature("tame-home", () => ModSettings.TamesForgetHome, Home),
-            new GameplayFeature("harvest", () => ModSettings.HarvestIntoInventory, Harvest),
-            new GameplayFeature("raids", () => ModSettings.RaidsEndOnTime, Raids),
-            new GameplayFeature("item-piles", () => ModSettings.MergeDroppedItems, Piles),
-            new GameplayFeature("far-marks", () => ModSettings.CorrectFarMarks, Marks),
-            new GameplayFeature("smoke-and-dust", () => ModSettings.LessSmokeAndDust, Dust),
-            new GameplayFeature("plant-light", () => ModSettings.PlantsGiveNoLight, Glow),
-            new GameplayFeature("bees", () => ModSettings.FewerBees, Bees)
-        };
-        ModLog.Verbose($"GameplayFeature.All: returns {all.Length} feature(s)");
-        return all;
-    }
-
     /// <summary>OPT-01: a love potion attracts its creature.</summary>
     internal static FeatureUnit Potion { get; } = FeatureUnits.Make("OPT-01", () => { },
         new HarmonyPatchPart("OPT-01", typeof(LureNoticePatch), "love potions do not attract", "SpawnSystem.UpdateSpa" +
@@ -109,4 +78,44 @@ internal sealed class GameplayFeature : IFeature
     /// <summary>OPT-08: few bees at a hive.</summary>
     internal static FeatureUnit Bees { get; } = FeatureUnits.Make("OPT-08", HiveBees.Restore,
         new HarmonyPatchPart("OPT-08", typeof(BeehivePatch), "all bees are shown", "Beehive.Awake"));
+
+    public string Id { get; }
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("GameplayFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("GameplayFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("GameplayFeature.Stop", _group.Stop());
+    }
+
+    internal static IFeature[] All()
+    {
+        Dust.EnterWorld = BuildingDust.Thin;
+        Glow.EnterWorld = PlantLights.DarkenAll;
+        Bees.EnterWorld = HiveBees.ThinAll;
+        Marks.EnterWorld = FarMarks.Begin;
+        IFeature[] all =
+        {
+            new GameplayFeature("love-potion", () => ModSettings.LovePotionAttracts, Potion),
+            new GameplayFeature("fish-at-the-edge", () => ModSettings.NoFishBeyondEdge, Fish),
+            new GameplayFeature("tame-home", () => ModSettings.TamesForgetHome, Home),
+            new GameplayFeature("harvest", () => ModSettings.HarvestIntoInventory, Harvest),
+            new GameplayFeature("raids", () => ModSettings.RaidsEndOnTime, Raids),
+            new GameplayFeature("item-piles", () => ModSettings.MergeDroppedItems, Piles),
+            new GameplayFeature("far-marks", () => ModSettings.CorrectFarMarks, Marks),
+            new GameplayFeature("smoke-and-dust", () => ModSettings.LessSmokeAndDust, Dust),
+            new GameplayFeature("plant-light", () => ModSettings.PlantsGiveNoLight, Glow),
+            new GameplayFeature("bees", () => ModSettings.FewerBees, Bees)
+        };
+        ModLog.Verbose($"GameplayFeature.All: returns {all.Length} feature(s)");
+        return all;
+    }
 }

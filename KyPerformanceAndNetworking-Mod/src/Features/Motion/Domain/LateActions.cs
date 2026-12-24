@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Motion.Domain;
 
@@ -32,7 +31,7 @@ internal sealed class LateActions<T>
         if (RuleLog.Due("LateActions.Add", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LateActions.Add", RuleLog.DetailSeconds, $"LateActions.Add: {name} in {at - now:0.000}s, " +
-                $"{_waiting.Count} wait");
+                                                                    $"{_waiting.Count} wait");
         }
     }
 

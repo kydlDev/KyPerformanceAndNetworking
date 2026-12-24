@@ -2,13 +2,13 @@
 
 // kydl:read-only-observer - it decides when the game builds a path map; no creature is touched.
 
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 using KyPerformanceAndNetworking.Features.Creatures.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
-using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
@@ -19,7 +19,7 @@ internal static class PathMaps
     private const float LookSeconds = 1f;
     private const float MovedMeters = 0.5f;
 
-    private static readonly System.Type Piece = AccessTools.Inner(typeof(Pathfinding), "NavMeshTile");
+    private static readonly Type Piece = AccessTools.Inner(typeof(Pathfinding), "NavMeshTile");
 
     private static readonly AccessTools.FieldRef<object, Vector3Int> Number =
         AccessTools.FieldRefAccess<Vector3Int>(Piece, "m_tile");
@@ -75,7 +75,7 @@ internal static class PathMaps
         if (RuleLog.Due("PathMaps.Changed", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PathMaps.Changed", RuleLog.DetailSeconds, $"PathMaps.Changed: {thing.name}, " +
-                $"counts={counts}");
+                                                                     $"counts={counts}");
         }
     }
 
@@ -132,7 +132,7 @@ internal static class PathMaps
         if (RuleLog.Due("PathMaps.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PathMaps.Round", RuleLog.DetailSeconds, $"PathMaps.Round: {Movers.Count} thing(s) can " +
-                $"move, {Moved.Count} did");
+                                                                   $"move, {Moved.Count} did");
         }
     }
 

@@ -29,7 +29,7 @@ internal static class QuietMoverPatch
         if (RuleLog.Due("QuietMoverPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("QuietMoverPatch", RuleLog.DetailSeconds, $"QuietMoverPatch: the game's method runs={run}, " +
-                $"frame {Time.frameCount}");
+                                                                    $"frame {Time.frameCount}");
         }
 
         return run;

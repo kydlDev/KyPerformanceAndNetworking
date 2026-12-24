@@ -16,7 +16,16 @@ internal static class SettingText
 
     private const string Needs = "Does nothing while \"" + Understood + "\" is off.";
 
-    internal static string Of(string what, string benefits) => $"{what}\nBenefits: {benefits}";
+    internal static string Of(string what, string benefits)
+    {
+        if (RuleLog.Due("SettingText.Of", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SettingText.Of", RuleLog.DetailSeconds, $"SettingText.Of: {benefits.Length} characters of " +
+                $"benefits for: {what}");
+        }
+
+        return $"{what}\nBenefits: {benefits}";
+    }
 
     /// <summary>
     ///     A change the server decides: an admin or the host switches it, and it counts for everybody. Expected
@@ -33,6 +42,14 @@ internal static class SettingText
     }
 
     /// <summary>A change on this PC only. Expected outcome: a text with benefits and side effects.</summary>
-    internal static string OwnChange(string what, string benefits, string sideEffects) =>
-        $"{Of(what, benefits)}\nSide effects: {sideEffects}\nWho decides: every player for his own PC. {Needs}";
+    internal static string OwnChange(string what, string benefits, string sideEffects)
+    {
+        if (RuleLog.Due("SettingText.OwnChange", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SettingText.OwnChange", RuleLog.DetailSeconds, $"SettingText.OwnChange: " +
+                $"{sideEffects.Length} characters of side effects for: {what}");
+        }
+
+        return $"{Of(what, benefits)}\nSide effects: {sideEffects}\nWho decides: every player for his own PC. {Needs}";
+    }
 }

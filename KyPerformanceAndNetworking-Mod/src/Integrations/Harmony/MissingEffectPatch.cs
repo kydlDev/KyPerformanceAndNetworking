@@ -1,9 +1,10 @@
 // MissingEffectPatch.cs - An effect that is missing does not stop the action it belongs to (FIX-09).
 
+using System;
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
 using KyPerformanceAndNetworking.Features.MassActions.Infrastructure;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
@@ -14,12 +15,12 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(EffectList), nameof(EffectList.Create))]
 internal static class MissingEffectPatch
 {
-    internal static bool Prefix(EffectList __instance, UnityEngine.Transform baseParent,
-        ref UnityEngine.GameObject[] __result)
+    internal static bool Prefix(EffectList __instance, Transform baseParent,
+        ref GameObject[] __result)
     {
         // the limit for very many actions in one moment (EXT-02) shares this method
         bool shows = MassActions.MayShow();
-        __result = shows ? __result : System.Array.Empty<UnityEngine.GameObject>();
+        __result = shows ? __result : Array.Empty<GameObject>();
         int missing = 0;
         foreach (EffectList.EffectData entry in __instance.m_effectPrefabs)
         {
@@ -40,7 +41,7 @@ internal static class MissingEffectPatch
         if (RuleLog.Due("MissingEffectPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MissingEffectPatch", RuleLog.DetailSeconds, $"MissingEffectPatch: missing={missing}, " +
-                $"returns {shows}");
+                                                                       $"returns {shows}");
         }
 
         return shows;

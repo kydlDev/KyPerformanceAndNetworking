@@ -10,5 +10,14 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(ZNetScene), "Update")]
 internal static class WorldTickPatch
 {
-    internal static void Postfix() => FeatureBook.Tick(Time.unscaledTime);
+    internal static void Postfix()
+    {
+        FeatureBook.Tick(Time.unscaledTime);
+
+        if (RuleLog.Due("WorldTickPatch.Postfix", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("WorldTickPatch.Postfix", RuleLog.DetailSeconds, $"WorldTickPatch.Postfix: at " +
+                $"{Time.unscaledTime:0.0}s");
+        }
+    }
 }

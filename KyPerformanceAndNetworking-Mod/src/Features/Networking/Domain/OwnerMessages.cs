@@ -48,5 +48,8 @@ internal static class OwnerMessages
         .ToDictionary(pair => pair.Key, pair => pair.Value);
 
     /// <summary>Does an item get lost with this message?</summary>
-    internal static bool CarriesItem(double patience) => patience >= Item;
+    internal static bool CarriesItem(double patience)
+    {
+        return RuleLog.Decision("OwnerMessages.CarriesItem", patience >= Item);
+    }
 }

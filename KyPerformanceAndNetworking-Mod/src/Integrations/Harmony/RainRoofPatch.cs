@@ -1,7 +1,6 @@
 // RainRoofPatch.cs - Looks for a roof against rain only when something changed (SIM-03).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using UnityEngine;
@@ -43,7 +42,8 @@ internal static class RainRoofPatch
         if (RuleLog.Due("RainRoofPatch.Postfix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RainRoofPatch.Postfix", RuleLog.DetailSeconds, $"RainRoofPatch.Postfix: " +
-                $"{__instance.name}, roof={__result}, looked={__runOriginal}");
+                                                                          $"{__instance.name}, roof={__result}, " +
+                                                                          $"looked={__runOriginal}");
         }
     }
 }

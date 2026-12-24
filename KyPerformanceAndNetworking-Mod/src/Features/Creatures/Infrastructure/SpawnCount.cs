@@ -35,7 +35,7 @@ internal static class SpawnCount
         if (RuleLog.Due("SpawnCount.Of", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SpawnCount.Of", RuleLog.DetailSeconds, $"SpawnCount.Of: {prefab.name} -> {count}, counted " +
-                $"before={known}");
+                                                                  $"before={known}");
         }
 
         return raidsOnly ? count.FromRaids : count.All;
@@ -64,7 +64,7 @@ internal static class SpawnCount
         if (RuleLog.Due("SpawnCount.Count", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SpawnCount.Count", RuleLog.DetailSeconds, $"SpawnCount.Count: {records.Count} object(s), " +
-                $"{Counts.Count} kind(s)");
+                                                                     $"{Counts.Count} kind(s)");
         }
     }
 
@@ -80,7 +80,7 @@ internal static class SpawnCount
         if (RuleLog.Due("SpawnCount.HashOf", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SpawnCount.HashOf", RuleLog.DetailSeconds, $"SpawnCount.HashOf: {Hashes.Count} known, " +
-                $"returns {hash}");
+                                                                      $"returns {hash}");
         }
 
         return hash;

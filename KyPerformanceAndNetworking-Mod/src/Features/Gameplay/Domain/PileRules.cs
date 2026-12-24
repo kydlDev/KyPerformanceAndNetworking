@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Gameplay.Domain;
 
@@ -13,7 +12,10 @@ internal static class PileRules
     internal const float Reach = 4f;
 
     /// <summary>Is there room for all of it? A stack is never cut.</summary>
-    internal static bool Fits(int here, int there, int most) => most > 1 && here + there <= most;
+    internal static bool Fits(int here, int there, int most)
+    {
+        return RuleLog.Decision("PileRules.Fits", most > 1 && here + there <= most);
+    }
 
     /// <summary>What other mods wrote on the items must be the same.</summary>
     internal static bool SameNotes(IReadOnlyDictionary<string, string> left, IReadOnlyDictionary<string, string> right)

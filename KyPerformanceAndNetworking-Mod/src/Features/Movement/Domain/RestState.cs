@@ -1,7 +1,5 @@
 // RestState.cs - Does a thing that somebody else takes care of stand still? (SIM-06)
 
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-
 namespace KyPerformanceAndNetworking.Features.Movement.Domain;
 
 /// <summary>
@@ -21,8 +19,10 @@ internal sealed class RestState
 
     /// <summary>Expected outcome: true when the game's step would do nothing.</summary>
     internal bool IsStill(uint data, uint owner, (float X, float Y, float Z) place,
-        (float X, float Y, float Z, float W) turn) =>
-        _still && _data == data && _owner == owner && _place.Equals(place) && _turn.Equals(turn);
+        (float X, float Y, float Z, float W) turn)
+    {
+        return _still && _data == data && _owner == owner && _place.Equals(place) && _turn.Equals(turn);
+    }
 
     /// <summary>The game has just moved it, or not.</summary>
     /// <param name="data">The number of the record's content.</param>
@@ -41,7 +41,7 @@ internal sealed class RestState
         if (RuleLog.Due("RestState.Note", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RestState.Note", RuleLog.DetailSeconds, $"RestState.Note: record {data}/{owner}, " +
-                $"done={done}, still={_still}");
+                                                                   $"done={done}, still={_still}");
         }
     }
 }

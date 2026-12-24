@@ -1,7 +1,6 @@
 // ClockEase.cs - A player's world clock follows the server's without a jump (NET-21).
 
 using System;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -46,11 +45,19 @@ internal sealed class ClockEase
         if (RuleLog.Due("ClockEase.Step", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ClockEase.Step", RuleLog.DetailSeconds, $"ClockEase.Step: {step:0.0000}s, left " +
-                $"{_owed:0.000}s");
+                                                                   $"{_owed:0.000}s");
         }
 
         return step;
     }
 
-    internal void Clear() => _owed = 0d;
+    internal void Clear()
+    {
+        if (RuleLog.Due("ClockEase.Clear", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ClockEase.Clear", RuleLog.DetailSeconds, $"ClockEase.Clear: {_owed:0.000}s owed");
+        }
+
+        _owed = 0d;
+    }
 }

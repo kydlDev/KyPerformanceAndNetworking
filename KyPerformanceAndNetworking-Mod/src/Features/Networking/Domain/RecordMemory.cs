@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -33,9 +32,9 @@ internal sealed class RecordMemory
 
     private readonly Dictionary<(long User, uint Id), Entry> _known = new();
     private readonly List<((long User, uint Id) Id, int Start, int Length)> _parts = new();
+    private int _bytes;
     private byte[] _message;
     private int _messages;
-    private int _bytes;
 
     /// <summary>The records that are remembered.</summary>
     internal IReadOnlyCollection<(long User, uint Id)> Known => _known.Keys;
@@ -67,7 +66,8 @@ internal sealed class RecordMemory
         if (RuleLog.Due("RecordMemory.Shrink", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecordMemory.Shrink", RuleLog.DetailSeconds, $"RecordMemory.Shrink: {_parts.Count} " +
-                $"record(s), {message.Length} -> {small?.Length} bytes");
+                                                                        $"record(s), {message.Length} -> " +
+                                                                        $"{small?.Length} bytes");
         }
 
         return small;
@@ -97,7 +97,7 @@ internal sealed class RecordMemory
         if (RuleLog.Due("RecordMemory.Expand", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecordMemory.Expand", RuleLog.DetailSeconds, $"RecordMemory.Expand: {small.Length} -> " +
-                $"{_message?.Length} of {size} bytes");
+                                                                        $"{_message?.Length} of {size} bytes");
         }
 
         return _message;
@@ -130,7 +130,7 @@ internal sealed class RecordMemory
         if (RuleLog.Due("RecordMemory.Commit", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecordMemory.Commit", RuleLog.DetailSeconds, $"RecordMemory.Commit: message {_messages}, " +
-                $"{_known.Count} record(s), {_bytes} bytes");
+                                                                        $"{_known.Count} record(s), {_bytes} bytes");
         }
     }
 
@@ -148,12 +148,12 @@ internal sealed class RecordMemory
     private static int Head(byte[] message)
     {
         int count = message.Length >= NumberBytes ? BitConverter.ToInt32(message, 0) : -1;
-        long end = NumberBytes + ((long)count * IdBytes);
+        long end = NumberBytes + (long)count * IdBytes;
         int place = count >= 0 && end + IdBytes <= message.Length ? (int)end : 0;
         if (RuleLog.Due("RecordMemory.Head", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecordMemory.Head", RuleLog.DetailSeconds, $"RecordMemory.Head: {count} id(s), returns " +
-                $"{place}");
+                                                                      $"{place}");
         }
 
         return place;
@@ -187,7 +187,7 @@ internal sealed class RecordMemory
         if (RuleLog.Due("RecordMemory.ShrinkOne", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecordMemory.ShrinkOne", RuleLog.DetailSeconds, $"RecordMemory.ShrinkOne: at {place}, " +
-                $"right={right}, more={more}");
+                                                                           $"right={right}, more={more}");
         }
 
         return (right, more, next);
@@ -241,7 +241,7 @@ internal sealed class RecordMemory
         if (RuleLog.Due("RecordMemory.Whole", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecordMemory.Whole", RuleLog.DetailSeconds, $"RecordMemory.Whole: {_parts.Count} " +
-                $"record(s), right={right}");
+                                                                       $"record(s), right={right}");
         }
 
         return right ? target.ToArray() : null;

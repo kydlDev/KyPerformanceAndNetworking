@@ -1,12 +1,11 @@
 // TextsLimitPatch.cs - With very many damage numbers no far ones are added (SIM-23).
 
 using System;
+using System.Collections;
 using HarmonyLib;
 using KydlCore.Common;
-using System.Collections;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Ambience.Infrastructure;
+using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 

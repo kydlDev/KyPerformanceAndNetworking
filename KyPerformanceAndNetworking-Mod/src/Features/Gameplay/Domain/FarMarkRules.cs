@@ -1,7 +1,5 @@
 // FarMarkRules.cs - Is a saved object wrongly marked as visible from afar? (FIX-30)
 
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-
 namespace KyPerformanceAndNetworking.Features.Gameplay.Domain;
 
 /// <summary>Is a saved object wrongly marked as visible from afar (FIX-30)?</summary>
@@ -21,7 +19,8 @@ internal static class FarMarkRules
         if (RuleLog.Due("FarMarkRules.IsWrong", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarMarkRules.IsWrong", RuleLog.DetailSeconds, $"FarMarkRules.IsWrong: marked={marked}, " +
-                $"kind={kindHasMark}, others={othersCare}, returns {wrong}");
+                                                                         $"kind={kindHasMark}, others={othersCare}, " +
+                                                                         $"returns {wrong}");
         }
 
         return wrong;

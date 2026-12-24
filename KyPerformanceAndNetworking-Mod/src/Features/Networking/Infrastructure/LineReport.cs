@@ -15,7 +15,7 @@ internal static class LineReport
     internal static IReadOnlyList<string> Lines()
     {
         List<ZNetPeer> peers = ZNet.instance == null ? new List<ZNetPeer>() : ZNet.instance.GetPeers();
-        List<string> lines = peers.Select((peer, index) => Text(index + 1, peer)).ToList();
+        var lines = peers.Select((peer, index) => Text(index + 1, peer)).ToList();
         ModLog.Verbose($"LineReport.Lines: returns {lines.Count} line(s)");
         return lines;
     }

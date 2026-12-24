@@ -32,7 +32,8 @@ public class LoggingRulesTests
     private static readonly Regex Signature =
         new(
             @"^\s*(?:\[[^\]]*\]\s*)*(?:(?:public|internal|private|protected|static|override|virtual|sealed|unsafe|new" +
-            @"|extern)\s+)*([\w<>\[\],\.\?]+(?:\s*<[^>]*>)?)\s+(\w+)\s*(<[^>]*>)?\s*\(.*\)\s*(?:where\s+[^{]*)?$");
+            @"|extern)\s+)*([\w<>\[\],\.\?]+(?:\s*<[^>]*>)?|\([^()]*\)\??)\s+(\w+)\s*(<[^>]*>)?\s*\(.*\)\s*(?:where\s" +
+                @"+[^{]*)?$");
 
     private static readonly Regex Return = new(@"(?<![\w.])return(\s+[^;]*)?;");
 
@@ -48,6 +49,18 @@ public class LoggingRulesTests
     };
 
     private static readonly HashSet<string> Structured = new() { "State", "Decision", "Check", "CheckRange" };
+
+    // the only methods without a log line (user 2026-12-24): each runs on a worker thread, where logging can stop the
+    // game (PROJECT_RULES 38), or is one comparison in the innermost loop of the send list; the caller logs the result
+    private static readonly HashSet<string> NeverLog = new()
+    {
+        "WorldMapPicture.cs: Point",
+        "WorldMapPicture.cs: Metres",
+        "NearestFew.cs: Swap",
+        "NearestFew.cs: IsBetterThan",
+        "OwedRecords.cs: Equals",
+        "OwedRecords.cs: GetHashCode"
+    };
 
     private sealed class Method
     {
@@ -139,6 +152,11 @@ public class LoggingRulesTests
     {
         int c = line.IndexOf("//", StringComparison.Ordinal);
         return c >= 0 ? line.Substring(0, c) : line;
+    }
+
+    private static string NameOf(Method method)
+    {
+        return Path.GetFileName(method.File) + ": " + method.Name;
     }
 
     private static bool MentionsLog(string text)
@@ -265,16 +283,12 @@ public class LoggingRulesTests
         {
             string[] lines = File.ReadAllLines(f);
             List<LogStatement> logs = LogStatements(lines);
-            foreach (Method m in Methods(f, lines))
-            {
-                if (!logs.Any(s => s.First >= m.Open && s.First <= m.Close))
-                {
-                    silent.Add(Path.GetFileName(f) + ": " + m.Name);
-                }
-            }
+            silent.AddRange(Methods(f, lines).Where(m => !logs.Any(s => s.First >= m.Open && s.First <= m.Close))
+                .Select(NameOf));
         }
 
-        Assert.That(silent, Is.Empty,
+        Assert.That(NeverLog.Except(silent), Is.Empty, "exceptions that are not needed any more: take them out");
+        Assert.That(silent.Except(NeverLog), Is.Empty,
             "methods without a ModLog / RuleLog CALL (IsDue / IsOn / Due are only conditions; PROJECT_RULES 8; " +
             "Claude/lessons/scripts/add_method_logging.py adds them)");
     }
@@ -307,7 +321,7 @@ public class LoggingRulesTests
         {
             string[] lines = File.ReadAllLines(f);
             List<LogStatement> logs = LogStatements(lines);
-            foreach (Method m in Methods(f, lines))
+            foreach (Method m in Methods(f, lines).Where(m => !NeverLog.Contains(NameOf(m))))
             {
                 silent.AddRange(SilentReturns(lines, logs, m)
                     .Select(k => Path.GetFileName(f) + ":" + (k + 1) + " in " + m.Name));

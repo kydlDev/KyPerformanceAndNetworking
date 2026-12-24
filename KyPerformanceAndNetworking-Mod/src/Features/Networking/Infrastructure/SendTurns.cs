@@ -30,8 +30,15 @@ internal static class SendTurns
     private static readonly Stopwatch Clock = new();
     private static ConditionalWeakTable<ZNetPeer, PathAhead> _paths = new();
 
-    /// <summary>Everybody who is due gets a turn, the one who waited longest first, until the time is used
-    /// up.</summary>
+    // players behind a loading screen: what is sent is chosen for the place they go to
+    private static readonly Dictionary<ZNetPeer, Vector3> Goals = new();
+
+    /// <summary>Where may a player go next? Asked only when everything around him has been sent.</summary>
+    internal static Func<ZNetPeer, Vector3?> NextPlace { get; set; }
+
+    /// <summary>
+    ///     Everybody who is due gets a turn, the one who waited longest first, until the time is used up.
+    /// </summary>
     internal static void Run(ZDOMan man)
     {
         List<ZDOMan.ZDOPeer> peers = Peers(man);
@@ -69,12 +76,6 @@ internal static class SendTurns
         }
     }
 
-    /// <summary>Where may a player go next? Asked only when everything around him has been sent.</summary>
-    internal static Func<ZNetPeer, Vector3?> NextPlace { get; set; }
-
-    // players behind a loading screen: what is sent is chosen for the place they go to
-    private static readonly Dictionary<ZNetPeer, Vector3> Goals = new();
-
     /// <summary>The player will be at this place in a moment; without a place he has arrived.</summary>
     internal static void GoesTo(ZNetPeer peer, Vector3? place)
     {
@@ -88,7 +89,15 @@ internal static class SendTurns
     }
 
     /// <summary>Something for this player cannot wait for his next turn.</summary>
-    internal static void Hurry(ZDOMan.ZDOPeer peer) => Schedule.Hurry(peer, Time.realtimeSinceStartupAsDouble);
+    internal static void Hurry(ZDOMan.ZDOPeer peer)
+    {
+        Schedule.Hurry(peer, Time.realtimeSinceStartupAsDouble);
+
+        if (RuleLog.Due("SendTurns.Hurry", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SendTurns.Hurry", RuleLog.DetailSeconds, $"SendTurns.Hurry: {peer.m_peer.m_uid}");
+        }
+    }
 
     /// <summary>Somebody else takes care of an object now: everybody near it is told at once.</summary>
     internal static void OwnerChanged(ZDO record)

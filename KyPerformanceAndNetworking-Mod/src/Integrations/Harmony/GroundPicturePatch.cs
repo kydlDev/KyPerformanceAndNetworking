@@ -3,7 +3,6 @@
 using System;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 using UnityEngine;
@@ -54,7 +53,7 @@ internal static class GroundPicturePatch
         if (RuleLog.Due("GroundPicturePatch.Postfix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GroundPicturePatch.Postfix", RuleLog.DetailSeconds, $"GroundPicturePatch.Postfix: " +
-                $"check={CheckMode.On}");
+                                                                               $"check={CheckMode.On}");
         }
     }
 }

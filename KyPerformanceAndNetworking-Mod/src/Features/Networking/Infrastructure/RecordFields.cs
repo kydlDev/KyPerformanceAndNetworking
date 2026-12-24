@@ -1,9 +1,7 @@
 // RecordFields.cs - Reads and writes any value of a record by its kind and name (NET-23).
 
 using System;
-using System.Collections.Generic;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
@@ -18,8 +16,6 @@ internal static class RecordFields
     internal const byte Long = 4;
     internal const byte Text = 5;
     internal const byte Bytes = 6;
-
-    private delegate bool Getter<T>(ZDOID id, int hash, out T value);
 
     private static readonly Func<ZDOID, int, object>[] Readers =
     {
@@ -66,11 +62,21 @@ internal static class RecordFields
     };
 
     /// <summary>Expected outcome: null when the record has no such value.</summary>
-    internal static object Read(ZDO record, (byte Kind, int Hash) field) =>
-        Readers[field.Kind](record.m_uid, field.Hash);
+    internal static object Read(ZDO record, (byte Kind, int Hash) field)
+    {
+        return RuleLog.Decision("RecordFields.Read", Readers[field.Kind](record.m_uid, field.Hash));
+    }
 
-    internal static void Write(ZDO record, (byte Kind, int Hash) field, object value) =>
+    internal static void Write(ZDO record, (byte Kind, int Hash) field, object value)
+    {
         Writers[field.Kind](record, field.Hash, value);
+
+        if (RuleLog.Due("RecordFields.Write", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("RecordFields.Write", RuleLog.DetailSeconds, $"RecordFields.Write: kind={field.Kind}, " +
+                $"field={field.Hash}");
+        }
+    }
 
     internal static void Pack(ZPackage package, (byte Kind, int Hash) field, object value)
     {
@@ -93,5 +99,10 @@ internal static class RecordFields
         return (field, value);
     }
 
-    private static object Get<T>(Getter<T> getter, ZDOID id, int hash) => getter(id, hash, out T value) ? value : null;
+    private static object Get<T>(Getter<T> getter, ZDOID id, int hash)
+    {
+        return RuleLog.Decision("RecordFields.Get", getter(id, hash, out T value) ? (object)value : null);
+    }
+
+    private delegate bool Getter<T>(ZDOID id, int hash, out T value);
 }

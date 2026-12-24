@@ -1,7 +1,5 @@
 // SendStamp.cs - Your own figure says when it was where it is (MOT-01).
 
-using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Motion.Infrastructure;

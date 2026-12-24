@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
@@ -36,7 +37,7 @@ internal static class WaterOffPatch
         foreach (IWaterInteractable thing in inside)
         {
             // a destroyed object is still in the list, but not there any more
-            if (thing is UnityEngine.Object body && body != null && thing.Decrement(LiquidType.Water) == 0)
+            if (thing is Object body && body != null && thing.Decrement(LiquidType.Water) == 0)
             {
                 thing.SetLiquidLevel(NoWater, LiquidType.Water, water);
             }

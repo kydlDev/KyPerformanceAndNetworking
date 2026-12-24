@@ -21,21 +21,30 @@ internal sealed class MassActionsFeature : IFeature
         ModLog.Verbose($"MassActionsFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>EXT-02: what does not fit into a frame waits for the next ones.</summary>
     internal static FeatureUnit Turns { get; } = FeatureUnits.Make("EXT-02", MassActions.Finish,
         new ListenerPart("MassActions", () => FeatureBook.Ticked += MassActions.Round,
             () => FeatureBook.Ticked -= MassActions.Round),
         new HarmonyPatchPart("EXT-02", typeof(ObjectMessagePatch), "the game freezes when a mod breaks very much at " +
-            "once",
+                                                                   "once",
             "ZNetView.HandleRoutedRPC"),
         new HarmonyPatchPart("EXT-02", typeof(SceneClosesPatch), "the last of many actions before a logout can be lost",
             "ZNetScene.Shutdown"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("MassActionsFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("MassActionsFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("MassActionsFeature.Stop", _group.Stop());
+    }
 }

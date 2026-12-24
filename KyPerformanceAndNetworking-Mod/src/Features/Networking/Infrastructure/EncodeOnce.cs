@@ -69,7 +69,11 @@ internal static class EncodeOnce
         Kept.Clear();
     }
 
-    private static bool IsShared() => ZNet.instance.IsServer() && ZNet.instance.GetPeers().Count >= Several;
+    private static bool IsShared()
+    {
+        bool result = ZNet.instance.IsServer() && ZNet.instance.GetPeers().Count >= Several;
+        return RuleLog.Decision("EncodeOnce.IsShared", result);
+    }
 
     private static bool Write(ZPackage package, byte[] bytes)
     {

@@ -1,5 +1,6 @@
 // MassTurnsTests.cs - unit tests: very many actions in one moment are spread, none is lost, the order stays (EXT-02).
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using KyPerformanceAndNetworking.Features.MassActions.Domain;
@@ -79,7 +80,7 @@ public class MassTurnsTests
                 spent += cost;
             } while (turns.IsMass && spent < FrameMs);
 
-            longest = System.Math.Max(longest, spent);
+            longest = Math.Max(longest, spent);
             frames++;
         }
 

@@ -53,7 +53,7 @@ internal static class GroundShapes
         if (RuleLog.Due("GroundShapes.MustShape", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GroundShapes.MustShape", RuleLog.DetailSeconds, $"GroundShapes.MustShape: ground at " +
-                $"{place}, returns {must}");
+                                                                           $"{place}, returns {must}");
         }
 
         return must;
@@ -81,7 +81,7 @@ internal static class GroundShapes
         if (RuleLog.Due("GroundShapes.MustDraw", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GroundShapes.MustDraw", RuleLog.DetailSeconds, $"GroundShapes.MustDraw: done={done}, " +
-                $"later={later}, returns {must}");
+                                                                          $"later={later}, returns {must}");
         }
 
         return must;
@@ -141,12 +141,16 @@ internal static class GroundShapes
         if (RuleLog.Due("GroundShapes.DrawNearest", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GroundShapes.DrawNearest", RuleLog.DetailSeconds, $"GroundShapes.DrawNearest: still " +
-                $"there={nearest != null}, {Waiting.Count} wait");
+                                                                             $"there={nearest != null}, " +
+                                                                             $"{Waiting.Count} wait");
         }
     }
 
-    private static bool IsFar(Heightmap ground) =>
-        Distance(ground) > (ground.m_width * ground.m_scale / 2f) + NearMeters;
+    private static bool IsFar(Heightmap ground)
+    {
+        bool result = Distance(ground) > ground.m_width * ground.m_scale / 2f + NearMeters;
+        return RuleLog.Decision("GroundShapes.IsFar", result);
+    }
 
     // ground that is gone comes first and is only forgotten; the longer side counts, because ground is square
     private static float Distance(Heightmap ground)
@@ -162,7 +166,7 @@ internal static class GroundShapes
         if (RuleLog.Due("GroundShapes.Distance", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GroundShapes.Distance", RuleLog.DetailSeconds, $"GroundShapes.Distance: returns " +
-                $"{distance:0}m");
+                                                                          $"{distance:0}m");
         }
 
         return distance;

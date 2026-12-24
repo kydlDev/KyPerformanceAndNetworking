@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Threading;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
@@ -27,8 +26,10 @@ internal static class CrossplayPacking
     private static readonly AccessTools.FieldRef<PlayFabZLibWorkQueue, Queue<byte[]>> ToPack = Line("m_inCompress");
     private static readonly AccessTools.FieldRef<PlayFabZLibWorkQueue, Queue<byte[]>> Packed = Line("m_outCompress");
     private static readonly AccessTools.FieldRef<PlayFabZLibWorkQueue, Queue<byte[]>> ToUnpack = Line("m_inDecompress");
+
     private static readonly AccessTools.FieldRef<PlayFabZLibWorkQueue, Queue<byte[]>> Unpacked = Line("m_outDecompres" +
         "s");
+
     private static readonly Func<PlayFabZLibWorkQueue, byte[], byte[]> Pack = Method("CompressOnThisThread");
     private static readonly Func<PlayFabZLibWorkQueue, byte[], byte[]> Unpack = Method("UncompressOnThisThread");
 
@@ -86,7 +87,7 @@ internal static class CrossplayPacking
         if (RuleLog.Due("CrossplayPacking.TryTake", RuleLog.DetailSeconds))
         {
             RuleLog.Every("CrossplayPacking.TryTake", RuleLog.DetailSeconds, $"CrossplayPacking.TryTake: {_open} " +
-                $"message(s) open, returns {takes}");
+                                                                             $"message(s) open, returns {takes}");
         }
 
         return takes;
@@ -114,7 +115,7 @@ internal static class CrossplayPacking
         if (RuleLog.Due("CrossplayPacking.HandOn", RuleLog.DetailSeconds))
         {
             RuleLog.Every("CrossplayPacking.HandOn", RuleLog.DetailSeconds, $"CrossplayPacking.HandOn: " +
-                $"packs={packs}, {_open} message(s) open");
+                                                                            $"packs={packs}, {_open} message(s) open");
         }
     }
 
@@ -169,7 +170,7 @@ internal static class CrossplayPacking
         if (RuleLog.Due("CrossplayPacking.PutBack", RuleLog.DetailSeconds))
         {
             RuleLog.Every("CrossplayPacking.PutBack", RuleLog.DetailSeconds, $"CrossplayPacking.PutBack: " +
-                $"{done.Length} bytes, held={held}");
+                                                                             $"{done.Length} bytes, held={held}");
         }
     }
 
@@ -190,16 +191,26 @@ internal static class CrossplayPacking
         if (RuleLog.Due("CrossplayPacking.Change", RuleLog.DetailSeconds))
         {
             RuleLog.Every("CrossplayPacking.Change", RuleLog.DetailSeconds, $"CrossplayPacking.Change: " +
-                $"{message.Length} -> {done?.Length} bytes");
+                                                                            $"{message.Length} -> {done?.Length} " +
+                                                                            $"bytes");
         }
 
         return done;
     }
 
-    private static AccessTools.FieldRef<PlayFabZLibWorkQueue, Queue<byte[]>> Line(string field) =>
-        AccessTools.FieldRefAccess<PlayFabZLibWorkQueue, Queue<byte[]>>(field);
+    private static AccessTools.FieldRef<PlayFabZLibWorkQueue, Queue<byte[]>> Line(string field)
+    {
+        return AccessTools.FieldRefAccess<PlayFabZLibWorkQueue, Queue<byte[]>>(field);
+    }
 
-    private static Func<PlayFabZLibWorkQueue, byte[], byte[]> Method(string name) =>
-        AccessTools.MethodDelegate<Func<PlayFabZLibWorkQueue, byte[], byte[]>>(
+    private static Func<PlayFabZLibWorkQueue, byte[], byte[]> Method(string name)
+    {
+        if (RuleLog.Due("CrossplayPacking.Method", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("CrossplayPacking.Method", RuleLog.DetailSeconds, $"CrossplayPacking.Method: method {name}");
+        }
+
+        return AccessTools.MethodDelegate<Func<PlayFabZLibWorkQueue, byte[], byte[]>>(
             AccessTools.Method(typeof(PlayFabZLibWorkQueue), name));
+    }
 }

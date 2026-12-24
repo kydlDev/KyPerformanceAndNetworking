@@ -4,7 +4,6 @@ using System;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Movement.Domain;
 using UnityEngine;
@@ -17,14 +16,14 @@ namespace KyPerformanceAndNetworking.Features.Movement.Infrastructure;
 /// </summary>
 internal static class ShipSails
 {
-    /// <summary>The cloth's method; the transpiler finds it in the game's own call.</summary>
-    internal static FastInvokeHandler SetUp { get; set; }
-
     private static readonly AccessTools.FieldRef<Ship, float> Position =
         AccessTools.FieldRefAccess<Ship, float>("m_sailPosition");
 
     private static readonly object[] Nothing = Array.Empty<object>();
     private static ConditionalWeakTable<Ship, SailMemory> _known = new();
+
+    /// <summary>The cloth's method; the transpiler finds it in the game's own call.</summary>
+    internal static FastInvokeHandler SetUp { get; set; }
 
     /// <summary>Stands in the game's method where the cloth was set up in every step.</summary>
     internal static void Changed(object cloth, Ship ship)

@@ -1,7 +1,5 @@
 // ReceivedRecords.cs - A record that came from another player marks its area for the next save (SAV-03).
 
-using KydlCore.Common;
-
 namespace KyPerformanceAndNetworking.Features.Saving.Infrastructure;
 
 /// <summary>

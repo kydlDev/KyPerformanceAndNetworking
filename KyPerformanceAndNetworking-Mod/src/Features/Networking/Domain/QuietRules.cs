@@ -2,8 +2,9 @@
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
-/// <summary>May a tiny movement wait before it is told to the others (NET-07)? Only on the PC that moves the
-/// thing.</summary>
+/// <summary>
+///     May a tiny movement wait before it is told to the others (NET-07)? Only on the PC that moves the thing.
+/// </summary>
 internal static class QuietRules
 {
     /// <summary>Seconds between two messages about a thing that floats or rolls.</summary>
@@ -24,8 +25,11 @@ internal static class QuietRules
     /// <param name="seconds">Since it was told last.</param>
     /// <param name="moved">Metres since then.</param>
     /// <param name="faster">How much its speed changed since then.</param>
-    internal static bool TellsLoose(double seconds, float moved, float faster) =>
-        seconds >= LooseSeconds || moved >= BigStep || faster >= BigPush;
+    internal static bool TellsLoose(double seconds, float moved, float faster)
+    {
+        bool result = seconds >= LooseSeconds || moved >= BigStep || faster >= BigPush;
+        return RuleLog.Decision("QuietRules.TellsLoose", result);
+    }
 
     /// <summary>
     ///     A creature: only trembling on the spot may wait. Expected outcome: true for anything that fights or moves,
@@ -36,13 +40,20 @@ internal static class QuietRules
     /// <param name="turned">Degrees since then.</param>
     /// <param name="speed">Its speed now.</param>
     /// <param name="toldSpeed">The speed the others know.</param>
-    internal static bool TellsCreature(bool busy, float moved, float turned, float speed, float toldSpeed) =>
-        busy || moved >= SmallStep || turned >= SmallTurn || speed >= StillSpeed || toldSpeed >= StillSpeed;
+    internal static bool TellsCreature(bool busy, float moved, float turned, float speed, float toldSpeed)
+    {
+        bool result = busy || moved >= SmallStep || turned >= SmallTurn || speed >= StillSpeed ||
+                      toldSpeed >= StillSpeed;
+        return RuleLog.Decision("QuietRules.TellsCreature", result);
+    }
 
     /// <summary>
     ///     The speed of a creature, as it is stored for the others. Expected outcome: true when the difference to the
     ///     stored one can be seen, or it stands still now and that is not stored yet.
     /// </summary>
-    internal static bool TellsSpeed(float speed, float change, float toldSpeed) =>
-        change >= StillSpeed || (speed < StillSpeed && toldSpeed > 0f);
+    internal static bool TellsSpeed(float speed, float change, float toldSpeed)
+    {
+        bool result = change >= StillSpeed || (speed < StillSpeed && toldSpeed > 0f);
+        return RuleLog.Decision("QuietRules.TellsSpeed", result);
+    }
 }

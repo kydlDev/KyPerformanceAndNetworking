@@ -24,14 +24,6 @@ internal sealed class CreatureOwnersFeature : IFeature
         ModLog.Verbose($"CreatureOwnersFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>OWN-01, 03, 09, 10: who is the best one?</summary>
     internal static FeatureUnit Choice { get; } = FeatureUnits.Make("OWN-01", () =>
         {
@@ -56,4 +48,21 @@ internal sealed class CreatureOwnersFeature : IFeature
     internal static FeatureUnit Moves { get; } = FeatureUnits.Make("OWN-04", HandOver.Forget,
         new ListenerPart("HandOver", () => FeatureBook.Ticked += HandOver.Round,
             () => FeatureBook.Ticked -= HandOver.Round));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("CreatureOwnersFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("CreatureOwnersFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("CreatureOwnersFeature.Stop", _group.Stop());
+    }
 }

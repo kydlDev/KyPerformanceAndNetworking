@@ -16,8 +16,9 @@ internal sealed class LookMemory
 
     internal int Count => _shown.Count;
 
-    /// <summary>Must the look be set? Expected outcome: true for new or different numbers, which are
-    /// remembered.</summary>
+    /// <summary>
+    ///     Must the look be set? Expected outcome: true for new or different numbers, which are remembered.
+    /// </summary>
     internal bool IsNew(int id, float health, float snow)
     {
         bool same = _shown.TryGetValue(id, out KeyValuePair<float, float> last) && last.Key.Equals(health) &&

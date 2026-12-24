@@ -16,8 +16,9 @@ internal static class SteamLine
     private const int MostWrappers = 4;
     private static readonly Dictionary<Type, FieldInfo> Inner = new();
 
-    /// <summary>The Steam connection behind a player's connection. Expected outcome: null for a crossplay
-    /// one.</summary>
+    /// <summary>
+    ///     The Steam connection behind a player's connection. Expected outcome: null for a crossplay one.
+    /// </summary>
     internal static ZSteamSocket Of(ISocket socket)
     {
         ISocket at = socket;

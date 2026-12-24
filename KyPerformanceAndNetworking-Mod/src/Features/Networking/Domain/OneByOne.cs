@@ -33,8 +33,9 @@ internal sealed class OneByOne<T>
         }
     }
 
-    /// <summary>Somebody needs a turn now. Expected outcome: he is served in the next frame when nobody else
-    /// waits.</summary>
+    /// <summary>
+    ///     Somebody needs a turn now. Expected outcome: he is served in the next frame when nobody else waits.
+    /// </summary>
     internal void Add(T one)
     {
         _waiting.Enqueue(one);
@@ -58,7 +59,10 @@ internal sealed class OneByOne<T>
         return share;
     }
 
-    internal T Take() => _waiting.Dequeue();
+    internal T Take()
+    {
+        return RuleLog.Decision("OneByOne.Take", _waiting.Dequeue());
+    }
 
     internal void Clear()
     {

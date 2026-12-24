@@ -14,7 +14,7 @@ public class SendScheduleTests
     private static double[] TurnsPerSecond(int players, double fps)
     {
         var schedule = new SendSchedule<string>();
-        List<string> peers = Enumerable.Range(0, players).Select(i => $"player {i}").ToList();
+        var peers = Enumerable.Range(0, players).Select(i => $"player {i}").ToList();
         int[] turns = new int[players];
         const int Seconds = 10;
         for (int frame = 0; frame < fps * Seconds; frame++)

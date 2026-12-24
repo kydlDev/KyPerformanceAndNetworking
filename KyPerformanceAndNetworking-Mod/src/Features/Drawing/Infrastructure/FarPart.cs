@@ -1,8 +1,6 @@
 // FarPart.cs - One drawn part of an object that may be left out while it is too small in the picture (BIO-02, BIO-03).
 
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
@@ -32,7 +30,7 @@ internal sealed class FarPart
         if (RuleLog.Due("FarPart", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarPart", RuleLog.DetailSeconds, $"FarPart: {drawn.name}, {_size:0.0}m, " +
-                $"particles={particles != null}");
+                                                            $"particles={particles != null}");
         }
     }
 
@@ -51,7 +49,7 @@ internal sealed class FarPart
         if (RuleLog.Due("FarPart.ShareAt", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarPart.ShareAt", RuleLog.DetailSeconds, $"FarPart.ShareAt: {_size:0.0}m, returns " +
-                $"{share:0.0000}");
+                                                                    $"{share:0.0000}");
         }
 
         return share;
@@ -93,7 +91,7 @@ internal sealed class FarPart
         if (RuleLog.Due("FarPart.Move", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarPart.Move", RuleLog.DetailSeconds, $"FarPart.Move: moves={moves}, were " +
-                $"moving={_wasPlaying}");
+                                                                 $"moving={_wasPlaying}");
         }
     }
 

@@ -1,7 +1,6 @@
 // LoadingHoldPatch.cs - A piece does not fall while the things that carry it are still loading (SIM-01).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
@@ -16,7 +15,7 @@ internal static class LoadingHoldPatch
         if (RuleLog.Due("LoadingHoldPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LoadingHoldPatch", RuleLog.DetailSeconds, $"LoadingHoldPatch: {__instance.name}, returns " +
-                $"{__result}");
+                                                                     $"{__result}");
         }
     }
 }

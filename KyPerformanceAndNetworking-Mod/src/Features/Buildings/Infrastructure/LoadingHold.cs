@@ -20,8 +20,10 @@ internal static class LoadingHold
 
     private static readonly Dictionary<Vector2s, (float At, bool Ready)> Zones = new();
 
-    /// <summary>Expected outcome: true when the piece must not fall yet. A piece that somebody has just placed is never
-    /// held.</summary>
+    /// <summary>
+    ///     Expected outcome: true when the piece must not fall yet. A piece that somebody has just placed is never
+    ///     held.
+    /// </summary>
     internal static bool Holds(WearNTear piece, float createdAt)
     {
         bool young = createdAt >= 0f && Time.time - createdAt < LongestAge;
@@ -53,7 +55,7 @@ internal static class LoadingHold
         if (RuleLog.Due("LoadingHold.IsReady", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LoadingHold.IsReady", RuleLog.DetailSeconds, $"LoadingHold.IsReady: {zone.x}/{zone.y}, " +
-                $"known={known}, returns {last.Ready}");
+                                                                        $"known={known}, returns {last.Ready}");
         }
 
         return last.Ready;

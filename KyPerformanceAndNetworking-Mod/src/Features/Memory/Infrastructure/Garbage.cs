@@ -3,7 +3,6 @@
 using System;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Memory.Domain;
 using UnityEngine;
@@ -38,7 +37,15 @@ internal static class Garbage
     }
 
     /// <summary>The loading screen is about to go away.</summary>
-    internal static void ScreenEnds() => _ready = true;
+    internal static void ScreenEnds()
+    {
+        _ready = true;
+
+        if (RuleLog.Due("Garbage.ScreenEnds", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Garbage.ScreenEnds", RuleLog.DetailSeconds, $"Garbage.ScreenEnds: ready={_ready}");
+        }
+    }
 
     internal static void Round(float now)
     {
@@ -55,7 +62,7 @@ internal static class Garbage
         if (RuleLog.Due("Garbage.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Garbage.Round", RuleLog.DetailSeconds, $"Garbage.Round: at {now:0}s, mode " +
-                $"{GarbageCollector.GCMode}");
+                                                                  $"{GarbageCollector.GCMode}");
         }
     }
 

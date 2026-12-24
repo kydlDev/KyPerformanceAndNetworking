@@ -23,14 +23,6 @@ internal sealed class CreaturesFeature : IFeature
         ModLog.Verbose($"CreaturesFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>SIM-08: all kinds of creatures around a zone are counted in one go.</summary>
     internal static FeatureUnit Spawning { get; } = FeatureUnits.Make("SIM-08", SpawnCount.Forget,
         new HarmonyPatchPart("SIM-08", typeof(SpawnCountPatch), "creatures are counted once for every kind",
@@ -80,4 +72,21 @@ internal sealed class CreaturesFeature : IFeature
     internal static FeatureUnit Search { get; } = FeatureUnits.Make("SIM-09", EnemySearch.Forget,
         new HarmonyPatchPart("SIM-09", typeof(EnemySearchPatch), "creatures search their targets the game's way",
             "BaseAI.FindEnemy"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("CreaturesFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("CreaturesFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("CreaturesFeature.Stop", _group.Stop());
+    }
 }

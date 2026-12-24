@@ -35,7 +35,7 @@ internal static class UrgentGroundPatch
         if (RuleLog.Due("UrgentGroundPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("UrgentGroundPatch", RuleLog.DetailSeconds, $"UrgentGroundPatch: the game's method " +
-                $"runs={run}");
+                                                                      $"runs={run}");
         }
 
         return run;

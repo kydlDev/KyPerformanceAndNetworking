@@ -6,8 +6,8 @@ using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
-using KyPerformanceAndNetworking.Features.Saving.Infrastructure;
 using KyPerformanceAndNetworking.Features.Motion.Infrastructure;
+using KyPerformanceAndNetworking.Features.Saving.Infrastructure;
 using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
@@ -35,14 +35,6 @@ internal sealed class NetworkingFeature : IFeature
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>NET-22: what both sides of a connection can do.</summary>
     internal static FeatureUnit Agreements { get; } = FeatureUnits.Make("NET-22", Talk.Forget,
         new HarmonyPatchPart("NET-22", typeof(PeerJoinsPatch), "what needs the mod on both sides stays off",
@@ -66,7 +58,7 @@ internal sealed class NetworkingFeature : IFeature
         new HarmonyPatchPart("NET-06", typeof(SendListPatch), "the server goes through every record for every player",
             "ZDOMan.CreateSyncList"),
         new HarmonyPatchPart("NET-06", typeof(RecordsAroundPatch), "the server goes through every record for every " +
-            "player", "ZDOMan.FindSectorObjects"));
+                                                                   "player", "ZDOMan.FindSectorObjects"));
 
     /// <summary>NET-05: what is sent to a player first.</summary>
     internal static FeatureUnit Order { get; } = FeatureUnits.Make("NET-05", RecordOrder.Forget,
@@ -143,7 +135,7 @@ internal sealed class NetworkingFeature : IFeature
     /// <summary>OWN-02, first part: who takes care of what, one player after the other.</summary>
     internal static FeatureUnit Ownership { get; } = FeatureUnits.Make("OWN-02", OwnershipPass.Forget,
         new HarmonyPatchPart("OWN-02", typeof(OwnershipPassPatch), "a server with many players stutters every 2 " +
-            "seconds",
+                                                                   "seconds",
             "ZDOMan.ReleaseZDOS"));
 
     /// <summary>OWN-11: no freeze when a player leaves.</summary>
@@ -156,7 +148,7 @@ internal sealed class NetworkingFeature : IFeature
     /// <summary>FIX-27: an old message does not take an object away from its new owner.</summary>
     internal static FeatureUnit OldNews { get; } = FeatureUnits.Make("FIX-27", RecordMeeting.Forget,
         new HarmonyPatchPart("FIX-27", typeof(RecordMeetingPatch), "a late message can give an object back to its " +
-            "former owner", "ZDOMan.RPC_ZDOData"),
+                                                                   "former owner", "ZDOMan.RPC_ZDOData"),
         new ListenerPart("LateRecords", () => Changes.Received += RecordMeeting.Arrived,
             () => Changes.Received -= RecordMeeting.Arrived));
 
@@ -239,4 +231,21 @@ internal sealed class NetworkingFeature : IFeature
     internal static FeatureUnit Passengers { get; } = FeatureUnits.Make("CHK-01", () => { },
         new HarmonyPatchPart("CHK-01", typeof(PassengerSpeedPatch), "passengers on ships move unevenly for others",
             "ZSyncTransform.OwnerSync"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("NetworkingFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("NetworkingFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("NetworkingFeature.Stop", _group.Stop());
+    }
 }

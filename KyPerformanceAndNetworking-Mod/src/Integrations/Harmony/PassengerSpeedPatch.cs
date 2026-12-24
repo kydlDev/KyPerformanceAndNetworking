@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
 
@@ -21,10 +22,10 @@ internal static class PassengerSpeedPatch
 
     internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
-        List<CodeInstruction> code = instructions.ToList();
-        var wrong = AccessTools.Field(typeof(ZDOVars), "s_velHash");
-        var right = AccessTools.Field(typeof(ZDOVars), "s_velRelHash");
-        var relative = AccessTools.Field(typeof(ZSyncTransform), "m_tempRelativeVel");
+        var code = instructions.ToList();
+        FieldInfo wrong = AccessTools.Field(typeof(ZDOVars), "s_velHash");
+        FieldInfo right = AccessTools.Field(typeof(ZDOVars), "s_velRelHash");
+        FieldInfo relative = AccessTools.Field(typeof(ZSyncTransform), "m_tempRelativeVel");
         int fixedPlaces = 0;
         for (int i = 0; i + 2 < code.Count; i++)
         {

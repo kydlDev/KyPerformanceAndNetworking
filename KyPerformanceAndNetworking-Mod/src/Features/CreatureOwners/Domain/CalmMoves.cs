@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.CreatureOwners.Domain;
 
@@ -46,7 +45,7 @@ internal sealed class CalmMoves<TCreature>
         if (RuleLog.Due("CalmMoves.Moves", RuleLog.DetailSeconds))
         {
             RuleLog.Every("CalmMoves.Moves", RuleLog.DetailSeconds, $"CalmMoves.Moves: gain {gain:0}ms, " +
-                $"{state.Agree} look(s), returns {moves}");
+                                                                    $"{state.Agree} look(s), returns {moves}");
         }
 
         return moves;
@@ -70,12 +69,20 @@ internal sealed class CalmMoves<TCreature>
     /// <summary>Forgets creatures that nobody looked at for a while.</summary>
     internal void Tidy(double now)
     {
-        List<TCreature> old = _states.Where(one => now - one.Value.SeenAt > Together).Select(one => one.Key).ToList();
+        var old = _states.Where(one => now - one.Value.SeenAt > Together).Select(one => one.Key).ToList();
         old.ForEach(creature => _states.Remove(creature));
         RuleLog.Verbose($"CalmMoves.Tidy: {old.Count} forgotten, {_states.Count} left");
     }
 
-    internal void Clear() => _states.Clear();
+    internal void Clear()
+    {
+        if (RuleLog.Due("CalmMoves.Clear", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("CalmMoves.Clear", RuleLog.DetailSeconds, $"CalmMoves.Clear: {_states.Count} creature(s)");
+        }
+
+        _states.Clear();
+    }
 
     private static int NextCount(State state, long to, bool clear)
     {
@@ -88,7 +95,7 @@ internal sealed class CalmMoves<TCreature>
         if (RuleLog.Due("CalmMoves.NextCount", RuleLog.DetailSeconds))
         {
             RuleLog.Every("CalmMoves.NextCount", RuleLog.DetailSeconds, $"CalmMoves.NextCount: clear={clear}, " +
-                $"returns {count}");
+                                                                        $"returns {count}");
         }
 
         return count;

@@ -4,7 +4,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
@@ -25,8 +24,9 @@ internal static class PortalAhead
     private static readonly Dictionary<ZNetPeer, (Vector3? Goal, float Until, float NextTurn)> Goals = new();
     private static float _nextLook;
 
-    /// <summary>For the server: where will this player go? Expected outcome: null when he stands at no
-    /// portal.</summary>
+    /// <summary>
+    ///     For the server: where will this player go? Expected outcome: null when he stands at no portal.
+    /// </summary>
     internal static Vector3? GoalOf(ZNetPeer peer)
     {
         if (!Goals.TryGetValue(peer, out (Vector3? Goal, float Until, float NextTurn) known) ||
@@ -44,7 +44,7 @@ internal static class PortalAhead
         if (RuleLog.Due("PortalAhead.GoalOf", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PortalAhead.GoalOf", RuleLog.DetailSeconds, $"PortalAhead.GoalOf: {peer.m_playerName}, " +
-                $"goal {known.Goal}, turn={turn}");
+                                                                       $"goal {known.Goal}, turn={turn}");
         }
 
         return turn ? known.Goal : null;
@@ -67,7 +67,7 @@ internal static class PortalAhead
         if (RuleLog.Due("PortalAhead.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PortalAhead.Round", RuleLog.DetailSeconds, $"PortalAhead.Round: at {now:0}s, next look at " +
-                $"{_nextLook:0}s");
+                                                                      $"{_nextLook:0}s");
         }
     }
 
@@ -89,7 +89,8 @@ internal static class PortalAhead
         if (RuleLog.Due("PortalAhead.OtherSide", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PortalAhead.OtherSide", RuleLog.DetailSeconds, $"PortalAhead.OtherSide: at a " +
-                $"portal={portal != null}, other side known={end != null}");
+                                                                          $"portal={portal != null}, other side " +
+                                                                          $"known={end != null}");
         }
 
         return end?.GetPosition();
@@ -102,7 +103,7 @@ internal static class PortalAhead
         int ready = 0;
         for (int i = 0; i < 9; i++)
         {
-            Vector3 center = ZoneSystem.GetZonePos(new Vector2s(zone.x + (i % 3) - 1, zone.y + (i / 3) - 1));
+            Vector3 center = ZoneSystem.GetZonePos(new Vector2s(zone.x + i % 3 - 1, zone.y + i / 3 - 1));
             ready += HeightmapBuilder.instance.IsTerrainReady(center, model.m_width, model.m_scale, model.IsDistantLod,
                 WorldGenerator.instance)
                 ? 1

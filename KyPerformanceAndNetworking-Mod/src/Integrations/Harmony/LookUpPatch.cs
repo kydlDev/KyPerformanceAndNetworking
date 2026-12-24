@@ -1,7 +1,6 @@
 // LookUpPatch.cs - Looking straight up or down turns nobody to the north (FIX-17).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
 using UnityEngine;
 

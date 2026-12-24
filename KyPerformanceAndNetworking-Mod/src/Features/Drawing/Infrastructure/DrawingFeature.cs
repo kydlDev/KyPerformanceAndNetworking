@@ -21,14 +21,6 @@ internal sealed class DrawingFeature : IFeature
         ModLog.Verbose($"DrawingFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>REN-02: blocks of far buildings.</summary>
     internal static FeatureUnit Far { get; } = FeatureUnits.Make("REN-02", FarBuildings.Forget,
         new ListenerPart("FarBuildings", () => FeatureBook.Ticked += FarBuildings.Round,
@@ -58,4 +50,21 @@ internal sealed class DrawingFeature : IFeature
     internal static FeatureUnit Keeping { get; } = FeatureUnits.Make("FND-10", QualitySteps.Forget,
         new ListenerPart("QualitySteps", () => FeatureBook.Ticked += QualitySteps.Round,
             () => FeatureBook.Ticked -= QualitySteps.Round));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("DrawingFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("DrawingFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("DrawingFeature.Stop", _group.Stop());
+    }
 }

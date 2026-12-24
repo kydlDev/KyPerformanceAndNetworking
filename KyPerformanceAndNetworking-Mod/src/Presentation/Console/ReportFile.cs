@@ -20,7 +20,7 @@ internal static class ReportFile
     /// <summary>Expected outcome: the full path of the new file.</summary>
     internal static string Write()
     {
-        string game = global::Version.CurrentVersion.ToString();
+        string game = Version.CurrentVersion.ToString();
         IEnumerable<string> lines = new[]
             {
                 $"{Plugin.ModName} {Plugin.ModVersion}, {DateTime.Now:yyyy-MM-dd HH:mm}, game {game}",

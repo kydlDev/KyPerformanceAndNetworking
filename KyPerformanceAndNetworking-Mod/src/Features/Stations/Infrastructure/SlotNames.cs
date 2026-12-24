@@ -1,7 +1,6 @@
 // SlotNames.cs - The names of the places of a cooking station, made once (SIM-17).
 
 using System.Collections.Generic;
-using KydlCore.Common;
 
 namespace KyPerformanceAndNetworking.Features.Stations.Infrastructure;
 

@@ -1,7 +1,6 @@
 // Echoes.cs - Has the other side read everything up to here? (NET-23)
 
 using System.Collections.Generic;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -27,12 +26,37 @@ internal sealed class Echoes<TConnection>
         return sent + 1;
     }
 
-    internal void Back(TConnection side) => _counts[side] = (Of(side).Sent, Of(side).Back + 1);
+    internal void Back(TConnection side)
+    {
+        _counts[side] = (Of(side).Sent, Of(side).Back + 1);
 
-    internal bool IsBack(TConnection side, long number) => Of(side).Back >= number;
+        if (RuleLog.Due("Echoes.Back", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Echoes.Back", RuleLog.DetailSeconds, $"Echoes.Back: {_counts[side].Back} of " +
+                $"{_counts[side].Sent} came back");
+        }
+    }
 
-    internal void Clear() => _counts.Clear();
+    internal bool IsBack(TConnection side, long number)
+    {
+        return RuleLog.Decision("Echoes.IsBack", Of(side).Back >= number);
+    }
 
-    private (long Sent, long Back) Of(TConnection side) =>
-        _counts.TryGetValue(side, out (long Sent, long Back) counts) ? counts : (0L, 0L);
+    internal void Clear()
+    {
+        if (RuleLog.Due("Echoes.Clear", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Echoes.Clear", RuleLog.DetailSeconds, $"Echoes.Clear: {_counts.Count} side(s)");
+        }
+
+        _counts.Clear();
+    }
+
+    private (long Sent, long Back) Of(TConnection side)
+    {
+        (long Sent, long Back) result = _counts.TryGetValue(side, out (long Sent, long Back) counts)
+            ? counts
+            : (0L, 0L);
+        return RuleLog.Decision("Echoes.Of", result);
+    }
 }

@@ -21,8 +21,9 @@ internal static class GrowthPace
     private const float LongestPause = 0.2f;
     private static float _lastGrown;
 
-    /// <summary>Expected outcome: false when this frame has no time left; the plant asks again within
-    /// seconds.</summary>
+    /// <summary>
+    ///     Expected outcome: false when this frame has no time left; the plant asks again within seconds.
+    /// </summary>
     internal static bool MayGrow(ref float nextLook)
     {
         bool may = SpareTime.Loading || Mathf.Abs(Time.time - _lastGrown) > LongestPause ||

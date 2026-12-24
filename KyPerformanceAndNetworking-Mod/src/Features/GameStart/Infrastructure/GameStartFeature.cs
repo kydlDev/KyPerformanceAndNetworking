@@ -21,14 +21,6 @@ internal sealed class GameStartFeature : IFeature
         ModLog.Verbose($"GameStartFeature: made, id={Id}");
     }
 
-    public string Id => FeatureId;
-
-    public bool IsEnabled() => _group.IsEnabled();
-
-    public bool Start() => _group.Start();
-
-    public bool Stop() => _group.Stop();
-
     /// <summary>FND-15: errors of other mods, see <see cref="ForeignStepsFeature" />.</summary>
     internal static FeatureUnit Foreign { get; } = FeatureUnits.Make("FND-15", () => { }, new ForeignStepsPart());
 
@@ -38,4 +30,21 @@ internal sealed class GameStartFeature : IFeature
             "ConfigFile..ctor"),
         new HarmonyPatchPart("STR-21", typeof(MainMenuPatch), "settings files are written once per setting",
             "FejdStartup.Awake"));
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        return RuleLog.Decision("GameStartFeature.IsEnabled", _group.IsEnabled());
+    }
+
+    public bool Start()
+    {
+        return RuleLog.Decision("GameStartFeature.Start", _group.Start());
+    }
+
+    public bool Stop()
+    {
+        return RuleLog.Decision("GameStartFeature.Stop", _group.Stop());
+    }
 }

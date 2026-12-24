@@ -1,7 +1,5 @@
 // CalmMoment.cs - Is this a good moment for the automatic save of a host? (SAV-05)
 
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
-
 namespace KyPerformanceAndNetworking.Features.Saving.Domain;
 
 /// <summary>Is this a good moment for the automatic save of a host (SAV-05)?</summary>
@@ -23,7 +21,8 @@ internal static class CalmMoment
         if (RuleLog.Due("CalmMoment.Saves", RuleLog.DetailSeconds))
         {
             RuleLog.Every("CalmMoment.Saves", RuleLog.DetailSeconds, $"CalmMoment.Saves: waited {waited:0}s, " +
-                $"fight={fight}, menu or chair={busyHands}, still {stillFor:0}s -> {saves}");
+                                                                     $"fight={fight}, menu or chair={busyHands}, " +
+                                                                     $"still {stillFor:0}s -> {saves}");
         }
 
         return saves;

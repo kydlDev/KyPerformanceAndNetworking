@@ -1,7 +1,6 @@
 // PlayClock.cs - How far behind is a figure drawn? As little as its messages allow (MOT-02).
 
 using System;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Motion.Domain;
 
@@ -25,14 +24,13 @@ internal sealed class PlayClock
     private const double Eager = 2d;
     private const double Lost = 1d;
     private double _lastArrival = double.NegativeInfinity;
-    private double _gap = 0.05d;
     private double _late;
 
     /// <summary>The time that is shown, on our clock.</summary>
     internal double Shown { get; private set; } = double.NegativeInfinity;
 
     /// <summary>The usual gap between two messages while it moves.</summary>
-    internal double Gap => _gap;
+    internal double Gap { get; private set; } = 0.05d;
 
     internal double Delay { get; private set; } = 0.1d;
 
@@ -48,7 +46,7 @@ internal sealed class PlayClock
         if (RuleLog.Due("PlayClock.LimitAt", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PlayClock.LimitAt", RuleLog.DetailSeconds, $"PlayClock.LimitAt: {meters:0}m, returns " +
-                $"{limit:0.0}s");
+                                                                      $"{limit:0.0}s");
         }
 
         return limit;
@@ -64,22 +62,22 @@ internal sealed class PlayClock
         _lastArrival = arrived;
         if (gap <= LongGap)
         {
-            double late = stamped ? arrived - sent : Math.Abs(gap - _gap);
-            _gap += (gap - _gap) * Learn;
-            _late = Math.Max(late, _late - (_late * Forgets));
+            double late = stamped ? arrived - sent : Math.Abs(gap - Gap);
+            Gap += (gap - Gap) * Learn;
+            _late = Math.Max(late, _late - _late * Forgets);
         }
 
         if (RuleLog.Due("PlayClock.Arrived", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("PlayClock.Arrived", RuleLog.DetailSeconds, $"PlayClock.Arrived: usual gap {_gap:0.000}s, " +
-                $"late {_late:0.000}s");
+            RuleLog.Every("PlayClock.Arrived", RuleLog.DetailSeconds, $"PlayClock.Arrived: usual gap {Gap:0.000}s, " +
+                                                                      $"late {_late:0.000}s");
         }
     }
 
     /// <summary>A frame has passed. Expected outcome: the time to show.</summary>
     internal double Advance(double now, double passed, double limit)
     {
-        Delay = Math.Min(limit, Math.Max(Least, _gap + _late + Spare));
+        Delay = Math.Min(limit, Math.Max(Least, Gap + _late + Spare));
         double wanted = now - Delay;
         double off = wanted - (Shown + passed);
         double change = Math.Max(-Faster, Math.Min(Faster, off * Eager)) * passed;
@@ -87,7 +85,7 @@ internal sealed class PlayClock
         if (RuleLog.Due("PlayClock.Advance", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PlayClock.Advance", RuleLog.DetailSeconds, $"PlayClock.Advance: delay {Delay:0.000}s, off " +
-                $"by {off:0.000}s");
+                                                                      $"by {off:0.000}s");
         }
 
         return Shown;

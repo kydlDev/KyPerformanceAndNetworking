@@ -1,9 +1,6 @@
 // Agreement.cs - What can both sides of a connection do? (NET-22)
 
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -43,8 +40,12 @@ internal sealed class Agreement<TPeer>
         RuleLog.Verbose($"Agreement.Heard: form {form}, {_theirs[peer].Count} abilities");
     }
 
-    internal bool Both(TPeer peer, string ability) =>
-        _own.Contains(ability) && _theirs.TryGetValue(peer, out HashSet<string> theirs) && theirs.Contains(ability);
+    internal bool Both(TPeer peer, string ability)
+    {
+        bool result = _own.Contains(ability) && _theirs.TryGetValue(peer, out HashSet<string> theirs) &&
+            theirs.Contains(ability);
+        return RuleLog.Decision("Agreement.Both", result);
+    }
 
     internal void Left(TPeer peer)
     {

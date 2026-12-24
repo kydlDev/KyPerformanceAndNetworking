@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Domain;
 
@@ -48,8 +47,11 @@ internal sealed class GroundNumbers
         RuleLog.Verbose($"GroundNumbers.Raise: {east:0}/{north:0}, number {_raised}, {_numbers.Count} square(s)");
     }
 
-    internal int At(float east, float north) =>
-        _numbers.TryGetValue((Square(east), Square(north)), out int number) ? number : _others;
+    internal int At(float east, float north)
+    {
+        int result = _numbers.TryGetValue((Square(east), Square(north)), out int number) ? number : _others;
+        return RuleLog.Decision("GroundNumbers.At", result);
+    }
 
     /// <summary>Expected outcome: no number from before is ever given out again.</summary>
     internal void Clear()
@@ -60,5 +62,8 @@ internal sealed class GroundNumbers
         RuleLog.Verbose($"GroundNumbers.Clear: all others have {_others}");
     }
 
-    private static int Square(float metres) => (int)Math.Floor(metres / Side);
+    private static int Square(float metres)
+    {
+        return RuleLog.Decision("GroundNumbers.Square", (int)Math.Floor(metres / Side));
+    }
 }

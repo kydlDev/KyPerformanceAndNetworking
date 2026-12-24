@@ -4,15 +4,16 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Panels.Infrastructure;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
-/// <summary>Every near piece gives its snap points once (SIM-24). Runs last, so that other mods with the same window
-/// come first.</summary>
+/// <summary>
+///     Every near piece gives its snap points once (SIM-24). Runs last, so that other mods with the same window come
+///     first.
+/// </summary>
 [HarmonyPatch(typeof(Piece), nameof(Piece.GetSnapPoints), typeof(Vector3), typeof(float),
     typeof(List<Transform>), typeof(List<Piece>))]
 internal static class SnapPointsPatch

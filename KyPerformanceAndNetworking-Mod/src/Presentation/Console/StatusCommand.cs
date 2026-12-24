@@ -20,7 +20,7 @@ internal sealed class StatusCommand : KyCommand
 
     /// <inheritdoc />
     public override string Help => "Shows every feature of KyPerformanceAndNetworking, its state and its work. " +
-        "kyperf report: writes all of it with the last half hour into a file.";
+                                   "kyperf report: writes all of it with the last half hour into a file.";
 
     /// <inheritdoc />
     public override void Run(string[] args)
