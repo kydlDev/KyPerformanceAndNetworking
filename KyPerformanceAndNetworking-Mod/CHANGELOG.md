@@ -16,6 +16,9 @@
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
 - Loading: the loading screen of a portal or a login ends when the place is ready, not after a fixed eight seconds. It gives up on an object that cannot be created, and it does not forget your bed when it appears a moment late.
+- Saving: a world or character in the cloud no longer takes a block of 100 MB for every file it writes.
+- Saving: when a new version of the game writes its saves in another way, everything of this mod that touches saves
+  stays off by itself and says so.
 - Creatures: when a herd changes its goal, at most four of them look for a new way in one frame; the others follow
   their old way for a moment. Bosses never wait.
 - Buildings: digging in one place no longer makes every building in sight check its support again.

@@ -6,6 +6,7 @@ using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+using KyPerformanceAndNetworking.Features.Saving.Infrastructure;
 using KyPerformanceAndNetworking.Features.Motion.Infrastructure;
 using KyPerformanceAndNetworking.Integrations.Harmony;
 
@@ -219,6 +220,7 @@ internal sealed class NetworkingFeature : IFeature
 
     /// <summary>NET-09: only what changed in a record; works inside the patch of NET-10.</summary>
     internal static FeatureUnit Changed { get; } = FeatureUnits.Make("NET-09", ChangedRecords.Forget,
+        new SaveFormatPart(),
         new ListenerPart("ChangedRecords", () => { }, () => { }));
 
     /// <summary>NET-10: records go packed.</summary>

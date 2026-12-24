@@ -31,6 +31,7 @@ internal sealed class MissingModsFeature : IFeature
 
     /// <summary>SAV-06: what the server would delete is kept.</summary>
     internal static FeatureUnit Kept { get; } = FeatureUnits.Make("SAV-06", MissingMods.Forget,
+        new SaveFormatPart(),
         new HarmonyPatchPart("SAV-06", typeof(MissingModsPatch), "objects of missing mods are deleted for good",
             "ZNetScene.CreateObjects"));
 }

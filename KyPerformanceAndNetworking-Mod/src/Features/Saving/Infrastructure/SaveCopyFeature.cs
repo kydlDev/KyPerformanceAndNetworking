@@ -32,6 +32,7 @@ internal sealed class SaveCopyFeature : IFeature
 
     /// <summary>SAV-01: the copy a save is written from.</summary>
     internal static FeatureUnit Copying { get; } = FeatureUnits.Make("SAV-01", () => { },
+        new SaveFormatPart(),
         new HarmonyPatchPart("SAV-01", typeof(SaveCopyPatch), "a save copies the whole world",
             "ZDOExtraData.PrepareSave"));
 }
