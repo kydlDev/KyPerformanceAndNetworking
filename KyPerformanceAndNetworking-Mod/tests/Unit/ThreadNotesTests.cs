@@ -9,8 +9,14 @@ namespace KyPerformanceAndNetworking.Tests.Unit;
 [NonParallelizable]
 public class ThreadNotesTests
 {
-    [SetUp]
     [TearDown]
+    public void LogOnAgain()
+    {
+        Empty();
+        DebugLogOn.Connect();
+    }
+
+    [SetUp]
     public void Empty()
     {
         RuleLog.Connect(null, null);
