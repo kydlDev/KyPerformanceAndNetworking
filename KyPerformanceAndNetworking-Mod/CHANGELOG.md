@@ -15,6 +15,8 @@
 - Saving: what other players changed is always part of the next world save.
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
+- Loading: the loading screen of a portal or a login ends when the place is ready, not after a fixed eight seconds. It gives up on an object that cannot be created, and it does not forget your bed when it appears a moment late.
+- Saving: objects of a mod that is missing are kept instead of deleted, until the mod is back.
 - Loading: the game no longer looks at every object around you thirty times a second while nothing changed.
 - Loading: buildings, trees and rocks stay for 12 seconds after you walked away from them, so walking along a border does not load them again and again.
 - Buildings: loading and leaving a town makes far less garbage, because the ground keeps its pieces as one group.

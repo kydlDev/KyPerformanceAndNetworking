@@ -1,0 +1,190 @@
+// Arrival.cs - The loading screen of a portal or a login ends when the place is ready (STR-17 to STR-19).
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+using KyPerformanceAndNetworking.Features.Loading.Domain;
+using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
+using UnityEngine;
+
+namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
+
+/// <summary>
+///     The loading screen of a portal or a login ends when the place is ready (STR-17 to STR-19). A server with the mod
+///     is asked whether it has sent everything near the place; without it, a while without anything new must do.
+/// </summary>
+internal static class Arrival
+{
+    internal const string Ability = "arrive-1";
+
+    private static readonly Func<Game, Vector3, float, Bed> BedNear =
+        AccessTools.MethodDelegate<Func<Game, Vector3, float, Bed>>(AccessTools.Method(typeof(Game), "FindBedNearby"));
+
+    private const float BedReach = 5f;
+    private static bool _answered;
+    private static double _bedMissingSince = double.NaN;
+    private static double _began = double.NegativeInfinity;
+    private static double _lastNew;
+    private static int _question;
+    private static Vector3 _target;
+    private static double _toldAt = double.NegativeInfinity;
+    private static double _waited = double.PositiveInfinity;
+
+    private static double Now => Time.realtimeSinceStartupAsDouble;
+
+    /// <summary>A loading screen is up for this place. Expected outcome: true when it may end now.</summary>
+    internal static bool IsReady(Vector3 target, double waited)
+    {
+        // the game's clock starts again with every loading screen; it is slower than ours in long frames
+        if (waited < _waited || Vector3.Distance(target, _target) > 1f)
+        {
+            Begin(target, waited);
+        }
+
+        _waited = waited;
+
+        bool known = ZNet.instance.IsServer() || _answered;
+        bool ground = waited > ArrivalRules.Shortest && ZoneSystem.instance.IsActiveAreaLoaded() &&
+                      ZNetScene.instance.IsAreaReady(target);
+        bool ready = ArrivalRules.MayEnd(waited, ground, known, Now - _lastNew);
+        LoadingFeature.Arriving.Counter.Count(ready);
+        if (RuleLog.Due("Arrival.IsReady", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Arrival.IsReady", RuleLog.DetailSeconds, $"Arrival.IsReady: {target}, waited " +
+                $"{waited:0.0}s, returns {ready}");
+        }
+
+        return ready;
+    }
+
+    /// <summary>The server has sent everything near the place of our last question.</summary>
+    internal static void Take(ZNetPeer peer, ZPackage package)
+    {
+        int question = package.ReadInt();
+        if (ZNet.instance.IsServer())
+        {
+            ArrivalDesk.Ask(peer, question, package.ReadVector3());
+        }
+        else
+        {
+            // an answer to an earlier question is about another place
+            _answered = question == _question;
+        }
+
+        ModLog.Verbose($"Arrival.Take: question {question} of {_question}, answered={_answered}");
+    }
+
+    /// <summary>A record is new or in another zone.</summary>
+    internal static void Moved(ZDO record)
+    {
+        if (!record.Created && !_answered)
+        {
+            _lastNew = Now;
+        }
+
+        if (RuleLog.Due("Arrival.Moved", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Arrival.Moved", RuleLog.DetailSeconds, $"Arrival.Moved: {record.m_uid}, last new at " +
+                $"{_lastNew:0.0}s");
+        }
+    }
+
+    /// <summary>The area is not complete. Expected outcome: true when what is missing will never come
+    /// (STR-18).</summary>
+    internal static bool GivesUp(Vector3 place)
+    {
+        bool gives = SpareTime.Loading && Now - _began > ArrivalRules.GiveUp && Vector3.Distance(place, _target) < 1f &&
+                     ZoneSystem.instance.IsZoneLoaded(place);
+        if (gives && Now - _toldAt > ArrivalRules.GiveUp)
+        {
+            _toldAt = Now;
+            ModLog.Warn($"Some objects cannot be created, the loading screen ends without them: {Missing(place)}");
+        }
+
+        if (RuleLog.Due("Arrival.GivesUp", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Arrival.GivesUp", RuleLog.DetailSeconds, $"Arrival.GivesUp: {place}, returns {gives}");
+        }
+
+        return gives;
+    }
+
+    /// <summary>
+    ///     The area is ready, but the bed is not there. The game would think that somebody removed it and forget the
+    ///     spawn point for good (STR-19). Expected outcome: true while there is hope.
+    /// </summary>
+    internal static bool WaitsForBed(PlayerProfile profile)
+    {
+        bool missing = profile.HaveCustomSpawnPoint() &&
+                       ZNetScene.instance.IsAreaReady(profile.GetCustomSpawnPoint()) &&
+                       BedNear(Game.instance, profile.GetCustomSpawnPoint(), BedReach) == null;
+        if (!missing)
+        {
+            _bedMissingSince = double.NaN;
+        }
+        else if (double.IsNaN(_bedMissingSince))
+        {
+            _bedMissingSince = Now;
+        }
+        else
+        {
+            // it was missing before
+        }
+
+        bool waits = missing && Now - _bedMissingSince < ArrivalRules.BedWait;
+        if (RuleLog.Due("Arrival.WaitsForBed", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Arrival.WaitsForBed", RuleLog.DetailSeconds, $"Arrival.WaitsForBed: missing={missing}, " +
+                $"returns {waits}");
+        }
+
+        return waits;
+    }
+
+    internal static void Forget()
+    {
+        ModLog.Verbose($"Arrival.Forget: question {_question}");
+        ArrivalDesk.Forget();
+        _began = double.NegativeInfinity;
+        _bedMissingSince = double.NaN;
+        _waited = double.PositiveInfinity;
+        _answered = false;
+    }
+
+    private static void Begin(Vector3 target, double waited)
+    {
+        _began = Now - waited;
+        _target = target;
+        _lastNew = Now;
+        _answered = false;
+        _question++;
+        ZNetPeer server = ZNet.instance.IsServer() ? null : ZNet.instance.GetServerPeer();
+        bool asks = Talk.Has(server, Ability);
+        if (asks)
+        {
+            Talk.Send(server, Ability, package =>
+            {
+                package.Write(_question);
+                package.Write(target);
+            });
+        }
+
+        ModLog.Verbose($"Arrival.Begin: {target}, question {_question}, asks the server={asks}");
+    }
+
+    private static string Missing(Vector3 place)
+    {
+        var records = new List<ZDO>();
+        ZDOMan.instance.FindSectorObjects(ZoneSystem.GetZone(place), new SimulationDistance(1, 0), records);
+        string names = string.Join(", ", records
+            .Where(record => ZNetScene.instance.IsPrefabZDOValid(record) &&
+                             ZNetScene.instance.FindInstance(record) == null)
+            .Select(record => ZNetScene.instance.GetPrefab(record.GetPrefab()).name).Distinct().Take(10));
+        ModLog.Verbose($"Arrival.Missing: returns {names}");
+        return names;
+    }
+}

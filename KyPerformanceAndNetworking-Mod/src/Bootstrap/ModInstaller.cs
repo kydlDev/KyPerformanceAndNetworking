@@ -57,6 +57,7 @@ internal sealed class ModInstaller : KyModInstaller
             new SlowFramesFeature(),
             new SavingFeature(),
             new SaveCopyFeature(),
+            new MissingModsFeature(),
             new StationsFeature(),
             new AmbienceFeature(),
             new ExampleFeature(this)

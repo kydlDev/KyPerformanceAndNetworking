@@ -5,6 +5,8 @@ using KydlCore.Core;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
@@ -18,8 +20,9 @@ internal sealed class LoadingFeature : IFeature
 
     internal LoadingFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherAreaLoading, Look, Creation, Removal,
+        _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherAreaLoading, Look, Creation, Removal, Arriving,
             Borders, Lookup, Zones, Ground, Growing);
+        Talk.Offer(Arrival.Ability, () => LifecycleRules.IsAttached(Arriving.State), Arrival.Take);
         ModLog.Verbose($"LoadingFeature: made, id={Id}");
     }
 
@@ -37,6 +40,24 @@ internal sealed class LoadingFeature : IFeature
             () => Changes.ZoneChanges -= SceneLook.Moved),
         new HarmonyPatchPart("STR-01", typeof(SceneLookPatch), "every object is looked at thirty times a second",
             "ZNetScene.CreateDestroyObjects"));
+
+    /// <summary>STR-17 to STR-19: a loading screen ends when the place is ready.</summary>
+    internal static FeatureUnit Arriving { get; } = FeatureUnits.Make("STR-17", Arrival.Forget,
+        new ListenerPart("Arrival", () =>
+        {
+            Changes.ZoneChanges += Arrival.Moved;
+            FeatureBook.Ticked += ArrivalDesk.Round;
+        }, () =>
+        {
+            Changes.ZoneChanges -= Arrival.Moved;
+            FeatureBook.Ticked -= ArrivalDesk.Round;
+        }),
+        new HarmonyPatchPart("STR-17", typeof(TeleportEndPatch), "every portal takes at least eight seconds",
+            "Player.UpdateTeleport"),
+        new HarmonyPatchPart("STR-17", typeof(SpawnWaitPatch), "every login takes at least eight seconds longer",
+            "Game.FindSpawnPoint"),
+        new HarmonyPatchPart("STR-17", typeof(AreaReadyPatch), "a loading screen can wait for ever",
+            "ZNetScene.IsAreaReady"));
 
     /// <summary>STR-02, first part: a time limit instead of a fixed number of objects.</summary>
     internal static FeatureUnit Creation { get; } = FeatureUnits.Make("STR-02", CreationPacePatch.Forget,

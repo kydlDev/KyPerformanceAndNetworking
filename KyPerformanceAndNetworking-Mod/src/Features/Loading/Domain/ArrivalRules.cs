@@ -1,0 +1,43 @@
+// ArrivalRules.cs - When may a loading screen end? (STR-17, STR-18, STR-19)
+
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+
+namespace KyPerformanceAndNetworking.Features.Loading.Domain;
+
+/// <summary>
+///     When may a loading screen end (STR-17)? The game waits eight seconds in any case. Here it ends when everything
+///     is there; the game's own check of the ground and the objects around the spot still has the last word.
+/// </summary>
+internal static class ArrivalRules
+{
+    /// <summary>The game moves the player after two seconds; nothing can be ready before.</summary>
+    internal const double Shortest = 2.5d;
+
+    /// <summary>Without an answer from the server: at least so long, and nothing new for a while.</summary>
+    internal const double ShortestUnasked = 4d;
+
+    /// <summary>Seconds without anything new.</summary>
+    internal const double Quiet = 1.5d;
+
+    /// <summary>After this an object that cannot be created is given up (STR-18).</summary>
+    internal const double GiveUp = 30d;
+
+    /// <summary>So long a bed may be missing before the game believes that it is gone (STR-19).</summary>
+    internal const double BedWait = 10d;
+
+    /// <param name="waited">Seconds since the loading screen came up.</param>
+    /// <param name="ground">Is the ground around the place loaded, and every object near the spot created?</param>
+    /// <param name="everythingKnown">This PC is the server, or the server said that it has sent everything.</param>
+    /// <param name="quietFor">Seconds since the last new object near the place.</param>
+    internal static bool MayEnd(double waited, bool ground, bool everythingKnown, double quietFor)
+    {
+        bool may = ground && (everythingKnown ? waited > Shortest : waited > ShortestUnasked && quietFor > Quiet);
+        if (RuleLog.Due("ArrivalRules.MayEnd", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ArrivalRules.MayEnd", RuleLog.DetailSeconds, $"ArrivalRules.MayEnd: waited {waited:0.0}s, " +
+                $"ground={ground}, known={everythingKnown}, quiet {quietFor:0.0}s, returns {may}");
+        }
+
+        return may;
+    }
+}

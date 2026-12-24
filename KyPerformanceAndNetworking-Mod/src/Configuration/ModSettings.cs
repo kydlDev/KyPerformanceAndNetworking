@@ -52,6 +52,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> ShorterSaveFreeze { get; private set; }
 
+    internal static ConfigEntry<bool> KeepMissingMods { get; private set; }
+
     // [Gameplay changes]
     internal static ConfigEntry<bool> QuickRoofProtection { get; private set; }
 
@@ -194,6 +196,10 @@ internal static class ModSettings
             "Shortens the short freeze when the world is saved: only the areas that changed are copied, not the " +
             "whole world. Only does something on the server or host. Experimental, so it is off: keep a backup of " +
             "your world when you try it.");
+        KeepMissingMods = c.Bind("World saving", "Keep Objects Of Missing Mods", true,
+            "When a mod is missing or failed to start, the game deletes everything that was built with it as soon as " +
+            "somebody comes near. With this on it stays in the world, unseen, until the mod is back. Switch it off " +
+            "to clean up after a mod you removed for good. Only does something on the server or host.");
         QuickRoofProtection = c.Bind(GameplayChanges, "Roofs Protect Within Seconds", false, DecidedByServer(
             "A new roof protects the pieces below it from rain within seconds, and a removed roof stops protecting " +
             "them just as fast. Without this it can take the game several minutes to notice. Needs Enable Lighter " +
