@@ -46,7 +46,7 @@ internal sealed class ExampleFeature : IFeature
     public bool IsEnabled()
     {
         bool enabled = ModSettings.FeatureOn(null);
-        if (ModLog.IsDue("ExampleFeature.IsEnabled", RuleLog.DetailSeconds))
+        if (RuleLog.IsOn() && ModLog.IsDue("ExampleFeature.IsEnabled", RuleLog.DetailSeconds))
         {
             ModLog.Every("ExampleFeature.IsEnabled", RuleLog.DetailSeconds,
                 $"ExampleFeature.IsEnabled: returns {enabled}");

@@ -1,11 +1,9 @@
-// Plugin.cs - the BepInEx entry point of KyPerformanceAndNetworking (log, config, texts, features, Harmony).
+// Plugin.cs - the BepInEx entry point of KyPerformanceAndNetworking (log, config, texts, features).
 
 using System.IO;
 using System.Reflection;
 using BepInEx;
-using HarmonyLib;
 using KydlCore.Common;
-using KydlCore.Integrations.Harmony;
 using KyPerformanceAndNetworking.Bootstrap;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Core;
@@ -18,7 +16,7 @@ using UnityEngine;
 namespace KyPerformanceAndNetworking.Bootstrap;
 
 /// <summary>
-///     KyPerformanceAndNetworking: TBD - ask the user and update this line. Entry point. Order in Awake matters: log
+///     KyPerformanceAndNetworking: smoother multiplayer and faster big bases. Entry point. Order in Awake matters: log
 ///     first, then the config (player settings), then text, then everything that uses them.
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
@@ -62,10 +60,9 @@ public sealed class Plugin : BaseUnityPlugin
         Loc.Register(UiText.En);
 
         Bundle = KyBundles.Load(BundleName);
-        // patches live in src/Integrations/Harmony; one that fails is logged with what the player will miss
-        KyPatches.ApplyAll(new Harmony(ModGuid), "parts of the mod do not work");
-        // from Install on KydlCore watches the config (also a file saved outside the game) and switches the features:
-        // no Update, watcher or listener here
+        // no patch is attached here: every patch belongs to a feature, which attaches and removes its own (FND-04) from
+        // Install on KydlCore watches the config (also a file saved outside the game) and switches the features: no
+        // Update, watcher or listener here
         _installer = new ModInstaller(Config);
         bool installed =
             _installer.Install(); // features + the mod's KY hub page (F6), started per their Enable switches

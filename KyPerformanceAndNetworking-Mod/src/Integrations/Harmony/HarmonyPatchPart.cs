@@ -1,0 +1,52 @@
+// HarmonyPatchPart.cs - One Harmony patch class of a feature that can be attached and removed by itself (FND-04).
+
+using System;
+using System.Collections.Generic;
+using KydlCore.Common;
+using KydlCore.Integrations.Harmony;
+using KyPerformanceAndNetworking.Bootstrap;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+
+namespace KyPerformanceAndNetworking.Integrations.Harmony;
+
+/// <summary>
+///     One Harmony patch class of a feature that can be attached and removed by itself (FND-04). It has a Harmony
+///     instance of its own, so removing it never touches another feature or another mod.
+/// </summary>
+internal sealed class HarmonyPatchPart : IPatchPart
+{
+    private readonly string _consequence;
+    private readonly HarmonyLib.Harmony _harmony;
+    private readonly Type _patchClass;
+
+    /// <param name="feature">The plan's ID of the feature, for example NET-01.</param>
+    /// <param name="patchClass">The class with the patch.</param>
+    /// <param name="consequence">What the player misses when it fails, for the error line.</param>
+    /// <param name="methods">The game methods it patches, as Class.Method.</param>
+    internal HarmonyPatchPart(string feature, Type patchClass, string consequence, params string[] methods)
+    {
+        _patchClass = patchClass;
+        _consequence = consequence;
+        _harmony = new HarmonyLib.Harmony($"{Plugin.ModGuid}.{feature}.{patchClass.Name}");
+        Methods = methods;
+        ModLog.Verbose($"HarmonyPatchPart: {_harmony.Id} for {string.Join(", ", methods)}");
+    }
+
+    public string Name => _patchClass.Name;
+
+    public IReadOnlyList<string> Methods { get; }
+
+    public bool Attach()
+    {
+        bool attached = KyPatches.Apply(_harmony, _patchClass, _consequence);
+        ModLog.Verbose($"HarmonyPatchPart.Attach: {_harmony.Id} returns {attached}");
+        return attached;
+    }
+
+    public bool Detach()
+    {
+        bool removed = KyPatches.Remove(_harmony);
+        ModLog.Verbose($"HarmonyPatchPart.Detach: {_harmony.Id} returns {removed}");
+        return removed;
+    }
+}

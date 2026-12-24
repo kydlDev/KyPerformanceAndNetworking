@@ -1,0 +1,131 @@
+// FeatureUnit.cs - One switchable feature: its state, its patches and the game methods it owns (FND-03, FND-04).
+
+using System;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Execution;
+
+namespace KyPerformanceAndNetworking.Features.Foundation.Application;
+
+/// <summary>
+///     One switchable feature: its state, its patches and the game methods it owns (FND-03, FND-04). Everything that
+///     happens to it goes through <see cref="Signal" />; it fails alone and names itself once.
+/// </summary>
+internal sealed class FeatureUnit
+{
+    private readonly Action _clearWorld;
+    private readonly PatchGroup _group;
+    private readonly HookRegistry _hooks;
+    private readonly Action<string> _warn;
+
+    /// <param name="id">The plan's ID, for example NET-01.</param>
+    /// <param name="group">The feature's patches.</param>
+    /// <param name="hooks">The list of owned game methods, shared by all features.</param>
+    /// <param name="clearWorld">Forgets everything about the world that was left; also runs after a removal.</param>
+    /// <param name="warn">Writes a line the player sees in the log.</param>
+    internal FeatureUnit(string id, PatchGroup group, HookRegistry hooks, Action clearWorld, Action<string> warn)
+    {
+        Id = id ?? throw new ArgumentNullException(nameof(id));
+        _group = group ?? throw new ArgumentNullException(nameof(group));
+        _hooks = hooks ?? throw new ArgumentNullException(nameof(hooks));
+        _clearWorld = clearWorld ?? throw new ArgumentNullException(nameof(clearWorld));
+        _warn = warn ?? throw new ArgumentNullException(nameof(warn));
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"FeatureUnit: made for {id}, game methods={group.Methods.Count}");
+        }
+    }
+
+    internal string Id { get; }
+
+    internal FeatureState State { get; private set; }
+
+    /// <summary>Why the feature is in its state, for the status screen.</summary>
+    internal string Reason { get; private set; } = "not switched on yet";
+
+    /// <summary>
+    ///     Something happened to the feature. Expected outcome: the state after it, with the patches attached exactly
+    ///     when the state says so.
+    /// </summary>
+    /// <param name="signal">What happened.</param>
+    /// <param name="detail">More about it for the log, for example the error or the other mod; may be null.</param>
+    internal FeatureState Signal(FeatureSignal signal, string detail)
+    {
+        FeatureState before = State;
+        LifecycleStep step = LifecycleRules.Next(before, signal);
+        if (step.State != before)
+        {
+            State = step.State;
+            Reason = string.IsNullOrEmpty(detail) ? step.Reason : $"{step.Reason}: {detail}";
+        }
+
+        Do(step.Action);
+        if (State != before && State is FeatureState.Failed or FeatureState.StoodDown && State == step.State)
+        {
+            _warn($"{Id} is off: {Reason}. Everything else goes on.");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"FeatureUnit.Signal: {Id}, signal={signal}, {before} -> {State}, reason={Reason}");
+        }
+
+        return State;
+    }
+
+    private void Do(LifecycleAction action)
+    {
+        switch (action)
+        {
+            case LifecycleAction.Attach:
+                Attach();
+                break;
+            case LifecycleAction.Detach:
+                Detach();
+                break;
+            case LifecycleAction.ClearWorld:
+                _clearWorld();
+                break;
+            default:
+                // a change of state that needs nothing done to the game
+                break;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"FeatureUnit.Do: {Id}, action={action}");
+        }
+    }
+
+    private void Attach()
+    {
+        string problem = string.Join(", ", _hooks.Claim(Id, _group.Methods));
+        if (problem.Length == 0 && !_group.Attach())
+        {
+            problem = $"{_group.FailedPart} does not fit this version of the game";
+            _hooks.Release(Id);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"FeatureUnit.Attach: {Id}, problem={RuleLog.Shown(problem)}");
+        }
+
+        Signal(problem.Length == 0 ? FeatureSignal.Attached : FeatureSignal.AttachFailed, problem);
+    }
+
+    private void Detach()
+    {
+        bool clean = _group.Detach();
+        _hooks.Release(Id);
+        _clearWorld();
+        if (!clean)
+        {
+            _warn($"{Id}: could not remove {string.Join(", ", _group.Stuck)}. Restart the game to be rid of it.");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"FeatureUnit.Detach: {Id}, clean={clean}");
+        }
+    }
+}
