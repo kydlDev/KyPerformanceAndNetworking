@@ -1,9 +1,9 @@
-// BagRoom.cs - Walking over items asks only for what can be taken (OWN-08).
+// BagRoom.cs - Walking over items asks only for what can be taken (OWN-08b).
 
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
 /// <summary>
-///     Walking over items asks only for what can be taken (OWN-08). The game asks the owner for everything on the
+///     Walking over items asks only for what can be taken (OWN-08b). The game asks the owner for everything on the
 ///     ground, again and again, also with a full bag, and takes it away from a player who has room.
 /// </summary>
 internal static class BagRoom
@@ -16,7 +16,7 @@ internal static class BagRoom
     {
         Player player = Player.m_localPlayer;
         bool may = !Walking || player == null || Fits(player, item.m_itemData);
-        NetworkingFeature.Belongings.Counter.Count(!may);
+        NetworkingFeature.Pickup.Counter.Count(!may);
         if (RuleLog.Due("BagRoom.MayAsk", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BagRoom.MayAsk", RuleLog.DetailSeconds, $"BagRoom.MayAsk: {item.name}, returns {may}");

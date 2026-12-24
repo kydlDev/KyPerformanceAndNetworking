@@ -1,11 +1,11 @@
-// AskForItemPatch.cs - An item that does not fit is not asked for (OWN-08).
+// AskForItemPatch.cs - An item that does not fit is not asked for (OWN-08b).
 
 using HarmonyLib;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
-/// <summary>An item that does not fit is not asked for (OWN-08).</summary>
+/// <summary>An item that does not fit is not asked for (OWN-08b).</summary>
 [HarmonyPatch(typeof(ItemDrop), nameof(ItemDrop.RequestOwn))]
 internal static class AskForItemPatch
 {

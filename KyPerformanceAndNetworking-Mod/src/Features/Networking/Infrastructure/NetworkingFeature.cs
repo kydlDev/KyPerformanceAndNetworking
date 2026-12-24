@@ -30,7 +30,7 @@ internal sealed class NetworkingFeature : IFeature
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Agreements, Sending, List,
             Order, Window, Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
             Joining, Broadcast, Ownership, Leaving, Passengers,
-            Edits, OldNews, Clock, Doors, Leave, Belongings, Markers, Packed, Changed,
+            Edits, OldNews, Clock, Doors, Leave, Belongings, Pickup, Markers, Packed, Changed,
             Stamps, Crossplay, Leavers);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
@@ -184,14 +184,20 @@ internal sealed class NetworkingFeature : IFeature
         new HarmonyPatchPart("NET-16", typeof(LastDataPatch), "the last things before a logout can get lost",
             "ZNet.StopAll"));
 
-    /// <summary>OWN-08: ship, following tame, bush and item belong to who uses them.</summary>
+    /// <summary>OWN-08: ship, following tame and bush belong to who uses them.</summary>
     internal static FeatureUnit Belongings { get; } = FeatureUnits.Make("OWN-08", () => { },
         new HarmonyPatchPart("OWN-08", typeof(HelmOwnerPatch), "a ship can answer its helmsman late",
             "ShipControlls.RPC_RequestControl"),
-        new HarmonyPatchPart("OWN-08", typeof(TameOwnerPatch), "a tame can follow late", "Tameable.RPC_Command"),
-        new HarmonyPatchPart("OWN-08", typeof(WalkingPickupPatch), "items are asked for that do not fit",
+        new HarmonyPatchPart("OWN-08", typeof(TameOwnerPatch), "a tame can follow late", "Tameable.RPC_Command"));
+
+    /// <summary>
+    ///     OWN-08b: walking over items asks only for what fits. A feature of its own, because mods that change the
+    ///     automatic pickup are common, and only this part has to make room for them.
+    /// </summary>
+    internal static FeatureUnit Pickup { get; } = FeatureUnits.Make("OWN-08b", () => { },
+        new HarmonyPatchPart("OWN-08b", typeof(WalkingPickupPatch), "items are asked for that do not fit",
             "Player.AutoPickup"),
-        new HarmonyPatchPart("OWN-08", typeof(AskForItemPatch), "items are asked for that do not fit",
+        new HarmonyPatchPart("OWN-08b", typeof(AskForItemPatch), "items are asked for that do not fit",
             "ItemDrop.RequestOwn"));
 
     /// <summary>NET-26: a player who leaves does not stop the server.</summary>

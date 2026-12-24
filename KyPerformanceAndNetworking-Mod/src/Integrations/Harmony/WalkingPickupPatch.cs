@@ -1,11 +1,11 @@
-// WalkingPickupPatch.cs - Marks the time in which the game collects items by itself (OWN-08).
+// WalkingPickupPatch.cs - Marks the time in which the game collects items by itself (OWN-08b).
 
 using HarmonyLib;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
-/// <summary>Marks the time in which the game collects items by itself (OWN-08).</summary>
+/// <summary>Marks the time in which the game collects items by itself (OWN-08b).</summary>
 [HarmonyPatch(typeof(Player), "AutoPickup")]
 internal static class WalkingPickupPatch
 {
