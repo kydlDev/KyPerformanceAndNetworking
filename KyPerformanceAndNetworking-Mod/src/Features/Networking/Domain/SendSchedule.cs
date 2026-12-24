@@ -1,6 +1,8 @@
 // SendSchedule.cs - Whose turn it is to be sent data: every player has a due time of his own (NET-01).
 
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -14,10 +16,14 @@ internal sealed class SendSchedule<TPeer>
     where TPeer : class
 {
     internal const int Nobody = -1;
-    private const double Half = 0.5d;
-    private readonly Dictionary<TPeer, double> _due = new();
 
-    internal int Count => _due.Count;
+    /// <summary>The least time between two turns of one player, also when something is urgent, in seconds.</summary>
+    internal const double LeastGap = 0.025d;
+
+    private const double Half = 0.5d;
+    private readonly Dictionary<TPeer, (double Due, double Last, int Idle)> _turns = new();
+
+    internal int Count => _turns.Count;
 
     /// <summary>
     ///     The player who has waited longest past his due time. Expected outcome: his place in the list, or Nobody. A
@@ -29,7 +35,9 @@ internal sealed class SendSchedule<TPeer>
         double earliest = now;
         for (int i = 0; i < peers.Count; i++)
         {
-            double due = _due.TryGetValue(peers[i], out double known) ? known : double.MinValue;
+            double due = _turns.TryGetValue(peers[i], out (double Due, double Last, int Idle) turn)
+                ? turn.Due
+                : double.MinValue;
             if (due <= earliest)
             {
                 next = i;
@@ -46,45 +54,65 @@ internal sealed class SendSchedule<TPeer>
         return next;
     }
 
+    /// <summary>How many turns in a row had nothing for this player, the one that ends now included.</summary>
+    internal int IdleTurns(TPeer peer, bool sent) =>
+        sent || !_turns.TryGetValue(peer, out (double Due, double Last, int Idle) turn) ? 0 : turn.Idle + 1;
+
     /// <summary>The player had his turn. Expected outcome: the time of his next one.</summary>
-    internal double Served(TPeer peer, double now, double interval)
+    internal double Served(TPeer peer, double now, double interval, bool sent)
     {
-        double before = _due.TryGetValue(peer, out double known) ? known : now;
-        double next = System.Math.Max(before + interval, now + interval * Half);
-        _due[peer] = next;
+        int idle = IdleTurns(peer, sent);
+        double before = _turns.TryGetValue(peer, out (double Due, double Last, int Idle) turn) ? turn.Due : now;
+        double next = Math.Max(before + interval, now + interval * Half);
+        _turns[peer] = (next, now, idle);
         if (RuleLog.Due("SendSchedule.Served", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SendSchedule.Served", RuleLog.DetailSeconds,
-                $"SendSchedule.Served: interval={interval * 1000d:0}ms, next in {(next - now) * 1000d:0}ms");
+                $"SendSchedule.Served: interval={interval * 1000d:0}ms, idle turns={idle}, next in " +
+                $"{(next - now) * 1000d:0}ms");
         }
 
         return next;
     }
 
+    /// <summary>
+    ///     Something urgent waits for this player: his turn comes now, but never sooner than the least gap after the
+    ///     last one. Expected outcome: when his turn is.
+    /// </summary>
+    internal double Hurry(TPeer peer, double now)
+    {
+        double due = now;
+        if (_turns.TryGetValue(peer, out (double Due, double Last, int Idle) turn))
+        {
+            due = Math.Min(turn.Due, Math.Max(now, turn.Last + LeastGap));
+            _turns[peer] = (due, turn.Last, 0);
+        }
+
+        if (RuleLog.Due("SendSchedule.Hurry", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SendSchedule.Hurry", RuleLog.DetailSeconds,
+                $"SendSchedule.Hurry: next in {(due - now) * 1000d:0}ms");
+        }
+
+        return due;
+    }
+
     /// <summary>Forgets players who left. Expected outcome: how many are still known.</summary>
     internal int KeepOnly(ICollection<TPeer> peers)
     {
-        var gone = new List<TPeer>();
-        foreach (TPeer peer in _due.Keys)
-        {
-            if (!peers.Contains(peer))
-            {
-                gone.Add(peer);
-            }
-        }
-
+        List<TPeer> gone = _turns.Keys.Where(peer => !peers.Contains(peer)).ToList();
         foreach (TPeer peer in gone)
         {
-            _due.Remove(peer);
+            _turns.Remove(peer);
         }
 
-        RuleLog.Verbose($"SendSchedule.KeepOnly: {gone.Count} gone, {_due.Count} left");
-        return _due.Count;
+        RuleLog.Verbose($"SendSchedule.KeepOnly: {gone.Count} gone, {_turns.Count} left");
+        return _turns.Count;
     }
 
     internal void Clear()
     {
-        RuleLog.Verbose($"SendSchedule.Clear: forgets {_due.Count} player(s)");
-        _due.Clear();
+        RuleLog.Verbose($"SendSchedule.Clear: forgets {_turns.Count} player(s)");
+        _turns.Clear();
     }
 }

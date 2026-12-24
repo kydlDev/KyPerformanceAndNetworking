@@ -3,9 +3,11 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Configuration;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using UnityEngine;
 
@@ -14,7 +16,8 @@ namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 /// <summary>Gives the connected players their turns within the frame's time (NET-01, NET-02).</summary>
 internal static class SendTurns
 {
-    private const double BytesPerKilobyte = 1024d;
+    // a player farther away than this does not have the object, so nothing about it is urgent for him
+    private const float UrgentWithin = 200f;
 
     private static readonly AccessTools.FieldRef<ZDOMan, List<ZDOMan.ZDOPeer>> Peers =
         AccessTools.FieldRefAccess<ZDOMan, List<ZDOMan.ZDOPeer>>("m_peers");
@@ -25,6 +28,7 @@ internal static class SendTurns
 
     private static readonly SendSchedule<ZDOMan.ZDOPeer> Schedule = new();
     private static readonly Stopwatch Clock = new();
+    private static ConditionalWeakTable<ZNetPeer, PathAhead> _paths = new();
 
     /// <summary>Everybody who is due gets a turn, the one who waited longest first, until the time is used
     /// up.</summary>
@@ -36,25 +40,58 @@ internal static class SendTurns
             Schedule.KeepOnly(peers);
         }
 
-        double now = Time.realtimeSinceStartup;
-        double share = ModSettings.UploadLimit.Value * BytesPerKilobyte / Math.Max(1, peers.Count);
+        double now = Time.realtimeSinceStartupAsDouble;
+        double budget = peers.Count == 0
+            ? 0d
+            : SpareTime.Grant(WorkPriority.High, SendRules.FrameBudgetMs, false);
         Clock.Restart();
         int turns = 0;
         int next = Schedule.Next(peers, now);
         while (next != SendSchedule<ZDOMan.ZDOPeer>.Nobody && turns < peers.Count)
         {
-            int sent = Serve(man, peers[next]);
-            Schedule.Served(peers[next], now, SendRules.Interval(peers.Count, sent, share));
+            ZDOMan.ZDOPeer peer = peers[next];
+            double share = UploadRates.ShareOf(peer.m_peer.m_socket, peers.Count);
+            int sent = Serve(man, peer, share, budget);
+            Schedule.Served(peer, now, SendRules.Interval(peers.Count, sent, share,
+                Schedule.IdleTurns(peer, sent > 0), SpareTime.Tight), sent > 0);
             turns++;
-            next = Clock.Elapsed.TotalMilliseconds < SendRules.FrameBudgetMs
+            next = Clock.Elapsed.TotalMilliseconds < budget
                 ? Schedule.Next(peers, now)
                 : SendSchedule<ZDOMan.ZDOPeer>.Nobody;
         }
 
+        SpareTime.Spend(Clock.Elapsed.TotalMilliseconds);
         if (RuleLog.Due("SendTurns.Run", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SendTurns.Run", RuleLog.DetailSeconds,
-                $"SendTurns.Run: players={peers.Count}, turns={turns}, took={Clock.Elapsed.TotalMilliseconds:0.00}ms");
+                $"SendTurns.Run: players={peers.Count}, turns={turns}, took={Clock.Elapsed.TotalMilliseconds:0.00} " +
+                $"of {budget:0.00}ms");
+        }
+    }
+
+    /// <summary>Something for this player cannot wait for his next turn.</summary>
+    internal static void Hurry(ZDOMan.ZDOPeer peer) => Schedule.Hurry(peer, Time.realtimeSinceStartupAsDouble);
+
+    /// <summary>Somebody else takes care of an object now: everybody near it is told at once.</summary>
+    internal static void OwnerChanged(ZDO record)
+    {
+        int near = 0;
+        if (ZDOMan.instance != null)
+        {
+            foreach (ZDOMan.ZDOPeer peer in Peers(ZDOMan.instance))
+            {
+                if (!ZNet.instance.IsServer() ||
+                    Vector3.Distance(peer.m_peer.m_refPos, record.GetPosition()) <= UrgentWithin)
+                {
+                    Hurry(peer);
+                    near++;
+                }
+            }
+        }
+
+        if (RuleLog.Due("SendTurns.OwnerChanged", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SendTurns.OwnerChanged", RuleLog.DetailSeconds, $"SendTurns.OwnerChanged: near={near}");
         }
     }
 
@@ -62,26 +99,74 @@ internal static class SendTurns
     {
         ModLog.Verbose($"SendTurns.Forget: {Schedule.Count} player(s)");
         Schedule.Clear();
+        _paths = new ConditionalWeakTable<ZNetPeer, PathAhead>();
     }
 
-    private static int Serve(ZDOMan man, ZDOMan.ZDOPeer peer)
+    private static int Serve(ZDOMan man, ZDOMan.ZDOPeer peer, double share, double budget)
     {
+        Vector3 place = peer.m_peer.m_refPos;
         if (ZNet.instance.IsServer())
         {
             FollowCharacter(man, peer.m_peer);
+            place = peer.m_peer.m_refPos;
+
+            // only for choosing what to send: the map and the choice of who takes care of what use the real place
+            peer.m_peer.m_refPos = place + Ahead(peer.m_peer, place);
         }
 
-        int before = SendWindow.RealQueue(peer.m_peer.m_socket);
-        bool sent = SendZdos(man, peer, false);
-        int bytes = sent ? Math.Max(1, SendWindow.RealQueue(peer.m_peer.m_socket) - before) : 0;
-        NetworkingFeature.Sending.Counter.Count(sent);
+        int bytes = 0;
+        try
+        {
+            int passes = 0;
+            int last = Pass(man, peer);
+            bytes = last;
+            passes++;
+            while (Clock.Elapsed.TotalMilliseconds < budget && SendRules.MaySendMore(passes, last, bytes, share))
+            {
+                last = Pass(man, peer);
+                bytes += last;
+                passes++;
+            }
+        }
+        finally
+        {
+            peer.m_peer.m_refPos = place;
+        }
+
+        NetworkingFeature.Sending.Counter.Count(bytes > 0);
         if (RuleLog.Due("SendTurns.Serve", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SendTurns.Serve", RuleLog.DetailSeconds,
-                $"SendTurns.Serve: waiting before={before}B, sent={bytes}B");
+                $"SendTurns.Serve: share={share:0}B/s, sent={bytes}B");
         }
 
         return bytes;
+    }
+
+    // one packet, as large as the game allows
+    private static int Pass(ZDOMan man, ZDOMan.ZDOPeer peer)
+    {
+        int before = SendWindow.RealQueue(peer.m_peer.m_socket);
+        bool sent = SendZdos(man, peer, false);
+        int bytes = sent ? Math.Max(1, SendWindow.RealQueue(peer.m_peer.m_socket) - before) : 0;
+        if (RuleLog.Due("SendTurns.Pass", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SendTurns.Pass", RuleLog.DetailSeconds,
+                $"SendTurns.Pass: waiting before={before}B, sent={bytes}B");
+        }
+
+        return bytes;
+    }
+
+    private static Vector3 Ahead(ZNetPeer peer, Vector3 place)
+    {
+        (float x, float z) = _paths.GetOrCreateValue(peer).See(place.x, place.z, Time.realtimeSinceStartupAsDouble);
+        if (RuleLog.Due("SendTurns.Ahead", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SendTurns.Ahead", RuleLog.DetailSeconds, $"SendTurns.Ahead: {x:0.0}, {z:0.0}");
+        }
+
+        return new Vector3(x, 0f, z);
     }
 
     // the player reports his position every two seconds; his character's record is as fresh as the last message

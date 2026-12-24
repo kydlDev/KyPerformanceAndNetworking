@@ -1,7 +1,7 @@
 // SendWindow.cs - How many bytes may be on their way to a player, from his connection's own figures (NET-03).
 
-using System;
-using System.Runtime.CompilerServices;
+using System.Collections.Generic;
+using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using UnityEngine;
@@ -11,20 +11,24 @@ namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 /// <summary>How many bytes may be on their way to a player, from his connection's own figures (NET-03).</summary>
 internal static class SendWindow
 {
-    private static ConditionalWeakTable<ZSteamSocket, LineEstimate> _lines = new();
+    private static readonly Dictionary<ZSteamSocket, LineEstimate> Lines = new();
     private static ZSteamSocket _lastSocket;
     private static int _lastReal;
 
     /// <summary>What the connection says about its waiting bytes, see <see cref="LineEstimate.Reported" />.</summary>
     internal static int Reported(ZSteamSocket socket, int real)
     {
-        LineEstimate line = _lines.GetOrCreateValue(socket);
-        double now = Time.realtimeSinceStartupAsDouble;
-        if (line.IsDue(now))
+        if (!Lines.TryGetValue(socket, out LineEstimate line))
         {
-            socket.GetConnectionQuality(out float near, out float far, out int ping, out _, out _);
-            int window = line.Read(now, ping, Math.Min(near, far));
-            NetworkingFeature.Window.Counter.Count(window > SendRules.GameWindow);
+            line = new LineEstimate();
+            Lines[socket] = line;
+        }
+
+        double now = Time.realtimeSinceStartupAsDouble;
+        if (line.IsDue(now) && socket.IsConnected())
+        {
+            SteamLine.Read(socket, line, now, real);
+            NetworkingFeature.Window.Counter.Count(line.Window > SendRules.GameWindow);
         }
 
         _lastSocket = socket;
@@ -39,11 +43,25 @@ internal static class SendWindow
         return reported;
     }
 
+    /// <summary>What is known about a player's connection. Expected outcome: null for one without readings.</summary>
+    internal static LineEstimate LineOf(ISocket socket)
+    {
+        ZSteamSocket steam = SteamLine.Of(socket);
+        LineEstimate line = steam != null && Lines.TryGetValue(steam, out LineEstimate known) ? known : null;
+        if (RuleLog.Due("SendWindow.LineOf", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SendWindow.LineOf", RuleLog.DetailSeconds, $"SendWindow.LineOf: known={line != null}");
+        }
+
+        return line;
+    }
+
     /// <summary>The bytes that really wait; for a connection we do not know, what it says itself.</summary>
     internal static int RealQueue(ISocket socket)
     {
         int said = socket.GetSendQueueSize();
-        int real = ReferenceEquals(socket, _lastSocket) ? _lastReal : said;
+        ZSteamSocket steam = SteamLine.Of(socket);
+        int real = steam != null && ReferenceEquals(steam, _lastSocket) ? _lastReal : said;
         if (RuleLog.Due("SendWindow.RealQueue", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SendWindow.RealQueue", RuleLog.DetailSeconds, $"SendWindow.RealQueue: said={said}B, " +
@@ -53,10 +71,27 @@ internal static class SendWindow
         return real;
     }
 
+    /// <summary>All connections with readings; the ones that ended are forgotten first.</summary>
+    internal static IReadOnlyCollection<KeyValuePair<ZSteamSocket, LineEstimate>> Open()
+    {
+        foreach (ZSteamSocket ended in Lines.Keys.Where(socket => !socket.IsConnected()).ToList())
+        {
+            Lines.Remove(ended);
+        }
+
+        if (RuleLog.Due("SendWindow.Open", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SendWindow.Open", RuleLog.DetailSeconds, $"SendWindow.Open: returns {Lines.Count}");
+        }
+
+        return Lines;
+    }
+
     internal static void Forget()
     {
-        ModLog.Verbose($"SendWindow.Forget: last connection known={_lastSocket != null}");
-        _lines = new ConditionalWeakTable<ZSteamSocket, LineEstimate>();
+        ModLog.Verbose($"SendWindow.Forget: {Lines.Count} connection(s)");
+        UploadRates.Forget();
+        Lines.Clear();
         _lastSocket = null;
     }
 }

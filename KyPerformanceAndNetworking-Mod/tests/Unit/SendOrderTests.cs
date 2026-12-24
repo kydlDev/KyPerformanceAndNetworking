@@ -53,14 +53,14 @@ public class SendOrderTests
         var result = new List<string> { "old" };
         order.MoveTo(result, false);
         Assert.That(result, Is.EquivalentTo(all));
-        List<string> first = result.Take(200).ToList();
-        Assert.That(first.Count(name => name.StartsWith("Fight")), Is.EqualTo(80));
-        Assert.That(first.Count(name => name.StartsWith("Actor")), Is.EqualTo(60));
-        Assert.That(first.Count(name => name.StartsWith("World")), Is.EqualTo(20));
-        Assert.That(first.Count(name => name.StartsWith("Scenery")), Is.EqualTo(10));
-        Assert.That(first[0], Is.EqualTo("Fight0"));
+        List<string> first = result.Take(240).ToList();
+        Assert.That(first.Count(name => name.StartsWith("Fight")), Is.EqualTo(64));
+        Assert.That(first.Count(name => name.StartsWith("Actor")), Is.EqualTo(48));
+        Assert.That(first.Count(name => name.StartsWith("World")), Is.EqualTo(16));
+        Assert.That(first.Count(name => name.StartsWith("Scenery")), Is.EqualTo(8));
+        Assert.That(first[0], Is.EqualTo("Urgent0"));
         Assert.That(first.Where(name => name.StartsWith("Scenery")), Is.EqualTo(
-            Enumerable.Range(0, 10).Select(i => $"Scenery{i}")));
+            Enumerable.Range(0, 8).Select(i => $"Scenery{i}")));
     }
 
     [Test]

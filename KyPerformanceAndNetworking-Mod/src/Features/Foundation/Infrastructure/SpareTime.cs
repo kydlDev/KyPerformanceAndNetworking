@@ -13,8 +13,19 @@ internal static class SpareTime
     private static readonly FrameBudget Budget = new();
     private static int _frame = -1;
 
-    /// <summary>Is a black screen up? Then a frame may take much longer.</summary>
-    internal static bool Loading => Player.m_localPlayer == null || Player.m_localPlayer.IsTeleporting();
+    // with less than this in all, the last frames came late
+    private const double TightMs = 2d;
+
+    /// <summary>
+    ///     Is a black screen up? Then a frame may take much longer. Never on a dedicated server: it has no player and
+    ///     no screen, but everybody notices its long frames.
+    /// </summary>
+    internal static bool Loading =>
+        (ZNet.instance == null || !ZNet.instance.IsDedicated()) &&
+        (Player.m_localPlayer == null || Player.m_localPlayer.IsTeleporting());
+
+    /// <summary>Did the last frames of this PC come late?</summary>
+    internal static bool Tight => Budget.TotalMs < TightMs;
 
     /// <summary>How many milliseconds one kind of work may take now.</summary>
     internal static double Grant(WorkPriority priority, double wantedMs, bool overdue)

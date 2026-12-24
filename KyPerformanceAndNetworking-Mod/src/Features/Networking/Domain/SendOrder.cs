@@ -17,11 +17,11 @@ internal sealed class SendOrder<T>
     /// <summary>More records than one packet can hold; the rest need not be in order.</summary>
     internal const int Sorted = 256;
 
-    // shares of a packet for Fight, Actor, Interactive, World, Scenery
-    private static readonly int[] InPlay = { 8, 6, 3, 2, 1 };
+    // shares of a packet for Urgent, Fight, Actor, Interactive, World, Scenery
+    private static readonly int[] InPlay = { 10, 8, 6, 3, 2, 1 };
 
     // somebody who is still loading needs the ground and the pieces he will stand on
-    private static readonly int[] WhileLoading = { 1, 1, 3, 12, 3 };
+    private static readonly int[] WhileLoading = { 3, 1, 1, 3, 12, 3 };
     private readonly NearestFew<T>[] _best;
     private readonly int[] _credit = new int[InPlay.Length];
     private readonly Queue<T>[] _queues;

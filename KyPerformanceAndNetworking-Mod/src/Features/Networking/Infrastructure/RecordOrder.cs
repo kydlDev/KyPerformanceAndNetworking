@@ -36,7 +36,8 @@ internal static class RecordOrder
         bool addFar = waiting.Count >= GameAddsFar;
         foreach (ZDO record in waiting)
         {
-            Order.Add(record, KindOf(record), Value(record, place, peer, now));
+            SendClass kind = KindOf(record);
+            Order.Add(record, IsUrgent(record, kind, peer) ? SendClass.Urgent : kind, Value(record, place, peer, now));
         }
 
         int far = 0;
@@ -63,6 +64,12 @@ internal static class RecordOrder
         ModLog.Verbose($"RecordOrder.Forget: {Kinds.Count} prefab(s)");
         Kinds.Clear();
     }
+
+    // a new owner, or a player or creature this player does not know yet; new walls and trees can wait
+    private static bool IsUrgent(ZDO record, SendClass kind, ZDOMan.ZDOPeer peer) =>
+        peer.m_zdos.TryGetValue(record.m_uid, out ZDOMan.ZDOPeer.PeerZDOInfo info)
+            ? record.OwnerRevision > info.m_ownerRevision
+            : kind is SendClass.Fight or SendClass.Actor;
 
     private static float Value(ZDO record, Vector3 place, ZDOMan.ZDOPeer peer, float now)
     {

@@ -18,7 +18,7 @@ internal sealed class NetworkingFeature : IFeature
     internal NetworkingFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Sending, Order, Window,
-            Joining, Broadcast, Ownership, Passengers);
+            Upload, Joining, Broadcast, Ownership, Passengers);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -33,7 +33,11 @@ internal sealed class NetworkingFeature : IFeature
     /// <summary>NET-01 and NET-02: a due time per player, and his live position.</summary>
     internal static FeatureUnit Sending { get; } = FeatureUnits.Make("NET-01", SendTurns.Forget,
         new HarmonyPatchPart("NET-01", typeof(SendTurnsPatch), "players are sent data the game's way",
-            "ZDOMan.SendZDOToPeers2"));
+            "ZDOMan.SendZDOToPeers2"),
+        new HarmonyPatchPart("NET-01", typeof(NewOwnerPatch), "a new owner is told at the next turn",
+            "ZDO.SetOwnerInternal"),
+        new HarmonyPatchPart("NET-01", typeof(ForcedRecordPatch), "an opened chest is told at the next turn",
+            "ZDOPeer.ForceSendZDO"));
 
     /// <summary>NET-05: what is sent to a player first.</summary>
     internal static FeatureUnit Order { get; } = FeatureUnits.Make("NET-05", RecordOrder.Forget,
@@ -44,6 +48,11 @@ internal sealed class NetworkingFeature : IFeature
     internal static FeatureUnit Window { get; } = FeatureUnits.Make("NET-03", SendWindow.Forget,
         new HarmonyPatchPart("NET-03", typeof(SendWindowPatch), "distant players get data as slowly as in the game",
             "ZSteamSocket.GetSendQueueSize"));
+
+    /// <summary>NET-04, first part: the upload, shared by need.</summary>
+    internal static FeatureUnit Upload { get; } = FeatureUnits.Make("NET-04", UploadRates.Forget,
+        new HarmonyPatchPart("NET-04", typeof(UploadRatesPatch), "the upload is shared evenly, also with idle players",
+            "ZDOMan.UpdateStats"));
 
     /// <summary>NET-17: more time for players who are still loading.</summary>
     internal static FeatureUnit Joining { get; } = FeatureUnits.Make("NET-17", JoinGracePatch.Forget,

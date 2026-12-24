@@ -5,6 +5,9 @@ namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 /// <summary>What kind of thing a record belongs to, the most urgent first (NET-05).</summary>
 internal enum SendClass
 {
+    /// <summary>Somebody else takes care of it now, or a player or creature that just appeared.</summary>
+    Urgent,
+
     /// <summary>A creature that has a target.</summary>
     Fight,
 

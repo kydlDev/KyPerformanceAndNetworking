@@ -20,6 +20,11 @@
 - Networking: fights, players and creatures come first in every packet, and buildings and scenery always get a share of it, also in a busy place.
 - Networking: a busy connection is no longer ended while data still arrives.
 - Gameplay changes (off by default): slight slow motion instead of ever slower frames for clients on slow PCs.
+- Networking: a player with a fast line gets several packets in one turn, a player with nothing new is asked less often, and a new owner or an opened chest is told at once.
+- Networking: the window of a line grows while it is the limit and shrinks when data waits, the delay rises or data is lost.
+- Networking: the upload is shared by need, and the total goes down by itself when the server's own line is full.
+- Networking: for somebody who sails or rides fast, the land ahead of him is sent first.
+- A dedicated server no longer counts as "loading", so its frames stay short.
 - All work that can wait shares one time limit per frame.
 - Gameplay changes (off by default): building pieces notice a new or missing roof within seconds.
 - Gameplay changes (off by default, the server decides): love potions attract their creature, no fish beyond the world edge, tamed animals forget their old home, and harvested crops go into the inventory.
