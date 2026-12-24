@@ -17,7 +17,7 @@ internal sealed class NetworkingFeature : IFeature
 
     internal NetworkingFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Sending, Order, Window,
+        _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Sending, List, Order, Window,
             Upload, Delivery, Hits, Stations, Joining, Broadcast, Ownership, Passengers);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
@@ -34,10 +34,18 @@ internal sealed class NetworkingFeature : IFeature
     internal static FeatureUnit Sending { get; } = FeatureUnits.Make("NET-01", SendTurns.Forget,
         new HarmonyPatchPart("NET-01", typeof(SendTurnsPatch), "players are sent data the game's way",
             "ZDOMan.SendZDOToPeers2"),
-        new HarmonyPatchPart("NET-01", typeof(NewOwnerPatch), "a new owner is told at the next turn",
-            "ZDO.SetOwnerInternal"),
+        new ListenerPart("NewOwner", () => Changes.OwnerChanges += SendTurns.OwnerChanged,
+            () => Changes.OwnerChanges -= SendTurns.OwnerChanged),
         new HarmonyPatchPart("NET-01", typeof(ForcedRecordPatch), "an opened chest is told at the next turn",
             "ZDOPeer.ForceSendZDO"));
+
+    /// <summary>NET-06: only what changed is looked at.</summary>
+    internal static FeatureUnit List { get; } = FeatureUnits.Make("NET-06", SendList.Forget,
+        new ListenerPart("ChangedZones", () => { }, () => { }),
+        new HarmonyPatchPart("NET-06", typeof(SendListPatch), "the server goes through every record for every player",
+            "ZDOMan.CreateSyncList"),
+        new HarmonyPatchPart("NET-06", typeof(RecordsAroundPatch), "the server goes through every record for every " +
+            "player", "ZDOMan.FindSectorObjects"));
 
     /// <summary>NET-05: what is sent to a player first.</summary>
     internal static FeatureUnit Order { get; } = FeatureUnits.Make("NET-05", RecordOrder.Forget,

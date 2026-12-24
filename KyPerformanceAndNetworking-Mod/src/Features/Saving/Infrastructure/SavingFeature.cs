@@ -5,7 +5,6 @@ using KydlCore.Core;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
-using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Saving.Infrastructure;
 
@@ -31,6 +30,6 @@ internal sealed class SavingFeature : IFeature
 
     /// <summary>SAV-03: a record that came from another player marks its area for the next save.</summary>
     internal static FeatureUnit Received { get; } = FeatureUnits.Make("SAV-03", () => { },
-        new HarmonyPatchPart("SAV-03", typeof(ReceivedRecordPatch), "changes of other players can miss a save",
-            "ZDO.Deserialize"));
+        new ListenerPart("ReceivedRecords", () => Changes.Received += ReceivedRecords.Mark,
+            () => Changes.Received -= ReceivedRecords.Mark));
 }

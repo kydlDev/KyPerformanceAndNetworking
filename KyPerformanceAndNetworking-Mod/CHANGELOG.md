@@ -23,6 +23,7 @@
 - Networking: a player with a fast line gets several packets in one turn, a player with nothing new is asked less often, and a new owner or an opened chest is told at once.
 - Networking: the window of a line grows while it is the limit and shrinks when data waits, the delay rises or data is lost.
 - Networking: the upload is shared by need, and the total goes down by itself when the server's own line is full.
+- Networking: the server no longer goes through every object around every player for each packet, only through what changed. A slow check in the background proves that nothing is missed.
 - Networking: hits, picked plants, and ore, fuel or food put into a station reach the PC that takes care of the object, also while that changes. In the game they can get lost.
 - Networking: what a full fermenter, cooking station or fire cannot take falls to the ground instead of being lost.
 - Networking: a hit counts also when the attacker is too far away to be seen by the PC of the creature.

@@ -1,4 +1,5 @@
-// FoundationFeature.cs - What every other feature needs: the start and the end of a world and the report (FND-04, 08).
+// FoundationFeature.cs - What every other feature needs: world start and end, what changed, and the report (FND-01, 04,
+// 08).
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -9,8 +10,8 @@ using KyPerformanceAndNetworking.Integrations.Harmony;
 namespace KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 /// <summary>
-///     What every other feature needs: the start and the end of a world and the report (FND-04, FND-08). It follows
-///     Enable Mod only.
+///     What every other feature needs: the start and the end of a world, what changed in it, and the report (FND-01,
+///     FND-04, FND-08). It follows Enable Mod only.
 /// </summary>
 internal sealed class FoundationFeature : IFeature
 {
@@ -27,7 +28,8 @@ internal sealed class FoundationFeature : IFeature
             new HarmonyPatchPart(UnitId, typeof(WorldClosedPatch), Lost, "ZNet.OnDestroy"),
             new HarmonyPatchPart(UnitId, typeof(WorldTickPatch), Lost, "ZNetScene.Update")
         };
-        _group = new FeatureGroup(FeatureId, () => null, FeatureUnits.Make(UnitId, SpareTime.Forget, parts));
+        _group = new FeatureGroup(FeatureId, () => null, Changes.Unit,
+            FeatureUnits.Make(UnitId, SpareTime.Forget, parts));
         ModLog.Verbose($"FoundationFeature: made, id={Id}");
     }
 
