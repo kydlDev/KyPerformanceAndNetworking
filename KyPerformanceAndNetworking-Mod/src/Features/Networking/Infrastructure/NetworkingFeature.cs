@@ -23,7 +23,7 @@ internal sealed class NetworkingFeature : IFeature
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Agreements, Sending, List,
             Order, Window, Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
             Joining, Broadcast, Ownership, Leaving, Passengers,
-            Edits, OldNews);
+            Edits, OldNews, Clock, Doors);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -166,6 +166,18 @@ internal sealed class NetworkingFeature : IFeature
         new HarmonyPatchPart("NET-23", typeof(ServerSetsLongPatch), "changes of the server can get lost", "ZDO.Set"),
         new HarmonyPatchPart("NET-23", typeof(ServerSetsTextPatch), "changes of the server can get lost", "ZDO.Set"),
         new HarmonyPatchPart("NET-23", typeof(ServerSetsBytesPatch), "changes of the server can get lost", "ZDO.Set"));
+
+    /// <summary>NET-21: the world's time.</summary>
+    internal static FeatureUnit Clock { get; } = FeatureUnits.Make("NET-21", WorldClock.Forget,
+        new ListenerPart("LostTime", () => FeatureBook.Ticked += WorldClock.AddLost,
+            () => FeatureBook.Ticked -= WorldClock.AddLost),
+        new HarmonyPatchPart("NET-21", typeof(ClockHeardPatch), "waves and ships can jump", "ZNet.RPC_NetTime"),
+        new HarmonyPatchPart("NET-21", typeof(ClockStepPatch), "waves and ships can jump", "ZNet.UpdateNetTime"));
+
+    /// <summary>NET-19: one join message per connection.</summary>
+    internal static FeatureUnit Doors { get; } = FeatureUnits.Make("NET-19", () => { },
+        new HarmonyPatchPart("NET-19", typeof(SecondJoinPatch), "a player can change his identity after joining",
+            "ZNet.RPC_PeerInfo"));
 
     /// <summary>CHK-01: the speed of passengers on a ship.</summary>
     internal static FeatureUnit Passengers { get; } = FeatureUnits.Make("CHK-01", () => { },
