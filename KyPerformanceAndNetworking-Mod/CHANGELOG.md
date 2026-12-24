@@ -16,6 +16,7 @@
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
 - Loading: the loading screen of a portal or a login ends when the place is ready, not after a fixed eight seconds. It gives up on an object that cannot be created, and it does not forget your bed when it appears a moment late.
+- Memory: the hourly cleanup waits for a loading screen, the menu or an empty server, memory is tidied up behind the loading screen, and a world that was left gives its memory back. Off by default: a reserve that makes cleanups rarer.
 - Saving: objects of a mod that is missing are kept instead of deleted, until the mod is back.
 - Loading: the game no longer looks at every object around you thirty times a second while nothing changed.
 - Loading: buildings, trees and rocks stay for 12 seconds after you walked away from them, so walking along a border does not load them again and again.

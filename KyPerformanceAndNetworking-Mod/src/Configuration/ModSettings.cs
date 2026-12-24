@@ -42,10 +42,15 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> LighterLightsAndSounds { get; private set; }
 
+    internal static ConfigEntry<bool> CalmerMemoryCleanup { get; private set; }
+
     internal static ConfigEntry<bool> GameBugFixes { get; private set; }
 
     // [Multiplayer]
     internal static ConfigEntry<int> UploadLimit { get; private set; }
+
+    // [Memory]
+    internal static ConfigEntry<bool> ReserveMemory { get; private set; }
 
     // [World saving]
     internal static ConfigEntry<bool> SaveOthersChanges { get; private set; }
@@ -179,6 +184,10 @@ internal static class ModSettings
         LighterLightsAndSounds = c.Bind("General", "Enable Lighter Lights And Sounds", true,
             "More FPS in bases with many fires and torches: what you cannot hear or see from where you stand is not " +
             "calculated. It sounds and looks the same.");
+        CalmerMemoryCleanup = c.Bind("General", "Enable Calmer Memory Cleanup", true,
+            "Fewer short freezes: the game's hourly cleanup waits for a loading screen, the menu or an empty server, " +
+            "and memory is tidied up behind the loading screen instead of in play or in a fight. What a world you " +
+            "left still used is given back.");
         GameBugFixes = c.Bind("General", "Enable Game Bug Fixes", true,
             "Repairs small bugs of the game: things in cellars that are lifted through the floor, staying wet until " +
             "you log out, creatures that cannot die, crops that stop growing, areas that are filled twice after an " +
@@ -188,6 +197,10 @@ internal static class ModSettings
             "The most this PC uploads to all other players together, in kilobytes per second (128-20480). Only " +
             "important when you host: set it a little below your real upload speed. 1024 KB per second is about 8 " +
             "Mbit per second. Needs Enable Smoother Multiplayer.", new AcceptableValueRange<int>(128, 20480)));
+        ReserveMemory = c.Bind("Memory", "Reserve Memory For Fewer Cleanups", false,
+            "The game cleans up its memory less often when it has more of it. This keeps 256 MB in reserve on a PC " +
+            "with 16 GB and 512 MB on a PC with 32 GB or more; with less than 16 GB it does nothing. Try it if you " +
+            "notice short, regular stutters.");
         SaveOthersChanges = c.Bind("World saving", "Always Save Changes Of Other Players", true,
             "Prevents lost items: the game can leave out what another player changed, for example what he put into a " +
             "chest, when it saves the world. With this on it is always saved. Only does something on the server or " +

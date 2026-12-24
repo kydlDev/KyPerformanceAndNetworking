@@ -34,6 +34,9 @@ internal static class Arrival
     private static double _toldAt = double.NegativeInfinity;
     private static double _waited = double.PositiveInfinity;
 
+    /// <summary>The loading screen is about to go away.</summary>
+    internal static event Action Ready;
+
     private static double Now => Time.realtimeSinceStartupAsDouble;
 
     /// <summary>A loading screen is up for this place. Expected outcome: true when it may end now.</summary>
@@ -52,6 +55,11 @@ internal static class Arrival
                       ZNetScene.instance.IsAreaReady(target);
         bool ready = ArrivalRules.MayEnd(waited, ground, known, Now - _lastNew);
         LoadingFeature.Arriving.Counter.Count(ready);
+        if (ready)
+        {
+            Ready?.Invoke();
+        }
+
         if (RuleLog.Due("Arrival.IsReady", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Arrival.IsReady", RuleLog.DetailSeconds, $"Arrival.IsReady: {target}, waited " +

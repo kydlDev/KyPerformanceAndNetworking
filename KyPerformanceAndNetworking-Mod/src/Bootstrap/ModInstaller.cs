@@ -15,6 +15,7 @@ using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
+using KyPerformanceAndNetworking.Features.Memory.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using KyPerformanceAndNetworking.Features.SlowFrames.Infrastructure;
 using KyPerformanceAndNetworking.Features.Saving.Infrastructure;
@@ -58,6 +59,8 @@ internal sealed class ModInstaller : KyModInstaller
             new SavingFeature(),
             new SaveCopyFeature(),
             new MissingModsFeature(),
+            new MemoryFeature(),
+            new MemoryReserveFeature(),
             new StationsFeature(),
             new AmbienceFeature(),
             new ExampleFeature(this)
