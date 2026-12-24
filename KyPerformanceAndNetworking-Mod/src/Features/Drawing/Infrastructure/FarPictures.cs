@@ -23,9 +23,14 @@ internal static class FarPictures
 
     private static IEnumerable<FarPart> Models(ZNetView thing)
     {
+        // the outer shell of a place with its own weather is shown and hidden by the game with the same switch
+        var shells = new HashSet<MeshRenderer>(thing.GetComponentsInChildren<EnvZone>(true)
+            .Select(zone => zone.m_exteriorMesh));
         List<FarPart> parts = thing.TryGetComponent(out Character _)
             ? new List<FarPart>()
-            : thing.GetComponentsInChildren<MeshRenderer>(true).Select(part => new FarPart(part, null)).ToList();
+            : thing.GetComponentsInChildren<MeshRenderer>(true)
+                .Where(part => !part.forceRenderingOff && !shells.Contains(part))
+                .Select(part => new FarPart(part, null)).ToList();
         if (RuleLog.Due("FarPictures.Models", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarPictures.Models", RuleLog.DetailSeconds, $"FarPictures.Models: returns {parts.Count} " +

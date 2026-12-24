@@ -9,8 +9,8 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
 /// <summary>
 ///     One drawn part of an object that may be left out while it is too small in the picture (BIO-02, BIO-03). Uses a
-///     switch of the engine that the game itself never touches, so whatever the game or another mod shows and hides
-///     goes on beside it.
+///     switch of the engine that the game only touches for the outer shell of places with their own weather, and those
+///     are never a part here. So whatever the game or another mod shows and hides goes on beside it.
 /// </summary>
 internal sealed class FarPart
 {
