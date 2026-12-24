@@ -22,7 +22,7 @@ internal sealed class LoadingFeature : IFeature
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherAreaLoading, Look, Creation, Removal,
             Arriving, Dungeons, WorldMap,
-            Borders, Lookup, Zones, Ground, Growing);
+            Borders, Lookup, Zones, Ground, Growing, Shapes, FarLand, Edits);
         Talk.Offer(Arrival.Ability, () => LifecycleRules.IsAttached(Arriving.State), Arrival.Take);
         ModLog.Verbose($"LoadingFeature: made, id={Id}");
     }
@@ -94,6 +94,25 @@ internal sealed class LoadingFeature : IFeature
     internal static FeatureUnit Ground { get; } = FeatureUnits.Make("STR-08", () => { },
         new HarmonyPatchPart("STR-08", typeof(UrgentGroundPatch), GroundWaits, "HeightmapBuilder.RequestTerrainSync"),
         new HarmonyPatchPart("STR-08", typeof(GroundThreadPatch), GroundWaits, "HeightmapBuilder.BuildThread"));
+
+    /// <summary>STR-09 and STR-11: ground is built again when its heights changed, far pictures by time.</summary>
+    internal static FeatureUnit Shapes { get; } = FeatureUnits.Make("STR-09", GroundShapes.Finish,
+        new ListenerPart("GroundShapes", () => FeatureBook.Ticked += GroundShapes.Round,
+            () => FeatureBook.Ticked -= GroundShapes.Round),
+        new HarmonyPatchPart("STR-09", typeof(GroundShapePatch), "ground is built again when only its paint changed",
+            "Heightmap.RebuildCollisionMesh"),
+        new HarmonyPatchPart("STR-09", typeof(GroundPicturePatch), "changed ground is drawn anew in one frame",
+            "Heightmap.RebuildRenderMesh"));
+
+    /// <summary>STR-10: the far land; its picture is swapped by the patch of STR-09.</summary>
+    internal static FeatureUnit FarLand { get; } = FeatureUnits.Make("STR-10", DistantGround.Forget,
+        new HarmonyPatchPart("STR-10", typeof(FarLandPatch), "the far land is made in one frame every 256 m",
+            "TerrainLod.RebuildAllHeightmaps"));
+
+    /// <summary>STR-12: two records with changes of the same ground.</summary>
+    internal static FeatureUnit Edits { get; } = FeatureUnits.Make("STR-12", () => { },
+        new HarmonyPatchPart("STR-12", typeof(DoubleGroundPatch), "the game may delete changes of the ground",
+            "TerrainComp.TryCleanInvalidTCs"));
 
     /// <summary>SIM-16, first part: ripe fields grow up over many frames.</summary>
     internal static FeatureUnit Growing { get; } = FeatureUnits.Make("SIM-16", () => { },

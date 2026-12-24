@@ -52,6 +52,21 @@ internal static class UrgentGround
         return mine ? wanted : null;
     }
 
+    /// <summary>
+    ///     Expected outcome: the finished ground, which stays where it is; null when it is not ready.
+    /// </summary>
+    internal static HeightmapBuilder.HMBuildData Look(HeightmapBuilder builder, HeightmapBuilder.HMBuildData wanted)
+    {
+        HeightmapBuilder.HMBuildData found;
+        lock (Lock(builder))
+        {
+            found = Ready(builder).Find(tile => IsSame(tile, wanted));
+        }
+
+        ModLog.Verbose($"UrgentGround.Look: at {wanted.m_center}, found={found != null}");
+        return found;
+    }
+
     private static bool IsSame(HeightmapBuilder.HMBuildData tile, HeightmapBuilder.HMBuildData wanted) =>
         tile.IsEqual(wanted.m_center, wanted.m_width, wanted.m_scale, wanted.m_distantLod, wanted.m_worldGen);
 
