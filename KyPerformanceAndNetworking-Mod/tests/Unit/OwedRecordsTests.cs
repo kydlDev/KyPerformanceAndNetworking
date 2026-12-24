@@ -25,7 +25,7 @@ public class OwedRecordsTests
             }
         }
 
-        TestContext.WriteLine($"records looked at: {world.Players.Sum(player => player.Looked)}, a look at every " +
+        TestContext.Out.WriteLine($"records looked at: {world.Players.Sum(player => player.Looked)}, a look at every " +
                               $"record: {world.Players.Sum(player => player.All)}");
         Assert.That(world.Players.Sum(player => player.Looked),
             Is.LessThan(world.Players.Sum(player => player.All) / 4));

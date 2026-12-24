@@ -119,7 +119,7 @@ public class WriteLessTests
             }
         }
 
-        TestContext.WriteLine($"looks {looks}, stored {stores} times");
+        TestContext.Out.WriteLine($"looks {looks}, stored {stores} times");
         Assert.That(fuel, Is.EqualTo(gameFuel).Within(1e-6));
         Assert.That(stores, Is.LessThan(looks / 5));
     }

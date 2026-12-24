@@ -20,8 +20,8 @@ public class PostmanTests
     {
         var world = new World(seed, everybody ? Mods.Everybody : Mods.ServerOnly);
         world.Run(10000);
-        TestContext.WriteLine($"changes of owner {world.Changes}, hits {world.Sent}, counted {world.Counted.Count}, " +
-                              $"given up {world.GivenUp}, still waiting {world.StillWaiting}");
+        TestContext.Out.WriteLine($"changes of owner {world.Changes}, hits {world.Sent}, counted " +
+                              $"{world.Counted.Count}, given up {world.GivenUp}, still waiting {world.StillWaiting}");
         Assert.That(world.Counted.Count, Is.EqualTo(world.Sent));
         Assert.That(world.Counted.Distinct().Count(), Is.EqualTo(world.Sent));
         Assert.That(world.GivenUp, Is.Zero);
@@ -32,7 +32,7 @@ public class PostmanTests
     {
         var world = new World(1, Mods.Nobody);
         world.Run(10000);
-        TestContext.WriteLine($"the game itself: of {world.Sent} hits {world.Counted.Count} counted");
+        TestContext.Out.WriteLine($"the game itself: of {world.Sent} hits {world.Counted.Count} counted");
         Assert.That(world.Counted.Count, Is.LessThan(world.Sent));
     }
 
