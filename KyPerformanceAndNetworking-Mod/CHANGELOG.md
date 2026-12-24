@@ -116,4 +116,7 @@
 - Gameplay changes (off by default, the server decides): raids end on time and stay in their area.
 - Gameplay changes (off by default, every player decides): less smoke and building dust, glowing plants without light, and fewer bees around beehives.
 - "Roofs Protect Within Seconds" is decided by the server.
+- Gameplay changes: nothing in this category works before "I Understand That These Changes Affect Gameplay" at its top
+  is switched on. On a server the admin decides that for what the server decides, every player for his own PC.
+- Every setting tells its benefits, and every gameplay change also its side effects.
 - Every part has its own switch and can be changed while playing.

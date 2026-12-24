@@ -11,7 +11,6 @@ using KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 using KyPerformanceAndNetworking.Features.CreatureOwners.Infrastructure;
 using KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
-using KyPerformanceAndNetworking.Features.Example.Infrastructure;
 using KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
@@ -86,8 +85,7 @@ internal sealed class ModInstaller : KyModInstaller
             new MemoryFeature(),
             new MemoryReserveFeature(),
             new StationsFeature(),
-            new AmbienceFeature(),
-            new ExampleFeature(this)
+            new AmbienceFeature()
         };
         features = features.Concat(GameplayFeature.All()).ToArray();
         ModLog.Verbose($"ModInstaller.CreateFeatures: returns {features.Length} feature(s)");

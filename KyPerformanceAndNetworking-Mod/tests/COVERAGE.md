@@ -11,7 +11,9 @@ Update this file with every feature and every new test.
 | Feature switches live (Enable Mod / Enable), no stale tabs | KydlCore.Core FeatureRegistry | - | feature-toggle | - | Automated |
 | Player config layout (Enable Mod, DebugLog, ranges) | - | SettingsTests | (configOverrides) | - | Automated |
 | Harmony patch targets still exist in the game | - | PatchTargetsTests | - | - | Automated |
-| EXAMPLE value: clamp + owner gate | ExampleRulesTests | ExampleCommandFlowTests | example-command | - | Automated (replace) |
+| Every feature has a checkbox that switches it, alone (D-020) | - | SettingSwitchTests | feature-toggle | - | Lab test not run yet |
+| Gameplay changes wait for the checkbox above them (D-020) | ConsentRulesTests | SettingSwitchTests | gameplay-consent | admin on a dedicated server | Lab test not run yet |
+| Every setting names its benefits, every gameplay change its side effects | - | SettingSwitchTests | - | - | Automated |
 | Persistence (relog) | | | | | Gap |
 | Multiplayer (virtual player `peerJoin`) | | | | real 2-player smoke test | Gap |
 | KY-Items contributions | | | | | Gap |

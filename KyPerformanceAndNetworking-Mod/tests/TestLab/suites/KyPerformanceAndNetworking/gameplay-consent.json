@@ -1,0 +1,136 @@
+{
+  "name": "gameplay-consent",
+  "description": "D-020: nothing of [Gameplay changes] runs while the checkbox above the category is off, whatever is switched on there",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/Love Potion Attracts Creatures": true,
+        "Gameplay changes/Fewer Bees Around Beehives": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.featureRunning",
+      "args": {
+        "id": "love-potion"
+      },
+      "expect": false,
+      "label": "a change of the server waits for the checkbox"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.featureRunning",
+      "args": {
+        "id": "bees"
+      },
+      "expect": false,
+      "label": "a change of this PC waits for it too"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/I Understand That These Changes Affect Gameplay": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "love-potion"
+        },
+        "expect": true
+      },
+      "timeout": 5,
+      "label": "on with the checkbox"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "bees"
+        },
+        "expect": true
+      },
+      "timeout": 5,
+      "label": "this one too"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.featureRunning",
+      "args": {
+        "id": "raids"
+      },
+      "expect": false,
+      "label": "what is not switched on stays off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/I Understand That These Changes Affect Gameplay": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "love-potion"
+        },
+        "expect": false
+      },
+      "timeout": 5,
+      "label": "the whole category is off again"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "bees"
+        },
+        "expect": false
+      },
+      "timeout": 5,
+      "label": "this one too"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/Love Potion Attracts Creatures": false,
+        "Gameplay changes/Fewer Bees Around Beehives": false
+      }
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    }
+  ]
+}

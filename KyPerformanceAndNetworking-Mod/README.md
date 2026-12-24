@@ -21,7 +21,10 @@ Each part gets its own switch. World files stay as the game writes them.
 | Section | Setting | Default | What it does |
 |---------|---------|---------|--------------|
 | General | Enable Mod | true | Switches the whole mod on / off while playing |
+| Gameplay changes | I Understand That These Changes Affect Gameplay | false | Nothing in this category works before you switch this on. Everything in it is off by default |
 | DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
+
+Every part of the mod has its own checkbox. The text of each setting tells what it does and its benefits; in *Gameplay changes* also its side effects. On a server the admin decides what counts for everybody.
 
 Edits to the file are picked up while the game runs.
 

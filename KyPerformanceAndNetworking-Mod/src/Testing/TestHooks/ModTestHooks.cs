@@ -1,11 +1,7 @@
 // ModTestHooks.cs - the DrakesTestLab hooks of the KyPerformanceAndNetworking suite.
 
 using KydlCore.Common;
-using KydlCore.Features.Hub.Contracts;
 using KyPerformanceAndNetworking.Bootstrap;
-using KyPerformanceAndNetworking.Features.Example.Infrastructure;
-using KyPerformanceAndNetworking.Presentation.Hub.Commands;
-using KyPerformanceAndNetworking.Presentation.Hub.Registration;
 
 namespace KyPerformanceAndNetworking.Testing.TestHooks;
 
@@ -42,32 +38,5 @@ internal static class ModTestHooks
     private static bool FeatureRunning(string id)
     {
         return ModInstaller.Current != null && ModInstaller.Current.Features.IsRunning(id);
-    }
-
-    /// Is the example tab registered in the KY hub right now (no stale tab after the feature stops)?
-    [TestHook("KyPerformanceAndNetworking.exampleTab")]
-    private static bool ExampleTab()
-    {
-        return KyHub.HasTab(Plugin.ModGuid, HubTabs.ExampleId);
-    }
-
-    /// EXAMPLE: the same path as the hub slider (dispatcher -> handler -> rules -> executor). Returns the response,
-    /// e.g. "Success: clamped into range".
-    [TestHook("KyPerformanceAndNetworking.example.set")]
-    private static string ExampleSet(double value)
-    {
-        if (ModInstaller.Current == null)
-        {
-            return "Failed: mod not installed";
-        }
-
-        return ExampleCommands.SetValue(ModInstaller.Current.Commands, (float)value).ToString();
-    }
-
-    /// EXAMPLE: the current value.
-    [TestHook("KyPerformanceAndNetworking.example.value")]
-    private static double ExampleValue()
-    {
-        return ExampleFeature.Instance != null ? ExampleFeature.Instance.Value : double.NaN;
     }
 }

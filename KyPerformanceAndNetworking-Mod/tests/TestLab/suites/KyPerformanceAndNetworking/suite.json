@@ -1,6 +1,6 @@
 {
   "name": "KyPerformanceAndNetworking",
-  "description": "KyPerformanceAndNetworking: loads with its exact KydlCore, registers its KY hub page, every feature switches live, its commands reach the real handlers",
+  "description": "KyPerformanceAndNetworking: loads with its exact KydlCore, registers its KY hub page, every feature switches live, gameplay changes wait for their checkbox",
   "requireMods": [
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "minVersion": "1.0.0" },
     { "guid": "com.kydldev.KydlCore", "minVersion": "1.3.0" }
@@ -38,6 +38,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "World saving", "key": "Keep Objects Of Missing Mods", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Lighter Smelters And Chests", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Lighter Lights And Sounds", "value": "true" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "I Understand That These Changes Affect Gameplay", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Roofs Protect Within Seconds", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Slow Motion Instead Of Freezes", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Love Potion Attracts Creatures", "value": "false" },
@@ -60,7 +61,7 @@
     "hub-page",
     "config-text",
     "feature-toggle",
-    "example-command",
+    "gameplay-consent",
     "f6-shots"
   ]
 }

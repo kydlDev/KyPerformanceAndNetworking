@@ -57,6 +57,8 @@ public sealed class Plugin : BaseUnityPlugin
         ModSettings.Bind(Config);
         // the version check, and every admin-only setting is decided by the server
         int shared = KyNetwork.ShareAdminOnly(ModSync.Sync, Config);
+        // the checkbox above [Gameplay changes]: the server tells every player what its own says (D-020)
+        GameplayConsent.Connect(ModSync.Sync);
         // Ui. = KyPerformanceAndNetworking.Ui (the Unity project's views and texts, linked into the mod)
         Loc.Register(UiText.En);
 
