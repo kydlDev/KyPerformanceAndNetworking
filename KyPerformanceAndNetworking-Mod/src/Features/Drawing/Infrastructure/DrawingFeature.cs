@@ -36,6 +36,9 @@ internal sealed class DrawingFeature : IFeature
         new HarmonyPatchPart("REN-02", typeof(PieceGonePatch), "buildings are drawn piece by piece",
             "WearNTear.OnDestroy"));
 
+    /// <summary>REN-03: equal trees and rocks in one go; has a switch of its own.</summary>
+    internal static FeatureUnit Equal { get; } = FeatureUnits.Make("REN-03", EqualThings.Forget);
+
     /// <summary>REN-07: shadows of small far things; has a switch of its own.</summary>
     internal static FeatureUnit Small { get; } = FeatureUnits.Make("REN-07", SmallShadows.Forget,
         new ListenerPart("SmallShadows", () => FeatureBook.Ticked += SmallShadows.Round,

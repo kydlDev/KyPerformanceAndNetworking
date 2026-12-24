@@ -49,6 +49,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> NoSmallFarShadows { get; private set; }
 
+    internal static ConfigEntry<bool> EqualThingsTogether { get; private set; }
+
     internal static ConfigEntry<bool> KeepsFrameRate { get; private set; }
 
     internal static ConfigEntry<int> KeepFrameRate { get; private set; }
@@ -277,6 +279,10 @@ internal static class ModSettings
         NoSmallFarShadows = c.Bind("Drawing", "No Shadows Of Small Far Things", false,
             "Dropped items, crops, berries and other things under two metres cast no shadow from 60 m on. Buildings, " +
             "trees, creatures and players keep theirs. More FPS near fields and camps; compare how it looks.");
+        EqualThingsTogether = c.Bind("Drawing", "Draw Equal Trees And Rocks Together", false,
+            "Trees, rocks and bushes of the same kind are drawn in one go instead of one by one, where the game does " +
+            "not do that yet. Less work for the processor in woods. Everything should look the same: compare it with " +
+            "this on and off.");
         KeepsFrameRate = c.Bind("Drawing", "Keep A Steady Frame Rate", false,
             "While the frame rate stays below the one you want, a little of the far picture is taken away, one step " +
             "at a time: shadows, lights, grass, details. It comes back when there is time again. Nothing near you " +

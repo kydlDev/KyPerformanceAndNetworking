@@ -68,6 +68,7 @@ internal sealed class ModInstaller : KyModInstaller
             new MotionFeature(),
             new DrawingFeature(),
             new SmallShadowsFeature(),
+            new EqualThingsFeature(),
             new KeepFrameRateFeature(),
             new PanelsFeature(),
             new FixesFeature(),
