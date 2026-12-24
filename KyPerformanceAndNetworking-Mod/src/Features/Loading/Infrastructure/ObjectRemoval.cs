@@ -1,0 +1,112 @@
+// ObjectRemoval.cs - Takes objects that are out of reach out of the scene, a limited number per run (STR-03).
+
+using System.Collections.Generic;
+using System.Diagnostics;
+using HarmonyLib;
+using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Loading.Domain;
+using UnityEngine;
+
+namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
+
+/// <summary>
+///     Takes objects that are out of reach out of the scene, a limited number per run (STR-03). The game removes all of
+///     them in one frame. What is left over is found again in the next run, 30 times a second, and an object that came
+///     back into reach is then simply no longer among them.
+/// </summary>
+internal static class ObjectRemoval
+{
+    private const int LowestByte = 0xFF;
+
+    private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> Instances =
+        AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
+
+    private static readonly List<ZNetView> OutOfReach = new();
+    private static readonly Stopwatch Clock = new();
+
+    /// <summary>Is a black screen up? Then the frame may take much longer.</summary>
+    internal static bool Loading => Player.m_localPlayer == null || Player.m_localPlayer.IsTeleporting();
+
+    internal static void Run(ZNetScene scene, List<ZDO> near, List<ZDO> far)
+    {
+        Dictionary<ZDO, ZNetView> instances = Instances(scene);
+        FindOutOfReach(instances, near, far);
+        bool loading = Loading;
+        Clock.Restart();
+        int removed = 0;
+        while (removed < OutOfReach.Count &&
+               WorkLimit.MayRemove(removed, Clock.Elapsed.TotalMilliseconds, loading))
+        {
+            Remove(instances, OutOfReach[removed]);
+            removed++;
+        }
+
+        if (OutOfReach.Count > 0)
+        {
+            LoadingFeature.Removal.Counter.Count(removed == OutOfReach.Count);
+        }
+
+        if (RuleLog.Due("ObjectRemoval.Run", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("ObjectRemoval.Run", RuleLog.StatusSeconds,
+                $"ObjectRemoval.Run: removed={removed} of {OutOfReach.Count}, loading={loading}, " +
+                $"took={Clock.Elapsed.TotalMilliseconds:0.00}ms");
+        }
+
+        OutOfReach.Clear();
+    }
+
+    internal static void Forget()
+    {
+        ModLog.Verbose($"ObjectRemoval.Forget: {OutOfReach.Count} object(s)");
+        OutOfReach.Clear();
+    }
+
+    // the game's own way: everything in reach gets this frame's mark, what has another mark is out of reach
+    private static void FindOutOfReach(Dictionary<ZDO, ZNetView> instances, List<ZDO> near, List<ZDO> far)
+    {
+        byte mark = (byte)(Time.frameCount & LowestByte);
+        foreach (ZDO record in near)
+        {
+            record.TempRemoveEarmark = mark;
+        }
+
+        foreach (ZDO record in far)
+        {
+            record.TempRemoveEarmark = mark;
+        }
+
+        OutOfReach.Clear();
+        foreach (ZNetView view in instances.Values)
+        {
+            if (view.GetZDO().TempRemoveEarmark != mark)
+            {
+                OutOfReach.Add(view);
+            }
+        }
+
+        if (RuleLog.Due("ObjectRemoval.FindOutOfReach", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ObjectRemoval.FindOutOfReach", RuleLog.DetailSeconds,
+                $"ObjectRemoval.FindOutOfReach: {OutOfReach.Count} of {instances.Count}");
+        }
+    }
+
+    private static void Remove(Dictionary<ZDO, ZNetView> instances, ZNetView view)
+    {
+        ZDO record = view.GetZDO();
+        view.ResetZDO();
+        Object.Destroy(view.gameObject);
+        if (!record.Persistent && record.IsOwner())
+        {
+            ZDOMan.instance.DestroyZDO(record);
+        }
+
+        instances.Remove(record);
+        if (RuleLog.Due("ObjectRemoval.Remove", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ObjectRemoval.Remove", RuleLog.DetailSeconds,
+                $"ObjectRemoval.Remove: {view.name}, saved={record.Persistent}");
+        }
+    }
+}
