@@ -150,13 +150,16 @@ internal static class ModSettings
         MergeDroppedItems = c.Bind(GameplayChanges, "Merge Dropped Items", false, DecidedByServer(
             "Equal items that lie within 4 meters of each other become one stack, so mining and raids leave fewer " +
             "objects behind. The game itself does that only with more than 200 items around."));
-        MineWholeDeposit = c.Bind(GameplayChanges, "Mine Whole Deposit At Once", false, DecidedByServer(
-            "Hold the key below while you hit a large deposit with a pickaxe, and all of it breaks, from your hit " +
-            "outwards. Your pickaxe wears down and your skill grows as for the same swings by hand, and it ends when " +
-            "the pickaxe breaks. It costs no more stamina than the one swing. The ore lies in stacks where you hit."));
-        WholeDepositKey = KyKey.Bind(c, GameplayChanges, "Mine Whole Deposit Key",
+        MineWholeDeposit = c.Bind(GameplayChanges, "Hold Key To Mine Supported Deposits", false, DecidedByServer(
+            "Hold the key below while you hit a large deposit with a pickaxe, and all of it breaks although it still " +
+            "stands on the ground, from your hit outwards. Your pickaxe wears down and your skill grows as for the " +
+            "same swings by hand, and it ends when the pickaxe breaks. It costs no more stamina than the one swing. " +
+            "Not needed for a vein you dug free: without support it falls apart after one broken part, as always in " +
+            "the game, without a key and with this off."));
+        WholeDepositKey = KyKey.Bind(c, GameplayChanges, "Mine Supported Deposits Key",
             new KeyboardShortcut(KeyCode.LeftAlt),
-            "Hold it while you hit a deposit to mine all of it. Needs Mine Whole Deposit At Once").Context("mining");
+            "Hold it while you hit a deposit to mine all of it. Needs Hold Key To Mine Supported Deposits")
+            .Context("mining");
         CorrectFarMarks = c.Bind(GameplayChanges, "Correct Objects Loaded From Too Far Away", false, DecidedByServer(
             "WARNING: this changes your saved world, and switching it off again does not undo it. Make a copy of the " +
             "world first. Some saved objects are wrongly marked as visible from afar, so they load long before you " +

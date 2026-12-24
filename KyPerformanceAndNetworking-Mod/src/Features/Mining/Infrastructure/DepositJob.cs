@@ -40,6 +40,9 @@ internal sealed class DepositJob
 
     internal ItemDrop.ItemData Tool { get; }
 
+    /// <summary>Was the first part sent already?</summary>
+    internal bool Begun { get; set; }
+
     /// <summary>When the next message may go to another player who takes care of the deposit.</summary>
     internal float NextMessage { get; set; }
 

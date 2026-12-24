@@ -20,8 +20,9 @@
 - Optional: corrects saved objects that are wrongly marked as visible from afar and load much too early (off, the server
   decides, "Correct Objects Loaded From Too Far Away"). **Warning:** it changes the saved world and cannot be undone by
   switching it off; such objects then appear only when you come closer.
-- Optional gameplay change: hold a key (Left Alt) while you hit a large deposit and all of it breaks, with the wear and
-  the skill of the same swings by hand (off, the server decides, "Mine Whole Deposit At Once").
+- Optional gameplay change: hold a key (Left Alt) while you hit a large deposit and all of it breaks although it still
+  has support, with the wear and the skill of the same swings by hand (off, the server decides, "Hold Key To Mine
+  Supported Deposits"). A vein you dug free still falls apart after one broken part without any key, as in the game.
 - Optional: when another mod has an error while the world starts, only its broken step is left out instead of
   everything after it, and the log names the mod (off, "Keep Loading When A Mod Fails").
 - Saving: a world or character in the cloud no longer takes a block of 100 MB for every file it writes.

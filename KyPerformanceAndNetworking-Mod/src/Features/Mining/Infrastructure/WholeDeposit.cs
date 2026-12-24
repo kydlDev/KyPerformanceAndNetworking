@@ -20,15 +20,20 @@ using UnityEngine;
 namespace KyPerformanceAndNetworking.Features.Mining.Infrastructure;
 
 /// <summary>
-///     A swing with the key held mines the whole deposit (EXT-02): from the place of the hit outwards, a few parts per
-///     frame. Every part costs the wear and gives the skill of the swings it would have taken by hand, and it ends when
-///     the pickaxe breaks. When another player's PC takes care of the deposit, it gets ordinary hits, spread over time.
+///     A swing with the key held mines the whole deposit (EXT-02): from the place of the hit outwards, part after part.
+///     Every part costs the wear and gives the skill of the swings it would have taken by hand, and it ends when the
+///     pickaxe breaks. Parts that nothing holds any more fall by themselves and cost nothing, as in the game, so for a
+///     vein that was dug free the key changes nothing. When another player's PC takes care of the deposit, it gets
+///     ordinary hits, spread over time.
 /// </summary>
 internal static class WholeDeposit
 {
     private const double FrameMs = 3d;
     private const float MessageEvery = 0.05f;
     private const float Reach = 40f;
+
+    // until another player's PC has told which parts fell after the first one broke
+    private const float FirstAnswer = 1f;
 
     // so that rounding never leaves a part with a last bit of health
     private const float Margin = 1.01f;
@@ -129,11 +134,15 @@ internal static class WholeDeposit
     private static void Work(DepositJob job, float now, double budget)
     {
         int broken = 0;
-        while (GoesOn(job) && (IsOwn(job.Deposit)
+
+        // what falls by itself is free, as in the game: after every broken part the deposit looks first what still
+        // holds
+        while (GoesOn(job) && !DepositFalls.IsBusy(job.Deposit) && (IsOwn(job.Deposit)
                    ? broken == 0 || Clock.Elapsed.TotalMilliseconds < budget
                    : now >= job.NextMessage))
         {
-            job.NextMessage = now + MessageEvery;
+            job.NextMessage = now + (job.Begun ? MessageEvery : FirstAnswer);
+            job.Begun = true;
             BreakNext(job);
             broken++;
         }

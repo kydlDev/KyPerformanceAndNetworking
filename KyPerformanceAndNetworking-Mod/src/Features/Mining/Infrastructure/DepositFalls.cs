@@ -34,6 +34,10 @@ internal static class DepositFalls
     /// <summary>The game's own look runs now, and the parts it breaks are taken down.</summary>
     internal static bool Looking { get; private set; }
 
+    /// <summary>Does this deposit still have to look what holds, or are parts of it falling?</summary>
+    internal static bool IsBusy(MineRock5 deposit) =>
+        Asked.Contains(deposit) || Falling.Any(one => one.Deposit == deposit);
+
     /// <summary>A part broke: the deposit looks at the end of the frame.</summary>
     internal static void Ask(MineRock5 deposit)
     {
