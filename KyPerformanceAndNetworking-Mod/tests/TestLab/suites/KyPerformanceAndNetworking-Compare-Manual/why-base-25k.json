@@ -1,0 +1,1019 @@
+{
+  "name": "why-base-25k",
+  "description": "What of a big base (25k pieces) costs the time: the mod is off, one part after the other too",
+  "timeout": 1500,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": false,
+        "DebugLog/Compare Results With The Game": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360",
+      "stop": true,
+      "label": "a small picture: the processor sets the pace"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBase",
+      "args": {
+        "side": 60,
+        "storeys": 3
+      },
+      "expect": 25200,
+      "stop": true,
+      "label": "25200 pieces"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseBuilt",
+        "expect": 25200
+      },
+      "timeout": 420,
+      "label": "all of them are placed"
+    },
+    {
+      "do": "wait",
+      "seconds": 60
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "nothing",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,",
+      "label": "turn 1, without nothing"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "drawing"
+      },
+      "contains": "drawing",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "drawing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",drawing,",
+      "label": "turn 1, without drawing"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "shadows"
+      },
+      "contains": "shadows",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "shadows"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",shadows,",
+      "label": "turn 1, without shadows"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "camera"
+      },
+      "contains": "camera",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "camera"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",camera,",
+      "label": "turn 1, without camera"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "wear"
+      },
+      "contains": "wear",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "wear"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",wear,",
+      "label": "turn 1, without wear"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "objects"
+      },
+      "contains": "objects",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "objects"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",objects,",
+      "label": "turn 1, without objects"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "records"
+      },
+      "contains": "records",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "records"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",records,",
+      "label": "turn 1, without records"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "physics"
+      },
+      "contains": "physics",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "physics"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",physics,",
+      "label": "turn 1, without physics"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "all"
+      },
+      "contains": "all",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "all"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",all,",
+      "label": "turn 1, without all"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "nothing",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,",
+      "label": "turn 2, without nothing"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "drawing"
+      },
+      "contains": "drawing",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "drawing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",drawing,",
+      "label": "turn 2, without drawing"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "shadows"
+      },
+      "contains": "shadows",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "shadows"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",shadows,",
+      "label": "turn 2, without shadows"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "camera"
+      },
+      "contains": "camera",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "camera"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",camera,",
+      "label": "turn 2, without camera"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "wear"
+      },
+      "contains": "wear",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "wear"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",wear,",
+      "label": "turn 2, without wear"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "objects"
+      },
+      "contains": "objects",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "objects"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",objects,",
+      "label": "turn 2, without objects"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "records"
+      },
+      "contains": "records",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "records"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",records,",
+      "label": "turn 2, without records"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "physics"
+      },
+      "contains": "physics",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "physics"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",physics,",
+      "label": "turn 2, without physics"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "all"
+      },
+      "contains": "all",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "all"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",all,",
+      "label": "turn 2, without all"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "nothing",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,",
+      "label": "turn 3, without nothing"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "drawing"
+      },
+      "contains": "drawing",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "drawing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",drawing,",
+      "label": "turn 3, without drawing"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "shadows"
+      },
+      "contains": "shadows",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "shadows"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",shadows,",
+      "label": "turn 3, without shadows"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "camera"
+      },
+      "contains": "camera",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "camera"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",camera,",
+      "label": "turn 3, without camera"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "wear"
+      },
+      "contains": "wear",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "wear"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",wear,",
+      "label": "turn 3, without wear"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "objects"
+      },
+      "contains": "objects",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "objects"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",objects,",
+      "label": "turn 3, without objects"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "records"
+      },
+      "contains": "records",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "records"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",records,",
+      "label": "turn 3, without records"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "physics"
+      },
+      "contains": "physics",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "physics"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",physics,",
+      "label": "turn 3, without physics"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "all"
+      },
+      "contains": "all",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-base-25k",
+        "side": "all"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",all,",
+      "label": "turn 3, without all"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "nothing"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBaseFallen",
+      "min": 0,
+      "label": "pieces that fell"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBaseGoes"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseBuilt",
+        "expect": 0
+      },
+      "timeout": 240,
+      "label": "the base is gone"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    }
+  ]
+}

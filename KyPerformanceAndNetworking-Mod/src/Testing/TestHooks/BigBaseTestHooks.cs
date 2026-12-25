@@ -46,6 +46,12 @@ internal static class BigBaseTestHooks
         return Pieces.Count(id => ZNetScene.instance.FindInstance(id) == null);
     }
 
+    /// <summary>The pieces of the big base that are objects here now.</summary>
+    internal static List<GameObject> Objects()
+    {
+        return Pieces.Select(id => ZNetScene.instance.FindInstance(id)).Where(one => one != null).ToList();
+    }
+
     /// How many pieces fell: they are gone from the world.
     [TestHook("KyPerformanceAndNetworking.bigBaseFallen")]
     private static int Fallen()

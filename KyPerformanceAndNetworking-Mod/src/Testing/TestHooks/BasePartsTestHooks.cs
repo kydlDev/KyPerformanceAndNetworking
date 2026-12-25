@@ -1,0 +1,95 @@
+// BasePartsTestHooks.cs - the DrakesTestLab hook that switches one part of a big base off, to see what it costs.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using KydlCore.Common;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace KyPerformanceAndNetworking.Testing.TestHooks;
+
+/// <summary>
+///     DrakesTestLab hook that switches one part of a big base off, to see what it costs. In a base of 50,000 pieces
+///     the game reaches 35 frames a second on a fast PC while the graphics card is nearly idle (2026-12-25).
+/// </summary>
+internal static class BasePartsTestHooks
+{
+    private static readonly List<Action> Undo = new();
+
+    /// Switches one part off and everything else on again. "nothing" switches all of it on. Returns what was changed.
+    [TestHook("KyPerformanceAndNetworking.baseWithout")]
+    private static string BaseWithout(string part)
+    {
+        Undo.ForEach(step => step());
+        Undo.Clear();
+        int changed = part switch
+        {
+            "nothing" => 0,
+            "drawing" => Off(Renderers()),
+            "shadows" => NoShadows(),
+            "wear" => Off(All<WearNTearUpdater>()),
+            "objects" => Off(All<ZNetScene>()),
+            "records" => Off(All<ZNet>()),
+            "camera" => Off(All<Camera>()),
+            "physics" => NoPhysics(),
+            "all" => Gone(),
+            _ => throw new ArgumentException($"unknown part {part}")
+        };
+        ModLog.Info($"BasePartsTestHooks.BaseWithout: {part}, {changed} changed");
+        return $"without {part}: {changed}";
+    }
+
+    private static List<T> All<T>() where T : Behaviour
+    {
+        return Object.FindObjectsByType<T>(FindObjectsSortMode.None).Where(one => one.enabled).ToList();
+    }
+
+    private static List<Renderer> Renderers()
+    {
+        return BigBaseTestHooks.Objects().SelectMany(one => one.GetComponentsInChildren<Renderer>())
+            .Where(one => one.enabled).ToList();
+    }
+
+    private static int Off<T>(List<T> parts) where T : Behaviour
+    {
+        return Off(parts, (one, on) => one.enabled = on);
+    }
+
+    private static int Off(List<Renderer> parts)
+    {
+        return Off(parts, (one, on) => one.enabled = on);
+    }
+
+    private static int Off<T>(List<T> parts, Action<T, bool> set) where T : Component
+    {
+        parts.ForEach(one => set(one, false));
+        Undo.Add(() => parts.Where(one => one != null).ToList().ForEach(one => set(one, true)));
+        return parts.Count;
+    }
+
+    // no light throws a shadow
+    private static int NoShadows()
+    {
+        ShadowQuality before = QualitySettings.shadows;
+        QualitySettings.shadows = ShadowQuality.Disable;
+        Undo.Add(() => QualitySettings.shadows = before);
+        return 1;
+    }
+
+    private static int NoPhysics()
+    {
+        SimulationMode before = Physics.simulationMode;
+        Physics.simulationMode = SimulationMode.Script;
+        Undo.Add(() => Physics.simulationMode = before);
+        return 1;
+    }
+
+    private static int Gone()
+    {
+        List<GameObject> pieces = BigBaseTestHooks.Objects();
+        pieces.ForEach(one => one.SetActive(false));
+        Undo.Add(() => pieces.Where(one => one != null).ToList().ForEach(one => one.SetActive(true)));
+        return pieces.Count;
+    }
+}

@@ -37,7 +37,9 @@
     "why-freeze",
     "why-garbage",
     "cost-farm-other",
-    "cost-loose"
+    "cost-loose",
+    "why-base-25k",
+    "why-base-50k"
   ],
   "setup": {
     "timeOfDay": 0.5,
