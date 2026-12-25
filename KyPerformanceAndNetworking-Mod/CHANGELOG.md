@@ -16,27 +16,27 @@
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - Saving (off by default): a world save copies only what it writes, and its copy can no longer change while it is written.
 - Loading: the loading screen of a portal or a login ends when the place is ready, not after a fixed eight seconds. It gives up on an object that cannot be created, and it does not forget your bed when it appears a moment late.
-- Optional: equal trees, rocks and bushes are drawn in one go (off, "Draw Equal Trees And Rocks Together").
+- Optional: equal trees, rocks and bushes are drawn in one go ("Draw Equal Trees And Rocks Together").
 - Loading: undamaged ore deposits of the same kind share one shape instead of building the same one again each time.
 - Optional: corrects saved objects that are wrongly marked as visible from afar and load much too early (off, the server
   decides, "Correct Objects Loaded From Too Far Away"). **Warning:** it changes the saved world and cannot be undone by
   switching it off; such objects then appear only when you come closer.
 - Deep North: snow that settles on buildings is stored and sent in steps of 2 % instead of every second for every piece.
 - Optional: far things of a point or two on the screen are not drawn, and particles that are only a small spot far away
-  rest (both off, "Skip Things Too Small To See" and "Fewer Particles Far Away"); made for large view distances, the
+  rest (both "Skip Things Too Small To See" and "Fewer Particles Far Away"); made for large view distances, the
   Ashlands and the Deep North.
 - Fix: boats no longer take damage on calm water when the frame rate is low or the server corrects the clock.
-- Optional: mist is made by time, so it looks the same at every frame rate (off, "Even Mist At Any Frame Rate").
+- Optional: mist is made by time, so it looks the same at every frame rate ("Even Mist At Any Frame Rate").
 - Optional: magic shields lose only what would hurt you, and the caster gets the skill when a shield on a friend breaks
   (off, the server decides, "Fair Magic Shields").
 - Creatures: tight herds make far less garbage, because touching bodies no longer need a new list in every physics step.
-- Optional: far creatures and players of a crowd are animated less often (off, "Animate Far Creatures Less Often").
+- Optional: far creatures and players of a crowd are animated less often ("Animate Far Creatures Less Often").
   Made for weaker PCs: on a powerful one it is hardly noticeable.
 - Mistlands: making mist asks for the places of all mist sources and wisp lights once and not for every single cloud.
 - Reflections in water and metal are drawn again only when you moved, the weather changed or nine seconds passed, and
   spread over several frames.
-- Optional: signs more than 45 meters away show no text (off, "No Text On Far Signs").
-- Optional: glowing plants light up the ground only near you (off, "Far Glowing Plants Give No Light").
+- Optional: signs more than 45 meters away show no text ("No Text On Far Signs").
+- Optional: glowing plants light up the ground only near you ("Dim Far Glowing Plants").
 - Optional: where players and creatures are is also sent on a fast lane that never waits for lost data (off, "Fast Lane
   For Movement"); made for bad connections.
 - Mass actions: when a mod or a player hits, harvests, removes or repairs very much in the same moment (a whole deposit,
@@ -56,8 +56,8 @@
 - Crossplay: messages are packed beside the game; the game waited for that whenever it sent something.
 - Ships: the cloth of a sail is set up again when the sail moves, not 50 times a second for every ship in the harbour.
 - Optional: small things far away cast no shadow, and a frame rate of your choice is kept by taking a little of the far
-  picture away step by step (both off, category Drawing).
-- Optional: far buildings are drawn as blocks instead of single pieces (off, "Draw Far Buildings As Blocks").
+  picture away step by step (both in the category Drawing).
+- Optional: far buildings are drawn as blocks instead of single pieces ("Draw Far Buildings As Blocks").
 - Optional: other players and the creatures they run move evenly in every frame (off, "Even Movement Of Other Players").
 - Networking: between two sides with the mod only the changed bytes of an object go over the line, not the whole object.
   The other side puts the message together again byte for byte and checks it.

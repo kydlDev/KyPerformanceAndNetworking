@@ -1,4 +1,4 @@
-// FarParticlesFeature.cs - Particles that are a small spot far away rest (BIO-03). Off until its look is approved.
+// FarParticlesFeature.cs - Particles that are a small spot far away rest (BIO-03).
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -7,7 +7,7 @@ using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
-/// <summary>Particles that are a small spot far away rest (BIO-03). Off until its look is approved.</summary>
+/// <summary>Particles that are a small spot far away rest (BIO-03).</summary>
 internal sealed class FarParticlesFeature : IFeature
 {
     internal const string FeatureId = "far-particles";

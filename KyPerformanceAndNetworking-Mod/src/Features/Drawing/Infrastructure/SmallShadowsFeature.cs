@@ -1,4 +1,4 @@
-// SmallShadowsFeature.cs - Small things far away cast no shadow (REN-07). Off until its look is approved.
+// SmallShadowsFeature.cs - Small things far away cast no shadow (REN-07).
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -7,7 +7,7 @@ using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
-/// <summary>Small things far away cast no shadow (REN-07). Off until its look is approved.</summary>
+/// <summary>Small things far away cast no shadow (REN-07).</summary>
 internal sealed class SmallShadowsFeature : IFeature
 {
     internal const string FeatureId = "small-shadows";

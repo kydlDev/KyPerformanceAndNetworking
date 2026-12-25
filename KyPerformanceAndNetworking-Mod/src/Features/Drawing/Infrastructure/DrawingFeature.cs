@@ -1,4 +1,4 @@
-// DrawingFeature.cs - Less work for the far picture (REN-01, 02, 07, 21). Off until its look is approved.
+// DrawingFeature.cs - Less work for the far picture (REN-01, 02, 07, 21).
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -9,7 +9,7 @@ using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
-/// <summary>Less work for the far picture (REN-01, 02, 07, 21). Off until its look is approved.</summary>
+/// <summary>Less work for the far picture (REN-01, 02, 07, 21).</summary>
 internal sealed class DrawingFeature : IFeature
 {
     internal const string FeatureId = "drawing";

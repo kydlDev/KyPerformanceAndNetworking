@@ -1,6 +1,6 @@
 {
   "name": "farm-plant-glow",
-  "description": "The user's own farm on the dedicated server with the mod; \"on\" is with \"Far Glowing Plants Give No Light\", as it is and with 80 loxes",
+  "description": "The user's own farm on the dedicated server with the mod; \"on\" is with \"Dim Far Glowing Plants\", as it is and with 80 loxes",
   "timeout": 1500,
   "steps": [
     {
@@ -83,7 +83,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": true
+        "Drawing/Dim Far Glowing Plants": true
       }
     },
     {
@@ -117,7 +117,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": false
+        "Drawing/Dim Far Glowing Plants": false
       }
     },
     {
@@ -151,7 +151,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": false
+        "Drawing/Dim Far Glowing Plants": false
       }
     },
     {
@@ -185,7 +185,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": true
+        "Drawing/Dim Far Glowing Plants": true
       }
     },
     {
@@ -219,7 +219,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": true
+        "Drawing/Dim Far Glowing Plants": true
       }
     },
     {
@@ -253,7 +253,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": false
+        "Drawing/Dim Far Glowing Plants": false
       }
     },
     {
@@ -295,7 +295,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": false
+        "Drawing/Dim Far Glowing Plants": false
       }
     },
     {
@@ -317,7 +317,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": true
+        "Drawing/Dim Far Glowing Plants": true
       }
     },
     {
@@ -339,7 +339,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": false
+        "Drawing/Dim Far Glowing Plants": false
       }
     },
     {
@@ -383,7 +383,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": true
+        "Drawing/Dim Far Glowing Plants": true
       }
     },
     {
@@ -417,7 +417,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": false
+        "Drawing/Dim Far Glowing Plants": false
       }
     },
     {
@@ -451,7 +451,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": false
+        "Drawing/Dim Far Glowing Plants": false
       }
     },
     {
@@ -485,7 +485,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": true
+        "Drawing/Dim Far Glowing Plants": true
       }
     },
     {
@@ -519,7 +519,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": true
+        "Drawing/Dim Far Glowing Plants": true
       }
     },
     {
@@ -553,7 +553,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": false
+        "Drawing/Dim Far Glowing Plants": false
       }
     },
     {
@@ -595,7 +595,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": false
+        "Drawing/Dim Far Glowing Plants": false
       }
     }
   ],

@@ -1,4 +1,4 @@
-// EqualThingsFeature.cs - Equal trees, rocks and bushes are drawn in one go (REN-03). Off until its look is approved.
+// EqualThingsFeature.cs - Equal trees, rocks and bushes are drawn in one go (REN-03).
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -7,7 +7,7 @@ using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
-/// <summary>Equal trees, rocks and bushes are drawn in one go (REN-03). Off until its look is approved.</summary>
+/// <summary>Equal trees, rocks and bushes are drawn in one go (REN-03).</summary>
 internal sealed class EqualThingsFeature : IFeature
 {
     internal const string FeatureId = "equal-things";

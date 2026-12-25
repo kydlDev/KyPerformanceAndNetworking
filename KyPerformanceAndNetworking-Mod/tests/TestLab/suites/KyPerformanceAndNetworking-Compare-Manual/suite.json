@@ -53,7 +53,8 @@
     "farm-lights",
     "farm-plant-glow",
     "why-farm-loxes",
-    "glow-look"
+    "glow-look",
+    "torch-ways"
   ],
   "setup": {
     "timeOfDay": 0.5,

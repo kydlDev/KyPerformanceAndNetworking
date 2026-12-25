@@ -10,8 +10,8 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 /// </summary>
 internal static class PlantLightReach
 {
-    internal const float Full = 17f;
-    internal const float Off = 25f;
+    internal const float Full = 10f;
+    internal const float Off = 18f;
 
     /// <summary>1 is the light of the game, 0 is off.</summary>
     internal static float Share(float distance)

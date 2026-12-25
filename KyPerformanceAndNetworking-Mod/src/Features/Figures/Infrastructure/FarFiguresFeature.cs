@@ -1,4 +1,4 @@
-// FarFiguresFeature.cs - Far figures of a crowd are animated less often (CRW-02). Off until its look is approved.
+// FarFiguresFeature.cs - Far figures of a crowd are animated less often (CRW-02).
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -7,7 +7,7 @@ using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 
-/// <summary>Far figures of a crowd are animated less often (CRW-02). Off until its look is approved.</summary>
+/// <summary>Far figures of a crowd are animated less often (CRW-02).</summary>
 internal sealed class FarFiguresFeature : IFeature
 {
     internal const string FeatureId = "far-figures";

@@ -1,4 +1,4 @@
-// PlantGlowFeature.cs - Glowing plants light up the ground only near the player (REN-08). Off until approved.
+// PlantGlowFeature.cs - Glowing plants light up the ground only near the player (REN-08).
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -7,7 +7,7 @@ using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
-/// <summary>Glowing plants light up the ground only near the player (REN-08). Off until approved.</summary>
+/// <summary>Glowing plants light up the ground only near the player (REN-08).</summary>
 internal sealed class PlantGlowFeature : IFeature
 {
     internal const string FeatureId = "plant-glow";

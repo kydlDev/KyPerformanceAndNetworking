@@ -15,6 +15,7 @@ namespace KyPerformanceAndNetworking.Testing.TestHooks;
 /// </summary>
 internal static class LightPartsTestHooks
 {
+    private const float Together = 5f;
     private static readonly List<Action> Undo = new();
 
     /// Which lights are on now, the most common first, and how many lights an object may have.
@@ -57,10 +58,64 @@ internal static class LightPartsTestHooks
             "simple all" => Simple(all),
             "one each" => PerObject(1),
             "two each" => PerObject(2),
+            "all lights" => Limits(-1, -1),
+            "no shadows" => Limits(LightLod.m_lightLimit, 0),
+            "one shadow" => Limits(LightLod.m_lightLimit, 1),
+            "ten lights" => Limits(10, Mathf.Min(3, LightLod.m_shadowLimit)),
+            "still" => Still(),
+            "merged" => Merge(all.Where(one => one.type == LightType.Point).ToList()),
             _ => throw new ArgumentException($"unknown way {way}")
         };
         ModLog.Info($"LightPartsTestHooks.LightsAs: {way}, {changed} of {all.Count} lights changed");
         return $"lights {way}: {changed}";
+    }
+
+    private static int Limits(int lights, int shadows)
+    {
+        (int beforeLights, int beforeShadows) = (LightLod.m_lightLimit, LightLod.m_shadowLimit);
+        LightLod.m_lightLimit = lights;
+        LightLod.m_shadowLimit = shadows;
+        Undo.Add(() =>
+        {
+            LightLod.m_lightLimit = beforeLights;
+            LightLod.m_shadowLimit = beforeShadows;
+        });
+        return lights;
+    }
+
+    // flames flicker, but their light stays in one place
+    private static int Still()
+    {
+        var all = Object.FindObjectsByType<LightFlicker>(FindObjectsSortMode.None).ToList();
+        foreach (LightFlicker one in all)
+        {
+            float before = one.m_movement;
+            one.m_movement = 0f;
+            Undo.Add(() => one.m_movement = before);
+        }
+
+        return all.Count;
+    }
+
+    // one light stands for its neighbours: brighter and a little wider
+    private static int Merge(List<Light> lights)
+    {
+        int gone = 0;
+        while (lights.Count > 0)
+        {
+            Light first = lights[0];
+            Vector3 at = first.transform.position;
+            var near = lights.Where(one => Vector3.Distance(one.transform.position, at) < Together).ToList();
+            lights.RemoveAll(near.Contains);
+            Off(near.Skip(1).ToList());
+            (float range, float bright) = (first.range, first.intensity);
+            first.range = range * (near.Count > 1 ? 1.3f : 1f);
+            first.intensity = bright * Mathf.Sqrt(near.Count);
+            Undo.Add(() => (first.range, first.intensity) = (range, bright));
+            gone += near.Count - 1;
+        }
+
+        return gone;
     }
 
     private static List<Light> On()

@@ -1,4 +1,4 @@
-// SignTextsFeature.cs - The text of far signs is not drawn (REN-14). Off until its look is approved.
+// SignTextsFeature.cs - The text of far signs is not drawn (REN-14).
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -7,7 +7,7 @@ using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
-/// <summary>The text of far signs is not drawn (REN-14). Off until its look is approved.</summary>
+/// <summary>The text of far signs is not drawn (REN-14).</summary>
 internal sealed class SignTextsFeature : IFeature
 {
     internal const string FeatureId = "sign-texts";

@@ -1,4 +1,4 @@
-// MistFeature.cs - Mist looks the same at every frame rate (FIX-28). Off until its look is approved.
+// MistFeature.cs - Mist looks the same at every frame rate (FIX-28).
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -7,7 +7,7 @@ using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
-/// <summary>Mist looks the same at every frame rate (FIX-28). Off until its look is approved.</summary>
+/// <summary>Mist looks the same at every frame rate (FIX-28).</summary>
 internal sealed class MistFeature : IFeature
 {
     internal const string FeatureId = "mist";

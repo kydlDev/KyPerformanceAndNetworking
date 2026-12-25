@@ -1,5 +1,4 @@
-// TinyThingsFeature.cs - What is only a point or two in the picture is not drawn (BIO-02). Off until its look is
-// approved.
+// TinyThingsFeature.cs - What is only a point or two in the picture is not drawn (BIO-02).
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -8,7 +7,7 @@ using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
-/// <summary>What is only a point or two in the picture is not drawn (BIO-02). Off until its look is approved.</summary>
+/// <summary>What is only a point or two in the picture is not drawn (BIO-02).</summary>
 internal sealed class TinyThingsFeature : IFeature
 {
     internal const string FeatureId = "tiny-things";

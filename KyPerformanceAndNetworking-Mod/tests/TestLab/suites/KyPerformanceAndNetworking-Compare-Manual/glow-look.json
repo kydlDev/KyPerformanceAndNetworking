@@ -63,7 +63,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": false,
+        "Drawing/Dim Far Glowing Plants": false,
         "Gameplay changes/Glowing Plants Give No Light": false,
         "Gameplay changes/I Understand That These Changes Affect Gameplay": false
       }
@@ -93,7 +93,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": true,
+        "Drawing/Dim Far Glowing Plants": true,
         "Gameplay changes/Glowing Plants Give No Light": false,
         "Gameplay changes/I Understand That These Changes Affect Gameplay": false
       }
@@ -123,7 +123,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": false,
+        "Drawing/Dim Far Glowing Plants": false,
         "Gameplay changes/Glowing Plants Give No Light": false,
         "Gameplay changes/I Understand That These Changes Affect Gameplay": false
       }
@@ -153,7 +153,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": false,
+        "Drawing/Dim Far Glowing Plants": false,
         "Gameplay changes/Glowing Plants Give No Light": true,
         "Gameplay changes/I Understand That These Changes Affect Gameplay": true
       }
@@ -183,7 +183,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Glowing Plants Give No Light": false,
+        "Drawing/Dim Far Glowing Plants": false,
         "Gameplay changes/Glowing Plants Give No Light": false,
         "Gameplay changes/I Understand That These Changes Affect Gameplay": false
       }

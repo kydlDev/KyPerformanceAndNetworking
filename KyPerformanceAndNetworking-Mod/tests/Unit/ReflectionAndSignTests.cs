@@ -7,9 +7,9 @@ namespace KyPerformanceAndNetworking.Tests.Unit;
 public class ReflectionAndSignTests
 {
     [TestCase(5f, 1f)]
-    [TestCase(17f, 1f)]
-    [TestCase(21f, 0.5f)]
-    [TestCase(25f, 0f)]
+    [TestCase(10f, 1f)]
+    [TestCase(14f, 0.5f)]
+    [TestCase(18f, 0f)]
     [TestCase(80f, 0f)]
     public void PlantLight_FadesAndIsOffFarAway(float distance, float share)
     {
