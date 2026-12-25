@@ -50,6 +50,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> EvenMist { get; private set; }
 
+    internal static ConfigEntry<bool> CalmFarFigures { get; private set; }
+
     internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
 
     internal static ConfigEntry<bool> KeepsFrameRate { get; private set; }
@@ -304,6 +306,11 @@ internal static class ModSettings
             "The mist of the Mistlands is made by time. In the game a PC with more FPS makes more of it, so there it " +
             "gets a little thinner with this.",
             "more FPS in the mist on fast PCs, and the mist looks the same for everybody."));
+        CalmFarFigures = c.Bind("Drawing", "Animate Far Creatures Less Often", false, SettingText.Of(
+            "In a crowd, creatures and players more than 20 meters away are animated 10 to 20 times a second instead " +
+            "of in every step. They walk just as fast. The nearest ones, bosses and everyone who fights stay as they " +
+            "are.",
+            "more FPS near large herds of tame animals and with many players in one place."));
         FewerFarParticles = c.Bind("Drawing", "Fewer Particles Far Away", false, SettingText.Of(
             "Embers, smoke, sparks and drifting snow of far objects rest while they are only a small spot on your " +
             "screen, and go on when you come closer. Weather and everything near you stay the same.",

@@ -30,6 +30,7 @@
 - Optional: magic shields lose only what would hurt you, and the caster gets the skill when a shield on a friend breaks
   (off, the server decides, "Fair Magic Shields").
 - Creatures: tight herds make far less garbage, because touching bodies no longer need a new list in every physics step.
+- Optional: far creatures and players of a crowd are animated less often (off, "Animate Far Creatures Less Often").
 - Mass actions: when a mod or a player hits, harvests, removes or repairs very much in the same moment (a whole deposit,
   field, wood or building), only the first of it happens in that frame and the rest over the next ones, with the same
   result and drops. Works with every mod; fights are never delayed.

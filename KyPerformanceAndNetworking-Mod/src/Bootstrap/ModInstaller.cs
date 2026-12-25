@@ -72,6 +72,7 @@ internal sealed class ModInstaller : KyModInstaller
             new EqualThingsFeature(),
             new TinyThingsFeature(),
             new MistFeature(),
+            new FarFiguresFeature(),
             new FarParticlesFeature(),
             new KeepFrameRateFeature(),
             new PanelsFeature(),

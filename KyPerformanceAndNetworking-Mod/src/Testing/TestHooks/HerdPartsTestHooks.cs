@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Testing.TestHooks;
@@ -35,6 +36,22 @@ internal static class HerdPartsTestHooks
         };
         ModLog.Info($"HerdPartsTestHooks.HerdWithout: {part}, {herd.Count} animal(s), {changed} changed");
         return $"without {part}: {changed}";
+    }
+
+    /// How many animals of the herd the engine animates now, and how many figures the mod does.
+    [TestHook("KyPerformanceAndNetworking.herdAnimated")]
+    private static string HerdAnimated()
+    {
+        int engine = FarHerdTestHooks.Objects().Select(one => one.GetComponentInChildren<Animator>())
+            .Count(body => body != null && body.enabled);
+        return $"engine {engine}, mod {FarFigures.Slowed}";
+    }
+
+    /// How many figures the mod animates now.
+    [TestHook("KyPerformanceAndNetworking.figuresSlowed")]
+    private static int FiguresSlowed()
+    {
+        return FarFigures.Slowed;
     }
 
     private static int Off<T>(List<GameObject> herd, Func<T, bool> isOn, Action<T, bool> set) where T : Component

@@ -33,6 +33,11 @@ internal sealed class FiguresFeature : IFeature
         new HarmonyPatchPart("SIM-22", typeof(FigureColorsPatch), "skin and hair are set again in every frame",
             "VisEquipment.UpdateColors"));
 
+    /// <summary>CRW-02: far figures of a crowd are animated less often; has a switch of its own.</summary>
+    internal static FeatureUnit Far { get; } = FeatureUnits.Make("CRW-02", FarFigures.Forget,
+        new ListenerPart("FarFigures", () => FeatureBook.Ticked += FarFigures.Round,
+            () => FeatureBook.Ticked -= FarFigures.Round));
+
     public string Id => FeatureId;
 
     public bool IsEnabled()

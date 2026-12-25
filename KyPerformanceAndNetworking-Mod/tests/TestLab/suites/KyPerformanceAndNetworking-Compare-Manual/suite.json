@@ -14,7 +14,8 @@
     "compare-stations",
     "compare-far-herd",
     "compare-loxes",
-    "why-loxes"
+    "why-loxes",
+    "compare-loxes-animation"
   ],
   "setup": {
     "timeOfDay": 0.5,
