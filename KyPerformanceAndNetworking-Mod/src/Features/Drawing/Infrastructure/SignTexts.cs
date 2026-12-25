@@ -17,12 +17,14 @@ internal static class SignTexts
 {
     private const float ListSeconds = 4f;
     private const int PerFrame = 40;
+    private const double RoundSeconds = 1d;
 
     private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> All =
         AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
 
     private static readonly List<Canvas> Texts = new();
     private static readonly HashSet<Canvas> Off = new();
+    private static readonly TurnPace Pace = new(RoundSeconds, PerFrame);
     private static float _nextList;
     private static int _next;
 
@@ -45,7 +47,8 @@ internal static class SignTexts
                 .Select(text => text.GetComponentInParent<Canvas>(true)).Where(canvas => canvas != null));
         }
 
-        for (int i = 0; camera != null && i < Mathf.Min(PerFrame, Texts.Count); i++)
+        int turns = Pace.Turns(Texts.Count, Time.unscaledDeltaTime);
+        for (int i = 0; camera != null && i < turns; i++)
         {
             _next = _next + 1 < Texts.Count ? _next + 1 : 0;
             Look(Texts[_next], camera.transform.position);

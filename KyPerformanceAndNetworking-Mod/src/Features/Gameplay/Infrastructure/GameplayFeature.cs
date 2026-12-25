@@ -39,10 +39,10 @@ internal sealed class GameplayFeature : IFeature
         new HarmonyPatchPart("OPT-02", typeof(FishAtEdgePatch), "fish appear beyond the world edge",
             "SpawnSystem.IsSpawnPointGood"));
 
-    /// <summary>OPT-03: a tame animal has no old home that ends its chase.</summary>
+    /// <summary>OPT-03: a new tame animal no longer guards its old place.</summary>
     internal static FeatureUnit Home { get; } = FeatureUnits.Make("OPT-03", () => { },
-        new HarmonyPatchPart("OPT-03", typeof(TameHomePatch), "tames give up far from their old home",
-            "MonsterAI.UpdateTarget"));
+        new HarmonyPatchPart("OPT-03", typeof(TameHomePatch), "new tames walk back to their old place",
+            "MonsterAI.MakeTame"));
 
     /// <summary>OPT-05: crops go into the inventory.</summary>
     internal static FeatureUnit Harvest { get; } = FeatureUnits.Make("OPT-05", CropPickup.Forget,

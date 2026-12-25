@@ -25,6 +25,8 @@
 - Optional: far things of a point or two on the screen are not drawn, and particles that are only a small spot far away
   rest (both "Skip Things Too Small To See" and "Fewer Particles Far Away"); made for large view distances, the
   Ashlands and the Deep North.
+- The looks at far things and at blocks of buildings go by time and no longer by frame, so they cost less where the game runs fast.
+- Farms: every plant is checked every ten seconds, as the game means to do, and not in every round.
 - Fix: boats no longer take damage on calm water when the frame rate is low or the server corrects the clock.
 - Optional: mist is made by time, so it looks the same at every frame rate ("Even Mist At Any Frame Rate").
 - Optional: magic shields lose only what would hurt you, and the caster gets the skill when a shield on a friend breaks

@@ -1,29 +1,31 @@
-// TameHomePatch.cs - A tame animal is at home where it is, so it does not give up a chase (OPT-03).
+// TameHomePatch.cs - A creature that was just tamed no longer guards its old place (OPT-03).
 
 using HarmonyLib;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
-using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
-/// <summary>A tame animal is at home where it is, so it does not give up a chase (OPT-03).</summary>
-// kydl:read-only-observer - the game calls it only on the PC that takes care of the animal; nothing is stored.
-[HarmonyPatch(typeof(MonsterAI), "UpdateTarget")]
+/// <summary>
+///     A creature that was just tamed no longer guards its old place (OPT-03). Spawners give theirs a place to stay
+///     around, and the game keeps it. Only at this moment: the order to stay is stored in the same value.
+/// </summary>
+// kydl:read-only-observer - it clears one stored place at the moment of taming; the game moves the animal.
+[HarmonyPatch(typeof(MonsterAI), nameof(MonsterAI.MakeTame))]
 internal static class TameHomePatch
 {
-    internal static void Prefix(MonsterAI __instance, Character ___m_character, ref Vector3 ___m_spawnPoint)
+    internal static void Postfix(MonsterAI __instance, ZNetView ___m_nview)
     {
-        bool tame = ___m_character.IsTamed() && ServerChoice.Allows;
-        if (tame)
+        bool forget = ServerChoice.Allows && ___m_nview != null && ___m_nview.IsValid() && ___m_nview.IsOwner();
+        if (forget)
         {
-            ___m_spawnPoint = __instance.transform.position;
+            __instance.ResetPatrolPoint();
         }
 
-        GameplayFeature.Home.Counter.Count(tame);
+        GameplayFeature.Home.Counter.Count(forget);
         if (RuleLog.Due("TameHomePatch", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("TameHomePatch", RuleLog.DetailSeconds, $"TameHomePatch: {__instance.name}, tame={tame}");
+            RuleLog.Every("TameHomePatch", RuleLog.DetailSeconds, $"TameHomePatch: {__instance.name}, forget={forget}");
         }
     }
 }

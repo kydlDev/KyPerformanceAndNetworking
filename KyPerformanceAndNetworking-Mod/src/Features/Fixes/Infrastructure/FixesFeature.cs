@@ -68,6 +68,8 @@ internal sealed class FixesFeature : IFeature
     internal static FeatureUnit Growth { get; } = FeatureUnits.Make("FIX-08", OneWarning.Forget,
         new HarmonyPatchPart("FIX-08", typeof(PlantLoopPatch), "one broken plant stops all others from growing",
             "Plant.SUpdate"),
+        new HarmonyPatchPart("FIX-08", typeof(PlantFirstLookPatch), "a plant waits ten seconds for its first look",
+            "Plant.Start"),
         new HarmonyPatchPart("FIX-08", typeof(SupportLoopPatch), "one broken rock stops all plants from growing",
             "StaticPhysics.SUpdate"));
 

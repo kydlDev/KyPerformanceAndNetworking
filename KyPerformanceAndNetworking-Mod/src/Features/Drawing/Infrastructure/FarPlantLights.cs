@@ -5,6 +5,7 @@ using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Configuration;
+using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
@@ -17,12 +18,14 @@ internal static class FarPlantLights
 {
     private const float ListSeconds = 4f;
     private const int PerFrame = 100;
+    private const double RoundSeconds = 0.15d;
 
     private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> All =
         AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
 
     private static readonly HashSet<ZNetView> Seen = new();
     private static readonly List<GlowingPlant> Plants = new();
+    private static readonly TurnPace Pace = new(RoundSeconds, PerFrame);
     private static float _nextList;
     private static int _next;
     private static int _percent;
@@ -45,7 +48,8 @@ internal static class FarPlantLights
             FindNew();
         }
 
-        for (int i = 0; camera != null && i < Mathf.Min(PerFrame, Plants.Count); i++)
+        int turns = Pace.Turns(Plants.Count, Time.unscaledDeltaTime);
+        for (int i = 0; camera != null && i < turns; i++)
         {
             _next = _next + 1 < Plants.Count ? _next + 1 : 0;
             Plants[_next].Look(camera.transform.position);

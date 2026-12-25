@@ -356,10 +356,10 @@ internal static class ModSettings
             "the outermost water of the world has no new fish."));
         TamesForgetHome = c.Bind(GameplayChanges, "Tamed Animals Forget Their Old " +
                                                   "Home", false, SettingText.ServerChange(
-            "A tamed animal no longer gives up a fight because it is far from the place where it was found.",
-            "animals you take along or keep somewhere else fight at your side to the end.",
-            "they no longer break off a fight for that reason, so they can follow an enemy farther and die more " +
-            "easily."));
+            "An animal you tame forgets the place it guarded in the wild. Animals that are tame already do so when " +
+            "you order them to follow you.",
+            "new tames stay where you lead them and also fight there.",
+            "in the game some new tames walk back towards the place where you found them."));
         HarvestIntoInventory = c.Bind(GameplayChanges, "Harvested Crops Go Into " +
                                                        "Inventory", false, SettingText.ServerChange(
             "Crops you harvest go straight into your inventory. What does not fit or is too heavy falls to the " +

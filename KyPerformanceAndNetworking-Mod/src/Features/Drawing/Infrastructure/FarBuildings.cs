@@ -21,6 +21,9 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 internal static class FarBuildings
 {
     private const int PiecesPerFrame = 200;
+    private const int PartsPerFrame = 100;
+    private const double FindSeconds = 2d;
+    private const double CompareSeconds = 8d;
     private const int CellsPerFrame = 20;
     private const double BuildMs = 2d;
     private const float SearchSeconds = 0.1f;
@@ -31,8 +34,11 @@ internal static class FarBuildings
     private static readonly Dictionary<WearNTear, BuildingCell> Homes = new();
     private static readonly List<BuildingCell> InTurn = new();
     private static readonly Stopwatch Clock = new();
+    private static readonly TurnPace Finding = new(FindSeconds, PiecesPerFrame);
+    private static readonly TurnPace Comparing = new(CompareSeconds, PartsPerFrame);
     private static int _nextPiece;
     private static int _nextCell;
+    private static int _compared;
     private static float _searchAt;
     private static BuildingCell _building;
     private static IEnumerator<int> _steps;
@@ -47,6 +53,7 @@ internal static class FarBuildings
         {
             FindPieces(now);
             Look(camera.transform.position, now);
+            Compare(now);
             Build(camera, now);
         }
 
@@ -131,7 +138,8 @@ internal static class FarBuildings
     private static void FindPieces(float now)
     {
         List<WearNTear> all = WearNTear.GetAllInstances();
-        for (int i = 0; i < Math.Min(PiecesPerFrame, all.Count); i++)
+        int turns = Finding.Turns(all.Count, Time.unscaledDeltaTime);
+        for (int i = 0; i < turns; i++)
         {
             _nextPiece = _nextPiece + 1 < all.Count ? _nextPiece + 1 : 0;
             WearNTear piece = all[_nextPiece];
@@ -170,8 +178,8 @@ internal static class FarBuildings
                 bool one = now >= cell.TouchedUntil && CellRules.IsOne(cell.IsNear, cell.IsOne,
                     CellRules.Distance(cell.Place, eye.x, eye.y, eye.z));
 
-                // before it is shown, and then one block in every frame
-                bool same = !one || (cell.IsOne && i > 0) || cell.IsSame();
+                // before it is shown; after that see Compare
+                bool same = !one || cell.IsOne || cell.IsSame();
                 if (same)
                 {
                     cell.Show(one);
@@ -189,6 +197,29 @@ internal static class FarBuildings
         {
             RuleLog.Every("FarBuildings.Look", RuleLog.DetailSeconds, $"FarBuildings.Look: at {now:0}s, block " +
                                                                       $"{_nextCell} of {InTurn.Count}");
+        }
+    }
+
+    // some parts of one shown block in each frame, so a large block is no long frame
+    private static void Compare(float now)
+    {
+        int parts = Comparing.Turns(Homes.Count, Time.unscaledDeltaTime);
+        if (InTurn.Count > 0)
+        {
+            _compared %= InTurn.Count;
+            BuildingCell cell = InTurn[_compared];
+            Likeness likeness = cell.IsOne && cell != _building ? cell.Compare(parts) : Likeness.Same;
+            _compared += likeness == Likeness.Open ? 0 : 1;
+            if (likeness == Likeness.Different)
+            {
+                cell.Dissolve(now);
+            }
+        }
+
+        if (RuleLog.Due("FarBuildings.Compare", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarBuildings.Compare", RuleLog.DetailSeconds, $"FarBuildings.Compare: block {_compared}, " +
+                                                                         $"{parts} part(s)");
         }
     }
 

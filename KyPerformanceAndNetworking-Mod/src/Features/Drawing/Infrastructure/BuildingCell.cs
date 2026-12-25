@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Drawing.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
@@ -95,6 +96,12 @@ internal sealed class BuildingCell
     internal bool IsSame()
     {
         return RuleLog.Decision("BuildingCell.IsSame", _model == null || _model.IsSame());
+    }
+
+    /// <summary>Compares the next pieces of the shown model.</summary>
+    internal Likeness Compare(int parts)
+    {
+        return RuleLog.Decision("BuildingCell.Compare", _model?.Compare(parts) ?? Likeness.Same);
     }
 
     internal void Show(bool one)

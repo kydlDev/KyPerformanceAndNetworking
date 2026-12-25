@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -25,6 +26,7 @@ internal static class SmallShadows
     private const float Small = 2f;
     private const float ListSeconds = 3f;
     private const int PerFrame = 80;
+    private const double RoundSeconds = 1.5d;
 
     private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> All =
         AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
@@ -32,6 +34,7 @@ internal static class SmallShadows
     private static readonly List<ZNetView> Things = new();
     private static readonly Dictionary<ZNetView, List<(Renderer Part, ShadowCastingMode Mode)>> Off = new();
     private static readonly Dictionary<int, bool> Kinds = new();
+    private static readonly TurnPace Pace = new(RoundSeconds, PerFrame);
     private static float _nextList;
     private static int _next;
 
@@ -51,7 +54,8 @@ internal static class SmallShadows
             }
         }
 
-        for (int i = 0; camera != null && i < Mathf.Min(PerFrame, Things.Count); i++)
+        int turns = Pace.Turns(Things.Count, Time.unscaledDeltaTime);
+        for (int i = 0; camera != null && i < turns; i++)
         {
             _next = _next + 1 < Things.Count ? _next + 1 : 0;
             Look(Things[_next], camera.transform.position);

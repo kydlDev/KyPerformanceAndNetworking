@@ -22,6 +22,7 @@ internal sealed class BlockModel
     private readonly List<Mesh> _meshes = new();
     private readonly List<PieceParts.Part> _parts = new();
     private readonly HashSet<Renderer> _hidden = new();
+    private int _compared;
     private GameObject _one;
 
     /// <param name="place">The block.</param>
@@ -63,6 +64,33 @@ internal sealed class BlockModel
         }
 
         return same;
+    }
+
+    /// <summary>Compares the next pieces with what was joined, and says so after the last one.</summary>
+    internal Likeness Compare(int parts)
+    {
+        int end = Mathf.Min(_parts.Count, _compared + parts);
+        while (_compared < end && _parts[_compared].IsSame())
+        {
+            _compared++;
+        }
+
+        Likeness result = Likeness.Open;
+        if (_compared < end)
+        {
+            result = Likeness.Different;
+        }
+        else if (end == _parts.Count)
+        {
+            result = Likeness.Same;
+            _compared = 0;
+        }
+        else
+        {
+            // the rest in the next frames
+        }
+
+        return RuleLog.Decision("BlockModel.Compare", result);
     }
 
     internal void Show(bool shown)

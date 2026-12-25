@@ -21,6 +21,7 @@ internal sealed class FarWalk
     private const float ListSeconds = 4f;
     private const float Nearest = 40f;
     private const int PerFrame = 300;
+    private const double RoundSeconds = 2d;
 
     private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> All =
         AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
@@ -29,6 +30,7 @@ internal sealed class FarWalk
     private readonly float _limit;
     private readonly string _name;
     private readonly Func<ZNetView, IEnumerable<FarPart>> _partsOf;
+    private readonly TurnPace _pace = new(RoundSeconds, PerFrame);
     private readonly List<ZNetView> _things = new();
     private int _next;
     private float _nextList;
@@ -53,7 +55,8 @@ internal sealed class FarWalk
         {
             List(now);
             float tangent = Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            for (int i = 0; i < Mathf.Min(PerFrame, _things.Count); i++)
+            int turns = _pace.Turns(_things.Count, Time.unscaledDeltaTime);
+            for (int i = 0; i < turns; i++)
             {
                 _next = _next + 1 < _things.Count ? _next + 1 : 0;
                 Look(_things[_next], camera.transform.position, tangent);
