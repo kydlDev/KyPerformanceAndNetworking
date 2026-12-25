@@ -21,12 +21,16 @@ internal sealed class DrawingFeature : IFeature
         ModLog.Verbose($"DrawingFeature: made, id={Id}");
     }
 
-    /// <summary>REN-02: blocks of far buildings.</summary>
+    /// <summary>REN-02: blocks of buildings.</summary>
     internal static FeatureUnit Far { get; } = FeatureUnits.Make("REN-02", FarBuildings.Forget,
         new ListenerPart("FarBuildings", () => FeatureBook.Ticked += FarBuildings.Round,
             () => FeatureBook.Ticked -= FarBuildings.Round),
         new HarmonyPatchPart("REN-02", typeof(PieceGonePatch), "buildings are drawn piece by piece",
-            "WearNTear.OnDestroy"));
+            "WearNTear.OnDestroy"),
+        new HarmonyPatchPart("REN-02", typeof(PiecePointedPatch), "buildings are drawn piece by piece",
+            "WearNTear.Highlight"),
+        new HarmonyPatchPart("REN-02", typeof(PieceWornPatch), "buildings are drawn piece by piece",
+            "WearNTear.SetHealthVisual"));
 
     /// <summary>REN-03: equal trees and rocks in one go; has a switch of its own.</summary>
     internal static FeatureUnit Equal { get; } = FeatureUnits.Make("REN-03", EqualThings.Forget);

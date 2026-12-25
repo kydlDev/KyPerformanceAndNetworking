@@ -57,7 +57,7 @@
 - Ships: the cloth of a sail is set up again when the sail moves, not 50 times a second for every ship in the harbour.
 - Optional: small things far away cast no shadow, and a frame rate of your choice is kept by taking a little of the far
   picture away step by step (both in the category Drawing).
-- Optional: far buildings are drawn as blocks instead of single pieces ("Draw Far Buildings As Blocks").
+- Optional: far buildings are drawn as blocks instead of single pieces ("Draw Buildings As Blocks").
 - Optional: other players and the creatures they run move evenly in every frame (off, "Even Movement Of Other Players").
 - Networking: between two sides with the mod only the changed bytes of an object go over the line, not the whole object.
   The other side puts the message together again byte for byte and checks it.

@@ -23,16 +23,22 @@ public class CellRulesTests
     [Test]
     public void IsOne_DoesNotSwapBackAndForthAtTheBorder()
     {
-        Assert.That(CellRules.IsOne(false, 28f), Is.False);
-        Assert.That(CellRules.IsOne(true, 28f), Is.True);
-        Assert.That(CellRules.IsOne(true, 24f), Is.False);
-        Assert.That(CellRules.IsOne(false, 31f), Is.True);
+        Assert.That(CellRules.IsOne(false, false, 28f), Is.False);
+        Assert.That(CellRules.IsOne(false, true, 28f), Is.True);
+        Assert.That(CellRules.IsOne(false, true, 24f), Is.False);
+        Assert.That(CellRules.IsOne(false, false, 31f), Is.True);
+        Assert.That(CellRules.IsOne(true, false, 0f), Is.True, "the finest models are good enough everywhere");
+        Assert.That(CellRules.IsNear(false, 31f), Is.False);
+        Assert.That(CellRules.IsNear(false, 29f), Is.True);
+        Assert.That(CellRules.IsNear(true, 34f), Is.True);
+        Assert.That(CellRules.IsNear(true, 36f), Is.False);
+        Assert.That(CellRules.DetailDistance(true), Is.LessThan(CellRules.DetailDistance(false)));
     }
 
     [TestCase(20, 10d, 50f, true)]
     [TestCase(5, 10d, 50f, false)]
     [TestCase(20, 2d, 50f, false)]
-    [TestCase(20, 10d, 10f, false)]
+    [TestCase(20, 10d, 10f, true)]
     public void MayBuild_ManyQuietFarPieces(int pieces, double quiet, float distance, bool expected)
     {
         Assert.That(CellRules.MayBuild(pieces, quiet, distance), Is.EqualTo(expected));

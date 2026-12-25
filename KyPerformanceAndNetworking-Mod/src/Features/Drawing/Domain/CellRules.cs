@@ -5,34 +5,56 @@ using System;
 namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 
 /// <summary>
-///     When is a block of buildings drawn as one (REN-02)? Only from a distance at which nobody can hit, build or look
-///     at a single piece, and only after nothing in it has changed for some seconds.
+///     When is a block of buildings drawn as one (REN-02)? After nothing in it has changed for some seconds. A block
+///     near the player has the finest models, a far one those the game shows from there.
 /// </summary>
 internal static class CellRules
 {
     /// <summary>The side of a block, in metres.</summary>
     internal const float Side = 16f;
 
-    /// <summary>Drawn as one beyond this distance to the block, unless a test asks for another one.</summary>
+    /// <summary>A block is far beyond this distance, unless a test asks for another one.</summary>
     internal const float UsualFar = 30f;
 
     private const float Between = 5f;
+    private const float Beside1 = 1f;
+
+    /// <summary>Single pieces for so long after the player pointed at one.</summary>
+    internal const double TouchSeconds = 2d;
 
     internal const double QuietSeconds = 6d;
 
     /// <summary>With fewer pieces there is nothing to gain.</summary>
     internal const int LeastPieces = 12;
 
-    /// <summary>Drawn as one beyond this distance to the block.</summary>
+    /// <summary>Near blocks too, unless a test wants only the far ones.</summary>
+    internal static bool NearToo { get; private set; } = true;
+
+    /// <summary>The models for far blocks are used beyond this distance.</summary>
     internal static float Far { get; private set; } = UsualFar;
 
-    /// <summary>Single pieces again nearer than this.</summary>
+    /// <summary>They are not good enough nearer than this.</summary>
     internal static float Near => Far - Between;
 
-    internal static void BeginAt(float far)
+    internal static void BeginAt(float far, bool nearToo)
     {
         Far = far;
-        RuleLog.Verbose($"CellRules.BeginAt: {far:0}m");
+        NearToo = nearToo;
+        RuleLog.Verbose($"CellRules.BeginAt: {far:0}m, near blocks too={nearToo}");
+    }
+
+    /// <summary>Does a block at this distance need the finest models?</summary>
+    /// <param name="before">Does it have them now?</param>
+    /// <param name="distance">Metres to the block.</param>
+    internal static bool IsNear(bool before, float distance)
+    {
+        return RuleLog.Decision("CellRules.IsNear", distance < (before ? Far + Between : Far));
+    }
+
+    /// <summary>From how far away the models of a block are looked at, at the nearest.</summary>
+    internal static float DetailDistance(bool near)
+    {
+        return RuleLog.Decision("CellRules.DetailDistance", near ? Beside1 : Near);
     }
 
     internal static (int X, int Y, int Z) CellOf(float x, float y, float z)
@@ -58,14 +80,18 @@ internal static class CellRules
         return distance;
     }
 
-    internal static bool IsOne(bool before, float distance)
+    /// <summary>Is the block shown as one model now?</summary>
+    /// <param name="near">Does the model have the finest details?</param>
+    /// <param name="before">Is it shown already?</param>
+    /// <param name="distance">Metres to the block.</param>
+    internal static bool IsOne(bool near, bool before, float distance)
     {
-        return RuleLog.Decision("CellRules.IsOne", distance > (before ? Near : Far));
+        return RuleLog.Decision("CellRules.IsOne", near || distance > (before ? Near : Far));
     }
 
     internal static bool MayBuild(int pieces, double quietFor, float distance)
     {
-        bool result = pieces >= LeastPieces && quietFor >= QuietSeconds && distance > Near;
+        bool result = pieces >= LeastPieces && quietFor >= QuietSeconds && (NearToo || distance > Far);
         return RuleLog.Decision("CellRules.MayBuild", result);
     }
 

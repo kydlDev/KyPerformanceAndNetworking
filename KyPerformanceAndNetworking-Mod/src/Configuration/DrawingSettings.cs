@@ -37,10 +37,10 @@ internal static class DrawingSettings
     /// <summary>Binds every setting of the category. Expected outcome: all entries are there.</summary>
     internal static void Bind(ConfigFile c)
     {
-        FarBuildingsAsBlocks = c.Bind("Drawing", "Draw Far Buildings As Blocks", true, SettingText.Of(
-            "Walls, floors, beams and roofs farther than about 30 m are drawn as blocks of 16 m instead of one by " +
-            "one. Uses up to 256 MB of the graphics card. Doors, fires, chests and everything near you are drawn by " +
-            "the game. New: compare how it looks with it on and off.",
+        FarBuildingsAsBlocks = c.Bind("Drawing", "Draw Buildings As Blocks", true, SettingText.Of(
+            "Walls, floors, beams and roofs are drawn as blocks of 16 m instead of one by one. Uses up to an eighth " +
+            "of the graphics card's memory, 1 GB at the most. Doors, fires, chests, furniture and the pieces around " +
+            "one you point at with the hammer are drawn by the game. New: compare how it looks with it on and off.",
             "more FPS in large bases, because the processor has much less to draw."));
         NoSmallFarShadows = c.Bind("Drawing", "No Shadows Of Small Far Things", true, SettingText.Of(
             "Dropped items, crops, berries and other things under two metres cast no shadow from 60 m on. Buildings, " +

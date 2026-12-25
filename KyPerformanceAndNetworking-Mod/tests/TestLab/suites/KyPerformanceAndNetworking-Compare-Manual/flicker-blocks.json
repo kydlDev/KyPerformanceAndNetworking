@@ -67,7 +67,7 @@
       "do": "setConfig",
       "values": {
         "General/Enable Mod": false,
-        "Drawing/Draw Far Buildings As Blocks": false
+        "Drawing/Draw Buildings As Blocks": false
       }
     },
     {
@@ -91,7 +91,7 @@
       "do": "setConfig",
       "values": {
         "General/Enable Mod": true,
-        "Drawing/Draw Far Buildings As Blocks": false
+        "Drawing/Draw Buildings As Blocks": false
       }
     },
     {
@@ -115,7 +115,7 @@
       "do": "setConfig",
       "values": {
         "General/Enable Mod": true,
-        "Drawing/Draw Far Buildings As Blocks": true
+        "Drawing/Draw Buildings As Blocks": true
       }
     },
     {
@@ -145,7 +145,7 @@
       "do": "setConfig",
       "values": {
         "General/Enable Mod": true,
-        "Drawing/Draw Far Buildings As Blocks": true
+        "Drawing/Draw Buildings As Blocks": true
       }
     },
     {

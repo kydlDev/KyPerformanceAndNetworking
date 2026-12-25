@@ -24,7 +24,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Smoother Mass Actions", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Multiplayer", "key": "Even Movement Of Other Players", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Multiplayer", "key": "Fast Lane For Movement", "value": "false" },
-    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Draw Far Buildings As Blocks", "value": "true" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Draw Buildings As Blocks", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "No Shadows Of Small Far Things", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Draw Equal Trees And Rocks Together", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Skip Things Too Small To See", "value": "true" },

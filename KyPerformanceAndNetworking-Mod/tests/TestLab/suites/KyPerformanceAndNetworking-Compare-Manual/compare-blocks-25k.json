@@ -1,6 +1,6 @@
 {
   "name": "compare-blocks-25k",
-  "description": "The base of 25,000 pieces, \"on\" is the mod with \"Draw Far Buildings As Blocks\", five pairs",
+  "description": "The base of 25,000 pieces, \"on\" is the mod with \"Draw Buildings As Blocks\", five pairs",
   "timeout": 1500,
   "steps": [
     {
@@ -19,7 +19,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Far Buildings As Blocks": true
+        "Drawing/Draw Buildings As Blocks": true
       }
     },
     {

@@ -1,6 +1,6 @@
 {
   "name": "steady-mixed-50k",
-  "description": "A mixed building of 50k pieces (wood, stone, black marble, iron, with furniture, banners, rugs and lights); \"on\" is with \"Draw Far Buildings As Blocks\" after all blocks are built",
+  "description": "A mixed building of 50k pieces (wood, stone, black marble, iron, with furniture, banners, rugs and lights); \"on\" is with \"Draw Buildings As Blocks\" after all blocks are built",
   "timeout": 1200,
   "steps": [
     {
@@ -70,7 +70,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Far Buildings As Blocks": true
+        "Drawing/Draw Buildings As Blocks": true
       }
     },
     {
@@ -141,7 +141,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Far Buildings As Blocks": false
+        "Drawing/Draw Buildings As Blocks": false
       }
     },
     {
@@ -212,7 +212,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Far Buildings As Blocks": false
+        "Drawing/Draw Buildings As Blocks": false
       }
     },
     {
@@ -247,7 +247,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Far Buildings As Blocks": true
+        "Drawing/Draw Buildings As Blocks": true
       }
     },
     {
@@ -282,7 +282,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Far Buildings As Blocks": true
+        "Drawing/Draw Buildings As Blocks": true
       }
     },
     {
@@ -317,7 +317,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Far Buildings As Blocks": false
+        "Drawing/Draw Buildings As Blocks": false
       }
     },
     {

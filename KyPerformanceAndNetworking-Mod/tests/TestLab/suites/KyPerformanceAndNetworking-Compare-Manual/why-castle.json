@@ -1,0 +1,1686 @@
+{
+  "name": "why-castle",
+  "description": "The building of 25,000 pieces without the mod, with far blocks only and with near blocks too; then what is left",
+  "timeout": 2400,
+  "steps": [
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": false,
+        "DebugLog/Compare Results With The Game": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "bench.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "bench.quiet",
+      "contains": "quiet",
+      "label": "the logs of all mods are off"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castle",
+      "args": {
+        "size": "big"
+      },
+      "expect": 24982,
+      "stop": true,
+      "label": "one big building"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "bench.allPlaced",
+        "expect": true
+      },
+      "timeout": 420,
+      "label": "all of it is placed",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 130
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocksNear",
+      "args": {
+        "near": true
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 75
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 30
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "why-castle-near-outside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "near"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-outside,near,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "near"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-outside,near,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "inside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 30
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "why-castle-near-inside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "near"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-inside,near,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "near"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-inside,near,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "upstairs"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 30
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "why-castle-near-upstairs"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-upstairs",
+        "side": "near"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-upstairs,near,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-upstairs",
+        "side": "near"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-upstairs,near,"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocksNear",
+      "args": {
+        "near": true
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 75
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "why-castle-off-outside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-outside,off,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-outside,off,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "inside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "why-castle-off-inside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-inside,off,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-inside,off,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "upstairs"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "why-castle-off-upstairs"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-upstairs",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-upstairs,off,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-upstairs",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-upstairs,off,"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocksNear",
+      "args": {
+        "near": false
+      },
+      "expect": false
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 75
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 30
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "why-castle-far-outside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "far"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-outside,far,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "far"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-outside,far,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "inside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 30
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "why-castle-far-inside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "far"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-inside,far,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "far"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-inside,far,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "upstairs"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 30
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "why-castle-far-upstairs"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-upstairs",
+        "side": "far"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-upstairs,far,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-upstairs",
+        "side": "far"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-upstairs,far,"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocksNear",
+      "args": {
+        "near": true
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 75
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 30
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "near"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-outside,near,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "near"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-outside,near,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "inside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 30
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "near"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-inside,near,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "near"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-inside,near,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "upstairs"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 30
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-upstairs",
+        "side": "near"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-upstairs,near,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-upstairs",
+        "side": "near"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "why-castle-upstairs,near,"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "inside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without nothing"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "near without nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without nothing"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "shadows"
+      },
+      "contains": "without shadows"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "near without shadows"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without shadows"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "wear"
+      },
+      "contains": "without wear"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "near without wear"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without wear"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "objects"
+      },
+      "contains": "without objects"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "near without objects"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without objects"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "records"
+      },
+      "contains": "without records"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "near without records"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without records"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "lights"
+      },
+      "contains": "without lights"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "near without lights"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without lights"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "particles"
+      },
+      "contains": "without particles"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "near without particles"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without particles"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "physics"
+      },
+      "contains": "without physics"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "near without physics"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without physics"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "sounds"
+      },
+      "contains": "without sounds"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "near without sounds"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without sounds"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without nothing"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-inside",
+        "side": "near without nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without nothing"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without nothing"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "near without nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without nothing"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "shadows"
+      },
+      "contains": "without shadows"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "near without shadows"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without shadows"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "wear"
+      },
+      "contains": "without wear"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "near without wear"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without wear"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "objects"
+      },
+      "contains": "without objects"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "near without objects"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without objects"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "records"
+      },
+      "contains": "without records"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "near without records"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without records"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "lights"
+      },
+      "contains": "without lights"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "near without lights"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without lights"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "particles"
+      },
+      "contains": "without particles"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "near without particles"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without particles"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "physics"
+      },
+      "contains": "without physics"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "near without physics"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without physics"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "sounds"
+      },
+      "contains": "without sounds"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "near without sounds"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without sounds"
+    },
+    {
+      "do": "hook",
+      "name": "bench.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without nothing"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "why-castle-outside",
+        "side": "near without nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "without nothing"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "bench.bigBaseFallen",
+      "min": 0,
+      "label": "pieces that fell"
+    },
+    {
+      "do": "hook",
+      "name": "bench.bigBaseGoes"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "bench.bigBaseBuilt",
+        "expect": 0
+      },
+      "timeout": 240,
+      "label": "the building is gone"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": []
+}

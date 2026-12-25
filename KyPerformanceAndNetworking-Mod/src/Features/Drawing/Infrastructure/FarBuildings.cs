@@ -1,4 +1,4 @@
-// FarBuildings.cs - Far buildings are drawn as blocks instead of thousands of single pieces (REN-02, REN-21).
+// FarBuildings.cs - Buildings are drawn as blocks instead of thousands of single pieces (REN-02, REN-21).
 
 using System;
 using System.Collections.Generic;
@@ -14,16 +14,16 @@ using UnityEngine.Rendering;
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
 /// <summary>
-///     Far buildings are drawn as blocks instead of thousands of single pieces (REN-02). The engine looks at every
-///     piece for the picture and again for every shadow; with one model per material and block that is a fraction.
-///     Every block is compared with its pieces again and again (REN-21); after any difference the single pieces are
-///     back.
+///     Buildings are drawn as blocks instead of thousands of single pieces (REN-02). The engine looks at every piece
+///     for the picture and again for every shadow; with one model per material and block that is a fraction. Every
+///     block is compared with its pieces again and again (REN-21); after any difference the single pieces are back.
 /// </summary>
 internal static class FarBuildings
 {
     private const int PiecesPerFrame = 200;
     private const int CellsPerFrame = 20;
     private const double BuildMs = 2d;
+    private const float SearchSeconds = 0.1f;
     private const long Megabyte = 1024L * 1024L;
     private const long MostMegabytes = 1024L;
 
@@ -33,6 +33,7 @@ internal static class FarBuildings
     private static readonly Stopwatch Clock = new();
     private static int _nextPiece;
     private static int _nextCell;
+    private static float _searchAt;
     private static BuildingCell _building;
     private static IEnumerator<int> _steps;
 
@@ -71,6 +72,39 @@ internal static class FarBuildings
         {
             RuleLog.Every("FarBuildings.Gone", RuleLog.DetailSeconds, $"FarBuildings.Gone: {piece.name}, " +
                                                                       $"known={known}");
+        }
+    }
+
+    /// <summary>The player points at a piece with a tool: single pieces for a moment, so its colour is seen.</summary>
+    internal static void Touched(WearNTear piece)
+    {
+        bool known = Homes.TryGetValue(piece, out BuildingCell cell);
+        if (known)
+        {
+            cell.Touch(Time.time + CellRules.TouchSeconds);
+        }
+
+        if (RuleLog.Due("FarBuildings.Touched", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarBuildings.Touched", RuleLog.DetailSeconds, $"FarBuildings.Touched: {piece.name}, " +
+                                                                         $"known={known}");
+        }
+    }
+
+    /// <summary>A piece looks different now, new, worn or broken: its block is made again.</summary>
+    internal static void Changed(WearNTear piece)
+    {
+        bool known = Homes.TryGetValue(piece, out BuildingCell cell);
+        if (known)
+        {
+            StopBuilding(cell);
+            cell.Dissolve(Time.time);
+        }
+
+        if (RuleLog.Due("FarBuildings.Changed", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarBuildings.Changed", RuleLog.DetailSeconds, $"FarBuildings.Changed: {piece.name}, " +
+                                                                         $"known={known}");
         }
     }
 
@@ -124,7 +158,7 @@ internal static class FarBuildings
         }
     }
 
-    // near blocks show single pieces, far ones the one model when it still fits
+    // the one model when it still fits, but never the one for a far block in front of the player
     private static void Look(Vector3 eye, float now)
     {
         for (int i = 0; i < Math.Min(CellsPerFrame, InTurn.Count); i++)
@@ -133,7 +167,8 @@ internal static class FarBuildings
             BuildingCell cell = InTurn[_nextCell];
             if (cell.IsBuilt && cell != _building)
             {
-                bool one = CellRules.IsOne(cell.IsOne, CellRules.Distance(cell.Place, eye.x, eye.y, eye.z));
+                bool one = now >= cell.TouchedUntil && CellRules.IsOne(cell.IsNear, cell.IsOne,
+                    CellRules.Distance(cell.Place, eye.x, eye.y, eye.z));
 
                 // before it is shown, and then one block in every frame
                 bool same = !one || (cell.IsOne && i > 0) || cell.IsSame();
@@ -163,23 +198,18 @@ internal static class FarBuildings
         Vector3 eye = camera.transform.position;
         double budget = SpareTime.Grant(WorkPriority.Low, BuildMs, false);
         Clock.Restart();
-        if (_building == null && InTurn.Sum(cell => cell.Bytes) < Most())
+        if (_building == null && now >= _searchAt && InTurn.Sum(cell => cell.Bytes) < Most())
         {
-            _building = InTurn.Find(cell => !cell.IsBuilt && !cell.IsBroken &&
-                                            CellRules.MayBuild(cell.Count, now - cell.ChangedAt,
-                                                CellRules.Distance(cell.Place, eye.x, eye.y, eye.z)));
-            _steps = _building?.Build(tangent);
+            (_building, bool near) = Next(eye, now);
+            _steps = _building?.Build(near, tangent);
+            _searchAt = _building == null ? now + SearchSeconds : now;
         }
 
         while (_building != null && Clock.Elapsed.TotalMilliseconds < budget)
         {
             if (!_steps.MoveNext())
             {
-                if (_building.IsBroken)
-                {
-                    _building.Dissolve(now);
-                }
-
+                _building.Built(now);
                 _building = null;
                 _steps = null;
             }
@@ -191,6 +221,32 @@ internal static class FarBuildings
             RuleLog.Every("FarBuildings.Build", RuleLog.DetailSeconds, $"FarBuildings.Build: budget {budget:0.0}ms, " +
                                                                        $"building={_building != null}");
         }
+    }
+
+    // the nearest block without a model, or with one that no longer fits the distance
+    private static (BuildingCell Cell, bool Near) Next(Vector3 eye, float now)
+    {
+        (BuildingCell Cell, bool Near) next = (null, false);
+        float nearest = float.MaxValue;
+        foreach (BuildingCell cell in InTurn.Where(cell => !cell.IsBroken))
+        {
+            float distance = CellRules.Distance(cell.Place, eye.x, eye.y, eye.z);
+            bool near = CellRules.NearToo && CellRules.IsNear(cell.IsNear, distance);
+            if (distance < nearest && (!cell.IsBuilt || cell.IsNear != near) &&
+                CellRules.MayBuild(cell.Count, now - cell.ChangedAt, distance))
+            {
+                nearest = distance;
+                next = (cell, near);
+            }
+        }
+
+        if (RuleLog.Due("FarBuildings.Next", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarBuildings.Next", RuleLog.DetailSeconds, $"FarBuildings.Next: {next.Cell?.Place}, " +
+                                                                      $"near={next.Near}, at {nearest:0}m");
+        }
+
+        return next;
     }
 
     // an eighth of the graphics card's memory, and never more than a gigabyte

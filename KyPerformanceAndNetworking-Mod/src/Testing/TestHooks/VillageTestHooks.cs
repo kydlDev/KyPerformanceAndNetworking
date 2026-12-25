@@ -65,11 +65,20 @@ internal static class VillageTestHooks
         return text;
     }
 
+    /// Blocks near the player too, or only the far ones as before. Returns what was asked for.
+    [TestHook("KyPerformanceAndNetworking.blocksNear")]
+    private static bool BlocksNear(bool near)
+    {
+        CellRules.BeginAt(CellRules.UsualFar, near);
+        FarBuildings.Forget();
+        return near;
+    }
+
     /// The blocks begin at another distance; 0 is the usual one. Returns the distance.
     [TestHook("KyPerformanceAndNetworking.blocksFrom")]
     private static float BlocksFrom(float metres)
     {
-        CellRules.BeginAt(metres > 0f ? metres : CellRules.UsualFar);
+        CellRules.BeginAt(metres > 0f ? metres : CellRules.UsualFar, false);
         FarBuildings.Forget();
         return CellRules.Far;
     }

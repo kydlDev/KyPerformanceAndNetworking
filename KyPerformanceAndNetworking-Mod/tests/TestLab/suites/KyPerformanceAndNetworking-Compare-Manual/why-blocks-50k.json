@@ -69,7 +69,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Far Buildings As Blocks": true
+        "Drawing/Draw Buildings As Blocks": true
       }
     },
     {

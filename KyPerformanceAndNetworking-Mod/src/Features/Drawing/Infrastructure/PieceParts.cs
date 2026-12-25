@@ -37,13 +37,20 @@ internal static class PieceParts
     private static readonly List<Material> Now = new();
 
     /// <summary>Expected outcome: everything the piece shows from afar; null when it stays with the game.</summary>
-    internal static List<Part> Of(WearNTear piece, float tangent)
+    /// <param name="piece">The piece.</param>
+    /// <param name="tangent">The tangent of half the camera's angle.</param>
+    /// <param name="distance">For a player so many metres away.</param>
+    /// <param name="before">A joined model that stands for the piece now; may be null.</param>
+    internal static List<Part> Of(WearNTear piece, float tangent, float distance, BlockModel before)
     {
         List<Part> parts = null;
         if (IsPlain(piece))
         {
-            MeshRenderer[] all = piece.GetComponentsInChildren<MeshRenderer>(false).Where(one => one.enabled).ToArray();
-            parts = all.Length > 0 && Array.TrueForAll(all, MayBeJoined) ? Shown(piece, all, tangent) : null;
+            MeshRenderer[] all = piece.GetComponentsInChildren<MeshRenderer>(false)
+                .Where(one => one.enabled || (before != null && before.Hides(one))).ToArray();
+            parts = all.Length > 0 && Array.TrueForAll(all, MayBeJoined) 
+                ? Shown(piece, all, tangent, distance)
+                : null;
         }
 
         if (RuleLog.Due("PieceParts.Of", RuleLog.DetailSeconds))
@@ -117,14 +124,14 @@ internal static class PieceParts
         return RuleLog.Decision("PieceParts.IsPieceMaterial", result);
     }
 
-    private static List<Part> Shown(WearNTear piece, MeshRenderer[] all, float tangent)
+    private static List<Part> Shown(WearNTear piece, MeshRenderer[] all, float tangent, float distance)
     {
         var drawn = new HashSet<Renderer>(all);
         foreach (LODGroup group in piece.GetComponentsInChildren<LODGroup>(false))
         {
             LOD[] steps = group.GetLODs();
             float size = group.size * group.transform.lossyScale.y;
-            int step = CellRules.DetailStep(size, CellRules.Far, tangent, QualitySettings.lodBias,
+            int step = CellRules.DetailStep(size, distance, tangent, QualitySettings.lodBias,
                 steps.Select(one => one.screenRelativeTransitionHeight).ToArray());
             var kept = new HashSet<Renderer>(steps.Length == 0 ? Array.Empty<Renderer>() : steps[step].renderers);
             drawn.RemoveWhere(one => !kept.Contains(one) && steps.Any(other => other.renderers.Contains(one)));
