@@ -39,7 +39,10 @@ internal static class SignTexts
             Texts.Clear();
             Texts.AddRange(All(ZNetScene.instance).Values.Where(thing => thing != null)
                 .Select(thing => thing.TryGetComponent(out Sign sign) ? sign.m_textWidget : null)
-                .Where(text => text != null).Select(text => text.canvas).Where(canvas => canvas != null));
+                .Where(text => text != null)
+
+                // not text.canvas: that forgets a surface as soon as it is switched off
+                .Select(text => text.GetComponentInParent<Canvas>(true)).Where(canvas => canvas != null));
         }
 
         for (int i = 0; camera != null && i < Mathf.Min(PerFrame, Texts.Count); i++)

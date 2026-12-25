@@ -51,6 +51,11 @@ internal static class FastLane
         {
             _next = now + Every;
             Heard.Clean(Now);
+            foreach (ZNetPeer gone in ToldUpTo.Keys.Where(peer => !ZNet.instance.GetPeers().Contains(peer)).ToList())
+            {
+                ToldUpTo.Remove(gone);
+            }
+
             var listeners = ZNet.instance.GetPeers()
                 .Where(peer => Talk.Has(peer, Ability) && SteamLine.Of(peer.m_socket) != null).ToList();
             if (listeners.Count > 0)
