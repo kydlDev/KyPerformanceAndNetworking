@@ -51,6 +51,11 @@ internal sealed class DrawingFeature : IFeature
         new ListenerPart("SignTexts", () => FeatureBook.Ticked += SignTexts.Round,
             () => FeatureBook.Ticked -= SignTexts.Round));
 
+    /// <summary>REN-08: far glowing plants give no light; has a switch of its own.</summary>
+    internal static FeatureUnit PlantGlow { get; } = FeatureUnits.Make("REN-08", FarPlantLights.Forget,
+        new ListenerPart("FarPlantLights", () => FeatureBook.Ticked += FarPlantLights.Round,
+            () => FeatureBook.Ticked -= FarPlantLights.Round));
+
     /// <summary>BIO-03: particles that are a small spot; has a switch of its own.</summary>
     internal static FeatureUnit ParticlesFar { get; } = FeatureUnits.Make("BIO-03", FarPictures.Particles.Forget,
         new ListenerPart("FarParticles", () => FeatureBook.Ticked += FarPictures.Particles.Round,

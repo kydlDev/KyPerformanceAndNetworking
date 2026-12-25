@@ -30,6 +30,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Skip Things Too Small To See", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Even Mist At Any Frame Rate", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "No Text On Far Signs", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Far Glowing Plants Give No Light", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Animate Far Creatures Less Often", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Fewer Particles Far Away", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Keep A Steady Frame Rate", "value": "false" },

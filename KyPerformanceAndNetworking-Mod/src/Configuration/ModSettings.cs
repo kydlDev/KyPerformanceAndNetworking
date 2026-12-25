@@ -54,6 +54,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> NoFarSignText { get; private set; }
 
+    internal static ConfigEntry<bool> FarPlantsGiveNoLight { get; private set; }
+
     internal static ConfigEntry<bool> CalmFarFigures { get; private set; }
 
     internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
@@ -326,6 +328,10 @@ internal static class ModSettings
             "The text of signs more than 45 meters away is not drawn. It comes back when you get closer than 40 " +
                 "meters.",
             "more FPS in bases with many signs."));
+        FarPlantsGiveNoLight = c.Bind("Drawing", "Far Glowing Plants Give No Light", false, SettingText.Of(
+            "Thistles, yellow mushrooms and other glowing plants still glow, but they light up the ground only near " +
+            "you. From 17 meters on their light fades, and it is off from 25 meters on.",
+            "much more FPS in farms and gardens with hundreds of glowing plants."));
         FewerFarParticles = c.Bind("Drawing", "Fewer Particles Far Away", false, SettingText.Of(
             "Embers, smoke, sparks and drifting snow of far objects rest while they are only a small spot on your " +
             "screen, and go on when you come closer. Weather and everything near you stay the same.",

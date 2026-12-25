@@ -50,7 +50,8 @@
     "steady-mixed-25k",
     "steady-mixed-50k",
     "why-real-farm",
-    "farm-lights"
+    "farm-lights",
+    "farm-plant-glow"
   ],
   "setup": {
     "timeOfDay": 0.5,

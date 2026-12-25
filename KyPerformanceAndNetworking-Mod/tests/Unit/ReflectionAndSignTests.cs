@@ -6,6 +6,16 @@ namespace KyPerformanceAndNetworking.Tests.Unit;
 
 public class ReflectionAndSignTests
 {
+    [TestCase(5f, 1f)]
+    [TestCase(17f, 1f)]
+    [TestCase(21f, 0.5f)]
+    [TestCase(25f, 0f)]
+    [TestCase(80f, 0f)]
+    public void PlantLight_FadesAndIsOffFarAway(float distance, float share)
+    {
+        Assert.That(PlantLightReach.Share(distance), Is.EqualTo(share).Within(0.001f));
+    }
+
     [TestCase(103d, 0f, "Clear", false, TestName = "nothing changed")]
     [TestCase(103d, 1f, "Clear", false, TestName = "one step")]
     [TestCase(103d, 2f, "Clear", true, TestName = "a few steps")]
