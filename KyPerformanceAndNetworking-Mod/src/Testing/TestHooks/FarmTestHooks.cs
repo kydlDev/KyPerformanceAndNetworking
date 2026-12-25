@@ -1,0 +1,139 @@
+// FarmTestHooks.cs - the DrakesTestLab hooks of a farm in a base, run by this PC or by another player.
+
+using System.Collections.Generic;
+using System.Linq;
+using KydlCore.Common;
+using UnityEngine;
+
+namespace KyPerformanceAndNetworking.Testing.TestHooks;
+
+/// <summary>
+///     DrakesTestLab hooks of the farm where the user had 2 to 10 frames a second (2026-12-25): fed loxes and wolves in
+///     pens beside a base. This PC runs the animals, or the second player does. Then their steps come in 20 times a
+///     second, as from a real player.
+/// </summary>
+internal static class FarmTestHooks
+{
+    private const float StepSeconds = 0.05f;
+    private const float Circle = 1f;
+
+    /// Fed loxes on the right of the base and fed wolves on the left. Returns how many animals.
+    [TestHook("KyPerformanceAndNetworking.farmAnimals")]
+    private static int FarmAnimals(int loxes, int wolves)
+    {
+        FarHerdTestHooks.HerdEnds();
+        Vector3 from = SceneTestHooks.PlaceHere();
+        InPen("Lox", loxes, 8, 4f, from + new Vector3(44f, 0f, 10f));
+        InPen("Wolf", wolves, 5, 3f, from + new Vector3(-38f, 0f, 10f));
+        return Feed();
+    }
+
+    /// How many animals of the farm are hungry. Hungry ones do not breed.
+    [TestHook("KyPerformanceAndNetworking.farmHungry")]
+    private static int Hungry()
+    {
+        return FarHerdTestHooks.Objects().Select(one => one.GetComponent<Tameable>()).Count(one => one.IsHungry());
+    }
+
+    /// Steps back, so that the whole farm is in view.
+    [TestHook("KyPerformanceAndNetworking.farmView")]
+    private static bool View(float metres)
+    {
+        Vector3 at = Player.m_localPlayer.transform.position + Vector3.back * metres;
+        at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.5f;
+        return Player.m_localPlayer.TeleportTo(at, Quaternion.identity, false);
+    }
+
+    /// The second player runs all animals from now on, and they walk in circles. Returns how many.
+    [TestHook("KyPerformanceAndNetworking.farmOfOther")]
+    private static int FarmOfOther()
+    {
+        ZDOMan.ZDOPeer other = PeerTestHooks.All().FirstOrDefault();
+        if (other == null)
+        {
+            return 0;
+        }
+
+        new GameObject("KyPAN other farmer").AddComponent<OtherFarmer>().Is = other;
+        return FarHerdTestHooks.Records().Count;
+    }
+
+    /// How many animals of the farm somebody else runs.
+    [TestHook("KyPerformanceAndNetworking.farmOwnedByOthers")]
+    private static int OwnedByOthers()
+    {
+        return FarHerdTestHooks.Records().Count(one => one.Record.HasOwner() && !one.Record.IsOwner());
+    }
+
+    private static void InPen(string prefab, int count, int perRow, float side, Vector3 first)
+    {
+        int rows = (count + perRow - 1) / perRow;
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 at = first + new Vector3((i % perRow - (perRow - 1) / 2f) * side, 0f, i / perRow * side);
+            at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.5f;
+            FarHerdTestHooks.AddTame(prefab, at);
+        }
+
+        FarHerdTestHooks.Pen(first + new Vector3(0f, 0f, (rows - 1) * side / 2f), perRow * side / 2f + 2f,
+            rows * side / 2f + 2f);
+    }
+
+    // they have eaten so late that they stay fed for the whole test
+    private static int Feed()
+    {
+        long late = ZNet.instance.GetTime().AddDays(1d).Ticks;
+        List<(ZDO Record, Vector3 Start)> all = FarHerdTestHooks.Records();
+        all.ForEach(one => one.Record.Set(ZDOVars.s_tameLastFeeding, late));
+        ModLog.Info($"FarmTestHooks.Feed: {all.Count} animal(s)");
+        return all.Count;
+    }
+
+    /// <summary>Stands for the PC of the second player. It ends with the herd or when she leaves.</summary>
+    private sealed class OtherFarmer : MonoBehaviour
+    {
+        private float _wait;
+
+        internal ZDOMan.ZDOPeer Is { get; set; }
+
+        private void Update()
+        {
+            List<(ZDO Record, Vector3 Start)> herd = FarHerdTestHooks.Records();
+            if (herd.Count == 0 || !PeerTestHooks.All().Contains(Is))
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Is.m_peer.m_refPos = herd[0].Start;
+            _wait += Time.deltaTime;
+            if (_wait >= StepSeconds)
+            {
+                _wait = 0f;
+                herd.ForEach(one => Step(one.Record, one.Start));
+            }
+        }
+
+        // what the game does with a message about one animal
+        private void Step(ZDO record, Vector3 start)
+        {
+            if (record.GetOwner() != Is.m_peer.m_uid)
+            {
+                record.SetOwner(Is.m_peer.m_uid);
+            }
+
+            float turn = Time.time / Circle + start.x + start.z;
+            var side = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn));
+            Vector3 at = start + side * Circle;
+            at.y = ZoneSystem.instance.GetGroundHeight(at);
+            record.SetPosition(at);
+            record.SetRotation(Quaternion.LookRotation(new Vector3(-side.z, 0f, side.x)));
+            record.Set(ZDOVars.s_velHash, new Vector3(-side.z, 0f, side.x));
+            record.DataRevision++;
+
+            // she knows her own animals, nothing goes back to her
+            Is.m_zdos[record.m_uid] =
+                new ZDOMan.ZDOPeer.PeerZDOInfo(record.DataRevision, record.OwnerRevision, Time.time);
+        }
+    }
+}

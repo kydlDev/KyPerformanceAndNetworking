@@ -31,6 +31,9 @@ internal static class HerdPartsTestHooks
             "animation" => Off<Animator>(herd, one => one.enabled, (one, off) => one.enabled = !off),
             "thinking" => Off<BaseAI>(herd, one => one.enabled, (one, off) => one.enabled = !off),
             "bumping" => NoBumping(herd),
+            "paths" => Off<Pathfinding>(new List<GameObject> { Pathfinding.instance.gameObject },
+                one => one.enabled, (one, off) => one.enabled = !off),
+            "loxes" => Off(herd.Where(one => one.name.StartsWith("Lox")).ToList()),
             "all" => Off(herd),
             _ => throw new ArgumentException($"unknown part {part}")
         };

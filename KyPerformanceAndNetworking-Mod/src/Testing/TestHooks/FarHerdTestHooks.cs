@@ -97,6 +97,13 @@ internal static class FarHerdTestHooks
         return Herd.Select(one => ZNetScene.instance.FindInstance(one.Id)).Where(one => one != null).ToList();
     }
 
+    /// <summary>The records of the herd and where each animal was made.</summary>
+    internal static List<(ZDO Record, Vector3 Start)> Records()
+    {
+        return Herd.Select(one => (Record: ZDOMan.instance.GetZDO(one.Id), one.Start))
+            .Where(one => one.Record != null).ToList();
+    }
+
     /// How many of the herd are alive and tame.
     [TestHook("KyPerformanceAndNetworking.herdTame")]
     private static int HerdTame()
@@ -152,7 +159,7 @@ internal static class FarHerdTestHooks
 
     /// Lets the land go and takes the herd away. Returns how many there were.
     [TestHook("KyPerformanceAndNetworking.herdEnds")]
-    private static int HerdEnds()
+    internal static int HerdEnds()
     {
         int count = Herd.Count;
         FarZonesTestHook.Detach();
@@ -168,7 +175,7 @@ internal static class FarHerdTestHooks
         return count;
     }
 
-    private static void AddTame(string prefab, Vector3 at)
+    internal static void AddTame(string prefab, Vector3 at)
     {
         GameObject made = Object.Instantiate(ZNetScene.instance.GetPrefab(prefab), at, Quaternion.identity);
         made.GetComponent<Character>().SetTamed(true);
@@ -176,7 +183,7 @@ internal static class FarHerdTestHooks
     }
 
     // a stake wall is two metres wide
-    private static void Pen(Vector3 middle, float halfWidth, float halfDepth)
+    internal static void Pen(Vector3 middle, float halfWidth, float halfDepth)
     {
         for (float x = -halfWidth + 1f; x < halfWidth; x += 2f)
         {

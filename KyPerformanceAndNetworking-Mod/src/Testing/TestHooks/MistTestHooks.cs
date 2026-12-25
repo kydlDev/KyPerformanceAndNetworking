@@ -28,6 +28,9 @@ internal static class MistTestHooks
             thing => thing != null && thing.GetComponentInChildren<ParticleMist>(true) != null));
         _weather = EnvMan.instance.m_debugEnv;
         EnvMan.instance.m_debugEnv = misty.m_name;
+
+        // the lab's command mod hides the mist from players in god mode
+        Player.m_localPlayer.SetGodMode(false);
         Vector3 here = Player.m_localPlayer.transform.position;
         for (int i = 0; i < sources; i++)
         {
@@ -83,6 +86,7 @@ internal static class MistTestHooks
         Made.ForEach(Object.Destroy);
         Made.Clear();
         EnvMan.instance.m_debugEnv = _weather ?? "";
+        Player.m_localPlayer.SetGodMode(true);
         ModLog.Info($"MistTestHooks.MistOff: {count} thing(s)");
         return count;
     }

@@ -18,7 +18,10 @@ internal static class LookTestHooks
         for (int i = 0; i < count; i++)
         {
             Vector3 at = from + new Vector3(0f, 0f, 5f + i * 5f);
-            SceneTestHooks.Put("sign", at, ZoneSystem.instance.GetGroundHeight(at) + 1f, 1, 0);
+            GameObject sign = SceneTestHooks.Put("sign", at, ZoneSystem.instance.GetGroundHeight(at) + 1f, 1, 0);
+
+            // nothing carries it
+            sign.GetComponent<WearNTear>().m_noSupportWear = false;
         }
 
         return count;

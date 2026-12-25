@@ -13,8 +13,6 @@ namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 /// </summary>
 internal static class GrowthPace
 {
-    private const float SoonLeast = 0.1f;
-    private const float SoonMost = 1.5f;
     private const double PlantMs = 0.6d;
 
     // also on a PC that never has time left, a field of a hundred plants is up within 20 s
@@ -22,9 +20,9 @@ internal static class GrowthPace
     private static float _lastGrown;
 
     /// <summary>
-    ///     Expected outcome: false when this frame has no time left; the plant asks again within seconds.
+    ///     Expected outcome: false when this frame has no time left; the plant asks again in the game's next round.
     /// </summary>
-    internal static bool MayGrow(ref float nextLook)
+    internal static bool MayGrow()
     {
         bool may = SpareTime.Loading || Mathf.Abs(Time.time - _lastGrown) > LongestPause ||
                    SpareTime.Grant(WorkPriority.Low, PlantMs, false) >= PlantMs;
@@ -32,10 +30,6 @@ internal static class GrowthPace
         {
             _lastGrown = Time.time;
             SpareTime.Spend(PlantMs);
-        }
-        else
-        {
-            nextLook = Time.time + Random.Range(SoonLeast, SoonMost);
         }
 
         LoadingFeature.Growing.Counter.Count(!may);

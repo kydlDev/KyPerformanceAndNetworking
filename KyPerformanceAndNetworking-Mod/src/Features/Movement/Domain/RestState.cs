@@ -12,6 +12,7 @@ internal sealed class RestState
     internal const float GuessSeconds = 2f;
 
     private uint _data;
+    private int _frame = -1;
     private uint _owner;
     private (float X, float Y, float Z) _place;
     private bool _still;
@@ -30,11 +31,16 @@ internal sealed class RestState
     /// <param name="owner">The number of its owner's change.</param>
     /// <param name="place">Where it is now.</param>
     /// <param name="turn">How it is turned now.</param>
+    /// <param name="frame">
+    ///     The number of the frame. The game moves a thing once in a frame, so a second step in it proves nothing.
+    /// </param>
     /// <param name="done">Is there nothing left to calculate: no speed to go on with, nothing it hangs on?</param>
     internal void Note(uint data, uint owner, (float X, float Y, float Z) place,
-        (float X, float Y, float Z, float W) turn, bool done)
+        (float X, float Y, float Z, float W) turn, int frame, bool done)
     {
-        _still = done && _data == data && _owner == owner && _place.Equals(place) && _turn.Equals(turn);
+        bool nothingNew = _data == data && _owner == owner && _place.Equals(place) && _turn.Equals(turn);
+        _still = nothingNew && (_frame == frame ? _still : done);
+        _frame = frame;
         _data = data;
         _owner = owner;
         _place = place;

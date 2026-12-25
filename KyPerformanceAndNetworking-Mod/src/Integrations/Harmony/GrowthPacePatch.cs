@@ -10,9 +10,9 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(Plant), nameof(Plant.Grow))]
 internal static class GrowthPacePatch
 {
-    internal static bool Prefix(Plant __instance, ref float ___m_updateTime)
+    internal static bool Prefix(Plant __instance)
     {
-        bool grow = GrowthPace.MayGrow(ref ___m_updateTime);
+        bool grow = GrowthPace.MayGrow();
         ModLog.Verbose($"GrowthPacePatch: {__instance.name}, returns {grow}");
         return grow;
     }

@@ -11,6 +11,7 @@
     "without-scene-creatures",
     "without-scene-field",
     "without-scene-items",
+    "without-scene-pickup",
     "without-scene-mine-at-once",
     "without-scene-save-relog",
     "without-scene-smelters",

@@ -14,9 +14,21 @@ public class MovementRulesTests
     public void Rest_BeginsWhenAStepChangedNothing()
     {
         var state = new RestState();
-        state.Note(5, 1, Here, Turn, true);
+        state.Note(5, 1, Here, Turn, 1, true);
         Assert.That(state.IsStill(5, 1, Here, Turn), Is.False);
-        state.Note(5, 1, Here, Turn, true);
+        state.Note(5, 1, Here, Turn, 2, true);
+        Assert.That(state.IsStill(5, 1, Here, Turn), Is.True);
+    }
+
+    [Test]
+    public void Rest_NeverBeginsWithASecondStepInOneFrame()
+    {
+        var state = new RestState();
+        state.Note(5, 1, Here, Turn, 1, true);
+        state.Note(5, 1, Here, Turn, 1, true);
+        Assert.That(state.IsStill(5, 1, Here, Turn), Is.False);
+        state.Note(5, 1, Here, Turn, 2, true);
+        state.Note(5, 1, Here, Turn, 2, true);
         Assert.That(state.IsStill(5, 1, Here, Turn), Is.True);
     }
 
@@ -24,8 +36,8 @@ public class MovementRulesTests
     public void Rest_EndsWithAnyChange()
     {
         var state = new RestState();
-        state.Note(5, 1, Here, Turn, true);
-        state.Note(5, 1, Here, Turn, true);
+        state.Note(5, 1, Here, Turn, 3, true);
+        state.Note(5, 1, Here, Turn, 4, true);
         Assert.Multiple(() =>
         {
             Assert.That(state.IsStill(6, 1, Here, Turn), Is.False);
@@ -39,8 +51,8 @@ public class MovementRulesTests
     public void Rest_NeverWhileTheGameStillCalculates()
     {
         var state = new RestState();
-        state.Note(5, 1, Here, Turn, false);
-        state.Note(5, 1, Here, Turn, false);
+        state.Note(5, 1, Here, Turn, 5, false);
+        state.Note(5, 1, Here, Turn, 6, false);
         Assert.That(state.IsStill(5, 1, Here, Turn), Is.False);
     }
 

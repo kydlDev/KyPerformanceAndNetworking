@@ -60,7 +60,7 @@ internal static class RestingThings
             bool done = !hangs && (kinematic || !record.HasOwner() || guessed >= RestState.GuessSeconds);
             (Vector3 place, Quaternion turn) = Where(thing);
             state.Note(record.DataRevision, record.OwnerRevision, (place.x, place.y, place.z),
-                (turn.x, turn.y, turn.z, turn.w), done);
+                (turn.x, turn.y, turn.z, turn.w), Time.frameCount, done);
         }
 
         if (RuleLog.Due("RestingThings.Note", RuleLog.DetailSeconds))

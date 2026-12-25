@@ -41,23 +41,23 @@
       "do": "wait",
       "until": {
         "check": "hook",
-        "name": "KyPerformanceAndNetworking.onGround",
-        "expect": 0,
+        "name": "KyPerformanceAndNetworking.inBag",
+        "min": 1,
         "args": {
           "prefab": "Feathers"
         }
       },
       "timeout": 60,
-      "label": "all of it is collected"
+      "label": "some of it is collected"
     },
     {
       "do": "hook",
-      "name": "KyPerformanceAndNetworking.inBag",
+      "name": "KyPerformanceAndNetworking.itemTotal",
       "args": {
         "prefab": "Feathers"
       },
       "expect": 300,
-      "label": "everything is in the bag"
+      "label": "none is lost, none is doubled"
     },
     {
       "do": "clearInventory"

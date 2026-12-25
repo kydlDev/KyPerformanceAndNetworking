@@ -80,7 +80,7 @@ public class SendingBenchmarks : IRecordView<SendingBenchmarks.Record>
         }
 
         _message = Enumerable.Range(0, 40).SelectMany(i => i % 2 == 0 ? _old : _new).ToArray();
-        _rest.Note(1u, 1u, (1f, 2f, 3f), (0f, 0f, 0f, 1f), true);
+        _rest.Note(1u, 1u, (1f, 2f, 3f), (0f, 0f, 0f, 1f), 1, true);
     }
 
     // Runs: 20 times a second and player. 100 of 10,000 records changed

@@ -73,6 +73,7 @@
     "scene-save-relog",
     "scene-mine-at-once",
     "scene-items",
+    "scene-pickup",
     "scene-creatures",
     "scene-smelters",
     "scene-field",

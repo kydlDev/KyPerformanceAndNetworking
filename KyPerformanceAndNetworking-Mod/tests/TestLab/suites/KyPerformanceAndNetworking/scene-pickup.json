@@ -1,0 +1,123 @@
+{
+  "name": "scene-pickup",
+  "description": "40 items fall around the player and all are collected, three times (OWN-08b)",
+  "timeout": 150,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "clearInventory"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.dropItems",
+      "args": {
+        "prefab": "Feathers",
+        "count": 40,
+        "radius": 1.2
+      },
+      "expect": 40,
+      "stop": true,
+      "label": "round 1: 40 feathers"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.inBag",
+        "args": {
+          "prefab": "Feathers"
+        },
+        "expect": 40
+      },
+      "timeout": 30,
+      "label": "round 1: all of them are collected"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.dropItems",
+      "args": {
+        "prefab": "Feathers",
+        "count": 40,
+        "radius": 1.2
+      },
+      "expect": 80,
+      "stop": true,
+      "label": "round 2: 40 feathers"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.inBag",
+        "args": {
+          "prefab": "Feathers"
+        },
+        "expect": 80
+      },
+      "timeout": 30,
+      "label": "round 2: all of them are collected"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.dropItems",
+      "args": {
+        "prefab": "Feathers",
+        "count": 40,
+        "radius": 1.2
+      },
+      "expect": 120,
+      "stop": true,
+      "label": "round 3: 40 feathers"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.inBag",
+        "args": {
+          "prefab": "Feathers"
+        },
+        "expect": 120
+      },
+      "timeout": 30,
+      "label": "round 3: all of them are collected"
+    },
+    {
+      "do": "clearInventory"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}
