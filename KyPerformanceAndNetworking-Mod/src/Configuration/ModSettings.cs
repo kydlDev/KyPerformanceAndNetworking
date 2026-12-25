@@ -217,7 +217,8 @@ internal static class ModSettings
         LighterMovement = c.Bind("General", "Enable Lighter Movement And Water", true, SettingText.Of(
             "Leaves out work for things that stand still: items and creatures of other players that do not move, " +
             "trees and rocks on unchanged ground, creatures on ground that cannot hurt them, and waves between two " +
-            "physics steps. Everything moves as before.",
+            "physics steps. Creatures of other players are reported to the physics engine all at once. Everything " +
+            "moves as before.",
             "more FPS in woods, on the water and wherever a lot lies around."));
         LighterMining = c.Bind("General", "Enable Lighter Mining", true, SettingText.Of(
             "The parts of a large ore deposit break over several frames, and its shape is built once instead of once " +

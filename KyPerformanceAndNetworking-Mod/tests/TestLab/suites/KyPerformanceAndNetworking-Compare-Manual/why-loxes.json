@@ -18,6 +18,16 @@
     },
     {
       "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360",
+      "stop": true,
+      "label": "a small picture: the processor sets the pace"
+    },
+    {
+      "do": "hook",
       "name": "KyPerformanceAndNetworking.herdInPen",
       "args": {
         "prefab": "Lox",
@@ -619,6 +629,14 @@
       "name": "KyPerformanceAndNetworking.measureStop",
       "contains": ",all,",
       "label": "turn 3, without all"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
     },
     {
       "do": "hook",

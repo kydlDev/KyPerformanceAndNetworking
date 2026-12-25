@@ -17,6 +17,16 @@
       }
     },
     {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360",
+      "stop": true,
+      "label": "a small picture: the processor sets the pace"
+    },
+    {
       "do": "setConfig",
       "values": {
         "Gameplay changes/I Understand That These Changes Affect Gameplay": true,
@@ -336,6 +346,14 @@
       "name": "KyPerformanceAndNetworking.measureStop",
       "contains": ",off,",
       "label": "measurement 10 of 10, mod off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
     },
     {
       "do": "setConfig",

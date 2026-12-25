@@ -96,6 +96,7 @@
 - Sounds: fires, torches and other sounds that go on and on pause while nobody can hear them.
 - Networking: the markers of other players on the map move evenly and never slide across the map when somebody leaves.
 - Networking: no freeze on the server when a player leaves.
+- Movement: creatures and items that other players take care of are reported to the physics engine once per step, not one by one. This helps where another player runs a large herd.
 - Networking: what the server changes on an object that a player takes care of is not overwritten by the player's next message, and a late message does not give an object back to its former owner.
 - Networking: the world's time no longer falls behind on a slow server, and small corrections no longer make waves and ships jump.
 - Networking: a second join message on the same connection is ignored.

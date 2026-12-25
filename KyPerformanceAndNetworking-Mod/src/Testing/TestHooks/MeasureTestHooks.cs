@@ -22,6 +22,25 @@ internal static class MeasureTestHooks
     private static GameObject _clock;
     private static string _scene, _side;
     private static int _collections, _limit, _sync;
+    private static (bool Auto, uint Rows)? _picture;
+
+    /// Draws the 3D picture with so few rows that the graphics card no longer sets the pace: then the frame time shows
+    /// the processor. 0 gives the size from before back. Nothing is saved. Returns the rows.
+    [TestHook("KyPerformanceAndNetworking.pictureRows")]
+    private static string PictureRows(int rows)
+    {
+        _picture ??= (UpscaledFrameBuffer.m_autoTargetResolution, UpscaledFrameBuffer.m_targetResolutionVertical);
+        UpscaledFrameBuffer.m_autoTargetResolution = rows <= 0 && _picture.Value.Auto;
+        UpscaledFrameBuffer.m_targetResolutionVertical = rows > 0 ? (uint)rows : _picture.Value.Rows;
+        if (rows <= 0)
+        {
+            _picture = null;
+        }
+
+        ModLog.Info($"MeasureTestHooks.PictureRows: {UpscaledFrameBuffer.m_targetResolutionVertical}, by " +
+                    $"itself={UpscaledFrameBuffer.m_autoTargetResolution}");
+        return $"rows {rows}";
+    }
 
     /// Begins to measure. The side is "on" or "off".
     [TestHook("KyPerformanceAndNetworking.measureStart")]

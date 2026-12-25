@@ -27,7 +27,7 @@ internal sealed class FoundationFeature : IFeature
             new HarmonyPatchPart(UnitId, typeof(WorldClosedPatch), Lost, "ZNet.OnDestroy"),
             new HarmonyPatchPart(UnitId, typeof(WorldTickPatch), Lost, "ZNetScene.Update")
         };
-        _group = new FeatureGroup(FeatureId, () => null, Changes.Unit,
+        _group = new FeatureGroup(FeatureId, () => null, Changes.Unit, PhysicsNews.Unit,
             FeatureUnits.Make(UnitId, SpareTime.Forget, parts));
         ModLog.Verbose($"FoundationFeature: made, id={Id}");
     }
