@@ -20,6 +20,12 @@ internal sealed class HeldEdits<TRecord>
     /// <summary>More objects than this are not held.</summary>
     internal const int Most = 4096;
 
+    /// <summary>
+    ///     So many old values of one field are remembered, the newest ones. A value that changes all the time would
+    ///     fill the memory otherwise, and each change is compared with all of them.
+    /// </summary>
+    internal const int OldValues = 32;
+
     private const int LargestStep = 10;
 
     private readonly Dictionary<TRecord, Held> _held = new();
@@ -47,11 +53,21 @@ internal sealed class HeldEdits<TRecord>
             Edit edit = held.Fields.TryGetValue(field, out Edit earlier) ? earlier : new Edit();
             edit.Before.Add(before);
             edit.Before.RemoveAll(old => Same(old, value));
+            if (edit.Before.Count > OldValues)
+            {
+                edit.Before.RemoveAt(0);
+            }
+
             edit.Value = value;
             held.Fields[field] = edit;
         }
 
-        RuleLog.Verbose($"HeldEdits.Note: field {field.Kind}/{field.Hash}, {_held.Count} record(s), returns {taken}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"HeldEdits.Note: field {field.Kind}/{field.Hash}, {_held.Count} record(s), returns " +
+                $"{taken}");
+        }
+
         return taken;
     }
 

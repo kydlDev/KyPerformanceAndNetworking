@@ -177,7 +177,9 @@ internal static class FarmTestHooks
             at.y = ZoneSystem.instance.GetGroundHeight(at);
             record.SetPosition(at);
             record.SetRotation(Quaternion.LookRotation(new Vector3(-side.z, 0f, side.x)));
-            record.Set(ZDOVars.s_velHash, new Vector3(-side.z, 0f, side.x));
+
+            // not record.Set: that is a change of the server, and a message from her is none
+            ZDOExtraData.Set(record.m_uid, ZDOVars.s_velHash, new Vector3(-side.z, 0f, side.x));
             record.DataRevision++;
 
             // she knows her own animals, nothing goes back to her

@@ -41,6 +41,21 @@ public class HeldEditsTests
     }
 
     [Test]
+    public void Note_AValueThatChangesAllTheTime_KeepsOnlyTheNewestOldValues()
+    {
+        var held = new HeldEdits<int>();
+        const int changes = 5000;
+        for (int i = 0; i < changes; i++)
+        {
+            held.Note(1, Door, i, i + 1, 0d);
+        }
+
+        const int oldest = changes - HeldEdits<int>.OldValues;
+        Assert.That(held.Judge(1, _ => oldest).Single().Value, Is.EqualTo(changes));
+        Assert.That(held.Judge(1, _ => oldest - 1), Is.Empty, "older ones are forgotten");
+    }
+
+    [Test]
     public void Judge_BytesAreComparedByContent()
     {
         var held = new HeldEdits<int>();

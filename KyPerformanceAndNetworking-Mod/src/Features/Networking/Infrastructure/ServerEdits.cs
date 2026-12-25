@@ -18,6 +18,7 @@ namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 internal static class ServerEdits
 {
     internal const string Ability = "edit-1";
+    private const float RoundSeconds = 0.1f;
 
     private static readonly HeldEdits<ZDOID> Edits = new();
     private static readonly Echoes<ZRpc> Signs = new();
@@ -27,6 +28,7 @@ internal static class ServerEdits
         AccessTools.MethodDelegate<Action<ZRpc, ZPackage>>(AccessTools.Method(typeof(ZRpc), "SendPackage"));
 
     private static bool _writing;
+    private static float _nextRound;
 
     private static double Now => Time.realtimeSinceStartupAsDouble;
 
@@ -78,11 +80,13 @@ internal static class ServerEdits
         return step;
     }
 
-    /// <summary>Once a frame: tell new owners, and let go of what the owner knows.</summary>
+    /// <summary>Ten times a second: tell new owners, and let go of what the owner knows.</summary>
     internal static void Round(float now)
     {
-        if (Edits.Count > 0)
+        bool due = now >= _nextRound || now < _nextRound - RoundSeconds;
+        if (due && Edits.Count > 0)
         {
+            _nextRound = now + RoundSeconds;
             Edits.Expire(Now);
             Edits.Records.Do(Serve);
         }
@@ -148,7 +152,10 @@ internal static class ServerEdits
             Asked.Remove(record.m_uid);
         }
 
-        ModLog.Verbose($"ServerEdits.Note: {record.m_uid} field {field.Kind}/{field.Hash}, changes={changes}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ServerEdits.Note: {record.m_uid} field {field.Kind}/{field.Hash}, changes={changes}");
+        }
     }
 
     private static void Serve(ZDOID id)
