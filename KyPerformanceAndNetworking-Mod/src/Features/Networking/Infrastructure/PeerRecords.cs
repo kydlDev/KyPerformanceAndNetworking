@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
@@ -40,6 +41,12 @@ internal sealed class PeerRecords : IRecordView<ZDO>
     public bool IsSeenFromFar(ZDO record)
     {
         return RuleLog.Decision("PeerRecords.IsSeenFromFar", record.Distant);
+    }
+
+    // the same order as for the packets
+    public (SendClass Kind, float Value) Rank(ZDO record)
+    {
+        return RuleLog.Decision("PeerRecords.Rank", RecordOrder.Rank(record, _peer.m_peer.m_refPos, _peer, Time.time));
     }
 
     // the game's own way for one zone; it knows that portals are kept apart

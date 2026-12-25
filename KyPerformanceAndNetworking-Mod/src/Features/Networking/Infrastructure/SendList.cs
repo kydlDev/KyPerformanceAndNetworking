@@ -124,6 +124,7 @@ internal static class SendList
             player.Owed.Surround(ZonesAroundPlayer.Of(zone, distance));
         }
 
+        player.Owed.MayShorten = !CheckMode.On;
         player.Owed.Collect(player.View, Near, Far);
         int missed = player.Owed.Check(player.View, 1 + player.Owed.Zones / TurnsPerRound);
         if (missed > 0)

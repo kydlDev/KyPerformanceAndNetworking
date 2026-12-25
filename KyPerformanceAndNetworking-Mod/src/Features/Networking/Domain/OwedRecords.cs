@@ -17,9 +17,11 @@ internal sealed class OwedRecords<T>
     where T : class
 {
     private readonly HashSet<T> _far = new(new SameObject());
+    private readonly ShortList<T> _farFew = new(new SameObject());
     private readonly List<T> _found = new();
     private readonly ZoneLogs<T> _logs;
     private readonly HashSet<T> _near = new(new SameObject());
+    private readonly ShortList<T> _nearFew = new(new SameObject());
     private readonly Dictionary<uint, Zone> _zones = new();
     private int _checkNext;
     private List<Zone> _order = new();
@@ -29,6 +31,12 @@ internal sealed class OwedRecords<T>
         _logs = logs;
         RuleLog.Verbose($"OwedRecords: made, {logs.Watched} zone(s) watched so far");
     }
+
+    /// <summary>
+    ///     May a player who waits for a whole city be served from a short list for some turns (NET-27)? Off where the
+    ///     lists are compared with the game's.
+    /// </summary>
+    internal bool MayShorten { get; set; } = true;
 
     /// <summary>How many records he still has to get.</summary>
     internal int Waiting => _near.Count + _far.Count;
@@ -53,6 +61,8 @@ internal sealed class OwedRecords<T>
         }
 
         _order = _zones.Values.ToList();
+        _nearFew.End();
+        _farFew.End();
         if (RuleLog.Due("OwedRecords.Surround", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwedRecords.Surround", RuleLog.DetailSeconds, $"OwedRecords.Surround: {Zones} zone(s)");
@@ -60,7 +70,8 @@ internal sealed class OwedRecords<T>
     }
 
     /// <summary>
-    ///     Everything he still has to get. Expected outcome: exactly what a look at every record would find.
+    ///     Everything he still has to get. Expected outcome: exactly what a look at every record would find; with a
+    ///     whole city on its way only the next few thousand of it, see <see cref="ShortList{T}" />.
     /// </summary>
     internal void Collect(IRecordView<T> view, List<T> near, List<T> far)
     {
@@ -74,15 +85,19 @@ internal sealed class OwedRecords<T>
             }
         }
 
-        _near.RemoveWhere(record => !StillOwed(record, true, view));
-        _far.RemoveWhere(record => !StillOwed(record, false, view));
-        near.AddRange(_near);
-        far.AddRange(_far);
+        bool isShort = MayShorten && _nearFew.Serves;
+        if (!isShort)
+        {
+            LookAtAll(view);
+        }
+
+        near.AddRange(_nearFew.Serves ? _nearFew.Take().Where(record => StillOwed(record, true, view)) : _near);
+        far.AddRange(_farFew.Serves ? _farFew.Take().Where(record => StillOwed(record, false, view)) : _far);
         if (RuleLog.Due("OwedRecords.Collect", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwedRecords.Collect", RuleLog.DetailSeconds,
                 $"OwedRecords.Collect: {read} of {Zones} zone(s) changed, {_near.Count} near and {_far.Count} far " +
-                $"wait");
+                $"wait, short list={isShort}");
         }
     }
 
@@ -126,6 +141,27 @@ internal sealed class OwedRecords<T>
         _far.Clear();
     }
 
+    private void LookAtAll(IRecordView<T> view)
+    {
+        _near.RemoveWhere(record => !StillOwed(record, true, view));
+        _far.RemoveWhere(record => !StillOwed(record, false, view));
+        _nearFew.End();
+        _farFew.End();
+        bool city = MayShorten && _near.Count > ShortList<T>.Many;
+        if (city)
+        {
+            _nearFew.Renew(_near, view);
+            _farFew.Renew(_far, view);
+        }
+
+        if (RuleLog.Due("OwedRecords.LookAtAll", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("OwedRecords.LookAtAll", RuleLog.DetailSeconds, $"OwedRecords.LookAtAll: {_near.Count} " +
+                                                                          $"near, {_far.Count} far, a whole " +
+                                                                          $"city={city}");
+        }
+    }
+
     private void Read(Zone zone, IRecordView<T> view)
     {
         _found.Clear();
@@ -153,6 +189,11 @@ internal sealed class OwedRecords<T>
     {
         bool counts = view.Owes(record) && view.ZoneOf(record) == zone.Id && (zone.Near || view.IsSeenFromFar(record));
         bool isNew = counts && (zone.Near ? _near : _far).Add(record);
+        if (counts)
+        {
+            (zone.Near ? _nearFew : _farFew).Add(record);
+        }
+
         if (RuleLog.Due("OwedRecords.Take", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwedRecords.Take", RuleLog.DetailSeconds, $"OwedRecords.Take: counts={counts}, new={isNew}");

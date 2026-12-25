@@ -17,6 +17,9 @@ internal interface IRecordView<T>
     /// <summary>Is it seen from far away?</summary>
     bool IsSeenFromFar(T record);
 
+    /// <summary>Its kind, and how early it goes among its kind: the lowest value first.</summary>
+    (SendClass Kind, float Value) Rank(T record);
+
     /// <summary>Adds every record of a zone.</summary>
     void Walk(uint zone, List<T> all);
 }

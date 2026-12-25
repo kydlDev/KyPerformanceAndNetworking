@@ -36,9 +36,8 @@ internal static class RecordOrder
         bool addFar = waiting.Count >= GameAddsFar;
         foreach (ZDO record in waiting)
         {
-            SendClass kind = KindOf(record);
-            Order.Add(record, IsUrgent(record, kind, peer) ? SendClass.Urgent : InTime(record, kind, peer, now),
-                Value(record, place, peer, now));
+            (SendClass kind, float value) = Rank(record, place, peer, now);
+            Order.Add(record, kind, value);
         }
 
         int far = 0;
@@ -58,6 +57,14 @@ internal static class RecordOrder
             RuleLog.Every("RecordOrder.Sort", RuleLog.DetailSeconds,
                 $"RecordOrder.Sort: {waiting.Count} waiting for {peer.m_peer.m_playerName}, {far} of them far away");
         }
+    }
+
+    /// <summary>In which class a record waits for this player, and how early it goes there.</summary>
+    internal static (SendClass Kind, float Value) Rank(ZDO record, Vector3 place, ZDOMan.ZDOPeer peer, float now)
+    {
+        SendClass kind = KindOf(record);
+        SendClass result = IsUrgent(record, kind, peer) ? SendClass.Urgent : InTime(record, kind, peer, now);
+        return RuleLog.Decision("RecordOrder.Rank", (result, Value(record, place, peer, now)));
     }
 
     internal static void Forget()

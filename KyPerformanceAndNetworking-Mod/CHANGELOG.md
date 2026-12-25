@@ -25,6 +25,8 @@
 - Optional: far things of a point or two on the screen are not drawn, and particles that are only a small spot far away
   rest (both "Skip Things Too Small To See" and "Fewer Particles Far Away"); made for large view distances, the
   Ashlands and the Deep North.
+- A server or host no longer looks at every object of a city for each packet while a player is still receiving it.
+- In a city, the server looks who takes care of what zone by zone instead of in one long frame.
 - Finished buildings are checked far less often: a piece sleeps until something near it is built, falls or changes, and for five seconds at the most.
 - Fires and lamps more than 12 meters away keep their main flame and glow but no sparks and small puffs, and spots of glow cost no work any more ("Fewer Particles Far Away").
 - Lamps more than 15 meters away flicker 8 to 15 times a second instead of in every picture.

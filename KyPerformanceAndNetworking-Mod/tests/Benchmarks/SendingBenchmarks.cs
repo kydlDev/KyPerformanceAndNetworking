@@ -52,6 +52,12 @@ public class SendingBenchmarks : IRecordView<SendingBenchmarks.Record>
         return false;
     }
 
+    // a public class cannot show the internal answer in its signature
+    (SendClass Kind, float Value) IRecordView<Record>.Rank(Record record)
+    {
+        return (SendClass.World, record.Distance);
+    }
+
     public void Walk(uint zone, List<Record> all)
     {
         all.AddRange(_records.Where(record => record.Zone == zone));

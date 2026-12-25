@@ -186,6 +186,11 @@ public class OwedRecordsTests
             return record.Far;
         }
 
+        public (SendClass Kind, float Value) Rank(Item record)
+        {
+            return (record.Far ? SendClass.Scenery : SendClass.World, record.Zone);
+        }
+
         public void Walk(uint zone, List<Item> all)
         {
             all.AddRange(_world.Items.Where(item => item.Zone == zone));

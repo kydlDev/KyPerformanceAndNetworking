@@ -44,7 +44,7 @@ internal static class OwnershipPass
     {
         List<ZDOMan.ZDOPeer> peers = Peers(man);
         Timer(man) += seconds;
-        if (Round.Waiting == 0 && Timer(man) > PauseSeconds)
+        if (Round.Waiting == 0 && !OwnershipZones.Busy && Timer(man) > PauseSeconds)
         {
             Timer(man) = 0f;
             Round.Begin(new[] { new Turn(null) }.Concat(peers.Select(peer => new Turn(peer))));
@@ -64,6 +64,7 @@ internal static class OwnershipPass
             Serve(man, peers, Round.Take());
         }
 
+        OwnershipZones.Run(man, seconds, Tell);
         LeftBehind.Step(man);
         if (RuleLog.Due("OwnershipPass.Run", RuleLog.DetailSeconds))
         {
@@ -77,6 +78,7 @@ internal static class OwnershipPass
         ModLog.Verbose($"OwnershipPass.Forget: {Round.Waiting} waiting");
         Round.Clear();
         Steps.Clear();
+        OwnershipZones.Forget();
         PickOwners.Forget();
     }
 
@@ -103,11 +105,10 @@ internal static class OwnershipPass
     private static void Serve(ZDOMan man, List<ZDOMan.ZDOPeer> peers, Turn turn)
     {
         bool here = turn.Peer == null || peers.Contains(turn.Peer);
-        if (here)
+        if (here && !OwnershipZones.Takes(man, turn.Place, turn.Player))
         {
             Release(man, turn.Place, turn.Player);
-            PickOwners.Take(man, turn.Place, turn.Player);
-            WentThrough?.Invoke(Near(man));
+            Tell(man, turn.Place, turn.Player);
         }
 
         NetworkingFeature.Ownership.Counter.Count(here);
@@ -115,6 +116,17 @@ internal static class OwnershipPass
         {
             RuleLog.Every("OwnershipPass.Serve", RuleLog.DetailSeconds,
                 $"OwnershipPass.Serve: the server itself={turn.Peer == null}, still here={here}");
+        }
+    }
+
+    private static void Tell(ZDOMan man, Vector3 place, long player)
+    {
+        PickOwners.Take(man, place, player);
+        WentThrough?.Invoke(Near(man));
+        if (RuleLog.Due("OwnershipPass.Tell", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("OwnershipPass.Tell", RuleLog.DetailSeconds, $"OwnershipPass.Tell: {Near(man).Count} " +
+                                                                       $"record(s) around {player}");
         }
     }
 
