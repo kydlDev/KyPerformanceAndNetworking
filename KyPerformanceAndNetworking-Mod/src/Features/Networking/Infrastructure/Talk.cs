@@ -64,6 +64,28 @@ internal static class Talk
         }
     }
 
+    /// <summary>
+    ///     On the fast lane of Steam: it may get lost, and it never waits. The other side reads it like any message.
+    ///     Expected outcome: false when Steam did not take it.
+    /// </summary>
+    internal static bool SendFast(ZNetPeer peer, string ability, Action<ZPackage> write)
+    {
+        var package = new ZPackage();
+        package.Write(ability.GetStableHashCode());
+        write(package);
+        var call = new ZPackage();
+        call.Write(Name.GetStableHashCode());
+        call.Write(package);
+        bool sent = SteamCalls.SendFast(SteamLine.Of(peer.m_socket), call.GetArray());
+        if (RuleLog.Due("Talk.SendFast", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Talk.SendFast", RuleLog.DetailSeconds,
+                $"Talk.SendFast: {ability} to {peer.m_playerName}, {call.Size()} bytes, sent={sent}");
+        }
+
+        return sent;
+    }
+
     /// <summary>For players who were here before the feature was switched on.</summary>
     internal static void Begin()
     {

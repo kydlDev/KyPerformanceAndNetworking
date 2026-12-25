@@ -236,6 +236,11 @@ internal sealed class NetworkingFeature : IFeature
         new HarmonyPatchPart("MOT-08", typeof(MapMarkersPatch), "players on the map move in jerks",
             "Minimap.UpdatePlayerPins"));
 
+    /// <summary>NET-12: places on a fast lane; has a switch of its own.</summary>
+    internal static FeatureUnit Fast { get; } = FeatureUnits.Make("NET-12", FastLane.Forget,
+        new ListenerPart("FastLane", () => FeatureBook.Ticked += FastLane.Round,
+            () => FeatureBook.Ticked -= FastLane.Round));
+
     /// <summary>CHK-01: the speed of passengers on a ship.</summary>
     internal static FeatureUnit Passengers { get; } = FeatureUnits.Make("CHK-01", () => { },
         new HarmonyPatchPart("CHK-01", typeof(PassengerSpeedPatch), "passengers on ships move unevenly for others",

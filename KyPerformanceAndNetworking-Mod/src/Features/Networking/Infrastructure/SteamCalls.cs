@@ -67,6 +67,37 @@ internal static class SteamCalls
         return set;
     }
 
+    /// <summary>One packet that may get lost and that Steam throws away rather than letting it wait (NET-12).</summary>
+    internal static bool SendFast(ZSteamSocket socket, byte[] data)
+    {
+        // not sent again + not collected + dropped when the line is full
+        const int Unreliable = 0, NoNagle = 1, NoDelay = 4;
+        const int Fast = Unreliable | NoNagle | NoDelay;
+        var pinned = GCHandle.Alloc(data, GCHandleType.Pinned);
+        EResult result;
+        try
+        {
+            IntPtr at = pinned.AddrOfPinnedObject();
+            HSteamNetConnection line = Handle(socket);
+            uint size = (uint)data.Length;
+            result = Dedicated
+                ? SteamGameServerNetworkingSockets.SendMessageToConnection(line, at, size, Fast, out _)
+                : SteamNetworkingSockets.SendMessageToConnection(line, at, size, Fast, out _);
+        }
+        finally
+        {
+            pinned.Free();
+        }
+
+        if (RuleLog.Due("SteamCalls.SendFast", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SteamCalls.SendFast", RuleLog.DetailSeconds, $"SteamCalls.SendFast: {data.Length} bytes, " +
+                                                                        $"{result}");
+        }
+
+        return result == EResult.k_EResultOK;
+    }
+
     // Steam says -1 as long as it does not know
     private static float Known(float quality)
     {

@@ -50,6 +50,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> EvenMist { get; private set; }
 
+    internal static ConfigEntry<bool> FastLane { get; private set; }
+
     internal static ConfigEntry<bool> NoFarSignText { get; private set; }
 
     internal static ConfigEntry<bool> CalmFarFigures { get; private set; }
@@ -275,6 +277,11 @@ internal static class ModSettings
             "guessed place. They are drawn about a tenth of a second late, 0.2 seconds at most when they are near. " +
             "Works best when they have this mod too. It changes what you see, so try it and compare.",
             "other players, ships and creatures no longer jerk or slide back."));
+        FastLane = c.Bind("Multiplayer", "Fast Lane For Movement", false, SettingText.Of(
+            "Where players and creatures are is also sent in small messages that never wait for a lost one. Works " +
+            "between a server and players who all have this mod and this setting on, and not with crossplay. It " +
+            "rests while \"Even Movement Of Other Players\" is on.",
+            "other players and creatures no longer stop and jump on a bad connection."));
         PreparePortals = c.Bind("Multiplayer", "Prepare The Other Side Of Portals", false, SettingText.Of(
             "While you stand at a connected portal, your PC prepares the ground of the other side, and a server with " +
             "this on sends its objects as long as nothing around you is waiting. Uses a little more memory and " +
