@@ -70,6 +70,10 @@ internal sealed class DrawingFeature : IFeature
         new ListenerPart("SmallShadows", () => FeatureBook.Ticked += SmallShadows.Round,
             () => FeatureBook.Ticked -= SmallShadows.Round));
 
+    /// <summary>REN-26: only a share of the smoke is drawn; has a switch of its own.</summary>
+    internal static FeatureUnit ThinSmoke { get; } = FeatureUnits.Make("REN-26", SmokeSeenPatch.Forget,
+        new HarmonyPatchPart("REN-26", typeof(SmokeSeenPatch), "all smoke is drawn", "Smoke.Awake"));
+
     /// <summary>REN-13: the next frame starts early; has a switch of its own.</summary>
     internal static FeatureUnit Early { get; } = FeatureUnits.Make("REN-13", EarlyFrame.Forget,
         new ListenerPart("EarlyFrame", () => FeatureBook.Ticked += EarlyFrame.Round,

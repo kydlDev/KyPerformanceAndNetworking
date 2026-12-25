@@ -30,6 +30,10 @@ internal static class DrawingSettings
 
     internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
 
+    internal static ConfigEntry<bool> ThinSmoke { get; private set; }
+
+    internal static ConfigEntry<int> SmokePercent { get; private set; }
+
     internal static ConfigEntry<bool> StartFramesEarly { get; private set; }
 
     internal static ConfigEntry<bool> KeepsFrameRate { get; private set; }
@@ -84,6 +88,15 @@ internal static class DrawingSettings
             "Embers, smoke, sparks and drifting snow of far objects rest while they are only a small spot on your " +
             "screen, and go on when you come closer. Weather and everything near you stay the same.",
             "more FPS with a large view distance, above all in the Ashlands and the Deep North."));
+        ThinSmoke = c.Bind("Drawing", "Show Less Smoke", true, SettingText.Of(
+            "You see only a part of the smoke. All of it is still there: it gathers under a roof, puts fires out and " +
+            "hurts just as in the game, so a chimney matters as before.",
+            "a clearer view in bases with many fires, and a little more FPS."));
+        SmokePercent = c.Bind("Drawing", "Visible Smoke In Percent", 20, new ConfigDescription(SettingText.Of(
+                "How much of the smoke you see with Show Less Smoke (0-100). 100 is the smoke of the game. New smoke " +
+                "follows a change at once.",
+                "you choose how smoky your base looks."),
+            new AcceptableValueRange<int>(0, 100)));
         StartFramesEarly = c.Bind("Drawing", "Start The Next Frame Earlier", true, SettingText.Of(
             "The game already works on the next frame while the last picture is still being drawn, instead of " +
             "waiting for it. Every minute both ways are tried for a moment, and the faster one is used. Your mouse " +

@@ -31,6 +31,8 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Even Mist At Any Frame Rate", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "No Text On Far Signs", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Start The Next Frame Earlier", "value": "true" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Show Less Smoke", "value": "true" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Visible Smoke In Percent", "value": "20" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Dim Glowing Plants", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Glow Of Plants In Percent", "value": "10" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Animate Far Creatures Less Often", "value": "true" },

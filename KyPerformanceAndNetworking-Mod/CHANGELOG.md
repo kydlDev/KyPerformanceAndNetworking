@@ -25,6 +25,7 @@
 - Optional: far things of a point or two on the screen are not drawn, and particles that are only a small spot far away
   rest (both "Skip Things Too Small To See" and "Fewer Particles Far Away"); made for large view distances, the
   Ashlands and the Deep North.
+- You see less smoke, but all of it is still there and does the same as before ("Show Less Smoke", "Visible Smoke In Percent").
 - The next frame starts while the last picture is still being drawn, where that is faster ("Start The Next Frame Earlier").
 - Furniture, stations and chests are part of the blocks of buildings too, except what moves, opens, burns or holds something, and a block throws one shadow instead of one for each material.
 - The looks at far things and at blocks of buildings go by time and no longer by frame, so they cost less where the game runs fast.

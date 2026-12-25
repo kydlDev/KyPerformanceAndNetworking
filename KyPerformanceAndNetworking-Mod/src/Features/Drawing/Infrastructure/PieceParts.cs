@@ -16,7 +16,10 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 /// </summary>
 internal static class PieceParts
 {
-    private const string PieceShader = "Custom/Piece";
+    private const string PlainShader = "Standard";
+
+    // none of them moves a corner or looks at the place of its own model; lanterns and braziers use the engine's own
+    private static readonly string[] Shaders = { "Custom/Piece", PlainShader, "Standard TwoSided" };
     private const string OwnPlace = "_TriplanarLocalPos";
     private const string Holes = "_ALPHATEST_ON";
     private const string Moves = "_VALUENOISEVERTEX_ON";
@@ -142,7 +145,7 @@ internal static class PieceParts
     // a pattern that starts at the piece's own corner would start at the block's corner
     internal static bool IsPieceMaterial(Material material)
     {
-        bool result = material != null && material.shader.name == PieceShader &&
+        bool result = material != null && Shaders.Contains(material.shader.name) &&
                       material.renderQueue <= (int)RenderQueue.GeometryLast &&
                       (!material.HasProperty(OwnPlace) || material.GetFloat(OwnPlace) <= 0f);
         return RuleLog.Decision("PieceParts.IsPieceMaterial", result);
@@ -155,7 +158,9 @@ internal static class PieceParts
     internal static bool IsSolid(Material material)
     {
         bool result = !material.IsKeywordEnabled(Holes) && !material.IsKeywordEnabled(Moves) &&
-                      material.HasProperty(Sides) && Mathf.Approximately(material.GetFloat(Sides), BackHidden);
+                      (material.HasProperty(Sides)
+                          ? Mathf.Approximately(material.GetFloat(Sides), BackHidden)
+                          : material.shader.name == PlainShader);
         return RuleLog.Decision("PieceParts.IsSolid", result);
     }
 
