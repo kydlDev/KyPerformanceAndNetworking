@@ -13,6 +13,19 @@ internal static class SmokeLimit
     /// it.</summary>
     internal const int Most = 200;
 
+    /// <summary>The puffs the game itself keeps; with fewer nothing is changed.</summary>
+    internal const int Usual = 100;
+
+    /// <summary>
+    ///     Does a puff that begins to fade stay solid? Expected outcome: false only where the game makes room for new
+    ///     smoke; then about a hundred solid puffs are left, as many as the game wants.
+    /// </summary>
+    /// <param name="alive">All puffs, also the fading ones.</param>
+    internal static bool StaysSolid(int alive)
+    {
+        return RuleLog.Decision("SmokeLimit.StaysSolid", alive <= Usual);
+    }
+
     /// <param name="alive">All puffs, also the fading ones.</param>
     internal static bool MayMakeOne(int alive)
     {

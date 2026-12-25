@@ -61,7 +61,9 @@ internal sealed class AmbienceFeature : IFeature
     /// <summary>SIM-28: the smoke of very many fires.</summary>
     internal static FeatureUnit SmokeBodies { get; } = FeatureUnits.Make("SIM-28", () => { },
         new HarmonyPatchPart("SIM-28", typeof(SmokeLimitPatch), "hundreds of fires freeze the game",
-            "SmokeSpawner.CustomUpdate"));
+            "SmokeSpawner.CustomUpdate"),
+        new HarmonyPatchPart("SIM-28", typeof(FadingSmokePatch), "hundreds of fires freeze the game",
+            "Smoke.StartFadeOut"));
 
     public string Id => FeatureId;
 

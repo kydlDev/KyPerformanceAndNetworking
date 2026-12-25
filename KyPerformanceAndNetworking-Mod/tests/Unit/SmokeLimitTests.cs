@@ -15,4 +15,12 @@ public class SmokeLimitTests
     {
         Assert.That(SmokeLimit.MayMakeOne(alive), Is.EqualTo(expected));
     }
+
+    [TestCase(5, true, Description = "one fire: as in the game")]
+    [TestCase(SmokeLimit.Usual, true)]
+    [TestCase(SmokeLimit.Usual + 1, false, Description = "it fades to make room for new smoke")]
+    public void StaysSolid_WithTheUsualSmoke(int alive, bool expected)
+    {
+        Assert.That(SmokeLimit.StaysSolid(alive), Is.EqualTo(expected));
+    }
 }
