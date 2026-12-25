@@ -19,7 +19,7 @@ internal sealed class CreaturesFeature : IFeature
     internal CreaturesFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.LighterCreatureTargeting, Search, Spawning, Players,
-            Turns, Paths);
+            Turns, Paths, Contacts);
         ModLog.Verbose($"CreaturesFeature: made, id={Id}");
     }
 
@@ -67,6 +67,11 @@ internal sealed class CreaturesFeature : IFeature
             "Player.GetClosestPlayer"),
         new HarmonyPatchPart("SIM-10", typeof(PlayerInRangePatch), "every creature looks for the players itself",
             "Player.IsPlayerInRange"));
+
+    /// <summary>HRD-01: touching bodies are looked at without a new list each time.</summary>
+    internal static FeatureUnit Contacts { get; } = FeatureUnits.Make("HRD-01", () => { },
+        new HarmonyPatchPart("HRD-01", typeof(FootContactsPatch), "tight herds make much garbage",
+            "Character.OnCollisionStay"));
 
     /// <summary>SIM-09: the nearest enemy first.</summary>
     internal static FeatureUnit Search { get; } = FeatureUnits.Make("SIM-09", EnemySearch.Forget,
