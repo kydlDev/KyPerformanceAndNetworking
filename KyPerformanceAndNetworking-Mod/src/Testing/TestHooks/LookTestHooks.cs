@@ -1,5 +1,6 @@
 // LookTestHooks.cs - the DrakesTestLab hooks of signs and of the list of plants the world is made from.
 
+using System.Collections;
 using System.IO;
 using System.Linq;
 using BepInEx;
@@ -49,6 +50,26 @@ internal static class LookTestHooks
         File.Delete(file);
         ScreenCapture.CaptureScreenshot(file);
         return $"photo {name}";
+    }
+
+    /// So many pictures one after the other, every third frame: what flickers is different in each. Returns the name.
+    [TestHook("KyPerformanceAndNetworking.photos")]
+    private static string Photos(string name, int count)
+    {
+        Player.m_localPlayer.StartCoroutine(Take(name, count));
+        return $"{count} photos {name}";
+    }
+
+    private static IEnumerator Take(string name, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            Photo($"{name}-{i}");
+            for (int frame = 0; frame < 3; frame++)
+            {
+                yield return null;
+            }
+        }
     }
 
     /// How many signs show no text now.

@@ -1,0 +1,481 @@
+{
+  "name": "real-farm",
+  "description": "The user's own farm on the dedicated server (only with lab_server99.ps1), as it is and with 80 loxes, three pairs each",
+  "timeout": 1200,
+  "steps": [
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": false,
+        "DebugLog/Compare Results With The Game": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.goTo",
+      "args": {
+        "x": -272,
+        "z": -592
+      },
+      "expect": true,
+      "stop": true,
+      "label": "to the user's farm"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 120,
+      "label": "arrived"
+    },
+    {
+      "do": "wait",
+      "seconds": 40
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.whatIsHere",
+      "contains": "objects",
+      "label": "what stands there"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "real-farm"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360",
+      "stop": true
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "real-farm",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,",
+      "label": "real-farm 1 of 6, mod on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "real-farm",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,",
+      "label": "real-farm 2 of 6, mod off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "real-farm",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,",
+      "label": "real-farm 3 of 6, mod off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "real-farm",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,",
+      "label": "real-farm 4 of 6, mod on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "real-farm",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,",
+      "label": "real-farm 5 of 6, mod on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "real-farm",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,",
+      "label": "real-farm 6 of 6, mod off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.farmLoose",
+      "args": {
+        "loxes": 80,
+        "wolves": 20
+      },
+      "min": 90,
+      "label": "80 loxes and 20 more wolves, loose"
+    },
+    {
+      "do": "wait",
+      "seconds": 30
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.whatIsHere",
+      "contains": "objects",
+      "label": "with the loxes"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "real-farm-loxes",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,",
+      "label": "real-farm-loxes 1 of 6, mod on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "real-farm-loxes",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,",
+      "label": "real-farm-loxes 2 of 6, mod off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "real-farm-loxes",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,",
+      "label": "real-farm-loxes 3 of 6, mod off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "real-farm-loxes",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,",
+      "label": "real-farm-loxes 4 of 6, mod on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "real-farm-loxes",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,",
+      "label": "real-farm-loxes 5 of 6, mod on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "real-farm-loxes",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,",
+      "label": "real-farm-loxes 6 of 6, mod off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.whatIsHere",
+      "contains": "objects",
+      "label": "at the end"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    }
+  ]
+}

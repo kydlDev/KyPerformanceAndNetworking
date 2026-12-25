@@ -22,11 +22,15 @@ internal static class PieceParts
     // a piece that flattens or mirrors its model needs other corners
     private const float LeastScale = 0.01f;
 
-    internal static readonly Type[] KnownTypes =
+    private static readonly Type[] KnownTypes =
     {
         typeof(Transform), typeof(MeshFilter), typeof(MeshRenderer), typeof(Piece), typeof(WearNTear), typeof(ZNetView),
-        typeof(LODGroup), typeof(ParticleSystem), typeof(ParticleSystemRenderer), typeof(MaterialManNotifier)
+        typeof(LODGroup), typeof(ParticleSystem), typeof(ParticleSystemRenderer), typeof(MaterialManNotifier),
+        typeof(RandomPieceRotation)
     };
+
+    // a tool of the game's makers that was left on walls, floors and roofs; it does nothing in the game
+    private const string LeftOverTool = "SimpleMeshCombine";
 
     private static readonly Dictionary<int, bool> Plain = new();
     private static readonly List<Component> Found = new();
@@ -66,7 +70,7 @@ internal static class PieceParts
         {
             Found.Clear();
             piece.GetComponentsInChildren(true, Found);
-            plain = Found.TrueForAll(one => one is Collider || (one != null && KnownTypes.Contains(one.GetType())));
+            plain = Found.TrueForAll(IsKnown);
             Plain[kind] = plain;
             RuleLog.Verbose($"PieceParts.IsPlain: {piece.name} is plain={plain}");
         }
@@ -78,6 +82,13 @@ internal static class PieceParts
         }
 
         return plain;
+    }
+
+    internal static bool IsKnown(Component part)
+    {
+        bool result = part is Collider || (part != null && (KnownTypes.Contains(part.GetType()) ||
+                                                            part.GetType().Name == LeftOverTool));
+        return RuleLog.Decision("PieceParts.IsKnown", result);
     }
 
     private static bool MayBeJoined(MeshRenderer part)

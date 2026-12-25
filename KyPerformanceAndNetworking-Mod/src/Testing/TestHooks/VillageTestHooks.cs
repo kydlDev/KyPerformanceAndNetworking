@@ -1,6 +1,5 @@
 // VillageTestHooks.cs - the DrakesTestLab hooks for pictures and measurements of buildings drawn as blocks.
 
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -87,9 +86,12 @@ internal static class VillageTestHooks
     private static string Reasons(GameObject piece)
     {
         var parts = piece.GetComponentsInChildren<Component>(true)
-            .Where(one => one != null && !(one is Collider) && Array.IndexOf(PieceParts.KnownTypes, one.GetType()) < 0)
+            .Where(one => one != null && !PieceParts.IsKnown(one))
             .Select(one => one.GetType().Name);
-        var looks = piece.GetComponentsInChildren<MeshRenderer>(true).SelectMany(one => one.sharedMaterials)
+
+        // the snow on a piece is there but off until it snows
+        var looks = piece.GetComponentsInChildren<MeshRenderer>(true).Where(one => one.gameObject.activeSelf)
+            .SelectMany(one => one.sharedMaterials)
             .Where(one => one != null && !PieceParts.IsPieceMaterial(one))
             .Select(one => $"{one.shader.name} {one.renderQueue}");
         return string.Join(", ", parts.Concat(looks).Distinct());

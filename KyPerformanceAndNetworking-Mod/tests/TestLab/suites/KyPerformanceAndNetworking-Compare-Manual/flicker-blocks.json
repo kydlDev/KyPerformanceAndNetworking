@@ -1,0 +1,287 @@
+{
+  "name": "flicker-blocks",
+  "description": "Do walls flicker? Bursts of pictures from the same spot: the plain game, single pieces, while blocks are built, blocks, and the small picture",
+  "timeout": 900,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": false,
+        "DebugLog/Compare Results With The Game": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360",
+      "stop": true,
+      "label": "a small picture: the processor sets the pace"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBase",
+      "args": {
+        "side": 60,
+        "storeys": 3
+      },
+      "expect": 25200,
+      "stop": true,
+      "label": "25200 pieces"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseBuilt",
+        "expect": 25200
+      },
+      "timeout": 420,
+      "label": "all of them are placed"
+    },
+    {
+      "do": "wait",
+      "seconds": 60
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false,
+        "Drawing/Draw Far Buildings As Blocks": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photos",
+      "args": {
+        "name": "flicker-game",
+        "count": 8
+      },
+      "contains": "photos"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true,
+        "Drawing/Draw Far Buildings As Blocks": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photos",
+      "args": {
+        "name": "flicker-single",
+        "count": 8
+      },
+      "contains": "photos"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true,
+        "Drawing/Draw Far Buildings As Blocks": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks",
+      "label": "flicker, building"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photos",
+      "args": {
+        "name": "flicker-building",
+        "count": 8
+      },
+      "contains": "photos"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true,
+        "Drawing/Draw Far Buildings As Blocks": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 45
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks",
+      "label": "flicker, blocks"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photos",
+      "args": {
+        "name": "flicker-blocks",
+        "count": 8
+      },
+      "contains": "photos"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photos",
+      "args": {
+        "name": "flicker-small-blocks",
+        "count": 8
+      },
+      "contains": "photos"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photos",
+      "args": {
+        "name": "flicker-small-game",
+        "count": 8
+      },
+      "contains": "photos"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBaseFallen",
+      "min": 0,
+      "label": "pieces that fell"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBaseGoes"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseBuilt",
+        "expect": 0
+      },
+      "timeout": 240,
+      "label": "the base is gone"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    }
+  ]
+}
