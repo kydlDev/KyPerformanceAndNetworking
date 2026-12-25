@@ -25,6 +25,7 @@ internal static class DryHouses
 
     private static readonly Func<float, float, float, bool> Indoors = RoofMap.IsBelow;
     private static readonly List<ParticleSystem> Parts = new();
+    private static readonly RoomInView Room = new();
     private static GameObject[] _weather;
     private static ParticleSystem.Particle[] _all = new ParticleSystem.Particle[1024];
     private static float _lastLook;
@@ -38,9 +39,12 @@ internal static class DryHouses
             _lastLook = now;
             Follow(Weather(EnvMan.instance));
             RoofMap.Begin(Player.m_localPlayer.transform.position, now);
-            Transform eye = camera.transform;
-            Vector3 at = eye.position;
-            var view = new StormView(Of(at), Of(eye.forward), Of(eye.right), RoofMap.IsBelow(at.x, at.y, at.z));
+            StormView view = ViewOf(camera);
+            if (Parts.Exists(part => part != null && part.particleCount > 0))
+            {
+                Room.Look(view, Indoors);
+            }
+
             gone = Parts.Sum(part => TakeOut(part, view));
             DrawingFeature.DryRooms.Counter.Count(gone > 0);
         }
@@ -58,6 +62,22 @@ internal static class DryHouses
         Parts.Clear();
         _weather = null;
         RoofMap.Forget();
+    }
+
+    private static StormView ViewOf(Camera camera)
+    {
+        Transform eye = camera.transform;
+        Vector3 at = eye.position;
+        float height = Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+        var view = new StormView(Of(at), Of(eye.forward), Of(eye.right), Of(eye.up), (height * camera.aspect, height),
+            RoofMap.IsBelow(at.x, at.y, at.z));
+        if (RuleLog.Due("DryHouses.ViewOf", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("DryHouses.ViewOf", RuleLog.DetailSeconds, $"DryHouses.ViewOf: at {at}, in a " +
+                                                                     $"house={view.InHouse}");
+        }
+
+        return view;
     }
 
     // the flakes of the weather before still fly for some seconds
@@ -95,7 +115,7 @@ internal static class DryHouses
             count = part.GetParticles(_all);
             for (int i = 0; i < count; i++)
             {
-                if (!StormPicture.IsInHouse(Of(_all[i].position), _all[i].startSize, view, Indoors))
+                if (!StormPicture.IsInHouse(Of(_all[i].position), _all[i].startSize, view, Room, Indoors))
                 {
                     _all[kept] = _all[i];
                     kept++;
