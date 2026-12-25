@@ -77,6 +77,13 @@ internal static class StationTestHooks
         return SceneTestHooks.ItemTotal(product) + AllOf(prefab).Sum(GetProcessedQueueSize);
     }
 
+    /// What went in and what came out of the stations of one kind, together: nothing may be lost or doubled.
+    [TestHook("KyPerformanceAndNetworking.inAndOut")]
+    private static int InAndOut(string prefab, string product)
+    {
+        return Products(prefab, product) + AllOf(prefab).Sum(GetQueueSize);
+    }
+
     /// Wind of a fixed strength, 0 to 1; below 0 the weather decides again. It takes some seconds to change.
     [TestHook("KyPerformanceAndNetworking.wind")]
     private static string Wind(float strength)

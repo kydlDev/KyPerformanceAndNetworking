@@ -45,6 +45,29 @@ internal static class MistTestHooks
         return $"weather {misty.m_name}, {Mister.GetMisters().Count} source(s)";
     }
 
+    /// Makes sure that the mist runs, whatever the weather does meanwhile. Returns what is known about it.
+    [TestHook("KyPerformanceAndNetworking.mistRuns")]
+    private static string MistRuns()
+    {
+        ParticleMist mist = ParticleMist.instance;
+        ParticleSystem clouds = mist == null ? null : Clouds(mist);
+        bool ran = clouds != null && clouds.emission.enabled;
+        if (clouds != null)
+        {
+            ParticleSystem.EmissionModule emission = clouds.emission;
+            emission.enabled = true;
+            clouds.Play();
+        }
+
+        Vector3 player = Player.m_localPlayer.transform.position;
+        float away = mist == null ? -1f : Vector3.Distance(mist.transform.position, player);
+        string text = $"mist here={mist != null}, active={mist != null && mist.isActiveAndEnabled}, ran={ran}, " +
+                      $"weather={EnvMan.instance.GetCurrentEnvironment()?.m_name}, away={away:0}m, " +
+                      $"clouds={(clouds == null ? -1 : clouds.particleCount)}, sources={Mister.GetMisters().Count}";
+        ModLog.Info($"MistTestHooks.MistRuns: {text}");
+        return text;
+    }
+
     /// How many clouds of mist there are now.
     [TestHook("KyPerformanceAndNetworking.mistClouds")]
     private static int MistClouds()

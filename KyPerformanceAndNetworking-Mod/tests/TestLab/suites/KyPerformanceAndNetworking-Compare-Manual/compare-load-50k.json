@@ -1,0 +1,693 @@
+{
+  "name": "compare-load-50k",
+  "description": "Coming back through a portal to a base of 50577 pieces, until all of it is there, with and without the mod, three pairs",
+  "timeout": 2400,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": false,
+        "DebugLog/Compare Results With The Game": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBase",
+      "args": {
+        "side": 85,
+        "storeys": 3
+      },
+      "expect": 50577,
+      "stop": true,
+      "label": "50577 pieces"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseBuilt",
+        "expect": 50577
+      },
+      "timeout": 420,
+      "label": "all of them are placed"
+    },
+    {
+      "do": "wait",
+      "seconds": 90
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 1500,
+        "dz": 0
+      },
+      "expect": true,
+      "label": "away"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "there"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "load-50k",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.loadBegins",
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 0,
+        "dz": 0
+      },
+      "expect": true,
+      "label": "back"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseMissing",
+        "max": 252
+      },
+      "timeout": 240,
+      "label": "trip 1, mod on: all of it is there"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.loadEnds",
+      "args": {
+        "scene": "load-50k",
+        "side": "on"
+      },
+      "contains": ",on,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "the screen ends"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 1500,
+        "dz": 0
+      },
+      "expect": true,
+      "label": "away"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "there"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "load-50k",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.loadBegins",
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 0,
+        "dz": 0
+      },
+      "expect": true,
+      "label": "back"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseMissing",
+        "max": 252
+      },
+      "timeout": 240,
+      "label": "trip 2, mod off: all of it is there"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.loadEnds",
+      "args": {
+        "scene": "load-50k",
+        "side": "off"
+      },
+      "contains": ",off,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "the screen ends"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 1500,
+        "dz": 0
+      },
+      "expect": true,
+      "label": "away"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "there"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "load-50k",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.loadBegins",
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 0,
+        "dz": 0
+      },
+      "expect": true,
+      "label": "back"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseMissing",
+        "max": 252
+      },
+      "timeout": 240,
+      "label": "trip 3, mod off: all of it is there"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.loadEnds",
+      "args": {
+        "scene": "load-50k",
+        "side": "off"
+      },
+      "contains": ",off,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "the screen ends"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 1500,
+        "dz": 0
+      },
+      "expect": true,
+      "label": "away"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "there"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "load-50k",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.loadBegins",
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 0,
+        "dz": 0
+      },
+      "expect": true,
+      "label": "back"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseMissing",
+        "max": 252
+      },
+      "timeout": 240,
+      "label": "trip 4, mod on: all of it is there"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.loadEnds",
+      "args": {
+        "scene": "load-50k",
+        "side": "on"
+      },
+      "contains": ",on,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "the screen ends"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 1500,
+        "dz": 0
+      },
+      "expect": true,
+      "label": "away"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "there"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "load-50k",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.loadBegins",
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 0,
+        "dz": 0
+      },
+      "expect": true,
+      "label": "back"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseMissing",
+        "max": 252
+      },
+      "timeout": 240,
+      "label": "trip 5, mod on: all of it is there"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.loadEnds",
+      "args": {
+        "scene": "load-50k",
+        "side": "on"
+      },
+      "contains": ",on,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "the screen ends"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 1500,
+        "dz": 0
+      },
+      "expect": true,
+      "label": "away"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "there"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "load-50k",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.loadBegins",
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 0,
+        "dz": 0
+      },
+      "expect": true,
+      "label": "back"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseMissing",
+        "max": 252
+      },
+      "timeout": 240,
+      "label": "trip 6, mod off: all of it is there"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.loadEnds",
+      "args": {
+        "scene": "load-50k",
+        "side": "off"
+      },
+      "contains": ",off,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "the screen ends"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBaseGoes"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseBuilt",
+        "expect": 0
+      },
+      "timeout": 240,
+      "label": "the base is gone"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    }
+  ]
+}

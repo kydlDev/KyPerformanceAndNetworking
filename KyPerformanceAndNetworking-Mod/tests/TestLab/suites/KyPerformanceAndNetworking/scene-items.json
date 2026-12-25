@@ -16,12 +16,12 @@
       "do": "hook",
       "name": "KyPerformanceAndNetworking.dropItems",
       "args": {
-        "prefab": "Resin",
+        "prefab": "Feathers",
         "count": 300,
         "radius": 1.5
       },
       "expect": 300,
-      "label": "300 single pieces of resin",
+      "label": "300 single feathers",
       "stop": true
     },
     {
@@ -32,7 +32,7 @@
       "do": "hook",
       "name": "KyPerformanceAndNetworking.itemTotal",
       "args": {
-        "prefab": "Resin"
+        "prefab": "Feathers"
       },
       "expect": 300,
       "label": "bag and ground together"
@@ -44,7 +44,7 @@
         "name": "KyPerformanceAndNetworking.onGround",
         "expect": 0,
         "args": {
-          "prefab": "Resin"
+          "prefab": "Feathers"
         }
       },
       "timeout": 60,
@@ -54,7 +54,7 @@
       "do": "hook",
       "name": "KyPerformanceAndNetworking.inBag",
       "args": {
-        "prefab": "Resin"
+        "prefab": "Feathers"
       },
       "expect": 300,
       "label": "everything is in the bag"

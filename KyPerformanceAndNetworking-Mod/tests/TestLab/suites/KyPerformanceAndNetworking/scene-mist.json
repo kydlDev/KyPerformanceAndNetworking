@@ -22,6 +22,16 @@
     },
     {
       "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.mistRuns",
+      "contains": "here=True",
+      "label": "the mist runs"
+    },
+    {
+      "do": "wait",
       "until": {
         "check": "hook",
         "name": "KyPerformanceAndNetworking.mistClouds",

@@ -18,6 +18,12 @@
       "streamWorld": true
     },
     {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.peersSee",
+      "expect": 1,
+      "label": "she sees as far as a real player"
+    },
+    {
       "do": "check",
       "check": "peerConnected",
       "label": "she is here",

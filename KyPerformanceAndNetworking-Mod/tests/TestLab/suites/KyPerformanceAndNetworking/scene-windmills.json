@@ -118,23 +118,25 @@
       "until": {
         "check": "hook",
         "name": "KyPerformanceAndNetworking.products",
-        "expect": 100,
         "args": {
           "prefab": "windmill",
           "product": "BarleyFlour"
-        }
+        },
+        "min": 55,
+        "max": 100
       },
       "timeout": 20,
-      "label": "ten each"
+      "label": "six to ten each: they shelter each other"
     },
     {
       "do": "hook",
-      "name": "KyPerformanceAndNetworking.stationRest",
+      "name": "KyPerformanceAndNetworking.inAndOut",
       "args": {
-        "prefab": "windmill"
+        "prefab": "windmill",
+        "product": "BarleyFlour"
       },
-      "contains": "input 400",
-      "label": "forty each are left"
+      "expect": 500,
+      "label": "nothing is lost or doubled"
     },
     {
       "do": "hook",

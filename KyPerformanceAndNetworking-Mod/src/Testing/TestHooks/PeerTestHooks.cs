@@ -22,6 +22,15 @@ internal static class PeerTestHooks
         return Peers(ZDOMan.instance);
     }
 
+    /// Gives the lab's players the view distance of a real one; they join with none at all. Returns how many.
+    [TestHook("KyPerformanceAndNetworking.peersSee")]
+    private static int PeersSee()
+    {
+        List<ZDOMan.ZDOPeer> peers = All();
+        peers.ForEach(peer => peer.m_peer.m_simulationDistance = SimulationDistance.OriginalDistance);
+        return peers.Count;
+    }
+
     /// How many pieces of the scene the other players do not have in their newest state. -1 when nobody is there.
     [TestHook("KyPerformanceAndNetworking.owedToOthers")]
     private static int OwedToOthers()

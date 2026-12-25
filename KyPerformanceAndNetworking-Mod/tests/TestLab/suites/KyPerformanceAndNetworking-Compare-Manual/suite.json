@@ -16,7 +16,12 @@
     "compare-loxes",
     "why-loxes",
     "compare-loxes-animation",
-    "compare-mist"
+    "compare-mist",
+    "compare-base-25k",
+    "compare-load-25k",
+    "compare-base-50k",
+    "compare-load-50k",
+    "compare-blocks-25k"
   ],
   "setup": {
     "timeOfDay": 0.5,
