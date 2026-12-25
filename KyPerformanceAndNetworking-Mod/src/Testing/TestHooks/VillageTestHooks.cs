@@ -1,7 +1,12 @@
 // VillageTestHooks.cs - the DrakesTestLab hooks for pictures and measurements of buildings drawn as blocks.
 
+using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using BepInEx;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Bootstrap;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 using UnityEngine;
@@ -46,6 +51,21 @@ internal static class VillageTestHooks
         return text;
     }
 
+    /// Which kinds of building pieces of the game may be in a block, and why not. Writes a list and returns the counts.
+    [TestHook("KyPerformanceAndNetworking.blockKinds")]
+    private static string BlockKinds()
+    {
+        var lines = ZNetScene.instance.m_prefabs
+            .Where(one => one != null && one.GetComponent<Piece>() != null && one.GetComponent<WearNTear>() != null)
+            .OrderBy(one => one.name).Select(one => $"{one.name};{Reasons(one)}").ToList();
+        string folder = Path.Combine(Paths.CachePath, Plugin.ModName);
+        Directory.CreateDirectory(folder);
+        File.WriteAllLines(Path.Combine(folder, "blockkinds.csv"), lines.ToArray());
+        string text = $"{lines.Count(line => line.EndsWith(";"))} of {lines.Count} kinds of pieces may be in a block";
+        ModLog.Info($"VillageTestHooks.BlockKinds: {text}");
+        return text;
+    }
+
     /// The blocks begin at another distance; 0 is the usual one. Returns the distance.
     [TestHook("KyPerformanceAndNetworking.blocksFrom")]
     private static float BlocksFrom(float metres)
@@ -62,6 +82,17 @@ internal static class VillageTestHooks
         Vector3 at = Player.m_localPlayer.transform.position + new Vector3(0f, 0f, 8f + side);
         at.y = ZoneSystem.instance.GetGroundHeight(at) + storeys * 2.1f + 1f;
         return Player.m_localPlayer.TeleportTo(at, Quaternion.identity, false);
+    }
+
+    private static string Reasons(GameObject piece)
+    {
+        var parts = piece.GetComponentsInChildren<Component>(true)
+            .Where(one => one != null && !(one is Collider) && Array.IndexOf(PieceParts.KnownTypes, one.GetType()) < 0)
+            .Select(one => one.GetType().Name);
+        var looks = piece.GetComponentsInChildren<MeshRenderer>(true).SelectMany(one => one.sharedMaterials)
+            .Where(one => one != null && !PieceParts.IsPieceMaterial(one))
+            .Select(one => $"{one.shader.name} {one.renderQueue}");
+        return string.Join(", ", parts.Concat(looks).Distinct());
     }
 
     // every third column is worn, the one after it broken

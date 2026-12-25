@@ -31,6 +31,7 @@
   (off, the server decides, "Fair Magic Shields").
 - Creatures: tight herds make far less garbage, because touching bodies no longer need a new list in every physics step.
 - Optional: far creatures and players of a crowd are animated less often (off, "Animate Far Creatures Less Often").
+  Made for weaker PCs: on a powerful one it is hardly noticeable.
 - Mistlands: making mist asks for the places of all mist sources and wisp lights once and not for every single cloud.
 - Reflections in water and metal are drawn again only when you moved, the weather changed or nine seconds passed, and
   spread over several frames.

@@ -28,6 +28,9 @@ internal static class BasePartsTestHooks
             "nothing" => 0,
             "drawing" => Off(Renderers()),
             "shadows" => NoShadows(),
+            "blocks" => Off(Blocks()),
+            "details" => Off(Object.FindObjectsByType<LODGroup>(FindObjectsSortMode.None)
+                .Where(one => one.enabled).ToList(), (one, on) => one.enabled = on),
             "wear" => Off(All<WearNTearUpdater>()),
             "objects" => Off(All<ZNetScene>()),
             "records" => Off(All<ZNet>()),
@@ -49,6 +52,13 @@ internal static class BasePartsTestHooks
     {
         return BigBaseTestHooks.Objects().SelectMany(one => one.GetComponentsInChildren<Renderer>())
             .Where(one => one.enabled).ToList();
+    }
+
+    // the joined models of far buildings
+    private static List<Renderer> Blocks()
+    {
+        return Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)
+            .Where(one => one.enabled && one.name.StartsWith("KyPAN ")).ToList();
     }
 
     private static int Off<T>(List<T> parts) where T : Behaviour

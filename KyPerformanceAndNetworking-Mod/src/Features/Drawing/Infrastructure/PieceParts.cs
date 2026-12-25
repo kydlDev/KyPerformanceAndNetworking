@@ -22,7 +22,7 @@ internal static class PieceParts
     // a piece that flattens or mirrors its model needs other corners
     private const float LeastScale = 0.01f;
 
-    private static readonly Type[] KnownTypes =
+    internal static readonly Type[] KnownTypes =
     {
         typeof(Transform), typeof(MeshFilter), typeof(MeshRenderer), typeof(Piece), typeof(WearNTear), typeof(ZNetView),
         typeof(LODGroup), typeof(ParticleSystem), typeof(ParticleSystemRenderer), typeof(MaterialManNotifier)
@@ -98,7 +98,7 @@ internal static class PieceParts
     }
 
     // a pattern that starts at the piece's own corner would start at the block's corner
-    private static bool IsPieceMaterial(Material material)
+    internal static bool IsPieceMaterial(Material material)
     {
         bool result = material != null && material.shader.name == PieceShader &&
                       material.renderQueue <= (int)RenderQueue.GeometryLast &&

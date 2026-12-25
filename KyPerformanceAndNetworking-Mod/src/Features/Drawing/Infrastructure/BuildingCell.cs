@@ -17,6 +17,7 @@ internal sealed class BuildingCell
 {
     private const int BytesPerPoint = 60;
     private const int SmallNumbers = 65535;
+    private readonly List<LODGroup> _details = new();
     private readonly List<Mesh> _meshes = new();
     private readonly List<PieceParts.Part> _parts = new();
 
@@ -79,6 +80,7 @@ internal sealed class BuildingCell
         _meshes.ForEach(Object.Destroy);
         _meshes.Clear();
         _parts.Clear();
+        _details.Clear();
         Bytes = 0L;
         if (RuleLog.Due("BuildingCell.Dissolve", RuleLog.DetailSeconds))
         {
@@ -106,6 +108,13 @@ internal sealed class BuildingCell
         {
             IsOne = one;
             _one.SetActive(one);
+
+            // the engine would go on choosing between the models of a piece that is not drawn
+            foreach (LODGroup detail in _details.Where(detail => detail != null))
+            {
+                detail.enabled = !one;
+            }
+
             foreach (PieceParts.Part part in _parts.Where(part => part.Renderer != null))
             {
                 part.Renderer.enabled = !one;
@@ -130,7 +139,13 @@ internal sealed class BuildingCell
         var toCell = Matrix4x4.Translate(-center);
         foreach (WearNTear piece in _pieces.Where(piece => piece != null).ToList())
         {
+            int before = _parts.Count;
             Collect(PieceParts.Of(piece, tangent), toCell, groups);
+            if (_parts.Count > before)
+            {
+                _details.AddRange(piece.GetComponentsInChildren<LODGroup>(false).Where(detail => detail.enabled));
+            }
+
             yield return _parts.Count;
         }
 

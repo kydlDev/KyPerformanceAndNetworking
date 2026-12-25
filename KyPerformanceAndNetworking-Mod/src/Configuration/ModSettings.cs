@@ -320,7 +320,8 @@ internal static class ModSettings
             "In a crowd, creatures and players more than 20 meters away are animated 10 to 20 times a second instead " +
             "of in every step. They walk just as fast. The nearest ones, bosses and everyone who fights stay as they " +
             "are.",
-            "more FPS near large herds of tame animals and with many players in one place."));
+            "a little more FPS near large herds of tame animals on weaker PCs. On a powerful PC you will hardly " +
+            "notice it. It might also help on servers with 10 or more players in one place."));
         NoFarSignText = c.Bind("Drawing", "No Text On Far Signs", false, SettingText.Of(
             "The text of signs more than 45 meters away is not drawn. It comes back when you get closer than 40 " +
                 "meters.",

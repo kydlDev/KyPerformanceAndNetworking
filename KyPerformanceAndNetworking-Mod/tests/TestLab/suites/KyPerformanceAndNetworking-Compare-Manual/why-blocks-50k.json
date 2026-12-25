@@ -1,0 +1,498 @@
+{
+  "name": "why-blocks-50k",
+  "description": "The base of 50k pieces with blocks: what does each part of the game still cost?",
+  "timeout": 1200,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": false,
+        "DebugLog/Compare Results With The Game": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360",
+      "stop": true,
+      "label": "a small picture: the processor sets the pace"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBase",
+      "args": {
+        "side": 85,
+        "storeys": 3
+      },
+      "expect": 50577,
+      "stop": true,
+      "label": "50577 pieces"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseBuilt",
+        "expect": 50577
+      },
+      "timeout": 420,
+      "label": "all of them are placed"
+    },
+    {
+      "do": "wait",
+      "seconds": 90
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blockKinds",
+      "contains": "kinds"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Draw Far Buildings As Blocks": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 90
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without",
+      "label": "without nothing"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-blocks-50k",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "blocks"
+      },
+      "contains": "without",
+      "label": "without blocks"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-blocks-50k",
+        "side": "blocks"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",blocks,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "drawing"
+      },
+      "contains": "without",
+      "label": "without drawing"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-blocks-50k",
+        "side": "drawing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",drawing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "shadows"
+      },
+      "contains": "without",
+      "label": "without shadows"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-blocks-50k",
+        "side": "shadows"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",shadows,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "details"
+      },
+      "contains": "without",
+      "label": "without details"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-blocks-50k",
+        "side": "details"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",details,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "camera"
+      },
+      "contains": "without",
+      "label": "without camera"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-blocks-50k",
+        "side": "camera"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",camera,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "objects"
+      },
+      "contains": "without",
+      "label": "without objects"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-blocks-50k",
+        "side": "objects"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",objects,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "records"
+      },
+      "contains": "without",
+      "label": "without records"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-blocks-50k",
+        "side": "records"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",records,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "wear"
+      },
+      "contains": "without",
+      "label": "without wear"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-blocks-50k",
+        "side": "wear"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",wear,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "physics"
+      },
+      "contains": "without",
+      "label": "without physics"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-blocks-50k",
+        "side": "physics"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",physics,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without",
+      "label": "without nothing"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-blocks-50k",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBaseFallen",
+      "min": 0,
+      "label": "pieces that fell"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBaseGoes"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseBuilt",
+        "expect": 0
+      },
+      "timeout": 240,
+      "label": "the base is gone"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    }
+  ]
+}
