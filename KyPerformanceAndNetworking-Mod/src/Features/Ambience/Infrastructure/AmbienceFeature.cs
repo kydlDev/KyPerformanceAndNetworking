@@ -19,7 +19,8 @@ internal sealed class AmbienceFeature : IFeature
     internal AmbienceFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.LighterLightsAndSounds, Sounds, Lights, Texts,
-            Grass, Mist, DrawingFeature.Reflections);
+            Grass, Mist, DrawingFeature.Reflections,
+            SmokeBodies);
         ModLog.Verbose($"AmbienceFeature: made, id={Id}");
     }
 
@@ -56,6 +57,11 @@ internal sealed class AmbienceFeature : IFeature
             "Mister.IsInsideOtherMister"),
         new HarmonyPatchPart("REN-11", typeof(InOtherLightPatch), "making mist costs much time",
             "ParticleMist.IsInsideOtherDemister"));
+
+    /// <summary>SIM-28: the smoke of very many fires.</summary>
+    internal static FeatureUnit SmokeBodies { get; } = FeatureUnits.Make("SIM-28", () => { },
+        new HarmonyPatchPart("SIM-28", typeof(SmokeLimitPatch), "hundreds of fires freeze the game",
+            "SmokeSpawner.CustomUpdate"));
 
     public string Id => FeatureId;
 
