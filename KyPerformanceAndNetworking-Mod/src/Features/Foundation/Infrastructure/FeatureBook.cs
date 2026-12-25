@@ -79,6 +79,30 @@ internal static class FeatureBook
         }
     }
 
+    /// <summary>The player changed his mind about other mods. Expected outcome: it counts at once in this
+    /// world.</summary>
+    internal static void AskAgain(object sender, EventArgs change)
+    {
+        FeatureUnit[] asked = InWorld ? Units.Where(unit => unit.Wanted).ToArray() : Array.Empty<FeatureUnit>();
+        foreach (FeatureUnit unit in asked)
+        {
+            bool stoodDown = unit.State == FeatureState.StoodDown;
+            if (stoodDown)
+            {
+                unit.Signal(FeatureSignal.SwitchedOff, null);
+                unit.Signal(FeatureSignal.SwitchedOn, null);
+            }
+
+            LookForRival(unit);
+            if (stoodDown)
+            {
+                Enter(unit);
+            }
+        }
+
+        ModLog.Verbose($"FeatureBook.AskAgain: {asked.Length} feature(s)");
+    }
+
     /// <summary>Lets a working feature do what it does once per world.</summary>
     internal static void Enter(FeatureUnit unit)
     {

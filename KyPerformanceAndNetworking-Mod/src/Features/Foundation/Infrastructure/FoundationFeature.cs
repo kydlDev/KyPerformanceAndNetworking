@@ -3,6 +3,7 @@
 
 using KydlCore.Common;
 using KydlCore.Core;
+using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Integrations.Harmony;
 
@@ -41,6 +42,8 @@ internal sealed class FoundationFeature : IFeature
 
     public bool Start()
     {
+        ModSettings.StepAside.SettingChanged -= FeatureBook.AskAgain;
+        ModSettings.StepAside.SettingChanged += FeatureBook.AskAgain;
         return RuleLog.Decision("FoundationFeature.Start", _group.Start());
     }
 

@@ -14,12 +14,14 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(Player), nameof(Player.GetClosestPlayer))]
 internal static class NearestPlayerPatch
 {
-    internal static bool Prefix(Vector3 point, float maxRange, ref Player __result, out Player __state)
+    internal static bool Prefix(Vector3 point, float maxRange, ref Player __result, out Player __state,
+        bool __runOriginal)
     {
         bool run;
         try
         {
-            __result = PlayerSpots.Nearest(point, maxRange);
+            // an answer another mod has already given stays, for example for a player nobody may notice
+            __result = __runOriginal ? PlayerSpots.Nearest(point, maxRange) : __result;
             run = CheckMode.GameRunsToo(CreaturesFeature.Players);
         }
         catch (Exception ex)

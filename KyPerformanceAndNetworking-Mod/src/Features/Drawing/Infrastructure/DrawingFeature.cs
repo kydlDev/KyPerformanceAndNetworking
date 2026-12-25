@@ -70,6 +70,11 @@ internal sealed class DrawingFeature : IFeature
         new ListenerPart("SmallShadows", () => FeatureBook.Ticked += SmallShadows.Round,
             () => FeatureBook.Ticked -= SmallShadows.Round));
 
+    /// <summary>REN-27: less rain and snow while the player is in a house; has a switch of its own.</summary>
+    internal static FeatureUnit RainInHouses { get; } = FeatureUnits.Make("REN-27", HouseRain.Forget,
+        new ListenerPart("HouseRain", () => FeatureBook.Ticked += HouseRain.Round,
+            () => FeatureBook.Ticked -= HouseRain.Round));
+
     /// <summary>REN-26: only a share of the smoke is drawn; has a switch of its own.</summary>
     internal static FeatureUnit ThinSmoke { get; } = FeatureUnits.Make("REN-26", SmokeSeenPatch.Forget,
         new HarmonyPatchPart("REN-26", typeof(SmokeSeenPatch), "all smoke is drawn", "Smoke.Awake"));

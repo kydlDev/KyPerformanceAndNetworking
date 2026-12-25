@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using BepInEx.Configuration;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Tests.Common;
 using Mono.Cecil;
 using ICustomAttributeProvider = Mono.Cecil.ICustomAttributeProvider;
@@ -55,6 +56,14 @@ public class PatchClaimsTests
     {
         Assert.That(_claims, Is.Not.Empty, "the features claim nothing: the test looks in the wrong place");
         Assert.That(TwoOwners(_claims), Is.Empty);
+    }
+
+    [Test]
+    public void EveryMethodDoneTwice_IsOneOfOurs()
+    {
+        IEnumerable<string> claimed = _claims.SelectMany(claim => claim.Methods);
+        Assert.That(RivalRules.DoneTwice.Concat(RivalRules.LeftAlone).Except(claimed), Is.Empty, "a wrong or old " +
+            "name makes room for nobody");
     }
 
     [Test]

@@ -76,6 +76,7 @@ internal sealed class ModInstaller : KyModInstaller
             new SignTextsFeature(),
             new EarlyFrameFeature(),
             new ThinSmokeFeature(),
+            new HouseRainFeature(),
             new PlantGlowFeature(),
             new FastLaneFeature(),
             new FarParticlesFeature(),

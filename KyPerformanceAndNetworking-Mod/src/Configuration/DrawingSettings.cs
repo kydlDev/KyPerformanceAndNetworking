@@ -34,6 +34,10 @@ internal static class DrawingSettings
 
     internal static ConfigEntry<int> SmokePercent { get; private set; }
 
+    internal static ConfigEntry<bool> LessRainInHouses { get; private set; }
+
+    internal static ConfigEntry<int> HouseRainPercent { get; private set; }
+
     internal static ConfigEntry<bool> StartFramesEarly { get; private set; }
 
     internal static ConfigEntry<bool> KeepsFrameRate { get; private set; }
@@ -97,6 +101,16 @@ internal static class DrawingSettings
                 "How much of the smoke you see with Show Less Smoke (0-100). 100 is the smoke of the game. New smoke " +
                 "follows a change at once.",
                 "you choose how smoky your base looks."),
+            new AcceptableValueRange<int>(0, 100)));
+        LessRainInHouses = c.Bind("Drawing", "Less Rain And Snow In Houses", true, SettingText.Of(
+            "While you are in a house, only a part of the falling rain and snow is drawn. Outside you see all of it. " +
+            "What gets wet stays the same, and mist is never changed.",
+            "more FPS at home in bad weather, above all with a weaker graphics card."));
+        HouseRainPercent = c.Bind("Drawing", "Rain And Snow In Houses In Percent", 20, new ConfigDescription(
+            SettingText.Of(
+                "How much of the rain and snow you see from inside a house with Less Rain And Snow In Houses " +
+                "(0-100). 0 shows none, 100 is the weather of the game.",
+                "you choose what you see through doors and windows."),
             new AcceptableValueRange<int>(0, 100)));
         StartFramesEarly = c.Bind("Drawing", "Start The Next Frame Earlier", false, SettingText.Of(
             "The game already works on the next frame while the last picture is still being drawn, instead of " +

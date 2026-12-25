@@ -8,6 +8,7 @@ using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Integrations.Harmony;
 using KyPerformanceAndNetworking.Bootstrap;
+using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
@@ -21,6 +22,7 @@ internal sealed class HarmonyPatchPart : IPatchPart
     private readonly string _consequence;
     private readonly HarmonyLib.Harmony _harmony;
     private readonly Type _patchClass;
+    private readonly RivalPatches _rivals;
 
     /// <param name="feature">The plan's ID of the feature, for example NET-01.</param>
     /// <param name="patchClass">The class with the patch.</param>
@@ -31,6 +33,7 @@ internal sealed class HarmonyPatchPart : IPatchPart
         _patchClass = patchClass;
         _consequence = consequence;
         _harmony = new HarmonyLib.Harmony($"{Plugin.ModGuid}.{feature}.{patchClass.Name}");
+        _rivals = new RivalPatches(_harmony);
         Methods = methods;
         ModLog.Verbose($"HarmonyPatchPart: {_harmony.Id} for {string.Join(", ", methods)}");
     }
@@ -55,27 +58,58 @@ internal sealed class HarmonyPatchPart : IPatchPart
     public bool Detach()
     {
         bool removed = KyPatches.Remove(_harmony);
+        _rivals.PutBack();
         ModLog.Verbose($"HarmonyPatchPart.Detach: {_harmony.Id} returns {removed}");
         return removed;
     }
 
     public string FindRival()
     {
+        if (ModSettings.StepsAside)
+        {
+            _rivals.PutBack();
+        }
+
         string rival = WorksBesideOthers
             ? null
-            : _harmony.GetPatchedMethods().Select(RivalOf).FirstOrDefault(found => found != null);
+            : _harmony.GetPatchedMethods().ToList().Select(RivalInTheWay).FirstOrDefault(found => found != null);
         ModLog.Verbose($"HarmonyPatchPart.FindRival: {_harmony.Id} returns {rival ?? "<none>"}");
         return rival;
     }
 
-    // a prefix with an answer can replace the method, a transpiler rewrites it; anything else runs beside ours
-    private static string RivalOf(MethodBase method)
+    // null when ours works on: alone, beside the other one, or because the other one was moved
+    private string RivalInTheWay(MethodBase method)
     {
-        Patches patches = HarmonyLib.Harmony.GetPatchInfo(method);
-        Patch rival = patches.Prefixes.Where(patch => patch.PatchMethod.ReturnType == typeof(bool))
-            .Concat(patches.Transpilers).FirstOrDefault(patch => !patch.owner.StartsWith(Plugin.ModGuid));
-        string found = rival == null ? null : $"{rival.owner} changes {method.DeclaringType?.Name}.{method.Name}";
-        ModLog.Verbose($"HarmonyPatchPart.RivalOf: {method.Name}, returns {found ?? "<none>"}");
-        return found;
+        Patch[] rivals = RivalPatches.On(method);
+        string name = $"{method.DeclaringType?.Name}.{method.Name}";
+        string found = $"{string.Join(", ", rivals.Select(rival => rival.owner).Distinct())} changes {name}";
+        string inTheWay = null;
+        if (rivals.Length > 0)
+        {
+            RivalAnswer answer = RivalRules.Decide(name, ModSettings.StepsAside, RivalPatches.Shared(rivals));
+            if (answer == RivalAnswer.TheOtherMoves && !_rivals.Move(method, rivals))
+            {
+                // it could not be taken out: as if it were a mod that keeps its part
+                answer = RivalRules.Decide(name, false, 0);
+            }
+
+            inTheWay = answer == RivalAnswer.WeMakeRoom ? found : null;
+            ModLog.Info($"{Name}: {found} too, {Told(answer)}.");
+        }
+
+        ModLog.Verbose($"HarmonyPatchPart.RivalInTheWay: {name}, returns {inTheWay ?? "<none>"}");
+        return inTheWay;
+    }
+
+    private static string Told(RivalAnswer answer)
+    {
+        string text = answer switch
+        {
+            RivalAnswer.TheOtherMoves => "its part is out of the way while ours works",
+            RivalAnswer.BothStay => "both stay",
+            _ => "ours makes room"
+        };
+        ModLog.Verbose($"HarmonyPatchPart.Told: returns {text}");
+        return text;
     }
 }

@@ -25,6 +25,8 @@
 - Optional: far things of a point or two on the screen are not drawn, and particles that are only a small spot far away
   rest (both "Skip Things Too Small To See" and "Fewer Particles Far Away"); made for large view distances, the
   Ashlands and the Deep North.
+- Drawing: in a house only 20 % of the falling rain and snow is drawn ("Less Rain And Snow In Houses"; 0 to 100 % as you like).
+- When another performance mod changes the same part of the game, its part is out of the way while this mod works; saving and everything that could damage a world is left to the other mod. Optional: "Step Aside For Other Mods" leaves all such parts to it.
 - A server or host no longer looks at every object of a city for each packet while a player is still receiving it.
 - In a city, the server looks who takes care of what zone by zone instead of in one long frame.
 - Finished buildings are checked far less often: a piece sleeps until something near it is built, falls or changes, and for five seconds at the most.

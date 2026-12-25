@@ -14,12 +14,13 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(Player), nameof(Player.IsPlayerInRange), typeof(Vector3), typeof(float))]
 internal static class PlayerInRangePatch
 {
-    internal static bool Prefix(Vector3 point, float range, ref bool __result, out bool __state)
+    internal static bool Prefix(Vector3 point, float range, ref bool __result, out bool __state, bool __runOriginal)
     {
         bool run;
         try
         {
-            __result = PlayerSpots.AnyWithin(point, range);
+            // an answer another mod has already given stays
+            __result = __runOriginal ? PlayerSpots.AnyWithin(point, range) : __result;
             run = CheckMode.GameRunsToo(CreaturesFeature.Players);
         }
         catch (Exception ex)

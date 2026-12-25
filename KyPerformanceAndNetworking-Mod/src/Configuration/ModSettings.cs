@@ -52,6 +52,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> GameBugFixes { get; private set; }
 
+    internal static ConfigEntry<bool> StepAside { get; private set; }
+
     // [Multiplayer]
     internal static ConfigEntry<int> UploadLimit { get; private set; }
 
@@ -121,6 +123,9 @@ internal static class ModSettings
 
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: no effects; nothing built is removed.
     internal static bool On => EnableMod == null || EnableMod.Value;
+
+    /// Does the player want our parts to make room for other mods that do the same?
+    internal static bool StepsAside => StepAside != null && StepAside.Value;
 
     /// The gate of one feature (IFeature.IsEnabled): Enable Mod AND its own [General] Enable {Feature} (null = a mod
     /// with one feature: Enable Mod only). In [Gameplay changes] also the checkbox above the category. Read at call
@@ -239,6 +244,12 @@ internal static class ModSettings
             "error, fires without sound, serpents that hang at low FPS, nights that take too long to sleep through " +
             "on a slow server, feasts that show the wrong number of portions, and a few more.",
             "the game does what it was made to do in these cases."));
+        StepAside = c.Bind("General", "Step Aside For Other Mods", false, SettingText.Of(
+            "Off: this mod does all of its work, and when another performance mod changes the same part of the game, " +
+            "that part of the other mod is switched off while you play. Its files and settings are not touched. " +
+            "Where that could damage a world, such as saving, this mod steps aside. On: every part that another mod " +
+            "also changes is left to that mod. The log names all of them.",
+            "on helps when something looks or works wrong together with another performance mod."));
         ModLog.Verbose($"ModSettings.BindGeneral: {c.Count} setting(s) bound so far");
     }
 

@@ -25,9 +25,13 @@ public class SettingSwitchTests
     // the shared base of all features: changes, frame times, the report; it does nothing by itself
     private const string Base = "foundation";
 
-    // checkboxes that are not the switch of one feature: the whole mod, part of the building checks, and the log
+    // checkboxes that are not the switch of one feature: the whole mod, room for others, a part of the building checks,
+    // and the log
     private static readonly string[] NoFeature =
-        { "Enable Mod", Understood, "Roofs Protect Within Seconds", "Enable", "Compare Results With The Game" };
+        {
+            "Enable Mod", Understood, "Roofs Protect Within Seconds", "Enable", "Compare Results With The Game",
+            "Step Aside For Other Mods"
+        };
 
     private Dictionary<string, Func<bool>> _features;
 
