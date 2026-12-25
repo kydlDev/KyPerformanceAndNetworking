@@ -12,7 +12,6 @@ internal static class FrameWatch
 {
     private const double MsPerSecond = 1000d;
 
-    private static readonly FrameTiming[] Times = new FrameTiming[1];
     private static readonly FrameJudge Judge = new();
     private static int _collections;
     private static double _usualMs = 16d;
@@ -22,21 +21,18 @@ internal static class FrameWatch
 
     internal static void Frame(float now)
     {
-        FrameTimingManager.CaptureFrameTimings();
-        bool known = FrameTimingManager.GetLatestTimings(1, Times) > 0;
-        FrameTiming time = known ? Times[0] : default;
         double frameMs = Time.unscaledDeltaTime * MsPerSecond;
         int collections = GC.CollectionCount(0);
-        FrameLimit vote = FrameJudge.Vote(time.cpuFrameTime,
-            Math.Max(0d, time.cpuMainThreadFrameTime - time.cpuMainThreadPresentWaitTime),
-            time.cpuRenderThreadFrameTime, time.gpuFrameTime);
+
+        // the engine's own times of a frame are never known in this game, and asking for them makes every frame longer
+        FrameLimit vote = FrameJudge.Vote(0d, 0d, 0d, 0d);
         Judge.Add(now, vote, collections != _collections, frameMs / _usualMs);
         _collections = collections;
         _usualMs += (Math.Min(frameMs, _usualMs * 2d) - _usualMs) * 0.05d;
         if (RuleLog.Due("FrameWatch.Frame", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FrameWatch.Frame", RuleLog.DetailSeconds,
-                $"FrameWatch.Frame: times known={known}, usual {_usualMs:0.0}ms, limit {Limit}");
+                $"FrameWatch.Frame: collections {collections}, usual {_usualMs:0.0}ms, limit {Limit}");
         }
     }
 
