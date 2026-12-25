@@ -15,7 +15,7 @@ namespace KyPerformanceAndNetworking.Testing.TestHooks;
 /// </summary>
 internal static class StationTestHooks
 {
-    private const int PerRow = 10;
+    private static readonly List<GameObject> Loose = new();
 
     private static readonly Action<Smelter, string, bool> QueueOre =
         AccessTools.MethodDelegate<Action<Smelter, string, bool>>(AccessTools.Method(typeof(Smelter), "QueueOre"));
@@ -26,38 +26,120 @@ internal static class StationTestHooks
     private static readonly Func<Smelter, int> GetQueueSize =
         AccessTools.MethodDelegate<Func<Smelter, int>>(AccessTools.Method(typeof(Smelter), "GetQueueSize"));
 
+    private static readonly Func<Smelter, int> GetProcessedQueueSize =
+        AccessTools.MethodDelegate<Func<Smelter, int>>(AccessTools.Method(typeof(Smelter), "GetProcessedQueueSize"));
+
     private static readonly Func<Smelter, float> GetFuel =
         AccessTools.MethodDelegate<Func<Smelter, float>>(AccessTools.Method(typeof(Smelter), "GetFuel"));
 
-    /// Smelters with copper ore and coal that nobody was near for so many seconds. Returns how many.
-    [TestHook("KyPerformanceAndNetworking.smelters")]
-    private static int Smelters(int count, int ore, int fuel, float away)
+    /// Stations of one kind, filled, that nobody was near for so many seconds. The side is the distance between them,
+    /// the first row stands so many metres in front of the player. Returns how many.
+    [TestHook("KyPerformanceAndNetworking.stations")]
+    private static int Stations(string prefab, string input, int count, int amount, int fuel, float away, float side,
+        int perRow, float first)
     {
         long since = ZNet.instance.GetTime().AddSeconds(-away).Ticks;
-        foreach (Vector3 at in Places(count, 6f, 8f))
+        foreach (Vector3 at in Places(count, side, first, perRow))
         {
-            GameObject made = SceneTestHooks.Put("smelter", at, at.y, 1, 0);
-            var smelter = made.GetComponent<Smelter>();
-            for (int i = 0; i < ore; i++)
+            GameObject made = SceneTestHooks.Put(prefab, at, at.y, 1, 0);
+            var station = made.GetComponent<Smelter>();
+            for (int i = 0; i < amount; i++)
             {
-                QueueOre(smelter, "CopperOre", false);
+                QueueOre(station, input, false);
             }
 
-            SetFuel(smelter, fuel);
+            if (station.m_maxFuel > 0)
+            {
+                SetFuel(station, fuel);
+            }
+
             made.GetComponent<ZNetView>().GetZDO().Set(ZDOVars.s_startTime, since);
         }
 
-        ModLog.Info($"StationTestHooks.Smelters: {count}, {ore} ore, {fuel} coal, {away} s ago");
+        ModLog.Info($"StationTestHooks.Stations: {count} {prefab}, {amount} {input}, {fuel} fuel, {away} s ago");
         return count;
     }
 
-    /// What is left in the smelters, all together: "ore 70, coal 140" (coal rounded, it burns away in small parts).
-    [TestHook("KyPerformanceAndNetworking.smelterRest")]
-    private static string SmelterRest()
+    /// What is left in the stations of one kind, all together: "input 70, fuel 140" (fuel rounded).
+    [TestHook("KyPerformanceAndNetworking.stationRest")]
+    private static string StationRest(string prefab)
     {
-        List<Smelter> all = SceneTestHooks.Marked().Select(piece => piece.GetComponent<Smelter>())
-            .Where(smelter => smelter != null).ToList();
-        return $"ore {all.Sum(GetQueueSize)}, coal {all.Sum(smelter => Mathf.RoundToInt(GetFuel(smelter)))}";
+        List<Smelter> all = AllOf(prefab);
+        return $"input {all.Sum(GetQueueSize)}, fuel {all.Sum(one => Mathf.RoundToInt(GetFuel(one)))}";
+    }
+
+    /// How many products exist: on the ground, in the bag, and in stations that collect them for a stack.
+    [TestHook("KyPerformanceAndNetworking.products")]
+    private static int Products(string prefab, string product)
+    {
+        return SceneTestHooks.ItemTotal(product) + AllOf(prefab).Sum(GetProcessedQueueSize);
+    }
+
+    /// Wind of a fixed strength, 0 to 1; below 0 the weather decides again. It takes some seconds to change.
+    [TestHook("KyPerformanceAndNetworking.wind")]
+    private static string Wind(float strength)
+    {
+        if (strength < 0f)
+        {
+            EnvMan.instance.ResetDebugWind();
+        }
+        else
+        {
+            EnvMan.instance.SetDebugWind(0f, strength);
+        }
+
+        return $"wind {EnvMan.instance.GetWindIntensity():0.00}";
+    }
+
+    /// The strength of the wind now, in hundredths.
+    [TestHook("KyPerformanceAndNetworking.windNow")]
+    private static int WindNow()
+    {
+        return Mathf.RoundToInt(EnvMan.instance.GetWindIntensity() * 100f);
+    }
+
+    /// The least power of all windmills of the scene, in hundredths: walls around one slow it down.
+    [TestHook("KyPerformanceAndNetworking.millPower")]
+    private static int MillPower()
+    {
+        return AllOf("windmill").Min(mill => Mathf.RoundToInt(mill.m_windmill.GetPowerOutput() * 100f));
+    }
+
+    /// Things that can be picked, side by side. Returns how many were placed.
+    [TestHook("KyPerformanceAndNetworking.pickableField")]
+    private static int PickableField(string prefab, int count, float first)
+    {
+        foreach (Vector3 at in Places(count, 1.25f, first, 20))
+        {
+            Loose.Add(UnityEngine.Object.Instantiate(ZNetScene.instance.GetPrefab(prefab), at, Quaternion.identity));
+        }
+
+        return count;
+    }
+
+    /// How many lights burn on the things that were placed with pickableField.
+    [TestHook("KyPerformanceAndNetworking.fieldLights")]
+    private static int FieldLights()
+    {
+        return Loose.Where(one => one != null).SelectMany(one => one.GetComponentsInChildren<Light>())
+            .Count(light => light.enabled);
+    }
+
+    /// Takes the things of pickableField and everything that grew away. Returns how many.
+    [TestHook("KyPerformanceAndNetworking.clearField")]
+    private static int ClearField(string grown)
+    {
+        List<GameObject> all = Loose.Where(one => one != null).Concat(UnityEngine.Object
+            .FindObjectsByType<Pickable>(FindObjectsSortMode.None).Where(one => one.name.StartsWith(grown))
+            .Select(one => one.gameObject)).Distinct().ToList();
+        foreach (GameObject one in all)
+        {
+            one.GetComponent<ZNetView>().ClaimOwnership();
+            ZNetScene.instance.Destroy(one);
+        }
+
+        Loose.Clear();
+        return all.Count;
     }
 
     /// A field whose plants have been ready for long. They grow on any ground. Returns how many were planted.
@@ -65,7 +147,7 @@ internal static class StationTestHooks
     private static int RipeField(string sapling, int count)
     {
         long since = ZNet.instance.GetTime().AddDays(-1d).Ticks;
-        foreach (Vector3 at in Places(count, 2f, 6f))
+        foreach (Vector3 at in Places(count, 1.25f, 5f, 20))
         {
             GameObject made = SceneTestHooks.Put(sapling, at, at.y, 1, 0);
             made.GetComponent<Plant>().m_needCultivatedGround = false;
@@ -94,7 +176,7 @@ internal static class StationTestHooks
     [TestHook("KyPerformanceAndNetworking.torches")]
     private static int Torches(int count)
     {
-        foreach (Vector3 at in Places(count, 2.5f, 5f))
+        foreach (Vector3 at in Places(count, 2.5f, 5f, 10))
         {
             Fireplace fire = SceneTestHooks.Put("piece_groundtorch_wood", at, at.y, 1, 0).GetComponent<Fireplace>();
             fire.SetFuel(fire.m_maxFuel);
@@ -103,12 +185,18 @@ internal static class StationTestHooks
         return count;
     }
 
-    private static IEnumerable<Vector3> Places(int count, float side, float first)
+    private static List<Smelter> AllOf(string prefab)
+    {
+        return SceneTestHooks.Marked().Where(piece => piece.name.StartsWith(prefab))
+            .Select(piece => piece.GetComponent<Smelter>()).ToList();
+    }
+
+    private static IEnumerable<Vector3> Places(int count, float side, float first, int perRow)
     {
         Vector3 from = SceneTestHooks.PlaceHere();
         for (int i = 0; i < count; i++)
         {
-            var at = new Vector3(from.x + (i % PerRow - PerRow / 2) * side, 0f, from.z + first + i / PerRow * side);
+            var at = new Vector3(from.x + (i % perRow - perRow / 2) * side, 0f, from.z + first + i / perRow * side);
             at.y = ZoneSystem.instance.GetGroundHeight(at);
             yield return at;
         }

@@ -1,6 +1,7 @@
 // SceneLook.cs - Leaves out the look at all objects around the player while nothing changed (STR-01).
 
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
@@ -46,7 +47,9 @@ internal static class SceneLook
         Calm.Looked(waiting == 0 && ObjectRemoval.Left == 0);
         if (safety && CheckMode.On)
         {
-            LoadingFeature.Look.Compare(waiting == 0, $"{waiting} object(s) are missing that nobody told about");
+            // what another mod keeps alive far away is found by this look, and nobody has to tell about it
+            int missing = waiting == 0 ? 0 : MissingHere(scene);
+            LoadingFeature.Look.Compare(missing == 0, $"{missing} object(s) are missing that nobody told about");
         }
 
         if (RuleLog.Due("SceneLook.End", RuleLog.DetailSeconds))
@@ -90,6 +93,14 @@ internal static class SceneLook
         }
 
         return near;
+    }
+
+    private static int MissingHere(ZNetScene scene)
+    {
+        int missing = Near(scene).Concat(Far(scene)).Count(record =>
+            !record.Created && scene.IsPrefabZDOValid(record) && IsNear(record.GetPosition()));
+        ModLog.Verbose($"SceneLook.MissingHere: returns {missing}");
+        return missing;
     }
 
     // one whose prefab is unknown will never come, so nobody waits for it

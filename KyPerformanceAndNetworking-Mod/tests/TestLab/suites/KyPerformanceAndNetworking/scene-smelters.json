@@ -1,7 +1,7 @@
 {
   "name": "scene-smelters",
   "description": "10 smelters make up for the time nobody was there: after long everything is melted, after 100 s three of ten each (SIM-17)",
-  "timeout": 120,
+  "timeout": 150,
   "steps": [
     {
       "do": "hook",
@@ -14,25 +14,31 @@
     },
     {
       "do": "hook",
-      "name": "KyPerformanceAndNetworking.smelters",
+      "name": "KyPerformanceAndNetworking.stations",
       "args": {
+        "prefab": "smelter",
+        "input": "CopperOre",
         "count": 10,
-        "ore": 10,
+        "amount": 10,
         "fuel": 20,
-        "away": 3000
+        "away": 3000,
+        "side": 6,
+        "perRow": 10,
+        "first": 8
       },
       "expect": 10,
       "stop": true,
-      "label": "10 smelters, away for 50 minutes"
+      "label": "10 smelters, away for 3000 s"
     },
     {
       "do": "wait",
       "until": {
         "check": "hook",
-        "name": "KyPerformanceAndNetworking.itemTotal",
+        "name": "KyPerformanceAndNetworking.products",
         "expect": 100,
         "args": {
-          "prefab": "Copper"
+          "prefab": "smelter",
+          "product": "Copper"
         }
       },
       "timeout": 30,
@@ -44,15 +50,19 @@
     },
     {
       "do": "hook",
-      "name": "KyPerformanceAndNetworking.smelterRest",
-      "contains": "ore 0, coal 0",
+      "name": "KyPerformanceAndNetworking.stationRest",
+      "args": {
+        "prefab": "smelter"
+      },
+      "contains": "input 0, fuel 0",
       "label": "nothing is left"
     },
     {
       "do": "hook",
-      "name": "KyPerformanceAndNetworking.itemTotal",
+      "name": "KyPerformanceAndNetworking.products",
       "args": {
-        "prefab": "Copper"
+        "prefab": "smelter",
+        "product": "Copper"
       },
       "expect": 100,
       "label": "and no more than that"
@@ -69,34 +79,43 @@
     },
     {
       "do": "hook",
-      "name": "KyPerformanceAndNetworking.smelters",
+      "name": "KyPerformanceAndNetworking.stations",
       "args": {
+        "prefab": "smelter",
+        "input": "CopperOre",
         "count": 10,
-        "ore": 10,
+        "amount": 10,
         "fuel": 20,
-        "away": 100
+        "away": 100,
+        "side": 6,
+        "perRow": 10,
+        "first": 8
       },
       "expect": 10,
       "stop": true,
-      "label": "the same, away for 100 s"
+      "label": "10 smelters, away for 100 s"
     },
     {
       "do": "wait",
       "until": {
         "check": "hook",
-        "name": "KyPerformanceAndNetworking.itemTotal",
+        "name": "KyPerformanceAndNetworking.products",
         "expect": 30,
         "args": {
-          "prefab": "Copper"
+          "prefab": "smelter",
+          "product": "Copper"
         }
       },
-      "timeout": 30,
+      "timeout": 20,
       "label": "three each"
     },
     {
       "do": "hook",
-      "name": "KyPerformanceAndNetworking.smelterRest",
-      "contains": "ore 70",
+      "name": "KyPerformanceAndNetworking.stationRest",
+      "args": {
+        "prefab": "smelter"
+      },
+      "contains": "input 70",
       "label": "seven each are left"
     },
     {

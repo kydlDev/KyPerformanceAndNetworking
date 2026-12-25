@@ -1,0 +1,210 @@
+{
+  "name": "without-scene-far-herd",
+  "description": "With the mod switched off, to prove the scene itself: A tame herd far away goes on living while the land around it is kept alive; a second player who stands there hears of every animal (STR-01, STR-03, STR-05, OWN-02, NET-06)",
+  "timeout": 300,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sceneHere",
+      "contains": "scene at"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portalToLand",
+      "args": {
+        "metres": 1200
+      },
+      "expect": true,
+      "stop": true,
+      "label": "to dry land 1200 m away"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 60,
+      "label": "the loading screen ends"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdHere",
+      "args": {
+        "prefab": "Boar",
+        "count": 20
+      },
+      "expect": 20,
+      "stop": true,
+      "label": "20 tame boars"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.farZonesOn",
+      "expect": 9,
+      "label": "nine zones stay alive"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 0,
+        "dz": 0
+      },
+      "expect": true,
+      "label": "home again"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 60,
+      "label": "the loading screen ends"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.herdLives",
+        "expect": 20
+      },
+      "timeout": 30,
+      "label": "the herd lives far away"
+    },
+    {
+      "do": "wait",
+      "seconds": 30
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdLives",
+      "expect": 20,
+      "label": "it still does"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.herdWalked",
+        "min": 10
+      },
+      "timeout": 60,
+      "label": "most of them have walked about"
+    },
+    {
+      "do": "peerJoin",
+      "name": "Bjornita",
+      "dx": 3,
+      "dz": 0,
+      "latency": 0.08
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.visitorAtHerd",
+      "expect": true,
+      "label": "the second player goes to the herd"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.herdKnown",
+        "expect": 20
+      },
+      "timeout": 40,
+      "label": "she has heard of every animal"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdLives",
+      "expect": 20,
+      "label": "the herd lives on this PC all the time"
+    },
+    {
+      "do": "peerLeave",
+      "name": "Bjornita"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdEnds",
+      "expect": 20
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

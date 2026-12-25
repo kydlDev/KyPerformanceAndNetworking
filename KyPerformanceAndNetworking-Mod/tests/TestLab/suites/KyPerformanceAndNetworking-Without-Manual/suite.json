@@ -15,6 +15,9 @@
     "without-scene-save-relog",
     "without-scene-smelters",
     "without-scene-second-player",
-    "without-scene-second-player-chest"
+    "without-scene-second-player-chest",
+    "without-scene-windmills",
+    "without-scene-mills-and-smelters",
+    "without-scene-far-herd", "without-scene-loxes"
   ]
 }

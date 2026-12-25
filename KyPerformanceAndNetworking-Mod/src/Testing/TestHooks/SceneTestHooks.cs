@@ -136,7 +136,7 @@ internal static class SceneTestHooks
 
     /// How many of an item exist in the bag of the player and on the ground.
     [TestHook("KyPerformanceAndNetworking.itemTotal")]
-    private static int ItemTotal(string prefab)
+    internal static int ItemTotal(string prefab)
     {
         return InBag(prefab) + OnGround(prefab);
     }

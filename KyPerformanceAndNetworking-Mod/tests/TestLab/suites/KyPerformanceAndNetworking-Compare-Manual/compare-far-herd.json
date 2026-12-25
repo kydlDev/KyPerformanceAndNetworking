@@ -1,0 +1,428 @@
+{
+  "name": "compare-far-herd",
+  "description": "40 tame boars far away whose land is kept alive, five pairs",
+  "timeout": 600,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": false,
+        "DebugLog/Compare Results With The Game": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sceneHere",
+      "contains": "scene at"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portalToLand",
+      "args": {
+        "metres": 1200
+      },
+      "expect": true,
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 60,
+      "label": "there"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdHere",
+      "args": {
+        "prefab": "Boar",
+        "count": 40
+      },
+      "expect": 40,
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.farZonesOn",
+      "expect": 9
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 0,
+        "dz": 0
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 60,
+      "label": "home"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.herdLives",
+        "expect": 40
+      },
+      "timeout": 30,
+      "label": "the herd lives"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-far-herd",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,",
+      "label": "measurement 1 of 10, mod on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-far-herd",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,",
+      "label": "measurement 2 of 10, mod off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-far-herd",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,",
+      "label": "measurement 3 of 10, mod off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-far-herd",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,",
+      "label": "measurement 4 of 10, mod on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-far-herd",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,",
+      "label": "measurement 5 of 10, mod on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-far-herd",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,",
+      "label": "measurement 6 of 10, mod off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-far-herd",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,",
+      "label": "measurement 7 of 10, mod off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-far-herd",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,",
+      "label": "measurement 8 of 10, mod on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-far-herd",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,",
+      "label": "measurement 9 of 10, mod on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-far-herd",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,",
+      "label": "measurement 10 of 10, mod off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdEnds"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    }
+  ]
+}

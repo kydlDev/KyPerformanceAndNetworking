@@ -16,11 +16,17 @@ internal static class PeerTestHooks
     private static readonly AccessTools.FieldRef<ZDOMan, List<ZDOMan.ZDOPeer>> Peers =
         AccessTools.FieldRefAccess<ZDOMan, List<ZDOMan.ZDOPeer>>("m_peers");
 
+    /// <summary>What the game knows about the other players.</summary>
+    internal static List<ZDOMan.ZDOPeer> All()
+    {
+        return Peers(ZDOMan.instance);
+    }
+
     /// How many pieces of the scene the other players do not have in their newest state. -1 when nobody is there.
     [TestHook("KyPerformanceAndNetworking.owedToOthers")]
     private static int OwedToOthers()
     {
-        List<ZDOMan.ZDOPeer> peers = Peers(ZDOMan.instance);
+        List<ZDOMan.ZDOPeer> peers = All();
         List<ZDO> records = SceneTestHooks.Marked().Select(piece => piece.GetComponent<ZNetView>().GetZDO()).ToList();
         int owed = peers.Count == 0 ? -1 : peers.Sum(peer => records.Count(peer.ShouldSend));
         ModLog.Info($"PeerTestHooks.OwedToOthers: {records.Count} piece(s), {peers.Count} player(s), returns {owed}");

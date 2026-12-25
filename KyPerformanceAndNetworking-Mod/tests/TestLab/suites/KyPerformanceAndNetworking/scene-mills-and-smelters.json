@@ -1,0 +1,162 @@
+{
+  "name": "scene-mills-and-smelters",
+  "description": "10 windmills and 10 smelters together after 50 minutes away: everything is worked up, nothing is lost or doubled (SIM-17)",
+  "timeout": 240,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "clearInventory"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.wind",
+      "args": {
+        "strength": 1
+      },
+      "label": "the strongest wind"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.windNow",
+        "min": 99
+      },
+      "timeout": 60,
+      "label": "it blows"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.stations",
+      "args": {
+        "prefab": "windmill",
+        "input": "Barley",
+        "count": 10,
+        "amount": 50,
+        "fuel": 0,
+        "away": 3000,
+        "side": 12,
+        "perRow": 5,
+        "first": 12
+      },
+      "expect": 10,
+      "stop": true,
+      "label": "10 windmills, away for 3000 s"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.stations",
+      "args": {
+        "prefab": "smelter",
+        "input": "CopperOre",
+        "count": 10,
+        "amount": 10,
+        "fuel": 20,
+        "away": 3000,
+        "side": 6,
+        "perRow": 10,
+        "first": 42
+      },
+      "expect": 10,
+      "stop": true,
+      "label": "10 smelters, away for 3000 s"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.products",
+        "expect": 500,
+        "args": {
+          "prefab": "windmill",
+          "product": "BarleyFlour"
+        }
+      },
+      "timeout": 30,
+      "label": "all the barley is flour"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.products",
+        "expect": 100,
+        "args": {
+          "prefab": "smelter",
+          "product": "Copper"
+        }
+      },
+      "timeout": 30,
+      "label": "all the ore is copper"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.products",
+      "args": {
+        "prefab": "windmill",
+        "product": "BarleyFlour"
+      },
+      "expect": 500,
+      "label": "no more flour than that"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.products",
+      "args": {
+        "prefab": "smelter",
+        "product": "Copper"
+      },
+      "expect": 100,
+      "label": "no more copper than that"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.wind",
+      "args": {
+        "strength": -1
+      },
+      "label": "the weather decides again"
+    },
+    {
+      "do": "clearInventory"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

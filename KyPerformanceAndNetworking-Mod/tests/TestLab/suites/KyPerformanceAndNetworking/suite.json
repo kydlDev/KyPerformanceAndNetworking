@@ -72,6 +72,10 @@
     "scene-smelters",
     "scene-field",
     "scene-second-player",
-    "scene-second-player-chest"
+    "scene-second-player-chest",
+    "scene-windmills",
+    "scene-mills-and-smelters",
+    "scene-far-herd",
+    "scene-mushroom-light", "scene-loxes"
   ]
 }

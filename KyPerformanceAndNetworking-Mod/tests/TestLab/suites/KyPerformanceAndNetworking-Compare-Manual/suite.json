@@ -9,6 +9,9 @@
     "compare-base",
     "compare-creatures",
     "compare-empty",
-    "compare-torches"
+    "compare-torches",
+    "compare-mushrooms",
+    "compare-stations",
+    "compare-far-herd", "compare-loxes"
   ]
 }

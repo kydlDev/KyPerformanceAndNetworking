@@ -1,0 +1,190 @@
+{
+  "name": "without-scene-windmills",
+  "description": "With the mod switched off, to prove the scene itself: 10 windmills in the strongest wind make up for the time nobody was there: all the barley after long, a tenth part per second after 102 s (SIM-17)",
+  "timeout": 240,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "clearInventory"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.wind",
+      "args": {
+        "strength": 1
+      },
+      "label": "the strongest wind"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.windNow",
+        "min": 99
+      },
+      "timeout": 60,
+      "label": "it blows"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.stations",
+      "args": {
+        "prefab": "windmill",
+        "input": "Barley",
+        "count": 10,
+        "amount": 50,
+        "fuel": 0,
+        "away": 3000,
+        "side": 12,
+        "perRow": 5,
+        "first": 12
+      },
+      "expect": 10,
+      "stop": true,
+      "label": "10 windmills, away for 3000 s"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.products",
+        "expect": 500,
+        "args": {
+          "prefab": "windmill",
+          "product": "BarleyFlour"
+        }
+      },
+      "timeout": 30,
+      "label": "all the barley is flour now"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.stationRest",
+      "args": {
+        "prefab": "windmill"
+      },
+      "contains": "input 0",
+      "label": "nothing is left"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.products",
+      "args": {
+        "prefab": "windmill",
+        "product": "BarleyFlour"
+      },
+      "expect": 500,
+      "label": "and no more than that"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene"
+    },
+    {
+      "do": "cleanArena"
+    },
+    {
+      "do": "clearInventory"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.stations",
+      "args": {
+        "prefab": "windmill",
+        "input": "Barley",
+        "count": 10,
+        "amount": 50,
+        "fuel": 0,
+        "away": 102,
+        "side": 12,
+        "perRow": 5,
+        "first": 12
+      },
+      "expect": 10,
+      "stop": true,
+      "label": "10 windmills, away for 102 s"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.products",
+        "expect": 100,
+        "args": {
+          "prefab": "windmill",
+          "product": "BarleyFlour"
+        }
+      },
+      "timeout": 20,
+      "label": "ten each"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.stationRest",
+      "args": {
+        "prefab": "windmill"
+      },
+      "contains": "input 400",
+      "label": "forty each are left"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.wind",
+      "args": {
+        "strength": -1
+      },
+      "label": "the weather decides again"
+    },
+    {
+      "do": "clearInventory"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "name": "without-scene-field",
-  "description": "With the mod switched off, to prove the scene itself: A field of 100 carrots whose time was over long ago grows up: each plant once (SIM-16)",
-  "timeout": 180,
+  "description": "With the mod switched off, to prove the scene itself: 200 carrots whose time was over long ago grow up beside 200 yellow mushrooms: each plant once, no mushroom is lost (SIM-16)",
+  "timeout": 300,
   "steps": [
     {
       "do": "hook",
@@ -24,11 +24,22 @@
       "name": "KyPerformanceAndNetworking.ripeField",
       "args": {
         "sapling": "sapling_carrot",
-        "count": 100
+        "count": 200
       },
-      "expect": 100,
+      "expect": 200,
       "stop": true,
-      "label": "100 plants"
+      "label": "200 plants"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pickableField",
+      "args": {
+        "prefab": "Pickable_Mushroom_yellow",
+        "count": 200,
+        "first": 20
+      },
+      "expect": 200,
+      "label": "200 mushrooms"
     },
     {
       "do": "wait",
@@ -37,7 +48,7 @@
         "name": "KyPerformanceAndNetworking.stillGrowing",
         "expect": 0
       },
-      "timeout": 120,
+      "timeout": 200,
       "label": "all of them are grown"
     },
     {
@@ -50,8 +61,24 @@
       "args": {
         "prefab": "Pickable_Carrot"
       },
-      "expect": 100,
+      "expect": 200,
       "label": "one carrot for each"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pickables",
+      "args": {
+        "prefab": "Pickable_Mushroom_yellow"
+      },
+      "expect": 200,
+      "label": "all mushrooms are there"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearField",
+      "args": {
+        "grown": "Pickable_Carrot"
+      }
     },
     {
       "do": "hook",
