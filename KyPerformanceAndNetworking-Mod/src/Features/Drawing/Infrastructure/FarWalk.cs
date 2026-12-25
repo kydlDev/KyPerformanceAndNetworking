@@ -19,7 +19,6 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 internal sealed class FarWalk
 {
     private const float ListSeconds = 4f;
-    private const float Nearest = 40f;
     private const int PerFrame = 300;
     private const double RoundSeconds = 2d;
 
@@ -28,6 +27,7 @@ internal sealed class FarWalk
 
     private readonly Dictionary<ZNetView, List<FarPart>> _known = new();
     private readonly float _limit;
+    private readonly float _nearest;
     private readonly string _name;
     private readonly Func<ZNetView, IEnumerable<FarPart>> _partsOf;
     private readonly TurnPace _pace = new(RoundSeconds, PerFrame);
@@ -37,11 +37,13 @@ internal sealed class FarWalk
 
     /// <param name="name">For the log.</param>
     /// <param name="limit">Smaller parts of the picture are left out.</param>
+    /// <param name="nearest">Objects that were never farther away than this are not looked at.</param>
     /// <param name="partsOf">What of an object may be left out.</param>
-    internal FarWalk(string name, float limit, Func<ZNetView, IEnumerable<FarPart>> partsOf)
+    internal FarWalk(string name, float limit, float nearest, Func<ZNetView, IEnumerable<FarPart>> partsOf)
     {
         _name = name;
         _limit = limit;
+        _nearest = nearest;
         _partsOf = partsOf;
         ModLog.Verbose($"FarWalk: {name}, limit {limit}");
     }
@@ -77,6 +79,7 @@ internal sealed class FarWalk
         foreach (FarPart part in _known.Values.SelectMany(parts => parts))
         {
             part.Show(true);
+            part.StandStill(false);
         }
 
         _known.Clear();
@@ -112,7 +115,7 @@ internal sealed class FarWalk
         List<FarPart> parts = null;
 
         // what was never far away needs no list of its parts
-        if (here && !_known.TryGetValue(thing, out parts) && distance > Nearest)
+        if (here && !_known.TryGetValue(thing, out parts) && distance > _nearest)
         {
             parts = _partsOf(thing).ToList();
 
@@ -126,12 +129,14 @@ internal sealed class FarWalk
         for (int i = 0; parts != null && i < parts.Count; i++)
         {
             FarPart part = parts[i];
-            bool goes = part.IsThere && PictureShare.MayGo(part.IsGone, part.ShareAt(eye, tangent), _limit);
+            bool goes = part.IsThere && part.MayGo(eye, tangent, _limit);
             if (goes != part.IsGone)
             {
                 Gone += goes ? 1 : -1;
                 part.Show(!goes);
             }
+
+            part.StandStill(true);
         }
 
         if (RuleLog.Due("FarWalk.Look", RuleLog.DetailSeconds))

@@ -85,8 +85,10 @@ internal static class DrawingSettings
             new AcceptableValueRange<int>(0, 100)));
         FewerFarParticles = c.Bind("Drawing", "Fewer Particles Far Away", true, SettingText.Of(
             "Embers, smoke, sparks and drifting snow of far objects rest while they are only a small spot on your " +
-            "screen, and go on when you come closer. Weather and everything near you stay the same.",
-            "more FPS with a large view distance, above all in the Ashlands and the Deep North."));
+            "screen. Fires, torches and lamps more than 12 m away keep their main flame and their glow, but not the " +
+            "small extras. All of it goes on when you come closer. Weather and everything near you stay the same.",
+            "more FPS in bases with many fires and lamps, and with a large view distance in the Ashlands and the " +
+            "Deep North."));
         ThinSmoke = c.Bind("Drawing", "Show Less Smoke", true, SettingText.Of(
             "You see only a part of the smoke. All of it is still there: it gathers under a roof, puts fires out and " +
             "hurts just as in the game, so a chimney matters as before.",

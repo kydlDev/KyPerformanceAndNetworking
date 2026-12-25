@@ -15,9 +15,9 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 /// </summary>
 internal static class FarPictures
 {
-    internal static FarWalk Tiny { get; } = new("tiny things", PictureShare.Tiny, Models);
+    internal static FarWalk Tiny { get; } = new("tiny things", PictureShare.Tiny, 40f, Models);
 
-    internal static FarWalk Particles { get; } = new("particles", PictureShare.Spot, Loops);
+    internal static FarWalk Particles { get; } = new("particles", PictureShare.Spot, 0f, Loops);
 
     private static IEnumerable<FarPart> Models(ZNetView thing)
     {
@@ -41,11 +41,17 @@ internal static class FarPictures
     // only what goes on for ever: a burst that somebody caused is over soon and may matter
     private static IEnumerable<FarPart> Loops(ZNetView thing)
     {
-        List<FarPart> parts = thing.TryGetComponent(out Character _)
-            ? new List<FarPart>()
+        List<ParticleSystem> loops = thing.TryGetComponent(out Character _)
+            ? new List<ParticleSystem>()
             : thing.GetComponentsInChildren<ParticleSystem>(true)
-                .Where(one => one.main.loop && one.TryGetComponent(out ParticleSystemRenderer _))
-                .Select(one => new FarPart(one.GetComponent<ParticleSystemRenderer>(), one)).ToList();
+                .Where(one => one.main.loop && one.TryGetComponent(out ParticleSystemRenderer _)).ToList();
+
+        // the largest flame of a fire and its glow stay, the rest are extras
+        bool fire = thing.TryGetComponent(out Piece _);
+        ParticleSystem main = loops.Where(one => one.gameObject.activeSelf && !FarPart.IsGlow(one))
+            .OrderByDescending(FarPart.Grain).FirstOrDefault();
+        var parts = loops.Select(one => new FarPart(one.GetComponent<ParticleSystemRenderer>(), one,
+            fire && one != main && !FarPart.IsGlow(one) ? FarPart.Grain(one) : 0f)).ToList();
         if (RuleLog.Due("FarPictures.Loops", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarPictures.Loops", RuleLog.DetailSeconds, $"FarPictures.Loops: returns {parts.Count} " +
