@@ -41,7 +41,9 @@
     "why-base-25k",
     "why-base-50k",
     "steady-blocks-25k",
-    "steady-blocks-50k"
+    "steady-blocks-50k",
+    "near-blocks-50k",
+    "look-blocks"
   ],
   "setup": {
     "timeOfDay": 0.5,

@@ -13,16 +13,27 @@ internal static class CellRules
     /// <summary>The side of a block, in metres.</summary>
     internal const float Side = 16f;
 
-    /// <summary>Drawn as one beyond this distance to the block.</summary>
-    internal const float Far = 30f;
+    /// <summary>Drawn as one beyond this distance to the block, unless a test asks for another one.</summary>
+    internal const float UsualFar = 30f;
 
-    /// <summary>Single pieces again nearer than this.</summary>
-    internal const float Near = 25f;
+    private const float Between = 5f;
 
     internal const double QuietSeconds = 6d;
 
     /// <summary>With fewer pieces there is nothing to gain.</summary>
     internal const int LeastPieces = 12;
+
+    /// <summary>Drawn as one beyond this distance to the block.</summary>
+    internal static float Far { get; private set; } = UsualFar;
+
+    /// <summary>Single pieces again nearer than this.</summary>
+    internal static float Near => Far - Between;
+
+    internal static void BeginAt(float far)
+    {
+        Far = far;
+        RuleLog.Verbose($"CellRules.BeginAt: {far:0}m");
+    }
 
     internal static (int X, int Y, int Z) CellOf(float x, float y, float z)
     {

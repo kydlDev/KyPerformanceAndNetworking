@@ -1,0 +1,85 @@
+// VillageTestHooks.cs - the DrakesTestLab hooks for pictures and measurements of buildings drawn as blocks.
+
+using System.Collections.Generic;
+using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Drawing.Domain;
+using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
+using UnityEngine;
+
+namespace KyPerformanceAndNetworking.Testing.TestHooks;
+
+/// <summary>
+///     DrakesTestLab hooks for pictures and measurements of buildings drawn as blocks: fields of every kind of piece,
+///     new and worn, at a chosen distance.
+/// </summary>
+internal static class VillageTestHooks
+{
+    private const int Columns = 4, Rows = 4, PerLevel = 9;
+    private const float Step = 2.05f, Field = 9f, Level = 9.5f;
+
+    private static readonly string[] Kinds =
+    {
+        "woodwall", "wood_wall_half", "wood_floor", "wood_roof", "wood_roof_45", "wood_wall_log_4x0.5", "wood_beam",
+        "darkwood_roof", "darkwood_beam", "stone_wall_2x1", "stone_wall_4x2", "stone_floor_2x2", "stone_arch",
+        "blackmarble_2x2x2", "blackmarble_floor", "piece_grausten_wall_2x2", "ashwood_wall_2x2", "woodiron_beam"
+    };
+
+    /// Fields of every kind of piece in two levels, so far away from the player. Returns which kinds there are.
+    [TestHook("KyPerformanceAndNetworking.village")]
+    private static string Village(float distance)
+    {
+        Vector3 from = SceneTestHooks.PlaceHere();
+        float ground = ZoneSystem.instance.GetGroundHeight(from);
+        var made = new List<string>();
+        for (int kind = 0; kind < Kinds.Length; kind++)
+        {
+            if (ZNetScene.instance.GetPrefab(Kinds[kind]) != null)
+            {
+                float left = (kind % PerLevel - PerLevel / 2f) * Field;
+                Fill(Kinds[kind], from + new Vector3(left, 0f, distance), ground + 3f + kind / PerLevel * Level);
+                made.Add(Kinds[kind]);
+            }
+        }
+
+        string text = $"{made.Count} of {Kinds.Length} kinds: {string.Join(", ", made)}";
+        ModLog.Info($"VillageTestHooks.Village: {text}");
+        return text;
+    }
+
+    /// The blocks begin at another distance; 0 is the usual one. Returns the distance.
+    [TestHook("KyPerformanceAndNetworking.blocksFrom")]
+    private static float BlocksFrom(float metres)
+    {
+        CellRules.BeginAt(metres > 0f ? metres : CellRules.UsualFar);
+        FarBuildings.Forget();
+        return CellRules.Far;
+    }
+
+    /// The player stands on the roof in the middle of the big base. Returns whether the way there began.
+    [TestHook("KyPerformanceAndNetworking.onRoof")]
+    private static bool OnRoof(int side, int storeys)
+    {
+        Vector3 at = Player.m_localPlayer.transform.position + new Vector3(0f, 0f, 8f + side);
+        at.y = ZoneSystem.instance.GetGroundHeight(at) + storeys * 2.1f + 1f;
+        return Player.m_localPlayer.TeleportTo(at, Quaternion.identity, false);
+    }
+
+    // every third column is worn, the one after it broken
+    private static void Fill(string prefab, Vector3 corner, float height)
+    {
+        for (int i = 0; i < Columns * Rows; i++)
+        {
+            int column = i % Columns;
+            Vector3 at = corner + new Vector3(column * Step, 0f, 0f);
+            GameObject piece = SceneTestHooks.Put(prefab, at, height + i / Columns * Step, 1, 0);
+            WearNTear wear = piece.GetComponent<WearNTear>();
+
+            // nothing carries it
+            wear.m_noSupportWear = false;
+            if (column >= 2)
+            {
+                wear.ApplyDamage(wear.m_health * (column == 2 ? 0.5f : 0.8f));
+            }
+        }
+    }
+}
