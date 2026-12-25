@@ -1,0 +1,894 @@
+{
+  "name": "why-garbage",
+  "description": "Which group of features makes memory for the collector while another player runs the farm: one group off after the other",
+  "timeout": 1700,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": false,
+        "DebugLog/Compare Results With The Game": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360",
+      "stop": true,
+      "label": "a small picture: the processor sets the pace"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBase",
+      "args": {
+        "side": 24,
+        "storeys": 3
+      },
+      "expect": 4032,
+      "stop": true,
+      "label": "a base of 4032 pieces"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseBuilt",
+        "expect": 4032
+      },
+      "timeout": 120,
+      "label": "all of them are placed"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pickableField",
+      "args": {
+        "prefab": "Pickable_Mushroom_yellow",
+        "count": 100,
+        "first": -10
+      },
+      "expect": 100,
+      "stop": true,
+      "label": "100 yellow mushrooms"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pickableField",
+      "args": {
+        "prefab": "Pickable_Mushroom_JotunPuffs",
+        "count": 100,
+        "first": -18
+      },
+      "expect": 100,
+      "stop": true,
+      "label": "100 Jotun puffs"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.farmAnimals",
+      "args": {
+        "loxes": 80,
+        "wolves": 50
+      },
+      "expect": 130,
+      "stop": true,
+      "label": "80 loxes and 50 wolves"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.farmHungry",
+      "expect": 0,
+      "label": "all of them are fed"
+    },
+    {
+      "do": "peerJoin",
+      "name": "Bjornita",
+      "dx": 3,
+      "dz": 0,
+      "latency": 0.08,
+      "streamWorld": true
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.peersSee",
+      "expect": 1,
+      "stop": true,
+      "label": "she sees as far as a real player"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.farmOfOther",
+      "expect": 130,
+      "stop": true,
+      "label": "she runs all animals"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.farmOwnedByOthers",
+        "expect": 130
+      },
+      "timeout": 20,
+      "label": "none is run by this PC"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.farmView",
+      "args": {
+        "metres": 24
+      },
+      "expect": true,
+      "label": "the whole farm is in view"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 30,
+      "label": "there"
+    },
+    {
+      "do": "wait",
+      "seconds": 40
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,",
+      "label": "all groups on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Smoother Multiplayer": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "smoother-multiplayer"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",smoother-multiplayer,",
+      "label": "without Enable Smoother Multiplayer"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Smoother Multiplayer": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Smoother Area Loading": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "smoother-area-loading"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",smoother-area-loading,",
+      "label": "without Enable Smoother Area Loading"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Smoother Area Loading": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Building Checks": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "lighter-building-checks"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",lighter-building-checks,",
+      "label": "without Enable Lighter Building Checks"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Building Checks": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Creature Targeting": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "lighter-creature-targeting"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",lighter-creature-targeting,",
+      "label": "without Enable Lighter Creature Targeting"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Creature Targeting": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Equipment And Animation": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "lighter-equipment-and-animation"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",lighter-equipment-and-animation,",
+      "label": "without Enable Lighter Equipment And Animation"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Equipment And Animation": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Movement And Water": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "lighter-movement-and-water"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",lighter-movement-and-water,",
+      "label": "without Enable Lighter Movement And Water"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Movement And Water": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Mining": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "lighter-mining"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",lighter-mining,",
+      "label": "without Enable Lighter Mining"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Mining": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Smoother Mass Actions": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "smoother-mass-actions"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",smoother-mass-actions,",
+      "label": "without Enable Smoother Mass Actions"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Smoother Mass Actions": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Menus And Build Mode": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "lighter-menus-and-build-mode"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",lighter-menus-and-build-mode,",
+      "label": "without Enable Lighter Menus And Build Mode"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Menus And Build Mode": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Smelters And Chests": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "lighter-smelters-and-chests"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",lighter-smelters-and-chests,",
+      "label": "without Enable Lighter Smelters And Chests"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Smelters And Chests": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Lights And Sounds": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "lighter-lights-and-sounds"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",lighter-lights-and-sounds,",
+      "label": "without Enable Lighter Lights And Sounds"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Lights And Sounds": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Calmer Memory Cleanup": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "calmer-memory-cleanup"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",calmer-memory-cleanup,",
+      "label": "without Enable Calmer Memory Cleanup"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Calmer Memory Cleanup": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Game Bug Fixes": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "game-bug-fixes"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",game-bug-fixes,",
+      "label": "without Enable Game Bug Fixes"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Game Bug Fixes": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "World saving/Always Save Changes Of Other Players": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "always-save-changes-of-other-players"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",always-save-changes-of-other-players,",
+      "label": "without Always Save Changes Of Other Players"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "World saving/Always Save Changes Of Other Players": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "World saving/Save At A Calm Moment": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "save-at-a-calm-moment"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",save-at-a-calm-moment,",
+      "label": "without Save At A Calm Moment"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "World saving/Save At A Calm Moment": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "World saving/Keep Objects Of Missing Mods": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "keep-objects-of-missing-mods"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",keep-objects-of-missing-mods,",
+      "label": "without Keep Objects Of Missing Mods"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "World saving/Keep Objects Of Missing Mods": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,",
+      "label": "all groups on again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "mod-off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",mod-off,",
+      "label": "the mod is off"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-garbage",
+        "side": "mod-off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",mod-off,",
+      "label": "the mod is off, again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.farmOwnedByOthers",
+      "expect": 130,
+      "label": "who runs the animals did not change"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdTame",
+      "expect": 130,
+      "label": "all animals live"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdEnds"
+    },
+    {
+      "do": "peerLeave",
+      "name": "Bjornita"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearField",
+      "args": {
+        "grown": "Pickable_Mushroom"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBaseGoes"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseBuilt",
+        "expect": 0
+      },
+      "timeout": 120,
+      "label": "the base is gone"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    }
+  ]
+}
