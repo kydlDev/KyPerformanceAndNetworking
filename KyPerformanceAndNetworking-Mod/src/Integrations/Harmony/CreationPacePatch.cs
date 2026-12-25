@@ -1,7 +1,10 @@
 // CreationPacePatch.cs - How many near objects are created in one go follows from what they cost (STR-02).
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
+using System.Reflection.Emit;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
@@ -13,13 +16,16 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
 /// <summary>
 ///     How many near objects are created in one go follows from what they cost (STR-02). Which objects, and in which
-///     order, stays the game's decision.
+///     order, stays the game's decision. Written for Valheim 1.0.32; also a transpiler, because the game sorts and
+///     counts inside the method.
 /// </summary>
 [HarmonyPatch(typeof(ZNetScene), "CreateObjectsSorted")]
 internal static class CreationPacePatch
 {
     private static readonly CreationPace Pace = new();
     private static readonly Stopwatch Clock = new();
+    private static int _waiting;
+    private static int _smallest;
 
     internal static void Forget()
     {
@@ -49,7 +55,67 @@ internal static class CreationPacePatch
                 $"CreationPacePatch.Prefix: game={__state}, allowed={maxCreatedPerFrame}");
         }
 
+        _smallest = __state;
+        _waiting = 0;
         Clock.Restart();
+    }
+
+    internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        var code = instructions.ToList();
+        int sort = Only(code, "Sort", i => code[i].opcode == OpCodes.Callvirt &&
+                                           code[i].operand is System.Reflection.MethodInfo { Name: "Sort" });
+        code[sort].opcode = OpCodes.Call;
+        code[sort].operand = AccessTools.Method(typeof(CreationPacePatch), nameof(SortFirst));
+
+        // created >= number: the number is replaced by one that ends the run when its time is over
+        int number = Only(code, "the number of a run",
+            i => i > sort && i + 1 < code.Count && code[i].IsLdloc() && code[i - 1].opcode == OpCodes.Ldind_I4 &&
+                 code[i + 1].Branches(out _));
+        code.Insert(number + 1,
+            new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(CreationPacePatch), nameof(MostNow))));
+        code.Insert(number + 1, new CodeInstruction(OpCodes.Ldind_I4));
+        code.Insert(number + 1, new CodeInstruction(OpCodes.Ldarg_3));
+        ModLog.Verbose($"CreationPacePatch.Transpiler: sorts at {sort}, counts at {number} of {code.Count}");
+        return code;
+    }
+
+    internal static void SortFirst(List<ZDO> waiting, Comparison<ZDO> compare)
+    {
+        _waiting = waiting.Count;
+        FirstOnes.Sort(waiting, FirstOnes.Few, compare);
+        if (RuleLog.Due("CreationPacePatch.SortFirst", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("CreationPacePatch.SortFirst", RuleLog.DetailSeconds, $"CreationPacePatch.SortFirst: " +
+                                                                                $"{_waiting} waiting");
+        }
+    }
+
+    // the game's number, or as many as there are already when the time of this run is over
+    internal static int MostNow(int number, int created)
+    {
+        bool more = SpareTime.Loading || CreationPace.MayGoOn(created, _smallest, Clock.Elapsed.TotalMilliseconds,
+            CreationPace.TimeFor(_waiting));
+        int result = more ? number : Math.Min(number, created);
+        if (RuleLog.Due("CreationPacePatch.MostNow", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("CreationPacePatch.MostNow", RuleLog.DetailSeconds, $"CreationPacePatch.MostNow: {created} " +
+                                                                              $"of {number}, returns {result}");
+        }
+
+        return result;
+    }
+
+    private static int Only(List<CodeInstruction> code, string what, Predicate<int> fits)
+    {
+        List<int> places = Enumerable.Range(1, code.Count - 1).Where(i => fits(i)).ToList();
+        if (places.Count != 1)
+        {
+            throw new InvalidOperationException($"expected {what} at one place, found {places.Count}");
+        }
+
+        ModLog.Verbose($"CreationPacePatch.Only: {what}, returns {places[0]}");
+        return places[0];
     }
 
     internal static void Postfix(ref int created, int __state)

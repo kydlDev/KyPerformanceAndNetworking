@@ -38,4 +38,20 @@ public class CreationPaceTests
         pace.Clear();
         Assert.That(pace.CostMs, Is.Zero);
     }
+
+    [TestCase(0, CreationPace.PlayBudgetMs)]
+    [TestCase(CreationPace.City / 2, (CreationPace.PlayBudgetMs + CreationPace.CityBudgetMs) / 2d)]
+    [TestCase(100000, CreationPace.CityBudgetMs)]
+    public void TimeFor_MoreForACity(int waiting, double expected)
+    {
+        Assert.That(CreationPace.TimeFor(waiting), Is.EqualTo(expected).Within(1e-9));
+    }
+
+    [TestCase(9, 99d, true, Description = "never less than the game")]
+    [TestCase(10, 3.9d, true)]
+    [TestCase(10, 4d, false, Description = "the time is over, also when three hundred would be one in a hundred")]
+    public void MayGoOn_ByTime(int created, double spent, bool expected)
+    {
+        Assert.That(CreationPace.MayGoOn(created, 10, spent, 4d), Is.EqualTo(expected));
+    }
 }

@@ -18,6 +18,13 @@ internal sealed class CreationPace
 
     internal const double LoadingBudgetMs = 30d;
 
+    /// <summary>With so many waiting objects a run gets its full time, so a city is there as soon as in the
+    /// game.</summary>
+    internal const int City = 10000;
+
+    /// <summary>The most milliseconds of a run while a city is waiting.</summary>
+    internal const double CityBudgetMs = 12d;
+
     // too few objects say little about the cost of one
     private const int FewestToLearn = 5;
     private const double Weight = 0.2d;
@@ -41,6 +48,29 @@ internal sealed class CreationPace
         }
 
         return allowed;
+    }
+
+    /// <summary>
+    ///     How long a run may take while the player can move. Expected outcome: the usual time, and more the more
+    ///     objects are waiting.
+    /// </summary>
+    internal static double TimeFor(int waiting)
+    {
+        double share = Math.Min(1d, waiting / (double)City);
+        return RuleLog.Decision("CreationPace.TimeFor", PlayBudgetMs + (CityBudgetMs - PlayBudgetMs) * share);
+    }
+
+    /// <summary>
+    ///     May this run create one more? The game creates one in a hundred of all that wait in one frame: a thousand
+    ///     objects of a large city at once. Expected outcome: never less than the game's smallest number.
+    /// </summary>
+    /// <param name="created">So many were created in this run.</param>
+    /// <param name="smallest">The game's own number for a run with few objects.</param>
+    /// <param name="spentMs">The time of this run so far.</param>
+    /// <param name="budgetMs">The time it has.</param>
+    internal static bool MayGoOn(int created, int smallest, double spentMs, double budgetMs)
+    {
+        return RuleLog.Decision("CreationPace.MayGoOn", created < smallest || spentMs < budgetMs);
     }
 
     /// <summary>Learns from what was just created. Expected outcome: the new average cost in milliseconds.</summary>
