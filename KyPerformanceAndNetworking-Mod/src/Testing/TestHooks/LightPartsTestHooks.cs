@@ -63,6 +63,10 @@ internal static class LightPartsTestHooks
             "one shadow" => Limits(LightLod.m_lightLimit, 1),
             "ten lights" => Limits(10, Mathf.Min(3, LightLod.m_shadowLimit)),
             "still" => Still(),
+            "reach 60" => Reach(all, 0.6f),
+            "reach 40" => Reach(all, 0.4f),
+            "no halo" => NoHalo(),
+            "reach 60 no halo" => Reach(all, 0.6f) + NoHalo(),
             "merged" => Merge(all.Where(one => one.type == LightType.Point).ToList()),
             _ => throw new ArgumentException($"unknown way {way}")
         };
@@ -81,6 +85,28 @@ internal static class LightPartsTestHooks
             LightLod.m_shadowLimit = beforeShadows;
         });
         return lights;
+    }
+
+    private static int Reach(List<Light> lights, float share)
+    {
+        foreach (Light one in lights)
+        {
+            float before = one.range;
+            one.range = before * share;
+            Undo.Add(() => one.range = before);
+        }
+
+        return lights.Count;
+    }
+
+    // the round glow around a flame
+    private static int NoHalo()
+    {
+        var halos = Object.FindObjectsByType<ParticleSystemRenderer>(FindObjectsSortMode.None)
+            .Where(one => one.enabled && one.name == "flare").ToList();
+        halos.ForEach(one => one.enabled = false);
+        Undo.Add(() => halos.Where(one => one != null).ToList().ForEach(one => one.enabled = true));
+        return halos.Count;
     }
 
     // flames flicker, but their light stays in one place

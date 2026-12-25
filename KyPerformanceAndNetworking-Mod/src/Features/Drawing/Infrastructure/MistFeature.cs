@@ -15,7 +15,7 @@ internal sealed class MistFeature : IFeature
 
     internal MistFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.EvenMist, DrawingFeature.Mist);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.EvenMist, DrawingFeature.Mist);
         ModLog.Verbose($"MistFeature: made, id={Id}");
     }
 

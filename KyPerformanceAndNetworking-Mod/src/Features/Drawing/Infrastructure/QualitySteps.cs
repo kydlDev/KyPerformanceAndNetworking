@@ -49,7 +49,7 @@ internal static class QualitySteps
             double frameMs = MsPerSecond / Math.Max(1, _frames) * Math.Max(1f, now - _nextSecond + 1f);
             _nextSecond = now + 1f;
             _frames = 0;
-            int wanted = ModSettings.KeepFrameRate.Value;
+            int wanted = DrawingSettings.KeepFrameRate.Value;
             if (Judge.Second(now, frameMs, MsPerSecond / Math.Max(1, wanted), FrameWatch.Limit == FrameLimit.FrameCap))
             {
                 Apply();

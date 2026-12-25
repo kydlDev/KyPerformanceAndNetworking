@@ -15,7 +15,7 @@ internal sealed class KeepFrameRateFeature : IFeature
 
     internal KeepFrameRateFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.KeepsFrameRate, DrawingFeature.Keeping);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.KeepsFrameRate, DrawingFeature.Keeping);
         ModLog.Verbose($"KeepFrameRateFeature: made, id={Id}");
     }
 

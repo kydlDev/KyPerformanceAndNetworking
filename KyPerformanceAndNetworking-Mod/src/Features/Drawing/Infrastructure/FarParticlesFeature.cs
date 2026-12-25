@@ -15,7 +15,7 @@ internal sealed class FarParticlesFeature : IFeature
 
     internal FarParticlesFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.FewerFarParticles, DrawingFeature.ParticlesFar);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.FewerFarParticles, DrawingFeature.ParticlesFar);
         ModLog.Verbose($"FarParticlesFeature: made, id={Id}");
     }
 

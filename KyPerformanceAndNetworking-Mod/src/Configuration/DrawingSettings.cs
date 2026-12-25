@@ -1,0 +1,96 @@
+// DrawingSettings.cs - the player config entries of the category Drawing.
+
+using BepInEx.Configuration;
+using KydlCore.Common;
+
+namespace KyPerformanceAndNetworking.Configuration;
+
+/// <summary>
+///     The settings of the category Drawing. What does not change the gameplay is on by default (user, 2026-12-25).
+/// </summary>
+internal static class DrawingSettings
+{
+    internal static ConfigEntry<bool> FarBuildingsAsBlocks { get; private set; }
+
+    internal static ConfigEntry<bool> NoSmallFarShadows { get; private set; }
+
+    internal static ConfigEntry<bool> EqualThingsTogether { get; private set; }
+
+    internal static ConfigEntry<bool> SkipTinyThings { get; private set; }
+
+    internal static ConfigEntry<bool> EvenMist { get; private set; }
+
+    internal static ConfigEntry<bool> CalmFarFigures { get; private set; }
+
+    internal static ConfigEntry<bool> NoFarSignText { get; private set; }
+
+    internal static ConfigEntry<bool> FarPlantsGiveNoLight { get; private set; }
+
+    internal static ConfigEntry<int> PlantGlowPercent { get; private set; }
+
+    internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
+
+    internal static ConfigEntry<bool> KeepsFrameRate { get; private set; }
+
+    internal static ConfigEntry<int> KeepFrameRate { get; private set; }
+
+    /// <summary>Binds every setting of the category. Expected outcome: all entries are there.</summary>
+    internal static void Bind(ConfigFile c)
+    {
+        FarBuildingsAsBlocks = c.Bind("Drawing", "Draw Far Buildings As Blocks", true, SettingText.Of(
+            "Walls, floors, beams and roofs farther than about 30 m are drawn as blocks of 16 m instead of one by " +
+            "one. Uses up to 256 MB of the graphics card. Doors, fires, chests and everything near you are drawn by " +
+            "the game. New: compare how it looks with it on and off.",
+            "more FPS in large bases, because the processor has much less to draw."));
+        NoSmallFarShadows = c.Bind("Drawing", "No Shadows Of Small Far Things", true, SettingText.Of(
+            "Dropped items, crops, berries and other things under two metres cast no shadow from 60 m on. Buildings, " +
+            "trees, creatures and players keep theirs. Compare how it looks.",
+            "more FPS near fields and camps."));
+        EqualThingsTogether = c.Bind("Drawing", "Draw Equal Trees And Rocks Together", true, SettingText.Of(
+            "Trees, rocks and bushes of the same kind are drawn in one go instead of one by one, where the game does " +
+            "not do that yet. Everything should look the same: compare it with this on and off.",
+            "more FPS in woods, because the processor has less to draw."));
+        SkipTinyThings = c.Bind("Drawing", "Skip Things Too Small To See", true, SettingText.Of(
+            "Far things that would be only a point or two on your screen are not drawn, also each single stone of a " +
+            "ruin. Creatures and players are always drawn.",
+            "more FPS with a large view distance and where very much lies around, such as the Ashlands and the Deep " +
+            "North."));
+        EvenMist = c.Bind("Drawing", "Even Mist At Any Frame Rate", true, SettingText.Of(
+            "The mist of the Mistlands is made by time. In the game a PC with more FPS makes more of it, so there it " +
+            "gets a little thinner with this.",
+            "more FPS in the mist on fast PCs, and the mist looks the same for everybody."));
+        CalmFarFigures = c.Bind("Drawing", "Animate Far Creatures Less Often", true, SettingText.Of(
+            "In a crowd, creatures and players more than 20 meters away are animated 10 to 20 times a second instead " +
+            "of in every step. They walk just as fast. The nearest ones, bosses and everyone who fights stay as they " +
+            "are.",
+            "a little more FPS near large herds of tame animals on weaker PCs. On a powerful PC you will hardly " +
+            "notice it. It might also help on servers with 10 or more players in one place."));
+        NoFarSignText = c.Bind("Drawing", "No Text On Far Signs", true, SettingText.Of(
+            "The text of signs more than 45 meters away is not drawn. It comes back when you get closer than 40 " +
+                "meters.",
+            "more FPS in bases with many signs."));
+        FarPlantsGiveNoLight = c.Bind("Drawing", "Dim Glowing Plants", true, SettingText.Of(
+            "Thistles, yellow mushrooms and other glowing plants glow much less, near and far. Their light on the " +
+            "ground fades from 6 meters on and is off from 10 meters on.",
+            "much more FPS in farms and gardens with hundreds of glowing plants, and no blinding fields."));
+        PlantGlowPercent = c.Bind("Drawing", "Glow Of Plants In Percent", 10, new ConfigDescription(SettingText.Of(
+                "How much of their glow the plants keep with Dim Glowing Plants (0-100). 100 is the glow of the game.",
+                "you choose how your garden looks."),
+            new AcceptableValueRange<int>(0, 100)));
+        FewerFarParticles = c.Bind("Drawing", "Fewer Particles Far Away", true, SettingText.Of(
+            "Embers, smoke, sparks and drifting snow of far objects rest while they are only a small spot on your " +
+            "screen, and go on when you come closer. Weather and everything near you stay the same.",
+            "more FPS with a large view distance, above all in the Ashlands and the Deep North."));
+        KeepsFrameRate = c.Bind("Drawing", "Keep A Steady Frame Rate", true, SettingText.Of(
+            "While the frame rate stays below the one you want, a little of the far picture is taken away, one step " +
+            "at a time: shadows, lights, grass, details. It comes back when there is time again. Nothing near you " +
+            "changes, and your graphics settings are not touched.",
+            "a steadier frame rate in heavy places without changing your settings each time."));
+        KeepFrameRate = c.Bind("Drawing", "Frame Rate To Keep", 60, new ConfigDescription(SettingText.Of(
+                "The frames per second that Keep A Steady Frame Rate tries to hold (30-240).",
+                "you choose what matters more to you: a higher number for more FPS, a lower one for a fuller far " +
+                "picture."),
+            new AcceptableValueRange<int>(30, 240)));
+        ModLog.Verbose($"ModSettings.BindDrawing: {c.Count} setting(s) bound so far");
+    }
+}

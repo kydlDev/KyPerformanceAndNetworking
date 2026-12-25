@@ -33,10 +33,10 @@ internal static class FarPlantLights
     internal static void Round(float now)
     {
         Camera camera = Utils.GetMainCamera();
-        if (_percent != ModSettings.PlantGlowPercent.Value)
+        if (_percent != DrawingSettings.PlantGlowPercent.Value)
         {
             Forget();
-            _percent = ModSettings.PlantGlowPercent.Value;
+            _percent = DrawingSettings.PlantGlowPercent.Value;
         }
 
         if (camera != null && now >= _nextList)

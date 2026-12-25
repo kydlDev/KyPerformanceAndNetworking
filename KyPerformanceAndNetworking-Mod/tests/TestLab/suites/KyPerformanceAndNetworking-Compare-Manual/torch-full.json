@@ -1,0 +1,666 @@
+{
+  "name": "torch-full",
+  "description": "60 torches at night at a furnished house with the full picture: what do the lights cost the graphics card, and how do torches with a shorter reach and without halo look?",
+  "timeout": 1200,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": false,
+        "DebugLog/Compare Results With The Game": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360",
+      "stop": true,
+      "label": "a small picture: the processor sets the pace"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.mixedBase",
+      "args": {
+        "side": 30,
+        "storeys": 3
+      },
+      "expect": 6390,
+      "stop": true,
+      "label": "a furnished house of 6390 pieces"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseBuilt",
+        "expect": 6390
+      },
+      "timeout": 200,
+      "label": "all of them are placed"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.torches",
+      "args": {
+        "count": 60
+      },
+      "expect": 60,
+      "label": "60 torches in front of it"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.timeOfDay",
+      "args": {
+        "share": 0.02
+      },
+      "contains": "time"
+    },
+    {
+      "do": "wait",
+      "seconds": 45
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 40
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsAs",
+      "args": {
+        "way": "nothing"
+      },
+      "contains": "lights",
+      "label": "full picture, lights: nothing"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "torch-full",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "torchfull-nothing"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsAs",
+      "args": {
+        "way": "none"
+      },
+      "contains": "lights",
+      "label": "full picture, lights: none"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "torch-full",
+        "side": "none"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",none,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "torchfull-none"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsAs",
+      "args": {
+        "way": "no halo"
+      },
+      "contains": "lights",
+      "label": "full picture, lights: no halo"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "torch-full",
+        "side": "no halo"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",no halo,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "torchfull-no-halo"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsAs",
+      "args": {
+        "way": "reach 60"
+      },
+      "contains": "lights",
+      "label": "full picture, lights: reach 60"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "torch-full",
+        "side": "reach 60"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",reach 60,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "torchfull-reach-60"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsAs",
+      "args": {
+        "way": "reach 40"
+      },
+      "contains": "lights",
+      "label": "full picture, lights: reach 40"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "torch-full",
+        "side": "reach 40"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",reach 40,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "torchfull-reach-40"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsAs",
+      "args": {
+        "way": "merged"
+      },
+      "contains": "lights",
+      "label": "full picture, lights: merged"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "torch-full",
+        "side": "merged"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",merged,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "torchfull-merged"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsAs",
+      "args": {
+        "way": "reach 60 no halo"
+      },
+      "contains": "lights",
+      "label": "full picture, lights: reach 60 no halo"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "torch-full",
+        "side": "reach 60 no halo"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",reach 60 no halo,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "torchfull-reach-60-no-halo"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsAs",
+      "args": {
+        "way": "nothing"
+      },
+      "contains": "lights",
+      "label": "full picture, lights: nothing"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "torch-full",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsAs",
+      "args": {
+        "way": "none"
+      },
+      "contains": "lights",
+      "label": "full picture, lights: none"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "torch-full",
+        "side": "none"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",none,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsAs",
+      "args": {
+        "way": "no halo"
+      },
+      "contains": "lights",
+      "label": "full picture, lights: no halo"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "torch-full",
+        "side": "no halo"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",no halo,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsAs",
+      "args": {
+        "way": "reach 60"
+      },
+      "contains": "lights",
+      "label": "full picture, lights: reach 60"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "torch-full",
+        "side": "reach 60"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",reach 60,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsAs",
+      "args": {
+        "way": "reach 40"
+      },
+      "contains": "lights",
+      "label": "full picture, lights: reach 40"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "torch-full",
+        "side": "reach 40"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",reach 40,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsAs",
+      "args": {
+        "way": "merged"
+      },
+      "contains": "lights",
+      "label": "full picture, lights: merged"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "torch-full",
+        "side": "merged"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",merged,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsAs",
+      "args": {
+        "way": "reach 60 no halo"
+      },
+      "contains": "lights",
+      "label": "full picture, lights: reach 60 no halo"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "torch-full",
+        "side": "reach 60 no halo"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",reach 60 no halo,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsAs",
+      "args": {
+        "way": "nothing"
+      },
+      "contains": "lights"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.timeOfDay",
+      "args": {
+        "share": -1
+      },
+      "contains": "time"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBaseGoes"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseBuilt",
+        "expect": 0
+      },
+      "timeout": 120,
+      "label": "the house is gone"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    }
+  ]
+}

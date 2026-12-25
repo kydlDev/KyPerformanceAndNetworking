@@ -17,7 +17,7 @@ internal sealed class DrawingFeature : IFeature
 
     internal DrawingFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.FarBuildingsAsBlocks, Far);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.FarBuildingsAsBlocks, Far);
         ModLog.Verbose($"DrawingFeature: made, id={Id}");
     }
 

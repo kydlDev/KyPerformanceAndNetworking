@@ -15,7 +15,7 @@ internal sealed class EqualThingsFeature : IFeature
 
     internal EqualThingsFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.EqualThingsTogether, DrawingFeature.Equal);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.EqualThingsTogether, DrawingFeature.Equal);
         DrawingFeature.Equal.EnterWorld = EqualThings.Allow;
         ModLog.Verbose($"EqualThingsFeature: made, id={Id}");
     }

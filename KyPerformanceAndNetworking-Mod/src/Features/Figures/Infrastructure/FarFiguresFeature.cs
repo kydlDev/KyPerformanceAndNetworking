@@ -15,7 +15,7 @@ internal sealed class FarFiguresFeature : IFeature
 
     internal FarFiguresFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.CalmFarFigures, FiguresFeature.Far);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.CalmFarFigures, FiguresFeature.Far);
         ModLog.Verbose($"FarFiguresFeature: made, id={Id}");
     }
 
