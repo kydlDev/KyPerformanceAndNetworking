@@ -1,0 +1,78 @@
+{
+  "name": "scene-mist",
+  "description": "Mist from 60 sources with 12 wisp lights: it appears, and every answer about it is the same as in the game (REN-11)",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.mistOn",
+      "args": {
+        "sources": 60,
+        "lights": 12
+      },
+      "contains": "weather",
+      "stop": true,
+      "label": "60 sources and 12 lights"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.mistClouds",
+        "min": 100
+      },
+      "timeout": 40,
+      "label": "there is mist"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.mistClouds",
+      "min": 100,
+      "label": "it stays"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.mistOff",
+      "expect": 72
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

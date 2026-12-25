@@ -41,6 +41,16 @@ internal sealed class DrawingFeature : IFeature
         new HarmonyPatchPart("FIX-28", typeof(MistPacePatch), "more frames make more mist", "MistEmitter.Update"),
         new HarmonyPatchPart("FIX-28", typeof(MistClockPatch), "more frames make more mist", "ParticleMist.Update"));
 
+    /// <summary>REN-12: reflections only when something changed; belongs to the lighter lights.</summary>
+    internal static FeatureUnit Reflections { get; } = FeatureUnits.Make("REN-12", ReflectionPatch.Forget,
+        new HarmonyPatchPart("REN-12", typeof(ReflectionPatch), "reflections are drawn every three seconds",
+            "ReflectionUpdate.Update"));
+
+    /// <summary>REN-14: no text on far signs; has a switch of its own.</summary>
+    internal static FeatureUnit SignText { get; } = FeatureUnits.Make("REN-14", SignTexts.Forget,
+        new ListenerPart("SignTexts", () => FeatureBook.Ticked += SignTexts.Round,
+            () => FeatureBook.Ticked -= SignTexts.Round));
+
     /// <summary>BIO-03: particles that are a small spot; has a switch of its own.</summary>
     internal static FeatureUnit ParticlesFar { get; } = FeatureUnits.Make("BIO-03", FarPictures.Particles.Forget,
         new ListenerPart("FarParticles", () => FeatureBook.Ticked += FarPictures.Particles.Round,

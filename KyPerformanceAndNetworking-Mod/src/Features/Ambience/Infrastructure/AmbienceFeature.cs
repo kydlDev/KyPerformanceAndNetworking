@@ -3,6 +3,7 @@
 using KydlCore.Common;
 using KydlCore.Core;
 using KyPerformanceAndNetworking.Configuration;
+using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Integrations.Harmony;
@@ -18,7 +19,7 @@ internal sealed class AmbienceFeature : IFeature
     internal AmbienceFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.LighterLightsAndSounds, Sounds, Lights, Texts,
-            Grass, Mist);
+            Grass, Mist, DrawingFeature.Reflections);
         ModLog.Verbose($"AmbienceFeature: made, id={Id}");
     }
 
