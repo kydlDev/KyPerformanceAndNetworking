@@ -51,7 +51,9 @@
     "steady-mixed-50k",
     "why-real-farm",
     "farm-lights",
-    "farm-plant-glow"
+    "farm-plant-glow",
+    "why-farm-loxes",
+    "glow-look"
   ],
   "setup": {
     "timeOfDay": 0.5,

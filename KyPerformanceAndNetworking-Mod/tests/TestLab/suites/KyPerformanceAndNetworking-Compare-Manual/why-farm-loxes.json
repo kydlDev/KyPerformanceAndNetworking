@@ -1,0 +1,1481 @@
+{
+  "name": "why-farm-loxes",
+  "description": "The user's own farm with 80 loxes and the mod, far plants without light: what does each part still cost?",
+  "timeout": 1500,
+  "steps": [
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": false,
+        "DebugLog/Compare Results With The Game": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.goTo",
+      "args": {
+        "x": -272,
+        "z": -592
+      },
+      "expect": true,
+      "stop": true,
+      "label": "to the user's farm"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 120,
+      "label": "arrived"
+    },
+    {
+      "do": "wait",
+      "seconds": 40
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.whatIsHere",
+      "contains": "objects",
+      "label": "what stands there"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "real-farm"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Far Glowing Plants Give No Light": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.farmLoose",
+      "args": {
+        "loxes": 80,
+        "wolves": 20
+      },
+      "min": 90,
+      "label": "80 loxes and 20 more wolves, loose"
+    },
+    {
+      "do": "wait",
+      "seconds": 40
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.whatIsHere",
+      "contains": "objects",
+      "label": "with the loxes"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "only Lox"
+      },
+      "contains": "without",
+      "label": "without only Lox"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "no Lox"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",no Lox,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "all"
+      },
+      "contains": "without",
+      "label": "without all"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "all"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",all,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "drawing"
+      },
+      "contains": "without",
+      "label": "without drawing"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "drawing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",drawing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "animation"
+      },
+      "contains": "without",
+      "label": "without animation"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "animation"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",animation,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "thinking"
+      },
+      "contains": "without",
+      "label": "without thinking"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "thinking"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",thinking,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "bumping"
+      },
+      "contains": "without",
+      "label": "without bumping"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "bumping"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",bumping,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "physics"
+      },
+      "contains": "without",
+      "label": "without physics"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "physics"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",physics,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "shadows"
+      },
+      "contains": "without",
+      "label": "without shadows"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "shadows"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",shadows,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "camera"
+      },
+      "contains": "without",
+      "label": "without camera"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "camera"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",camera,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "records"
+      },
+      "contains": "without",
+      "label": "without records"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "records"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",records,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "objects"
+      },
+      "contains": "without",
+      "label": "without objects"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "objects"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",objects,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "pieces"
+      },
+      "contains": "without",
+      "label": "without pieces"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "pieces"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",pieces,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "plants"
+      },
+      "contains": "without",
+      "label": "without plants"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "plants"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",plants,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "particles"
+      },
+      "contains": "without",
+      "label": "without particles"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "particles"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",particles,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "only Lox"
+      },
+      "contains": "without",
+      "label": "without only Lox"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "no Lox"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",no Lox,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "all"
+      },
+      "contains": "without",
+      "label": "without all"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "all"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",all,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "drawing"
+      },
+      "contains": "without",
+      "label": "without drawing"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "drawing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",drawing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "animation"
+      },
+      "contains": "without",
+      "label": "without animation"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "animation"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",animation,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "thinking"
+      },
+      "contains": "without",
+      "label": "without thinking"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "thinking"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",thinking,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "bumping"
+      },
+      "contains": "without",
+      "label": "without bumping"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "bumping"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",bumping,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.animalsWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "physics"
+      },
+      "contains": "without",
+      "label": "without physics"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "physics"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",physics,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "shadows"
+      },
+      "contains": "without",
+      "label": "without shadows"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "shadows"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",shadows,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "camera"
+      },
+      "contains": "without",
+      "label": "without camera"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "camera"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",camera,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "records"
+      },
+      "contains": "without",
+      "label": "without records"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "records"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",records,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "objects"
+      },
+      "contains": "without",
+      "label": "without objects"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "objects"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",objects,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "pieces"
+      },
+      "contains": "without",
+      "label": "without pieces"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "pieces"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",pieces,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "plants"
+      },
+      "contains": "without",
+      "label": "without plants"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "plants"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",plants,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "particles"
+      },
+      "contains": "without",
+      "label": "without particles"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "particles"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",particles,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.baseWithout",
+      "args": {
+        "part": "nothing"
+      },
+      "contains": "without"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "why-farm-loxes",
+        "side": "nothing"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",nothing,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.whatIsHere",
+      "contains": "objects",
+      "label": "at the end"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Far Glowing Plants Give No Light": false
+      }
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    }
+  ]
+}

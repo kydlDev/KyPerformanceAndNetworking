@@ -31,6 +31,15 @@ internal static class LightPartsTestHooks
         return text;
     }
 
+    /// Stops the day at a time: 0 is midnight, 0.5 is noon, less than 0 lets it go on. Returns the time.
+    [TestHook("KyPerformanceAndNetworking.timeOfDay")]
+    private static string TimeOfDay(float share)
+    {
+        EnvMan.instance.m_debugTimeOfDay = share >= 0f;
+        EnvMan.instance.m_debugTime = Mathf.Max(0f, share);
+        return $"time {share:0.00}";
+    }
+
     /// Changes one thing about the lights and everything else back. "nothing" is the plain game. Returns how many.
     [TestHook("KyPerformanceAndNetworking.lightsAs")]
     private static string LightsAs(string way)

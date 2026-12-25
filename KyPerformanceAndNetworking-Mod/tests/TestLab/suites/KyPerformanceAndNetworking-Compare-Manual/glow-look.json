@@ -1,0 +1,228 @@
+{
+  "name": "glow-look",
+  "description": "Pictures of 920 glowing plants at night, from 4 to 62 metres: the game, far plants without light, all plants without light",
+  "timeout": 300,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": false,
+        "DebugLog/Compare Results With The Game": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.timeOfDay",
+      "args": {
+        "share": 0.02
+      },
+      "contains": "time"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pickableField",
+      "args": {
+        "prefab": "Pickable_Thistle",
+        "count": 460,
+        "first": 4
+      },
+      "expect": 460,
+      "label": "460 thistles"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pickableField",
+      "args": {
+        "prefab": "Pickable_Mushroom_yellow",
+        "count": 460,
+        "first": 34
+      },
+      "expect": 460,
+      "label": "460 yellow mushrooms"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Far Glowing Plants Give No Light": false,
+        "Gameplay changes/Glowing Plants Give No Light": false,
+        "Gameplay changes/I Understand That These Changes Affect Gameplay": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 9
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsHere",
+      "contains": "lights on",
+      "label": "game"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "glow-night-game"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Far Glowing Plants Give No Light": true,
+        "Gameplay changes/Glowing Plants Give No Light": false,
+        "Gameplay changes/I Understand That These Changes Affect Gameplay": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 9
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsHere",
+      "contains": "lights on",
+      "label": "far"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "glow-night-far"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Far Glowing Plants Give No Light": false,
+        "Gameplay changes/Glowing Plants Give No Light": false,
+        "Gameplay changes/I Understand That These Changes Affect Gameplay": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 9
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsHere",
+      "contains": "lights on",
+      "label": "game2"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "glow-night-game2"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Far Glowing Plants Give No Light": false,
+        "Gameplay changes/Glowing Plants Give No Light": true,
+        "Gameplay changes/I Understand That These Changes Affect Gameplay": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 9
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsHere",
+      "contains": "lights on",
+      "label": "dark"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "glow-night-dark"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Far Glowing Plants Give No Light": false,
+        "Gameplay changes/Glowing Plants Give No Light": false,
+        "Gameplay changes/I Understand That These Changes Affect Gameplay": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.timeOfDay",
+      "args": {
+        "share": -1
+      },
+      "contains": "time"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearField",
+      "args": {
+        "grown": "Pickable_Thistle"
+      },
+      "min": 1
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    }
+  ]
+}
