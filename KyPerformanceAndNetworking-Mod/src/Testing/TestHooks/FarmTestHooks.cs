@@ -16,6 +16,14 @@ internal static class FarmTestHooks
 {
     private const float StepSeconds = 0.05f;
     private const float Circle = 1f;
+    private const float GoldenTurn = 2.39996f;
+
+    // what fills the chests: one kind for each slot
+    private static readonly string[] Goods =
+    {
+        "Wood", "Stone", "Resin", "Flint", "Coal", "LeatherScraps", "DeerHide", "BoneFragments", "Raspberry", "Bluebe" +
+            "rries"
+    };
 
     /// Fed loxes on the right of the base and fed wolves on the left. Returns how many animals.
     [TestHook("KyPerformanceAndNetworking.farmAnimals")]
@@ -26,6 +34,47 @@ internal static class FarmTestHooks
         InPen("Lox", loxes, 8, 4f, from + new Vector3(44f, 0f, 10f));
         InPen("Wolf", wolves, 5, 3f, from + new Vector3(-38f, 0f, 10f));
         return Feed();
+    }
+
+    /// Fed loxes and wolves without a pen, spread all around the base. Returns how many animals.
+    [TestHook("KyPerformanceAndNetworking.farmLoose")]
+    private static int FarmLoose(int loxes, int wolves)
+    {
+        FarHerdTestHooks.HerdEnds();
+        Vector3 middle = SceneTestHooks.PlaceHere() + new Vector3(0f, 0f, 32f);
+        for (int i = 0; i < loxes + wolves; i++)
+        {
+            float turn = i * GoldenTurn;
+            float away = Mathf.Lerp(36f, 60f, (float)i / (loxes + wolves));
+            Vector3 at = middle + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * away;
+            at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.5f;
+            FarHerdTestHooks.AddTame(i % 3 == 2 && i / 3 < wolves ? "Wolf" : "Lox", at);
+        }
+
+        return Feed();
+    }
+
+    /// Chests with something in every slot, in rows behind the player. Returns how many slots are full.
+    [TestHook("KyPerformanceAndNetworking.farmChests")]
+    private static int FarmChests(int count)
+    {
+        Vector3 from = SceneTestHooks.PlaceHere();
+        int full = 0;
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 at = from + new Vector3((i % 20 - 9.5f) * 2f, 0f, -26f - i / 20 * 2f);
+            GameObject chest = SceneTestHooks.Put("piece_chest_woo" +
+                "d", at, ZoneSystem.instance.GetGroundHeight(at), 1, 0);
+            Inventory goods = chest.GetComponent<Container>().GetInventory();
+            foreach (string one in Goods)
+            {
+                goods.AddItem(ZNetScene.instance.GetPrefab(one), 20);
+            }
+
+            full += goods.NrOfItems();
+        }
+
+        return full;
     }
 
     /// How many animals of the farm are hungry. Hungry ones do not breed.

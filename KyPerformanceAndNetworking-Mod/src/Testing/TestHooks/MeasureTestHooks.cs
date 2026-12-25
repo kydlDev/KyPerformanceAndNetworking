@@ -97,9 +97,35 @@ internal static class MeasureTestHooks
 
     private sealed class Clock : MonoBehaviour
     {
+        private int _collected;
+        private float _longest;
+        private float _since;
+        private string _text = "";
+
+        private void Start()
+        {
+            _since = Time.realtimeSinceStartup;
+            _collected = GC.CollectionCount(0);
+        }
+
         private void Update()
         {
-            Times.Add(Time.unscaledDeltaTime * 1000f);
+            float ms = Time.unscaledDeltaTime * 1000f;
+            Times.Add(ms);
+            int collected = GC.CollectionCount(0);
+            if (ms > _longest)
+            {
+                _longest = ms;
+                _text = $"{ms:0}ms after {Time.realtimeSinceStartup - _since:0.0}s, collections in it " +
+                        $"{collected - _collected}";
+            }
+
+            _collected = collected;
+        }
+
+        private void OnDestroy()
+        {
+            ModLog.Info($"MeasureTestHooks: longest frame of {_scene} {_side}: {_text}");
         }
     }
 }

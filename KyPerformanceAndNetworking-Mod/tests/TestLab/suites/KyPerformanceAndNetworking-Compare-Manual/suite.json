@@ -28,7 +28,13 @@
     "compare-blocks-25k",
     "compare-base-25k-as-played",
     "compare-farm-other-as-played",
-    "compare-farm-as-played"
+    "compare-farm-as-played",
+    "compare-loose",
+    "why-loose",
+    "compare-loose-other",
+    "why-loose-other",
+    "compare-loose-as-played",
+    "why-freeze"
   ],
   "setup": {
     "timeOfDay": 0.5,

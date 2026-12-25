@@ -1,0 +1,488 @@
+{
+  "name": "compare-loose",
+  "description": "Loose animals and full chests. A base of 4032 pieces, 100 loxes, 50 wolves, 200 mushrooms; this PC runs the animals, five pairs",
+  "timeout": 900,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": false,
+        "DebugLog/Compare Results With The Game": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360",
+      "stop": true,
+      "label": "a small picture: the processor sets the pace"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBase",
+      "args": {
+        "side": 24,
+        "storeys": 3
+      },
+      "expect": 4032,
+      "stop": true,
+      "label": "a base of 4032 pieces"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseBuilt",
+        "expect": 4032
+      },
+      "timeout": 120,
+      "label": "all of them are placed"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pickableField",
+      "args": {
+        "prefab": "Pickable_Mushroom_yellow",
+        "count": 100,
+        "first": -10
+      },
+      "expect": 100,
+      "stop": true,
+      "label": "100 yellow mushrooms"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pickableField",
+      "args": {
+        "prefab": "Pickable_Mushroom_JotunPuffs",
+        "count": 100,
+        "first": -18
+      },
+      "expect": 100,
+      "stop": true,
+      "label": "100 Jotun puffs"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.farmChests",
+      "args": {
+        "count": 100
+      },
+      "expect": 1000,
+      "stop": true,
+      "label": "100 full chests"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.farmLoose",
+      "args": {
+        "loxes": 100,
+        "wolves": 50
+      },
+      "expect": 150,
+      "stop": true,
+      "label": "100 loxes and 50 wolves, loose"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.farmHungry",
+      "expect": 0,
+      "label": "all of them are fed"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.farmView",
+      "args": {
+        "metres": 24
+      },
+      "expect": true,
+      "label": "the whole farm is in view"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 30,
+      "label": "there"
+    },
+    {
+      "do": "wait",
+      "seconds": 40
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-loose",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,",
+      "label": "measurement 1 of 10, mod on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-loose",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,",
+      "label": "measurement 2 of 10, mod off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-loose",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,",
+      "label": "measurement 3 of 10, mod off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-loose",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,",
+      "label": "measurement 4 of 10, mod on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-loose",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,",
+      "label": "measurement 5 of 10, mod on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-loose",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,",
+      "label": "measurement 6 of 10, mod off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-loose",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,",
+      "label": "measurement 7 of 10, mod off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-loose",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,",
+      "label": "measurement 8 of 10, mod on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-loose",
+        "side": "on"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",on,",
+      "label": "measurement 9 of 10, mod on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "compare-loose",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": ",off,",
+      "label": "measurement 10 of 10, mod off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.farmOwnedByOthers",
+      "expect": 0,
+      "label": "who runs the animals did not change"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdTame",
+      "expect": 150,
+      "label": "all animals live"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdEnds"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearField",
+      "args": {
+        "grown": "Pickable_Mushroom"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBaseGoes"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseBuilt",
+        "expect": 0
+      },
+      "timeout": 120,
+      "label": "the base is gone"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    }
+  ]
+}
