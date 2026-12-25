@@ -39,7 +39,9 @@
     "cost-farm-other",
     "cost-loose",
     "why-base-25k",
-    "why-base-50k"
+    "why-base-50k",
+    "steady-blocks-25k",
+    "steady-blocks-50k"
   ],
   "setup": {
     "timeOfDay": 0.5,

@@ -1,7 +1,10 @@
 // LookTestHooks.cs - the DrakesTestLab hooks of signs and of the list of plants the world is made from.
 
+using System.IO;
 using System.Linq;
+using BepInEx;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Bootstrap;
 using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 using UnityEngine;
 
@@ -25,6 +28,27 @@ internal static class LookTestHooks
         }
 
         return count;
+    }
+
+    /// How many blocks of buildings are drawn as one now, and how much memory they take.
+    [TestHook("KyPerformanceAndNetworking.blocks")]
+    private static string Blocks()
+    {
+        string text = FarBuildings.Text();
+        ModLog.Info($"LookTestHooks.Blocks: {text}");
+        return text;
+    }
+
+    /// Takes a picture of the whole screen into the folder "photos" beside the comparison. Returns the file.
+    [TestHook("KyPerformanceAndNetworking.photo")]
+    private static string Photo(string name)
+    {
+        string folder = Path.Combine(Paths.CachePath, Plugin.ModName, "photos");
+        Directory.CreateDirectory(folder);
+        string file = Path.Combine(folder, $"{name}.png");
+        File.Delete(file);
+        ScreenCapture.CaptureScreenshot(file);
+        return $"photo {name}";
     }
 
     /// How many signs show no text now.
