@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Ambience.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Ambience.Infrastructure;
@@ -20,9 +21,11 @@ internal static class LightView
     private const int CleanAt = 5000;
 
     private static readonly Dictionary<LightFlicker, (Vector3 Place, float Until)> Places = new();
+    private static readonly Dictionary<LightFlicker, float> NextAt = new();
     private static readonly Plane[] Sides = new Plane[6];
     private static int _frame = -1;
     private static bool _known;
+    private static Vector3 _eye;
 
     /// <summary>
     ///     Expected outcome: true when the light may be in the picture, or nothing is known about the picture.
@@ -30,7 +33,8 @@ internal static class LightView
     internal static bool Reaches(LightFlicker flicker, Light light)
     {
         Look();
-        bool reaches = !_known || InView(PlaceOf(flicker), light.range + Room);
+        Vector3 place = PlaceOf(flicker);
+        bool reaches = !_known || (InView(place, light.range + Room) && IsDue(flicker, place));
         AmbienceFeature.Lights.Counter.Count(reaches);
         if (RuleLog.Due("LightView.Reaches", RuleLog.DetailSeconds))
         {
@@ -45,6 +49,7 @@ internal static class LightView
     {
         ModLog.Verbose($"LightView.Forget: {Places.Count} light(s)");
         Places.Clear();
+        NextAt.Clear();
         _frame = -1;
     }
 
@@ -58,6 +63,7 @@ internal static class LightView
             _known = camera != null;
             if (_known)
             {
+                _eye = camera.transform.position;
                 GeometryUtility.CalculateFrustumPlanes(camera, Sides);
             }
         }
@@ -69,6 +75,19 @@ internal static class LightView
         }
     }
 
+    // a far lamp waits for its next turn
+    private static bool IsDue(LightFlicker flicker, Vector3 place)
+    {
+        float pause = FlickerPace.Pause(Vector3.Distance(place, _eye));
+        bool due = pause <= 0f || !NextAt.TryGetValue(flicker, out float next) || Time.time >= next;
+        if (due && pause > 0f)
+        {
+            NextAt[flicker] = Time.time + pause;
+        }
+
+        return RuleLog.Decision("LightView.IsDue", due);
+    }
+
     private static Vector3 PlaceOf(LightFlicker flicker)
     {
         if (!Places.TryGetValue(flicker, out (Vector3 Place, float Until) last) || last.Until < Time.time)
@@ -76,6 +95,7 @@ internal static class LightView
             if (Places.Count > CleanAt)
             {
                 Places.Clear();
+                NextAt.Clear();
             }
 
             last = (flicker.transform.position, Time.time + ReadAgain);

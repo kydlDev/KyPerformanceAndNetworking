@@ -25,6 +25,7 @@
 - Optional: far things of a point or two on the screen are not drawn, and particles that are only a small spot far away
   rest (both "Skip Things Too Small To See" and "Fewer Particles Far Away"); made for large view distances, the
   Ashlands and the Deep North.
+- Lamps more than 15 meters away flicker 8 to 15 times a second instead of in every picture.
 - You see less smoke, but all of it is still there and does the same as before ("Show Less Smoke", "Visible Smoke In Percent").
 - The next frame starts while the last picture is still being drawn, where that is faster ("Start The Next Frame Earlier").
 - A block of buildings throws one shadow instead of one for each material, and in very large bases the blocks around you come first when the memory for them is full.
