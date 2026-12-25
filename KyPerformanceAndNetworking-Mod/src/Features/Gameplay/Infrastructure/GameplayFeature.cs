@@ -1,5 +1,5 @@
 // GameplayFeature.cs - One change of the gameplay with its own switch in [Gameplay changes] (OPT-01 to 03, 05 to 08,
-// FIX-24).
+// FIX-21, FIX-24).
 
 using System;
 using BepInEx.Configuration;
@@ -75,6 +75,15 @@ internal sealed class GameplayFeature : IFeature
         new HarmonyPatchPart("OPT-07", typeof(PlantLightPatch), "glowing plants give light", "Pickable.Awake"),
         new HarmonyPatchPart("OPT-07", typeof(SaplingLightPatch), "glowing plants give light", "Plant.Awake"));
 
+    /// <summary>FIX-21: magic shields lose only what hurts, and the caster gets the skill.</summary>
+    internal static FeatureUnit Shields { get; } = FeatureUnits.Make("FIX-21", ShieldCasters.Forget,
+        new HarmonyPatchPart("FIX-21", typeof(ShieldLossPatch), "axes and pickaxes wear shields down faster",
+            "SE_Shield.OnDamaged"),
+        new HarmonyPatchPart("FIX-21", typeof(ShieldCasterPatch), "the one who wears a shield gets the skill",
+            "StatusEffect.SetAttacker"),
+        new HarmonyPatchPart("FIX-21", typeof(ShieldBreakPatch), "the one who wears a shield gets the skill",
+            "SE_Shield.IsDone"));
+
     /// <summary>OPT-08: few bees at a hive.</summary>
     internal static FeatureUnit Bees { get; } = FeatureUnits.Make("OPT-08", HiveBees.Restore,
         new HarmonyPatchPart("OPT-08", typeof(BeehivePatch), "all bees are shown", "Beehive.Awake"));
@@ -102,6 +111,7 @@ internal sealed class GameplayFeature : IFeature
         Glow.EnterWorld = PlantLights.DarkenAll;
         Bees.EnterWorld = HiveBees.ThinAll;
         Marks.EnterWorld = FarMarks.Begin;
+        Shields.EnterWorld = ShieldCasters.Begin;
         IFeature[] all =
         {
             new GameplayFeature("love-potion", () => ModSettings.LovePotionAttracts, Potion),
@@ -113,7 +123,8 @@ internal sealed class GameplayFeature : IFeature
             new GameplayFeature("far-marks", () => ModSettings.CorrectFarMarks, Marks),
             new GameplayFeature("smoke-and-dust", () => ModSettings.LessSmokeAndDust, Dust),
             new GameplayFeature("plant-light", () => ModSettings.PlantsGiveNoLight, Glow),
-            new GameplayFeature("bees", () => ModSettings.FewerBees, Bees)
+            new GameplayFeature("bees", () => ModSettings.FewerBees, Bees),
+            new GameplayFeature("magic-shields", () => ModSettings.FairShields, Shields)
         };
         ModLog.Verbose($"GameplayFeature.All: returns {all.Length} feature(s)");
         return all;

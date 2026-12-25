@@ -48,6 +48,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> SkipTinyThings { get; private set; }
 
+    internal static ConfigEntry<bool> EvenMist { get; private set; }
+
     internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
 
     internal static ConfigEntry<bool> KeepsFrameRate { get; private set; }
@@ -112,6 +114,8 @@ internal static class ModSettings
     internal static ConfigEntry<bool> LessSmokeAndDust { get; private set; }
 
     internal static ConfigEntry<bool> PlantsGiveNoLight { get; private set; }
+
+    internal static ConfigEntry<bool> FairShields { get; private set; }
 
     internal static ConfigEntry<bool> FewerBees { get; private set; }
 
@@ -296,6 +300,10 @@ internal static class ModSettings
             "ruin. Creatures and players are always drawn.",
             "more FPS with a large view distance and where very much lies around, such as the Ashlands and the Deep " +
             "North."));
+        EvenMist = c.Bind("Drawing", "Even Mist At Any Frame Rate", false, SettingText.Of(
+            "The mist of the Mistlands is made by time. In the game a PC with more FPS makes more of it, so there it " +
+            "gets a little thinner with this.",
+            "more FPS in the mist on fast PCs, and the mist looks the same for everybody."));
         FewerFarParticles = c.Bind("Drawing", "Fewer Particles Far Away", false, SettingText.Of(
             "Embers, smoke, sparks and drifting snow of far objects rest while they are only a small spot on your " +
             "screen, and go on when you come closer. Weather and everything near you stay the same.",
@@ -418,6 +426,13 @@ internal static class ModSettings
             "pick up.",
             "items you laid out next to each other, for decoration or to sort them, become one stack too, and an " +
             "item can jump up to 4 meters."));
+        FairShields = c.Bind(GameplayChanges, "Fair Magic Shields", false, SettingText.ServerChange(
+            "Magic shields, such as that of the Staff of Protection, lose only what would hurt you. In the game an " +
+            "axe also takes its strength against wood off the shield, and a pickaxe that against rock. When a shield " +
+            "on a friend breaks, the player who cast it gets the skill instead of the friend.",
+            "shields hold as long as they say, and protecting others trains your Blood Magic.",
+            "shields hold longer against axes and pickaxes. A caster without this mod gets no skill for shields on " +
+            "players who have it."));
         CorrectFarMarks = c.Bind(GameplayChanges, "Correct Objects Loaded From Too Far " +
                                                   "Away", false, SettingText.ServerChange(
             "WARNING: this changes your saved world, and switching it off again does not undo it. Make a copy of the " +

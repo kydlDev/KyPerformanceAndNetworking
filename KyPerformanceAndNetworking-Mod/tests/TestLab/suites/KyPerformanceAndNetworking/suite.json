@@ -27,6 +27,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "No Shadows Of Small Far Things", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Draw Equal Trees And Rocks Together", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Skip Things Too Small To See", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Even Mist At Any Frame Rate", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Fewer Particles Far Away", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Keep A Steady Frame Rate", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Frame Rate To Keep", "value": "60" },
@@ -51,6 +52,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Less Smoke And Building Dust", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Glowing Plants Give No Light", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Fewer Bees Around Beehives", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Fair Magic Shields", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Multiplayer", "key": "Upload Limit In KB Per Second", "value": "1024" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "DebugLog", "key": "Enable", "value": "true" }
   ],

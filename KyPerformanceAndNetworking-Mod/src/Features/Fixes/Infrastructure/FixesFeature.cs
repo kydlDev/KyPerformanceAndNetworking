@@ -21,7 +21,7 @@ internal sealed class FixesFeature : IFeature
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.GameBugFixes, Health, Breeding, Night, Feasts,
             Floors, Water, Warmth, Tails, Growth, Effects, Zones, Sounds, Ice, Chests,
-            Lines);
+            Lines, Boats);
         ModLog.Verbose($"FixesFeature: made, id={Id}");
     }
 
@@ -102,6 +102,11 @@ internal sealed class FixesFeature : IFeature
     internal static FeatureUnit Lines { get; } = FeatureUnits.Make("FIX-32", StationLines.Forget,
         new HarmonyPatchPart("FIX-32", typeof(StationLinePatch), "looking at a workbench extension costs time",
             "StationExtension.StartConnectionEffect"));
+
+    /// <summary>FIX-19: a boat takes no damage from a jump of the wave clock.</summary>
+    internal static FeatureUnit Boats { get; } = FeatureUnits.Make("FIX-19", BoatImpactPatch.Forget,
+        new HarmonyPatchPart("FIX-19", typeof(BoatImpactPatch), "boats take damage on calm water",
+            "Ship.UpdateWaterForce"));
 
     /// <summary>FIX-20: a feast shows what is left of it.</summary>
     internal static FeatureUnit Feasts { get; } = FeatureUnits.Make("FIX-20", () => { },

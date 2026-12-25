@@ -25,6 +25,10 @@
 - Optional: far things of a point or two on the screen are not drawn, and particles that are only a small spot far away
   rest (both off, "Skip Things Too Small To See" and "Fewer Particles Far Away"); made for large view distances, the
   Ashlands and the Deep North.
+- Fix: boats no longer take damage on calm water when the frame rate is low or the server corrects the clock.
+- Optional: mist is made by time, so it looks the same at every frame rate (off, "Even Mist At Any Frame Rate").
+- Optional: magic shields lose only what would hurt you, and the caster gets the skill when a shield on a friend breaks
+  (off, the server decides, "Fair Magic Shields").
 - Mass actions: when a mod or a player hits, harvests, removes or repairs very much in the same moment (a whole deposit,
   field, wood or building), only the first of it happens in that frame and the rest over the next ones, with the same
   result and drops. Works with every mod; fights are never delayed.
