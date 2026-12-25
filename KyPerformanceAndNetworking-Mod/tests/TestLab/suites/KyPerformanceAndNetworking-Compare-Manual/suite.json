@@ -13,7 +13,8 @@
     "compare-mushrooms",
     "compare-stations",
     "compare-far-herd",
-    "compare-loxes"
+    "compare-loxes",
+    "why-loxes"
   ],
   "setup": {
     "timeOfDay": 0.5,

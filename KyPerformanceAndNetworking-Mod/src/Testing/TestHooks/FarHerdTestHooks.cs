@@ -91,6 +91,12 @@ internal static class FarHerdTestHooks
         return Herd.Count;
     }
 
+    /// <summary>The animals of the herd that are there now.</summary>
+    internal static List<GameObject> Objects()
+    {
+        return Herd.Select(one => ZNetScene.instance.FindInstance(one.Id)).Where(one => one != null).ToList();
+    }
+
     /// How many of the herd are alive and tame.
     [TestHook("KyPerformanceAndNetworking.herdTame")]
     private static int HerdTame()
