@@ -55,6 +55,11 @@ internal sealed class DrawingFeature : IFeature
         new ListenerPart("SignTexts", () => FeatureBook.Ticked += SignTexts.Round,
             () => FeatureBook.Ticked -= SignTexts.Round));
 
+    /// <summary>REN-14: far flames share a few running ones; has a switch of its own.</summary>
+    internal static FeatureUnit FlamesShared { get; } = FeatureUnits.Make("REN-14b", SharedFlames.Forget,
+        new ListenerPart("SharedFlames", () => FeatureBook.Ticked += SharedFlames.Round,
+            () => FeatureBook.Ticked -= SharedFlames.Round));
+
     /// <summary>REN-08: far glowing plants give no light; has a switch of its own.</summary>
     internal static FeatureUnit PlantGlow { get; } = FeatureUnits.Make("REN-08", FarPlantLights.Forget,
         new ListenerPart("FarPlantLights", () => FeatureBook.Ticked += FarPlantLights.Round,

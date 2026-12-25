@@ -27,6 +27,7 @@
   Ashlands and the Deep North.
 - Loading: a very large base no longer appears in portions of a hundredth in one frame but by time, and only the nearest objects are sorted.
 - Fires: the smoke of very many fires no longer freezes the game. At most 200 puffs are there at a time, and with much smoke the fading ones no longer push the others; no fire goes out because of it.
+- Optional: with very many fires, far flames of the same kind share the picture of eight running ones ("Far Flames Burn Alike", off).
 - Drawing: snowstorms no longer blow through walls and roofs. No snow, rain or ash is drawn below a roof or an upper floor ("No Snow Or Rain Under Roofs").
 - Drawing: in a house only 20 % of the falling rain and snow is drawn ("Less Rain And Snow In Houses"; 0 to 100 % as you like).
 - When another performance mod changes the same part of the game, its part is out of the way while this mod works; saving and everything that could damage a world is left to the other mod. Optional: "Step Aside For Other Mods" leaves all such parts to it.

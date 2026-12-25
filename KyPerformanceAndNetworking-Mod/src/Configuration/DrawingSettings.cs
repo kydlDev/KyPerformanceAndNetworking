@@ -30,6 +30,8 @@ internal static class DrawingSettings
 
     internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
 
+    internal static ConfigEntry<bool> ShareFarFlames { get; private set; }
+
     internal static ConfigEntry<bool> ThinSmoke { get; private set; }
 
     internal static ConfigEntry<int> SmokePercent { get; private set; }
@@ -95,6 +97,11 @@ internal static class DrawingSettings
             "small extras. All of it goes on when you come closer. Weather and everything near you stay the same.",
             "more FPS in bases with many fires and lamps, and with a large view distance in the Ashlands and the " +
             "Deep North."));
+        ShareFarFlames = c.Bind("Drawing", "Far Flames Burn Alike", false, SettingText.Of(
+            "With more than 24 fires, torches or lamps of the same kind, eight of them burn as in the game, and the " +
+            "others more than 12 m away show the same flames at their own places. Light, warmth, smoke and fuel stay " +
+            "with every single one. New: compare how it looks with it on and off.",
+            "more FPS in bases with very many fires and torches."));
         ThinSmoke = c.Bind("Drawing", "Show Less Smoke", true, SettingText.Of(
             "You see only a part of the smoke. All of it is still there: it gathers under a roof, puts fires out and " +
             "hurts just as in the game, so a chimney matters as before.",
