@@ -115,6 +115,7 @@ internal static class FeatureBook
     internal static void WorldClosed()
     {
         InWorld = false;
+        OtherMods.Forget();
         ModLog.Verbose($"FeatureBook.WorldClosed: tells {Units.Count} feature(s)");
         foreach (FeatureUnit unit in Units)
         {

@@ -1,10 +1,10 @@
-// ZoneShare.cs - How many records of the ownership pass are looked at in one frame (OWN-17).
+// ZoneShare.cs - How many records of the ownership pass are looked at in one frame (OWN-18).
 
 using System;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
-/// <summary>How many records of the ownership pass are looked at in one frame (OWN-17).</summary>
+/// <summary>How many records of the ownership pass are looked at in one frame (OWN-18).</summary>
 internal static class ZoneShare
 {
     /// <summary>With more records around a player his turn is done zone by zone.</summary>

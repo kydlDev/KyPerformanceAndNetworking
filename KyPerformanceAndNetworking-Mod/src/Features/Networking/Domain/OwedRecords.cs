@@ -33,7 +33,7 @@ internal sealed class OwedRecords<T>
     }
 
     /// <summary>
-    ///     May a player who waits for a whole city be served from a short list for some turns (NET-27)? Off where the
+    ///     May a player who waits for a whole city be served from a short list for some turns (NET-28)? Off where the
     ///     lists are compared with the game's.
     /// </summary>
     internal bool MayShorten { get; set; } = true;

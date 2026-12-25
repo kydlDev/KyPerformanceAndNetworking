@@ -25,6 +25,14 @@ internal static class Changes
         new HarmonyPatchPart("FND-01", typeof(RecordReceivedPatch), Lost, "ZDO.Deserialize"),
         new HarmonyPatchPart("FND-01", typeof(RecordOwnerPatch), Lost, "ZDO.SetOwnerInternal"));
 
+    /// <summary>Building pieces that go away.</summary>
+    internal static FeatureUnit Pieces { get; } = FeatureUnits.Make("FND-01c", () => { },
+        new HarmonyPatchPart("FND-01c", typeof(PieceGonePatch), "buildings are drawn and checked piece by piece",
+            "WearNTear.OnDestroy"));
+
+    /// <summary>A building piece fell, was taken down, or is out of reach; it is still there in this moment.</summary>
+    internal static event Action<WearNTear> PieceGone;
+
     /// <summary>Another PC takes care of the record now; the owner of before is still in it.</summary>
     internal static event Action<ZDO> OwnerChanges;
 
@@ -67,6 +75,16 @@ internal static class Changes
         {
             RuleLog.Every("Changes.CameIn", RuleLog.DetailSeconds, $"Changes.CameIn: somebody " +
                                                                    $"listens={Received != null}");
+        }
+    }
+
+    internal static void PieceIsGone(WearNTear piece)
+    {
+        PieceGone?.Invoke(piece);
+        if (RuleLog.Due("Changes.PieceIsGone", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Changes.PieceIsGone", RuleLog.DetailSeconds, $"Changes.PieceIsGone: somebody " +
+                                                                        $"listens={PieceGone != null}");
         }
     }
 

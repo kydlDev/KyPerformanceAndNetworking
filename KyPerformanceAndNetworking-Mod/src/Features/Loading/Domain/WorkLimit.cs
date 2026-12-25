@@ -11,20 +11,28 @@ internal static class WorkLimit
     internal const int MostRemovedInPlay = 100;
     internal const int MostRemovedLoading = 2000;
 
+    /// <summary>
+    ///     The most parts of removed objects in one run while playing. A wall has a few, a large ruin or a dungeon room
+    ///     hundreds, and the engine takes each of them apart.
+    /// </summary>
+    internal const int MostPartsInPlay = 1500;
+
     /// <summary>The most milliseconds a run may ask the frame for.</summary>
     internal const double PlayMs = 2d;
 
     internal const double LoadingMs = 25d;
 
     /// <summary>May one more object be removed in this run?</summary>
-    internal static bool MayRemove(int removed, double spentMs, double budgetMs, bool loading)
+    internal static bool MayRemove(int removed, int parts, double spentMs, double budgetMs, bool loading)
     {
         int most = loading ? MostRemovedLoading : MostRemovedInPlay;
-        bool more = removed == 0 || (removed < most && spentMs < budgetMs);
+        bool fits = removed < most && (loading || parts < MostPartsInPlay);
+        bool more = removed == 0 || (fits && spentMs < budgetMs);
         if (RuleLog.Due("WorkLimit.MayRemove", RuleLog.DetailSeconds))
         {
             RuleLog.Every("WorkLimit.MayRemove", RuleLog.DetailSeconds,
-                $"WorkLimit.MayRemove: removed={removed}, spent={spentMs:0.00}ms, loading={loading} -> {more}");
+                $"WorkLimit.MayRemove: removed={removed}, parts={parts}, spent={spentMs:0.00}ms, loading={loading} " +
+                    $"-> {more}");
         }
 
         return more;

@@ -1,4 +1,4 @@
-// ShortListTests.cs - unit tests: a whole city arrives completely, with far less looking (NET-27).
+// ShortListTests.cs - unit tests: a whole city arrives completely, with far less looking (NET-28).
 
 using System.Collections.Generic;
 using System.Linq;

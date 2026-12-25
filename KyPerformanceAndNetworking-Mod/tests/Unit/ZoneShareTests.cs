@@ -1,4 +1,4 @@
-// ZoneShareTests.cs - unit tests: the ownership pass of a city is spread, and ends in time (OWN-17).
+// ZoneShareTests.cs - unit tests: the ownership pass of a city is spread, and ends in time (OWN-18).
 
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 

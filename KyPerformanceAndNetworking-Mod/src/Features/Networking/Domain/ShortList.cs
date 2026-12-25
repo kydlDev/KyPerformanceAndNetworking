@@ -1,4 +1,4 @@
-// ShortList.cs - The next few thousand records of a player who waits for a whole city (NET-27).
+// ShortList.cs - The next few thousand records of a player who waits for a whole city (NET-28).
 
 using System.Collections.Generic;
 using System.Linq;
@@ -6,7 +6,7 @@ using System.Linq;
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
 /// <summary>
-///     The next few thousand records of a player who waits for a whole city (NET-27). A packet holds at most a few
+///     The next few thousand records of a player who waits for a whole city (NET-28). A packet holds at most a few
 ///     hundred, so it is a waste to look at a hundred thousand for each. The best of every kind are kept for some
 ///     turns, then all are looked at again. What changes meanwhile is added at once.
 /// </summary>

@@ -1,14 +1,13 @@
-// PieceGonePatch.cs - A piece goes away: its block of far buildings is taken apart (REN-02).
+// PieceGonePatch.cs - A building piece goes away (FND-01).
 
 using System;
 using HarmonyLib;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
-/// <summary>A piece goes away: its block of far buildings is taken apart (REN-02).</summary>
+/// <summary>A building piece goes away (FND-01): it fell, was taken down, or is out of reach.</summary>
 [HarmonyPatch(typeof(WearNTear), "OnDestroy")]
 internal static class PieceGonePatch
 {
@@ -16,12 +15,12 @@ internal static class PieceGonePatch
     {
         try
         {
-            FarBuildings.Gone(__instance);
+            Changes.PieceIsGone(__instance);
         }
         catch (Exception ex)
         {
             ModLog.Warn($"PieceGonePatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(DrawingFeature.Far, ex);
+            FeatureBook.Fail(Changes.Pieces, ex);
         }
 
         if (RuleLog.Due("PieceGonePatch", RuleLog.DetailSeconds))

@@ -34,7 +34,16 @@ public class LoadingRulesTests
     public void MayRemove_AlwaysOneThenByTimeAndNumber(int removed, double spent, bool loading, bool expected)
     {
         double budget = loading ? WorkLimit.LoadingMs : WorkLimit.PlayMs;
-        Assert.That(WorkLimit.MayRemove(removed, spent, budget, loading), Is.EqualTo(expected));
+        Assert.That(WorkLimit.MayRemove(removed, 0, spent, budget, loading), Is.EqualTo(expected));
+    }
+
+    [TestCase(0, 9999, false, true, Description = "one large ruin always goes")]
+    [TestCase(1, WorkLimit.MostPartsInPlay, false, false, Description = "nothing more after a large ruin")]
+    [TestCase(1, WorkLimit.MostPartsInPlay - 1, false, true)]
+    [TestCase(1, 9999, true, true, Description = "nobody sees it behind a loading screen")]
+    public void MayRemove_CountsTheParts(int removed, int parts, bool loading, bool expected)
+    {
+        Assert.That(WorkLimit.MayRemove(removed, parts, 0d, 1d, loading), Is.EqualTo(expected));
     }
 
     [TestCase(0, 99d, false, true)]

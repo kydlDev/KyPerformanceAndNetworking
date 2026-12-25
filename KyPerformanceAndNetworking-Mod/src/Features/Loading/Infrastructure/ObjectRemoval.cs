@@ -40,12 +40,14 @@ internal static class ObjectRemoval
         double budget = OutOfReach.Count > 0 ? SpareTime.Grant(WorkPriority.Low, wanted, false) : 0d;
         Clock.Restart();
         int removed = 0;
+        int parts = 0;
 
         // what moves by itself goes at once: a creature must not stand still at the edge of the view
-        while (removed < OutOfReach.Count && (removed < Moving.Count ||
-                                              WorkLimit.MayRemove(removed, Clock.Elapsed.TotalMilliseconds, budget,
-                                                  loading)))
+        while (removed < OutOfReach.Count &&
+               (removed < Moving.Count || WorkLimit.MayRemove(removed, parts, Clock.Elapsed.TotalMilliseconds, budget,
+                   loading)))
         {
+            parts += OutOfReach[removed].transform.hierarchyCount;
             Remove(instances, OutOfReach[removed]);
             removed++;
         }
@@ -59,7 +61,7 @@ internal static class ObjectRemoval
         if (RuleLog.Due("ObjectRemoval.Run", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ObjectRemoval.Run", RuleLog.StatusSeconds,
-                $"ObjectRemoval.Run: removed={removed} of {OutOfReach.Count}, loading={loading}, " +
+                $"ObjectRemoval.Run: removed={removed} of {OutOfReach.Count}, {parts} part(s), loading={loading}, " +
                 $"took={Clock.Elapsed.TotalMilliseconds:0.00}ms");
         }
 

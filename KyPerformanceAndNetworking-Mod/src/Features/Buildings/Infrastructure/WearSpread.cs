@@ -22,6 +22,7 @@ internal static class WearSpread
     private static readonly int WearTexture = Shader.PropertyToID("_AshlandsWearTexture");
     private static readonly WearRound Round = new();
     private static readonly Stopwatch Clock = new();
+    private static bool _maySleep;
 
     internal static void Run(WearNTearUpdater updater, float frameSeconds, float now)
     {
@@ -33,6 +34,7 @@ internal static class WearSpread
             : 0d;
         Clock.Restart();
         SleepingPieces.Look();
+        _maySleep = SleepingPieces.Works;
         int done = 0;
         bool more = share > 0;
         while (more && pieces.Count > 0)
@@ -68,7 +70,7 @@ internal static class WearSpread
     private static void Check(WearNTear piece, float roofSeconds, float now)
     {
         float slept = 0f;
-        bool sleeps = SleepingPieces.Works && SleepingPieces.Sleeps(piece, now, out slept);
+        bool sleeps = _maySleep && SleepingPieces.Sleeps(piece, now, out slept);
         BuildingsFeature.Sleep.Counter.Count(!sleeps);
         if (!sleeps || (CheckMode.On && CheckMode.GameRunsToo(BuildingsFeature.Sleep)))
         {

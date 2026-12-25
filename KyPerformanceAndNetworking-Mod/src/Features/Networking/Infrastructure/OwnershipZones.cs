@@ -1,4 +1,4 @@
-// OwnershipZones.cs - Who takes care of what in a city, zone by zone instead of all in one frame (OWN-17).
+// OwnershipZones.cs - Who takes care of what in a city, zone by zone instead of all in one frame (OWN-18).
 
 using System;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ using UnityEngine;
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
 /// <summary>
-///     Who takes care of what in a city, zone by zone instead of all in one frame (OWN-17). The rule for every record
+///     Who takes care of what in a city, zone by zone instead of all in one frame (OWN-18). The rule for every record
 ///     is the game's own. Only where thousands of records lie around a player; elsewhere the game's method does it.
 /// </summary>
 internal static class OwnershipZones
@@ -51,7 +51,7 @@ internal static class OwnershipZones
             all += sectors[zone]?.Count ?? 0;
         }
 
-        bool takes = all > ZoneShare.Many && !CheckMode.On;
+        bool takes = all > ZoneShare.Many && !CheckMode.On && !OtherMods.Use(typeof(ZDOMan), "ReleaseNearbyZDOS");
         if (takes)
         {
             foreach (KeyValuePair<uint, bool> zone in zones)

@@ -6,6 +6,7 @@ using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Buildings.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
@@ -37,8 +38,14 @@ internal static class SleepingPieces
     private static int _weather;
     private static bool _wet;
 
-    /// <summary>Can it tell when something falls or is placed?</summary>
-    internal static bool Works => LifecycleRules.IsAttached(BuildingsFeature.Sleep.State) && NewPieces.Works;
+    /// <summary>
+    ///     Can it tell when something falls or is placed, and does no other mod wait for the checks we leave out?
+    /// </summary>
+    internal static bool Works => LifecycleRules.IsAttached(BuildingsFeature.Sleep.State) && NewPieces.Works &&
+                                  LifecycleRules.IsAttached(Changes.Pieces.State) &&
+                                  !OtherMods.Use(typeof(WearNTear), "UpdateWear") &&
+                                  !OtherMods.Use(typeof(WearNTear), "UpdateSupport") &&
+                                  !OtherMods.Use(typeof(WearNTear), "UpdateCover");
 
     /// <summary>Rain begins or ends: everybody wakes up.</summary>
     internal static void Look()
