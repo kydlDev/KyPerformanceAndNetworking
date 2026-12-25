@@ -35,7 +35,9 @@
     "why-loose-other",
     "compare-loose-as-played",
     "why-freeze",
-    "why-garbage"
+    "why-garbage",
+    "cost-farm-other",
+    "cost-loose"
   ],
   "setup": {
     "timeOfDay": 0.5,
