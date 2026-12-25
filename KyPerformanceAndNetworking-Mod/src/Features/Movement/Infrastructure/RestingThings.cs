@@ -24,7 +24,8 @@ internal static class RestingThings
     {
         ZDO record = view.IsValid() ? view.GetZDO() : null;
         bool rests = false;
-        if (record != null && !record.IsOwner() && States.TryGetValue(thing.GetInstanceID(), out RestState state))
+        if (record != null && !record.IsOwner() && States.TryGetValue(thing.GetInstanceID(), out RestState state) &&
+            state.MayBeStill(record.DataRevision, record.OwnerRevision))
         {
             (Vector3 place, Quaternion turn) = Where(thing);
             rests = state.IsStill(record.DataRevision, record.OwnerRevision, (place.x, place.y, place.z),

@@ -33,6 +33,22 @@ public class MovementRulesTests
     }
 
     [Test]
+    public void MayBeStill_IsNeverStricterThanIsStill()
+    {
+        var state = new RestState();
+        Assert.That(state.MayBeStill(5, 1), Is.False);
+        state.Note(5, 1, Here, Turn, 1, true);
+        Assert.That(state.MayBeStill(5, 1), Is.False);
+        state.Note(5, 1, Here, Turn, 2, true);
+        Assert.Multiple(() =>
+        {
+            Assert.That(state.MayBeStill(5, 1), Is.True);
+            Assert.That(state.MayBeStill(6, 1), Is.False);
+            Assert.That(state.MayBeStill(5, 2), Is.False);
+        });
+    }
+
+    [Test]
     public void Rest_EndsWithAnyChange()
     {
         var state = new RestState();

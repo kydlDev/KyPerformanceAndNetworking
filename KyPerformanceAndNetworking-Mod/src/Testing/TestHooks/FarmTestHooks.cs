@@ -141,25 +141,39 @@ internal static class FarmTestHooks
     /// <summary>Stands for the PC of the second player. It ends with the herd or when she leaves.</summary>
     private sealed class OtherFarmer : MonoBehaviour
     {
+        private const float LookSeconds = 1f;
+        private List<(ZDO Record, Vector3 Start)> _herd = new();
+        private float _nextLook;
         private float _wait;
 
         internal ZDOMan.ZDOPeer Is { get; set; }
 
         private void Update()
         {
-            List<(ZDO Record, Vector3 Start)> herd = FarHerdTestHooks.Records();
-            if (herd.Count == 0 || !PeerTestHooks.All().Contains(Is))
+            if (Time.time >= _nextLook)
+            {
+                _nextLook = Time.time + LookSeconds;
+                _herd = FarHerdTestHooks.Records();
+            }
+
+            if (_herd.Count == 0 || !PeerTestHooks.All().Contains(Is))
             {
                 Destroy(gameObject);
                 return;
             }
 
-            Is.m_peer.m_refPos = herd[0].Start;
+            Is.m_peer.m_refPos = _herd[0].Start;
             _wait += Time.deltaTime;
             if (_wait >= StepSeconds)
             {
                 _wait = 0f;
-                herd.ForEach(one => Step(one.Record, one.Start));
+                foreach ((ZDO record, Vector3 start) in _herd)
+                {
+                    if (record.IsValid())
+                    {
+                        Step(record, start);
+                    }
+                }
             }
         }
 

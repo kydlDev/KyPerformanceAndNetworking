@@ -18,6 +18,14 @@ internal sealed class RestState
     private bool _still;
     private (float X, float Y, float Z, float W) _turn;
 
+    /// <summary>
+    ///     The quick question before <see cref="IsStill" />. Expected outcome: false when it moves or has news.
+    /// </summary>
+    internal bool MayBeStill(uint data, uint owner)
+    {
+        return RuleLog.Decision("RestState.MayBeStill", _still && _data == data && _owner == owner);
+    }
+
     /// <summary>Expected outcome: true when the game's step would do nothing.</summary>
     internal bool IsStill(uint data, uint owner, (float X, float Y, float Z) place,
         (float X, float Y, float Z, float W) turn)

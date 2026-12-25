@@ -50,7 +50,13 @@ internal static class OwnershipPass
             Round.Begin(new[] { new Turn(null) }.Concat(peers.Select(peer => new Turn(peer))));
         }
 
-        peers.Where(HasStepped).Do(peer => Round.Add(new Turn(peer)));
+        foreach (ZDOMan.ZDOPeer peer in peers)
+        {
+            if (HasStepped(peer))
+            {
+                Round.Add(new Turn(peer));
+            }
+        }
 
         int share = Round.Waiting > 0 ? Round.Share(seconds) : 0;
         for (int i = 0; i < share; i++)
