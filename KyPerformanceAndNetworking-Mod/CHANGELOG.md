@@ -36,7 +36,7 @@
 - Reflections in water and metal are drawn again only when you moved, the weather changed or nine seconds passed, and
   spread over several frames.
 - Optional: signs more than 45 meters away show no text ("No Text On Far Signs").
-- Optional: glowing plants light up the ground only near you ("Dim Far Glowing Plants").
+- Glowing plants glow much less and light up only what is near them and you ("Dim Glowing Plants", "Glow Of Plants In Percent").
 - Optional: where players and creatures are is also sent on a fast lane that never waits for lost data (off, "Fast Lane
   For Movement"); made for bad connections.
 - Mass actions: when a mod or a player hits, harvests, removes or repairs very much in the same moment (a whole deposit,

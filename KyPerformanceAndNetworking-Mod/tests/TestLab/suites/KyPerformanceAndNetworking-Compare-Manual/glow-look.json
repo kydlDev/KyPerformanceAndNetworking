@@ -1,6 +1,6 @@
 {
   "name": "glow-look",
-  "description": "Pictures of 920 glowing plants at night, from 4 to 62 metres: the game, far plants without light, all plants without light",
+  "description": "Pictures of 920 glowing plants from 4 to 62 metres at night and at noon: the game, 30 % and 10 % of the glow, and the game again",
   "timeout": 300,
   "steps": [
     {
@@ -61,22 +61,33 @@
       "seconds": 12
     },
     {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.timeOfDay",
+      "args": {
+        "share": 0.02
+      },
+      "contains": "time"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Far Glowing Plants": false,
-        "Gameplay changes/Glowing Plants Give No Light": false,
-        "Gameplay changes/I Understand That These Changes Affect Gameplay": false
+        "Drawing/Dim Glowing Plants": false,
+        "Drawing/Glow Of Plants In Percent": 10
       }
     },
     {
       "do": "wait",
-      "seconds": 9
+      "seconds": 8
     },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.lightsHere",
       "contains": "lights on",
-      "label": "game"
+      "label": "night game"
     },
     {
       "do": "hook",
@@ -93,26 +104,25 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Far Glowing Plants": true,
-        "Gameplay changes/Glowing Plants Give No Light": false,
-        "Gameplay changes/I Understand That These Changes Affect Gameplay": false
+        "Drawing/Dim Glowing Plants": true,
+        "Drawing/Glow Of Plants In Percent": 30
       }
     },
     {
       "do": "wait",
-      "seconds": 9
+      "seconds": 8
     },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.lightsHere",
       "contains": "lights on",
-      "label": "far"
+      "label": "night 30"
     },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.photo",
       "args": {
-        "name": "glow-night-far"
+        "name": "glow-night-30"
       },
       "contains": "photo"
     },
@@ -123,26 +133,25 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Far Glowing Plants": false,
-        "Gameplay changes/Glowing Plants Give No Light": false,
-        "Gameplay changes/I Understand That These Changes Affect Gameplay": false
+        "Drawing/Dim Glowing Plants": true,
+        "Drawing/Glow Of Plants In Percent": 10
       }
     },
     {
       "do": "wait",
-      "seconds": 9
+      "seconds": 8
     },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.lightsHere",
       "contains": "lights on",
-      "label": "game2"
+      "label": "night 10"
     },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.photo",
       "args": {
-        "name": "glow-night-game2"
+        "name": "glow-night-10"
       },
       "contains": "photo"
     },
@@ -153,26 +162,66 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Far Glowing Plants": false,
-        "Gameplay changes/Glowing Plants Give No Light": true,
-        "Gameplay changes/I Understand That These Changes Affect Gameplay": true
+        "Drawing/Dim Glowing Plants": false,
+        "Drawing/Glow Of Plants In Percent": 10
       }
     },
     {
       "do": "wait",
-      "seconds": 9
+      "seconds": 8
     },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.lightsHere",
       "contains": "lights on",
-      "label": "dark"
+      "label": "night again"
     },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.photo",
       "args": {
-        "name": "glow-night-dark"
+        "name": "glow-night-again"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.timeOfDay",
+      "args": {
+        "share": 0.5
+      },
+      "contains": "time"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Dim Glowing Plants": false,
+        "Drawing/Glow Of Plants In Percent": 10
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsHere",
+      "contains": "lights on",
+      "label": "day game"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "glow-day-game"
       },
       "contains": "photo"
     },
@@ -183,10 +232,89 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Far Glowing Plants": false,
-        "Gameplay changes/Glowing Plants Give No Light": false,
-        "Gameplay changes/I Understand That These Changes Affect Gameplay": false
+        "Drawing/Dim Glowing Plants": true,
+        "Drawing/Glow Of Plants In Percent": 30
       }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsHere",
+      "contains": "lights on",
+      "label": "day 30"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "glow-day-30"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Dim Glowing Plants": true,
+        "Drawing/Glow Of Plants In Percent": 10
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsHere",
+      "contains": "lights on",
+      "label": "day 10"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "glow-day-10"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Dim Glowing Plants": false,
+        "Drawing/Glow Of Plants In Percent": 10
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.lightsHere",
+      "contains": "lights on",
+      "label": "day again"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "glow-day-again"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
     },
     {
       "do": "hook",

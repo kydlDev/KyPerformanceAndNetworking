@@ -56,6 +56,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> FarPlantsGiveNoLight { get; private set; }
 
+    internal static ConfigEntry<int> PlantGlowPercent { get; private set; }
+
     internal static ConfigEntry<bool> CalmFarFigures { get; private set; }
 
     internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
@@ -328,10 +330,14 @@ internal static class ModSettings
             "The text of signs more than 45 meters away is not drawn. It comes back when you get closer than 40 " +
                 "meters.",
             "more FPS in bases with many signs."));
-        FarPlantsGiveNoLight = c.Bind("Drawing", "Dim Far Glowing Plants", true, SettingText.Of(
-            "Thistles, yellow mushrooms and other glowing plants still glow, but they light up the ground only near " +
-            "you. From 10 meters on their light fades, and it is off from 18 meters on.",
-            "much more FPS in farms and gardens with hundreds of glowing plants."));
+        FarPlantsGiveNoLight = c.Bind("Drawing", "Dim Glowing Plants", true, SettingText.Of(
+            "Thistles, yellow mushrooms and other glowing plants glow much less, near and far. Their light on the " +
+            "ground fades from 6 meters on and is off from 10 meters on.",
+            "much more FPS in farms and gardens with hundreds of glowing plants, and no blinding fields."));
+        PlantGlowPercent = c.Bind("Drawing", "Glow Of Plants In Percent", 10, new ConfigDescription(SettingText.Of(
+                "How much of their glow the plants keep with Dim Glowing Plants (0-100). 100 is the glow of the game.",
+                "you choose how your garden looks."),
+            new AcceptableValueRange<int>(0, 100)));
         FewerFarParticles = c.Bind("Drawing", "Fewer Particles Far Away", true, SettingText.Of(
             "Embers, smoke, sparks and drifting snow of far objects rest while they are only a small spot on your " +
             "screen, and go on when you come closer. Weather and everything near you stay the same.",

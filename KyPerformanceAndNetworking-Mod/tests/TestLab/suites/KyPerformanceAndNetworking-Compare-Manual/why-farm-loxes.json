@@ -83,7 +83,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Far Glowing Plants": true
+        "Drawing/Dim Glowing Plants": true
       }
     },
     {
@@ -1457,7 +1457,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Far Glowing Plants": false
+        "Drawing/Dim Glowing Plants": false
       }
     }
   ],
