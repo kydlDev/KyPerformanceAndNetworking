@@ -32,6 +32,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "No Text On Far Signs", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Start The Next Frame Earlier", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Show Less Smoke", "value": "true" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "No Snow Or Rain Under Roofs", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Less Rain And Snow In Houses", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Rain And Snow In Houses In Percent", "value": "20" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Visible Smoke In Percent", "value": "20" },

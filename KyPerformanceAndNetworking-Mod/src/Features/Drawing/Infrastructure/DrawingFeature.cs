@@ -70,6 +70,11 @@ internal sealed class DrawingFeature : IFeature
         new ListenerPart("SmallShadows", () => FeatureBook.Ticked += SmallShadows.Round,
             () => FeatureBook.Ticked -= SmallShadows.Round));
 
+    /// <summary>REN-28: no weather under roofs; has a switch of its own.</summary>
+    internal static FeatureUnit DryRooms { get; } = FeatureUnits.Make("REN-28", DryHouses.Forget,
+        new ListenerPart("DryHouses", () => FeatureBook.Ticked += DryHouses.Round,
+            () => FeatureBook.Ticked -= DryHouses.Round));
+
     /// <summary>REN-27: less rain and snow while the player is in a house; has a switch of its own.</summary>
     internal static FeatureUnit RainInHouses { get; } = FeatureUnits.Make("REN-27", HouseRain.Forget,
         new ListenerPart("HouseRain", () => FeatureBook.Ticked += HouseRain.Round,

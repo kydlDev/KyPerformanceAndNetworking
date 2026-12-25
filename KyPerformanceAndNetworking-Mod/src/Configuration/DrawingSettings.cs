@@ -34,6 +34,8 @@ internal static class DrawingSettings
 
     internal static ConfigEntry<int> SmokePercent { get; private set; }
 
+    internal static ConfigEntry<bool> NoWeatherUnderRoofs { get; private set; }
+
     internal static ConfigEntry<bool> LessRainInHouses { get; private set; }
 
     internal static ConfigEntry<int> HouseRainPercent { get; private set; }
@@ -102,6 +104,11 @@ internal static class DrawingSettings
                 "follows a change at once.",
                 "you choose how smoky your base looks."),
             new AcceptableValueRange<int>(0, 100)));
+        NoWeatherUnderRoofs = c.Bind("Drawing", "No Snow Or Rain Under Roofs", true, SettingText.Of(
+            "In the game a snowstorm blows through walls and roofs into your rooms. With this on, no snow, rain or " +
+            "ash is drawn below a roof or an upper floor. Through doors and windows you still see the weather " +
+            "outside. What gets wet or cold stays the same, and mist is never changed.",
+            "clear rooms in a storm, and a little more FPS there."));
         LessRainInHouses = c.Bind("Drawing", "Less Rain And Snow In Houses", true, SettingText.Of(
             "While you are in a house, only a part of the falling rain and snow is drawn. Outside you see all of it. " +
             "What gets wet stays the same, and mist is never changed.",
