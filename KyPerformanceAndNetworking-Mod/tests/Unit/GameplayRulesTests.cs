@@ -1,4 +1,4 @@
-// GameplayRulesTests.cs - The rules behind the optional changes of the gameplay (OPT-01, 02, 05, 06, 08).
+// GameplayRulesTests.cs - The rules behind the optional changes of the gameplay (OPT-01, 02, 05, 06, 08, 09).
 
 using System.Linq;
 using KyPerformanceAndNetworking.Features.Gameplay.Domain;
@@ -15,6 +15,28 @@ public class GameplayRulesTests
     public void Fish_LivesOnlyWhereItCannotLeaveTheWorld(float distance, float range, bool expected)
     {
         Assert.That(WorldEdge.Holds(distance, range), Is.EqualTo(expected));
+    }
+
+    [TestCase(25f, -8f, 8f, 32f, 25f)]
+    [TestCase(-40f, -8f, 8f, 32f, -32f)]
+    [TestCase(70f, 32f, 48f, 32f, 70f)]
+    [TestCase(90f, 32f, 48f, 32f, 72f)]
+    [TestCase(25f, -8f, 8f, 8f, 8f)]
+    [TestCase(3f, -1f, 1f, 32f, 1f)]
+    [TestCase(-3f, -1f, 1f, 32f, -1f)]
+    [TestCase(50f, -20f, 20f, 32f, 20f)]
+    public void Ground_IsOnlyWiderWhereTheGameLimitsItToEightMetres(float value, float least, float most, float metres,
+        float expected)
+    {
+        Assert.That(GroundReach.Limit(value, least, most, metres), Is.EqualTo(expected));
+    }
+
+    [TestCase(true, 32, 32f)]
+    [TestCase(false, 32, 8f)]
+    [TestCase(true, 8, 8f)]
+    public void Ground_KeepsTheGamesLimitWhileTheServerSaysNo(bool allowed, int wanted, float expected)
+    {
+        Assert.That(GroundReach.Metres(allowed, wanted), Is.EqualTo(expected));
     }
 
     [TestCase(true, 290f, 10f, 300f, true)]

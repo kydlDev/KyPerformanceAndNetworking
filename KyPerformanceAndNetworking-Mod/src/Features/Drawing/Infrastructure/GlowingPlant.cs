@@ -20,7 +20,7 @@ internal sealed class GlowingPlant
     private static readonly Dictionary<Material, Material> Dimmed = new();
     private static ParticleSystem.Particle[] _particles = new ParticleSystem.Particle[1];
 
-    private readonly List<(ParticleSystem Flare, Color Colour)> _flares;
+    private readonly List<(ParticleSystem Flare, ParticleSystem.MinMaxGradient Colour)> _flares;
     private readonly List<(Light Light, float Bright)> _lights;
     private readonly List<(MeshRenderer Model, Material[] Looks)> _models;
     private readonly float _share;
@@ -34,9 +34,9 @@ internal sealed class GlowingPlant
         _share = share;
         _lights = lights.Select(light => (light, light.intensity)).ToList();
         _flares = thing.GetComponentsInChildren<ParticleSystem>(true)
-            .Where(one => one.main.startSize.constantMax >= LeastFlare &&
-                          one.main.startColor.mode == ParticleSystemGradientMode.Color)
-            .Select(one => (one, one.main.startColor.color)).ToList();
+            .Where(one => one.main.startSize.constantMax >= LeastFlare && one.main.startColor.mode is
+                ParticleSystemGradientMode.Color or ParticleSystemGradientMode.TwoColors)
+            .Select(one => (one, one.main.startColor)).ToList();
         _models = thing.GetComponentsInChildren<MeshRenderer>(true).Where(one => one.sharedMaterials.Any(Shines))
             .Select(one => (one, one.sharedMaterials)).ToList();
         _flares.ForEach(one => Shine(one.Flare, one.Colour, share));
@@ -125,12 +125,20 @@ internal sealed class GlowingPlant
         return RuleLog.Decision("GlowingPlant.Dim", result);
     }
 
-    // the flare is one spot that stays for ever, so the one that is there changes too
-    private static void Shine(ParticleSystem flare, Color colour, float share)
+    private static Color Fainter(Color colour, float share)
     {
         colour.a *= share;
+        return RuleLog.Decision("GlowingPlant.Fainter", colour);
+    }
+
+    // the flare is one spot that stays for ever, so the one that is there changes too
+    private static void Shine(ParticleSystem flare, ParticleSystem.MinMaxGradient own, float share)
+    {
+        bool two = own.mode == ParticleSystemGradientMode.TwoColors;
+        Color least = Fainter(two ? own.colorMin : own.color, share), most = Fainter(own.colorMax, share);
+        Color colour = two ? Color.Lerp(least, most, 0.5f) : least;
         ParticleSystem.MainModule main = flare.main;
-        main.startColor = colour;
+        main.startColor = two ? new ParticleSystem.MinMaxGradient(least, most) : colour;
         if (_particles.Length < flare.particleCount)
         {
             _particles = new ParticleSystem.Particle[flare.particleCount];

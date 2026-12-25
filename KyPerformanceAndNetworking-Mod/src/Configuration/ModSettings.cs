@@ -95,6 +95,10 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> MergeDroppedItems { get; private set; }
 
+    internal static ConfigEntry<bool> KeepHighGround { get; private set; }
+
+    internal static ConfigEntry<int> GroundMetres { get; private set; }
+
     internal static ConfigEntry<bool> CorrectFarMarks { get; private set; }
 
     internal static ConfigEntry<bool> LessSmokeAndDust { get; private set; }
@@ -383,6 +387,18 @@ internal static class ModSettings
             "shields hold as long as they say, and protecting others trains your Blood Magic.",
             "shields hold longer against axes and pickaxes. A caster without this mod gets no skill for shields on " +
             "players who have it."));
+        KeepHighGround = c.Bind(GameplayChanges, "Keep High And Deep Ground", false, SettingText.ServerChange(
+            "Ground can be raised or dug farther than the game's 8 meters, and ground that was changed that far with " +
+            "another mod keeps its shape. The game cuts it off at 8 meters each time it loads. Every player needs " +
+            "this mod, or the ground differs between you. When another mod changes this limit, that mod decides.",
+            "deep cellars, moats and high walls of earth, and worlds built that way look as they were made.",
+            "players without this mod see other ground than you and can be stuck in it. When you switch it off " +
+            "again, the ground goes back to 8 meters, so buildings on it can float or end up buried."));
+        GroundMetres = c.Bind(GameplayChanges, "Keep High And Deep Ground Up To Meters", 32, SettingText.ServerNumber(
+            "How many meters the ground may be raised or dug from where the world was made, while Keep High And Deep " +
+            "Ground is on.",
+            "you decide how far your players can go.",
+            "a smaller number cuts off what was built beyond it.", new AcceptableValueRange<int>(8, 128)));
         CorrectFarMarks = c.Bind(GameplayChanges, "Correct Objects Loaded From Too Far " +
                                                   "Away", false, SettingText.ServerChange(
             "WARNING: this changes your saved world, and switching it off again does not undo it. Make a copy of the " +

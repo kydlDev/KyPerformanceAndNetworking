@@ -33,11 +33,19 @@ internal static class SettingText
     /// </summary>
     internal static ConfigDescription ServerChange(string what, string benefits, string sideEffects)
     {
+        ModLog.Verbose($"SettingText.ServerChange: {sideEffects.Length} characters of side effects");
+        return ServerNumber(what, benefits, sideEffects, null);
+    }
+
+    /// <summary>A number the server decides, in a range or without one.</summary>
+    internal static ConfigDescription ServerNumber(string what, string benefits, string sideEffects,
+        AcceptableValueBase range)
+    {
         var description = new ConfigDescription(
             $"{Of(what, benefits)}\nSide effects: {sideEffects}\nWho decides: an admin or the host, for everybody on " +
             $"the server. Does nothing on a server without this mod. {Needs}",
-            null, new ConfigurationManagerAttributes { IsAdminOnly = true });
-        ModLog.Verbose($"SettingText.ServerChange: returns {description.Description.Length} letters");
+            range, new ConfigurationManagerAttributes { IsAdminOnly = true });
+        ModLog.Verbose($"SettingText.ServerNumber: returns {description.Description.Length} letters");
         return description;
     }
 

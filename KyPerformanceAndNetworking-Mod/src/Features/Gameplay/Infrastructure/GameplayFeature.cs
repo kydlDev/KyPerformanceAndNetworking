@@ -88,6 +88,26 @@ internal sealed class GameplayFeature : IFeature
     internal static FeatureUnit Bees { get; } = FeatureUnits.Make("OPT-08", HiveBees.Restore,
         new HarmonyPatchPart("OPT-08", typeof(BeehivePatch), "all bees are shown", "Beehive.Awake"));
 
+    /// <summary>OPT-09: ground higher or deeper than 8 m stays.</summary>
+    internal static FeatureUnit Ground { get; } = FeatureUnits.Make("OPT-09", HighGround.Forget,
+        new HarmonyPatchPart("OPT-09", typeof(GroundHeightPatch), "ground beyond 8 m is cut off", "TerrainComp.ApplyT" +
+            "oHeightmap")
+        {
+            WorksBesideOthers = true
+        },
+        new HarmonyPatchPart("OPT-09", typeof(GroundLevelPatch), "ground beyond 8 m is cut off", "TerrainComp.LevelTe" +
+            "rrain")
+        {
+            WorksBesideOthers = true
+        },
+        new HarmonyPatchPart("OPT-09", typeof(GroundRaisePatch), "ground beyond 8 m is cut off", "TerrainComp.RaiseTe" +
+            "rrain")
+        {
+            WorksBesideOthers = true
+        },
+        new ListenerPart("HighGround", () => FeatureBook.Ticked += HighGround.Round,
+            () => FeatureBook.Ticked -= HighGround.Round));
+
     public string Id { get; }
 
     public bool IsEnabled()
@@ -112,6 +132,7 @@ internal sealed class GameplayFeature : IFeature
         Bees.EnterWorld = HiveBees.ThinAll;
         Marks.EnterWorld = FarMarks.Begin;
         Shields.EnterWorld = ShieldCasters.Begin;
+        Ground.EnterWorld = HighGround.Begin;
         IFeature[] all =
         {
             new GameplayFeature("love-potion", () => ModSettings.LovePotionAttracts, Potion),
@@ -124,7 +145,8 @@ internal sealed class GameplayFeature : IFeature
             new GameplayFeature("smoke-and-dust", () => ModSettings.LessSmokeAndDust, Dust),
             new GameplayFeature("plant-light", () => ModSettings.PlantsGiveNoLight, Glow),
             new GameplayFeature("bees", () => ModSettings.FewerBees, Bees),
-            new GameplayFeature("magic-shields", () => ModSettings.FairShields, Shields)
+            new GameplayFeature("magic-shields", () => ModSettings.FairShields, Shields),
+            new GameplayFeature("high-ground", () => ModSettings.KeepHighGround, Ground)
         };
         ModLog.Verbose($"GameplayFeature.All: returns {all.Length} feature(s)");
         return all;

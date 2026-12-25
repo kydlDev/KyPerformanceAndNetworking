@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -17,6 +18,9 @@ internal static class LightPartsTestHooks
 {
     private const float Together = 5f;
     private static readonly List<Action> Undo = new();
+
+    private static readonly AccessTools.FieldRef<LightLod, float> FullReach =
+        AccessTools.FieldRefAccess<LightLod, float>("m_baseRange");
 
     /// Which lights are on now, the most common first, and how many lights an object may have.
     [TestHook("KyPerformanceAndNetworking.lightsHere")]
@@ -94,6 +98,14 @@ internal static class LightPartsTestHooks
             float before = one.range;
             one.range = before * share;
             Undo.Add(() => one.range = before);
+
+            // the game brings every light back to this reach within a second
+            if (one.TryGetComponent(out LightLod lod))
+            {
+                float usual = FullReach(lod);
+                FullReach(lod) = usual * share;
+                Undo.Add(() => FullReach(lod) = usual);
+            }
         }
 
         return lights.Count;
