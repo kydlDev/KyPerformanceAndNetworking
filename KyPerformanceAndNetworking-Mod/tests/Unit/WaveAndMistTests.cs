@@ -95,6 +95,29 @@ public class WaveAndMistTests
         Assert.That(pace.Looks(4, 0d), Is.EqualTo(1));
     }
 
+    [TestCase(20, 80)]
+    [TestCase(50, 200)]
+    [TestCase(60, 200)]
+    [TestCase(144, 200)]
+    [TestCase(240, 200)]
+    public void TooMuch_LeavesTenRoundsASecond_AndNeverMoreThanTheGame(int framesPerSecond, int expected)
+    {
+        const float step = 0.02f;
+        float timer = 0f;
+        int rounds = 0;
+        for (int frame = 0; frame < 20 * framesPerSecond; frame++)
+        {
+            timer += step - MistPace.TooMuch(step, 1f / framesPerSecond);
+            if (timer >= 0.1f)
+            {
+                timer -= 0.1f;
+                rounds++;
+            }
+        }
+
+        Assert.That(rounds, Is.EqualTo(expected).Within(2));
+    }
+
     private static int Clouds(int framesPerSecond, float pause)
     {
         var pace = new MistPace();

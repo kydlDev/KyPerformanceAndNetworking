@@ -32,6 +32,22 @@ internal sealed class MistPace
         return RuleLog.Decision("MistPace.Looks", _looks);
     }
 
+    /// <summary>
+    ///     How much too much time the game adds in this frame. Expected outcome: never less than zero, so a slow PC
+    ///     makes no more mist than before.
+    /// </summary>
+    internal static float TooMuch(float physicsStep, float frame)
+    {
+        float result = Math.Max(0f, physicsStep - frame);
+        if (RuleLog.Due("MistPace.TooMuch", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("MistPace.TooMuch", RuleLog.DetailSeconds, $"MistPace.TooMuch: frame {frame:0.000}s, " +
+                                                                     $"returns {result:0.000}s");
+        }
+
+        return result;
+    }
+
     /// <summary>The game's own rule for one look. True: this source makes one cloud now.</summary>
     internal static bool Ready(ref float timer, float pause)
     {

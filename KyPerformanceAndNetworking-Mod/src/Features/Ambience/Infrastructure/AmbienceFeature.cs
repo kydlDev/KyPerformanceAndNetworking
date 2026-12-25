@@ -18,7 +18,7 @@ internal sealed class AmbienceFeature : IFeature
     internal AmbienceFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.LighterLightsAndSounds, Sounds, Lights, Texts,
-            Grass);
+            Grass, Mist);
         ModLog.Verbose($"AmbienceFeature: made, id={Id}");
     }
 
@@ -45,6 +45,16 @@ internal sealed class AmbienceFeature : IFeature
     internal static FeatureUnit Sounds { get; } = FeatureUnits.Make("SIM-20", FarSounds.Forget,
         new ListenerPart("FarSounds", () => FeatureBook.Ticked += FarSounds.Look,
             () => FeatureBook.Ticked -= FarSounds.Look));
+
+    /// <summary>REN-11: the places of mist sources are read once per round.</summary>
+    internal static FeatureUnit Mist { get; } = FeatureUnits.Make("REN-11", MistPlaces.Forget,
+        new HarmonyPatchPart("REN-11", typeof(MistAroundPatch), "making mist costs much time", "ParticleMist.Emit"),
+        new HarmonyPatchPart("REN-11", typeof(MistFarPatch), "making mist costs much time", "ParticleMist.MisterEmit"),
+        new HarmonyPatchPart("REN-11", typeof(InMistPatch), "making mist costs much time", "Mister.InsideMister"),
+        new HarmonyPatchPart("REN-11", typeof(InOtherMistPatch), "making mist costs much time",
+            "Mister.IsInsideOtherMister"),
+        new HarmonyPatchPart("REN-11", typeof(InOtherLightPatch), "making mist costs much time",
+            "ParticleMist.IsInsideOtherDemister"));
 
     public string Id => FeatureId;
 

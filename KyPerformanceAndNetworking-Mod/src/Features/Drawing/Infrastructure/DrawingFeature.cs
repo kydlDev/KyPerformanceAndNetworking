@@ -38,7 +38,8 @@ internal sealed class DrawingFeature : IFeature
 
     /// <summary>FIX-28: mist by time; has a switch of its own.</summary>
     internal static FeatureUnit Mist { get; } = FeatureUnits.Make("FIX-28", MistPacePatch.Forget,
-        new HarmonyPatchPart("FIX-28", typeof(MistPacePatch), "more frames make more mist", "MistEmitter.Update"));
+        new HarmonyPatchPart("FIX-28", typeof(MistPacePatch), "more frames make more mist", "MistEmitter.Update"),
+        new HarmonyPatchPart("FIX-28", typeof(MistClockPatch), "more frames make more mist", "ParticleMist.Update"));
 
     /// <summary>BIO-03: particles that are a small spot; has a switch of its own.</summary>
     internal static FeatureUnit ParticlesFar { get; } = FeatureUnits.Make("BIO-03", FarPictures.Particles.Forget,
