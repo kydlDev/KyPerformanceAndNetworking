@@ -18,7 +18,7 @@
       "args": {
         "prefab": "Resin",
         "count": 300,
-        "radius": 4
+        "radius": 1.5
       },
       "expect": 300,
       "label": "300 single pieces of resin",

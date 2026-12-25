@@ -1,7 +1,7 @@
 {
   "name": "scene-far-herd",
   "description": "A tame herd far away goes on living while the land around it is kept alive; a second player who stands there hears of every animal (STR-01, STR-03, STR-05, OWN-02, NET-06)",
-  "timeout": 300,
+  "timeout": 420,
   "steps": [
     {
       "do": "hook",
@@ -122,7 +122,8 @@
       "name": "Bjornita",
       "dx": 3,
       "dz": 0,
-      "latency": 0.08
+      "latency": 0.08,
+      "streamWorld": true
     },
     {
       "do": "wait",

@@ -12,6 +12,14 @@
     "compare-torches",
     "compare-mushrooms",
     "compare-stations",
-    "compare-far-herd", "compare-loxes"
-  ]
+    "compare-far-herd",
+    "compare-loxes"
+  ],
+  "setup": {
+    "timeOfDay": 0.5,
+    "freezeTime": 1,
+    "god": 1,
+    "hideUnlockPopups": 1,
+    "weather": "Clear"
+  }
 }

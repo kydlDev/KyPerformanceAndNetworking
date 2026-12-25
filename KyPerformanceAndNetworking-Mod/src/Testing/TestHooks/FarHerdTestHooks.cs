@@ -60,6 +60,7 @@ internal static class FarHerdTestHooks
     [TestHook("KyPerformanceAndNetworking.herdHere")]
     private static int HerdHere(string prefab, int count)
     {
+        HerdEnds();
         _centre = Player.m_localPlayer.transform.position;
         for (int i = 0; i < count; i++)
         {
@@ -76,6 +77,7 @@ internal static class FarHerdTestHooks
     [TestHook("KyPerformanceAndNetworking.herdInPen")]
     private static int HerdInPen(string prefab, int count, float side, int perRow, float first)
     {
+        HerdEnds();
         Vector3 from = SceneTestHooks.PlaceHere();
         int rows = (count + perRow - 1) / perRow;
         for (int i = 0; i < count; i++)

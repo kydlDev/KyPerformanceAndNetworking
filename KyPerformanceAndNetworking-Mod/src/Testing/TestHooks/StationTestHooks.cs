@@ -15,6 +15,8 @@ namespace KyPerformanceAndNetworking.Testing.TestHooks;
 /// </summary>
 internal static class StationTestHooks
 {
+    private const float LongAgo = 20000f;
+
     private static readonly List<GameObject> Loose = new();
 
     private static readonly Action<Smelter, string, bool> QueueOre =
@@ -38,7 +40,7 @@ internal static class StationTestHooks
     private static int Stations(string prefab, string input, int count, int amount, int fuel, float away, float side,
         int perRow, float first)
     {
-        long since = ZNet.instance.GetTime().AddSeconds(-away).Ticks;
+        long since = Ago(away);
         foreach (Vector3 at in Places(count, side, first, perRow))
         {
             GameObject made = SceneTestHooks.Put(prefab, at, at.y, 1, 0);
@@ -146,7 +148,7 @@ internal static class StationTestHooks
     [TestHook("KyPerformanceAndNetworking.ripeField")]
     private static int RipeField(string sapling, int count)
     {
-        long since = ZNet.instance.GetTime().AddDays(-1d).Ticks;
+        long since = Ago(LongAgo);
         foreach (Vector3 at in Places(count, 1.25f, 5f, 20))
         {
             GameObject made = SceneTestHooks.Put(sapling, at, at.y, 1, 0);
@@ -183,6 +185,17 @@ internal static class StationTestHooks
         }
 
         return count;
+    }
+
+    // the lab's world is new, so its clock goes on by whole days until that time exists
+    private static long Ago(float seconds)
+    {
+        while (ZNet.instance.GetTimeSeconds() < seconds + 1d)
+        {
+            ZNet.instance.SetNetTime(ZNet.instance.GetTimeSeconds() + EnvMan.instance.m_dayLengthSec);
+        }
+
+        return ZNet.instance.GetTime().AddSeconds(-seconds).Ticks;
     }
 
     private static List<Smelter> AllOf(string prefab)

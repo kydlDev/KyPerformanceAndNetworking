@@ -30,7 +30,37 @@
       "do": "spawn",
       "prefab": "Boar",
       "dz": 40,
-      "count": 60
+      "count": 10
+    },
+    {
+      "do": "spawn",
+      "prefab": "Boar",
+      "dz": 42,
+      "count": 10
+    },
+    {
+      "do": "spawn",
+      "prefab": "Boar",
+      "dz": 44,
+      "count": 10
+    },
+    {
+      "do": "spawn",
+      "prefab": "Boar",
+      "dz": 46,
+      "count": 10
+    },
+    {
+      "do": "spawn",
+      "prefab": "Boar",
+      "dz": 48,
+      "count": 10
+    },
+    {
+      "do": "spawn",
+      "prefab": "Boar",
+      "dz": 50,
+      "count": 10
     },
     {
       "do": "wait",

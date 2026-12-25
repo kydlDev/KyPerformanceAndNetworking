@@ -14,7 +14,8 @@
       "name": "Bjornita",
       "dx": 3,
       "dz": 0,
-      "latency": 0.08
+      "latency": 0.08,
+      "streamWorld": true
     },
     {
       "do": "check",
