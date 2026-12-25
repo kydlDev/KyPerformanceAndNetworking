@@ -27,7 +27,7 @@
   Ashlands and the Deep North.
 - You see less smoke, but all of it is still there and does the same as before ("Show Less Smoke", "Visible Smoke In Percent").
 - The next frame starts while the last picture is still being drawn, where that is faster ("Start The Next Frame Earlier").
-- Furniture, stations and chests are part of the blocks of buildings too, except what moves, opens, burns or holds something, and a block throws one shadow instead of one for each material.
+- A block of buildings throws one shadow instead of one for each material, and in very large bases the blocks around you come first when the memory for them is full.
 - The looks at far things and at blocks of buildings go by time and no longer by frame, so they cost less where the game runs fast.
 - Farms: every plant is checked every ten seconds, as the game means to do, and not in every round.
 - Fix: boats no longer take damage on calm water when the frame rate is low or the server corrects the clock.

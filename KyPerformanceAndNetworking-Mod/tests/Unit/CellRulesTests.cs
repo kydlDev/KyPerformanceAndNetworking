@@ -53,4 +53,12 @@ public class CellRulesTests
         Assert.That(CellRules.DetailStep(4f, 20f, 0.6f, 8f, steps), Is.Zero, "a high setting for details");
         Assert.That(CellRules.DetailStep(0.1f, 500f, 0.6f, 1f, steps), Is.EqualTo(2), "never nothing");
     }
+
+    [TestCase(60f, 10f, true)]
+    [TestCase(20f, 10f, false)]
+    [TestCase(5f, 10f, false)]
+    public void GivesWay_OnlyToAClearlyNearerOne(float built, float wanted, bool expected)
+    {
+        Assert.That(CellRules.GivesWay(built, wanted), Is.EqualTo(expected));
+    }
 }

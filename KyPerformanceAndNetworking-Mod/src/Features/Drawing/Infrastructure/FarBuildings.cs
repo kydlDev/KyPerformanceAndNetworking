@@ -229,9 +229,10 @@ internal static class FarBuildings
         Vector3 eye = camera.transform.position;
         double budget = SpareTime.Grant(WorkPriority.Low, BuildMs, false);
         Clock.Restart();
-        if (_building == null && now >= _searchAt && InTurn.Sum(cell => cell.Bytes) < Most())
+        if (_building == null && now >= _searchAt)
         {
-            (_building, bool near) = Next(eye, now);
+            (BuildingCell wanted, bool near) = Next(eye, now);
+            _building = wanted != null && HasRoom(wanted, eye, now) ? wanted : null;
             _steps = _building?.Build(near, tangent);
             _searchAt = _building == null ? now + SearchSeconds : now;
         }
@@ -278,6 +279,28 @@ internal static class FarBuildings
         }
 
         return next;
+    }
+
+    // when the memory is full, the farthest block gives way to one near the player
+    private static bool HasRoom(BuildingCell wanted, Vector3 eye, float now)
+    {
+        bool room = InTurn.Sum(cell => cell.Bytes) < Most();
+        BuildingCell farthest = room
+            ? null
+            : InTurn.Where(cell => cell.IsBuilt && cell != wanted).OrderByDescending(cell => Metres(cell, eye))
+                .FirstOrDefault();
+        if (farthest != null && CellRules.GivesWay(Metres(farthest, eye), Metres(wanted, eye)))
+        {
+            farthest.Dissolve(now);
+            room = InTurn.Sum(cell => cell.Bytes) < Most();
+        }
+
+        return RuleLog.Decision("FarBuildings.HasRoom", room);
+    }
+
+    private static float Metres(BuildingCell cell, Vector3 eye)
+    {
+        return RuleLog.Decision("FarBuildings.Metres", CellRules.Distance(cell.Place, eye.x, eye.y, eye.z));
     }
 
     // an eighth of the graphics card's memory, and never more than a gigabyte

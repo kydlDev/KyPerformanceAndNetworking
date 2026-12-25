@@ -41,8 +41,9 @@ internal static class PieceParts
 
     private static readonly HashSet<Transform> None = new();
 
-    /// <summary>Furniture too, unless a test wants only the walls.</summary>
-    internal static bool FurnitureToo { get; set; } = true;
+    /// <summary>Furniture too? Off: it took much memory and gained nothing (2026-12-25); tests can ask for
+    /// it.</summary>
+    internal static bool FurnitureToo { get; set; }
 
     private static readonly Dictionary<int, bool> Plain = new();
     private static readonly Dictionary<int, bool> Still = new();

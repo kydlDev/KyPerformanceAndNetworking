@@ -45,9 +45,8 @@ internal static class DrawingSettings
     {
         FarBuildingsAsBlocks = c.Bind("Drawing", "Draw Buildings As Blocks", true, SettingText.Of(
             "Walls, floors, beams and roofs are drawn as blocks of 16 m instead of one by one. Uses up to an eighth " +
-            "of the graphics card's memory, 1 GB at the most. Furniture, stations and chests too, except what moves, " +
-            "opens, burns or holds something. Pieces around one you point at with the hammer are drawn by the game. " +
-            "New: compare how it looks with it on and off.",
+            "of the graphics card's memory, 1 GB at the most. Doors, fires, chests, furniture and the pieces around " +
+            "one you point at with the hammer are drawn by the game. New: compare how it looks with it on and off.",
             "more FPS in large bases, because the processor has much less to draw."));
         NoSmallFarShadows = c.Bind("Drawing", "No Shadows Of Small Far Things", true, SettingText.Of(
             "Dropped items, crops, berries and other things under two metres cast no shadow from 60 m on. Buildings, " +
@@ -97,7 +96,7 @@ internal static class DrawingSettings
                 "follows a change at once.",
                 "you choose how smoky your base looks."),
             new AcceptableValueRange<int>(0, 100)));
-        StartFramesEarly = c.Bind("Drawing", "Start The Next Frame Earlier", true, SettingText.Of(
+        StartFramesEarly = c.Bind("Drawing", "Start The Next Frame Earlier", false, SettingText.Of(
             "The game already works on the next frame while the last picture is still being drawn, instead of " +
             "waiting for it. Every minute both ways are tried for a moment, and the faster one is used. Your mouse " +
             "and keys can show on the screen up to one frame later.",
