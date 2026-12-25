@@ -9,8 +9,9 @@ namespace KyPerformanceAndNetworking.Features.Ambience.Domain;
 /// </summary>
 internal static class SmokeLimit
 {
-    /// <summary>Fifty fires close to the player reach it: a hundred puffs and three seconds of fading ones.</summary>
-    internal const int Most = 400;
+    /// <summary>The hundred puffs the game allows and as many that fade (user 2026-12-25). About 17 fires reach
+    /// it.</summary>
+    internal const int Most = 200;
 
     /// <param name="alive">All puffs, also the fading ones.</param>
     internal static bool MayMakeOne(int alive)

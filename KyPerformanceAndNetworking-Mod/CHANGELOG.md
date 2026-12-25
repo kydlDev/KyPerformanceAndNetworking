@@ -25,7 +25,7 @@
 - Optional: far things of a point or two on the screen are not drawn, and particles that are only a small spot far away
   rest (both "Skip Things Too Small To See" and "Fewer Particles Far Away"); made for large view distances, the
   Ashlands and the Deep North.
-- Fires: the smoke of very many fires no longer freezes the game. More than 400 solid puffs at a time are not made; no fire goes out because of it.
+- Fires: the smoke of very many fires no longer freezes the game. More than 200 solid puffs at a time are not made; no fire goes out because of it.
 - Drawing: snowstorms no longer blow through walls and roofs. No snow, rain or ash is drawn below a roof or an upper floor ("No Snow Or Rain Under Roofs").
 - Drawing: in a house only 20 % of the falling rain and snow is drawn ("Less Rain And Snow In Houses"; 0 to 100 % as you like).
 - When another performance mod changes the same part of the game, its part is out of the way while this mod works; saving and everything that could damage a world is left to the other mod. Optional: "Step Aside For Other Mods" leaves all such parts to it.

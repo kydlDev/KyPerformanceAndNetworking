@@ -7,7 +7,7 @@ namespace KyPerformanceAndNetworking.Tests.Unit;
 public class SmokeLimitTests
 {
     [TestCase(0, true)]
-    [TestCase(280, true, Description = "thirty fires, as in the game")]
+    [TestCase(150, true, Description = "eight fires, as in the game")]
     [TestCase(SmokeLimit.Most - 1, true)]
     [TestCase(SmokeLimit.Most, false)]
     [TestCase(6000, false)]
