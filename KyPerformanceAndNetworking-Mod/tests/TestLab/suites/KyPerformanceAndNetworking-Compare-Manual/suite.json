@@ -46,7 +46,9 @@
     "look-blocks",
     "why-blocks-50k",
     "real-farm",
-    "flicker-blocks"
+    "flicker-blocks",
+    "steady-mixed-25k",
+    "steady-mixed-50k"
   ],
   "setup": {
     "timeOfDay": 0.5,

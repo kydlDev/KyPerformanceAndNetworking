@@ -16,6 +16,27 @@ internal static class BigBaseTestHooks
 {
     private const float Cell = 2f, Storey = 2.1f, First = 8f;
     private const int PerFrame = 150;
+    private const int CellsPerThing = 30;
+
+    // post, floor and wall of each kind of house
+    private static readonly string[][] Styles =
+    {
+        new[] { "wood_pole2", "wood_floor", "woodwall" },
+        new[] { "stone_pillar", "stone_floor_2x2", "stone_wall_2x1" },
+        new[] { "blackmarble_column_1", "blackmarble_floor", "blackmarble_2x2x1" },
+        new[] { "woodiron_pole", "iron_floor_2x2", "iron_wall_2x2" }
+    };
+
+    // what people put into their houses, and how high above the floor its middle is; about every third is a light
+    private static readonly (string Prefab, float Height)[] Things =
+    {
+        ("piece_brazierceiling01", 1.9f), ("rug_deer", 0.05f), ("piece_dvergr_lantern", 1.9f), ("piece_chair02", 0.05f),
+        ("piece_banner01", 1.9f), ("piece_hoodedlantern", 1.9f), ("piece_table", 0.05f), ("itemstandh", 0.9f),
+        ("piece_walltorch", 1.2f), ("piece_chest_wood", 0.05f), ("piece_banner05", 1.9f),
+        ("piece_brazierceiling01", 1.9f), ("sign", 1.2f), ("piece_bench01", 0.05f), ("piece_FairylightGarland", 1.9f),
+        ("piece_pot1", 0.05f), ("piece_dvergr_lantern", 1.9f), ("rug_wolf", 0.05f), ("piece_cloth_hanging_door", 1.9f),
+        ("bed", 0.05f)
+    };
 
     private static readonly List<ZDOID> Pieces = new();
     private static Worker _worker;
@@ -30,6 +51,29 @@ internal static class BigBaseTestHooks
         _wanted = plan.Count;
         Work().StartCoroutine(Build(plan));
         return _wanted;
+    }
+
+    /// The same halls as a mixed building of wood, stone, black marble and iron. Returns how many pieces there will be.
+    [TestHook("KyPerformanceAndNetworking.mixedBase")]
+    private static int MixedBase(int side, int storeys)
+    {
+        List<(string Prefab, Vector3 At, int Storey)> plan = Plan(SceneTestHooks.PlaceHere(), side, storeys)
+            .Select((one, i) => (Mixed(one.Prefab, i / 14 + one.Storey), one.At, one.Storey)).ToList();
+        plan.AddRange(plan.Where(one => one.Prefab.Contains("floor")).ToList()
+            .Where((_, i) => i % CellsPerThing == 0)
+            .Select((one, i) => (Things[i % Things.Length].Prefab, one.At + new Vector3(1f, 0f, 1f), one.Storey)));
+        _wanted = plan.Count;
+        var kinds = plan.GroupBy(one => one.Prefab).Select(kind => $"{kind.Key} {kind.Count()}").ToList();
+        ModLog.Info($"BigBaseTestHooks.MixedBase: {string.Join(", ", kinds)}");
+        Work().StartCoroutine(Build(plan));
+        return _wanted;
+    }
+
+    // about six cells of one kind stand together
+    private static string Mixed(string wood, int house)
+    {
+        string mixed = Styles[house % Styles.Length][System.Array.IndexOf(Styles[0], wood)];
+        return ZNetScene.instance.GetPrefab(mixed) != null ? mixed : wood;
     }
 
     /// How many pieces of the big base exist in the world.
@@ -84,7 +128,7 @@ internal static class BigBaseTestHooks
         return count;
     }
 
-    private static List<(string, Vector3, int)> Plan(Vector3 from, int side, int storeys)
+    private static List<(string Prefab, Vector3 At, int Storey)> Plan(Vector3 from, int side, int storeys)
     {
         var plan = new List<(string, Vector3, int)>();
         for (int storey = 0; storey < storeys; storey++)
@@ -112,8 +156,16 @@ internal static class BigBaseTestHooks
         {
             (string prefab, Vector3 at, int storey) = plan[i];
             float height = ZoneSystem.instance.GetGroundHeight(at) + storey * Storey +
-                           (prefab == "wood_floor" ? 2.05f : 1f);
-            Pieces.Add(SceneTestHooks.Put(prefab, at, height, storey + 1, 0).GetComponent<ZNetView>().GetZDO().m_uid);
+                           HeightOf(prefab);
+            GameObject piece = SceneTestHooks.Put(prefab, at, height, storey + 1, 0);
+
+            // stone would need arches and iron
+            if (piece.TryGetComponent(out WearNTear wear))
+            {
+                wear.m_noSupportWear &= prefab.StartsWith("wood_") || prefab == "woodwall";
+            }
+
+            Pieces.Add(piece.GetComponent<ZNetView>().GetZDO().m_uid);
             if (i % PerFrame == PerFrame - 1)
             {
                 yield return null;
@@ -121,6 +173,13 @@ internal static class BigBaseTestHooks
         }
 
         ModLog.Info($"BigBaseTestHooks.Build: {Pieces.Count} of {_wanted} piece(s) placed");
+    }
+
+    private static float HeightOf(string prefab)
+    {
+        float thing = Things.FirstOrDefault(one => one.Prefab == prefab).Height;
+        float piece = prefab.Contains("floor") ? 2.05f : 1f;
+        return thing > 0f ? thing : piece;
     }
 
     private static IEnumerator TakeAway()

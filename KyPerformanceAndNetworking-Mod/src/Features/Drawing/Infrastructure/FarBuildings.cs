@@ -25,7 +25,7 @@ internal static class FarBuildings
     private const int CellsPerFrame = 20;
     private const double BuildMs = 2d;
     private const long Megabyte = 1024L * 1024L;
-    private const long MostMegabytes = 256L;
+    private const long MostMegabytes = 1024L;
 
     private static readonly Dictionary<(int, int, int), BuildingCell> Cells = new();
     private static readonly Dictionary<WearNTear, BuildingCell> Homes = new();
@@ -193,7 +193,7 @@ internal static class FarBuildings
         }
     }
 
-    // an eighth of the graphics card's memory, and never more than a quarter of a gigabyte
+    // an eighth of the graphics card's memory, and never more than a gigabyte
     private static long Most()
     {
         long result = Math.Min(MostMegabytes, SystemInfo.graphicsMemorySize / 8) * Megabyte;
