@@ -1,0 +1,104 @@
+// LightPartsTestHooks.cs - the DrakesTestLab hooks that show which lights are on and what each kind of saving brings.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using KydlCore.Common;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace KyPerformanceAndNetworking.Testing.TestHooks;
+
+/// <summary>
+///     DrakesTestLab hooks for the lights of a farm. In the user's own farm they take nearly half of every frame
+///     (2026-12-25): the engine draws every object again for every light that reaches it.
+/// </summary>
+internal static class LightPartsTestHooks
+{
+    private static readonly List<Action> Undo = new();
+
+    /// Which lights are on now, the most common first, and how many lights an object may have.
+    [TestHook("KyPerformanceAndNetworking.lightsHere")]
+    private static string LightsHere()
+    {
+        List<Light> all = On();
+        var kinds = all.GroupBy(NameOf).OrderByDescending(kind => kind.Count()).Take(14)
+            .Select(kind => $"{kind.Key} {kind.Count()} (range {kind.First().range:0.#}, {kind.First().renderMode}, " +
+                            $"shadows {kind.Count(one => one.shadows != LightShadows.None)})").ToList();
+        string text = $"{all.Count} lights on, {QualitySettings.pixelLightCount} for each object, limits " +
+                      $"{LightLod.m_lightLimit}/{LightLod.m_shadowLimit}: {string.Join("; ", kinds)}";
+        ModLog.Info($"LightPartsTestHooks.LightsHere: {text}");
+        return text;
+    }
+
+    /// Changes one thing about the lights and everything else back. "nothing" is the plain game. Returns how many.
+    [TestHook("KyPerformanceAndNetworking.lightsAs")]
+    private static string LightsAs(string way)
+    {
+        Undo.ForEach(step => step());
+        Undo.Clear();
+        List<Light> all = On();
+        var plants = all.Where(one => one.GetComponentInParent<Pickable>() != null).ToList();
+        int changed = way switch
+        {
+            "nothing" => 0,
+            "none" => Off(all),
+            "no plants" => Off(plants),
+            "simple plants" => Simple(plants),
+            "simple all" => Simple(all),
+            "one each" => PerObject(1),
+            "two each" => PerObject(2),
+            _ => throw new ArgumentException($"unknown way {way}")
+        };
+        ModLog.Info($"LightPartsTestHooks.LightsAs: {way}, {changed} of {all.Count} lights changed");
+        return $"lights {way}: {changed}";
+    }
+
+    private static List<Light> On()
+    {
+        return Object.FindObjectsByType<Light>(FindObjectsSortMode.None)
+            .Where(one => one.isActiveAndEnabled && one.type != LightType.Directional).ToList();
+    }
+
+    private static string NameOf(Light one)
+    {
+        ZNetView owner = one.GetComponentInParent<ZNetView>();
+        return owner != null ? Utils.GetPrefabName(owner.gameObject) : one.transform.root.name;
+    }
+
+    private static int Off(List<Light> lights)
+    {
+        lights.ForEach(one => one.gameObject.SetActive(false));
+        Undo.Add(() => lights.Where(one => one != null).ToList().ForEach(one => one.gameObject.SetActive(true)));
+        return lights.Count;
+    }
+
+    // lit corner by corner together with the picture, not in a picture of their own
+    private static int Simple(List<Light> lights)
+    {
+        foreach (Light one in lights)
+        {
+            LightRenderMode before = one.renderMode;
+            one.renderMode = LightRenderMode.ForceVertex;
+            Undo.Add(() => Set(one, before));
+        }
+
+        return lights.Count;
+    }
+
+    private static void Set(Light one, LightRenderMode mode)
+    {
+        if (one != null)
+        {
+            one.renderMode = mode;
+        }
+    }
+
+    private static int PerObject(int count)
+    {
+        int before = QualitySettings.pixelLightCount;
+        QualitySettings.pixelLightCount = count;
+        Undo.Add(() => QualitySettings.pixelLightCount = before);
+        return before;
+    }
+}
