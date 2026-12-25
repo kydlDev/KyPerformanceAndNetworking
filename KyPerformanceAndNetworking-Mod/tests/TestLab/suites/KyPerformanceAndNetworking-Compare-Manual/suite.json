@@ -48,7 +48,8 @@
     "real-farm",
     "flicker-blocks",
     "steady-mixed-25k",
-    "steady-mixed-50k"
+    "steady-mixed-50k",
+    "why-real-farm"
   ],
   "setup": {
     "timeOfDay": 0.5,

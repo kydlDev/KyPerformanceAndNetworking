@@ -21,9 +21,25 @@ internal static class HerdPartsTestHooks
     [TestHook("KyPerformanceAndNetworking.herdWithout")]
     private static string HerdWithout(string part)
     {
+        return Without(part, FarHerdTestHooks.Objects());
+    }
+
+    /// The same for all animals around the player, or "only Wolf" switches one kind off. Returns what was changed.
+    [TestHook("KyPerformanceAndNetworking.animalsWithout")]
+    private static string AnimalsWithout(string part)
+    {
+        List<GameObject> all = Character.GetAllCharacters().Where(one => !one.IsPlayer())
+            .Select(one => one.gameObject).ToList();
+        string kind = part.Replace("only ", "");
+        return kind == part
+            ? Without(part, all)
+            : Without("all", all.Where(one => one.name.StartsWith(kind)).ToList());
+    }
+
+    private static string Without(string part, List<GameObject> herd)
+    {
         Undo.ForEach(step => step());
         Undo.Clear();
-        List<GameObject> herd = FarHerdTestHooks.Objects();
         int changed = part switch
         {
             "nothing" => 0,

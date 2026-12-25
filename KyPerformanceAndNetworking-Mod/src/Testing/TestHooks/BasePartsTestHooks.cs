@@ -37,10 +37,34 @@ internal static class BasePartsTestHooks
             "camera" => Off(All<Camera>()),
             "physics" => NoPhysics(),
             "all" => Gone(),
+            "lights" => Off(All<Light>()),
+            "particles" => Off(Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)
+                .Where(one => one.isPlaying).ToList(), Run),
+            "grass" => Off(All<InstanceRenderer>()),
+            "pieces" => Off(DrawnIn<WearNTear>()),
+            "plants" => Off(DrawnIn<Pickable>()),
+            "sounds" => Off(All<AudioSource>()),
             _ => throw new ArgumentException($"unknown part {part}")
         };
         ModLog.Info($"BasePartsTestHooks.BaseWithout: {part}, {changed} changed");
         return $"without {part}: {changed}";
+    }
+
+    private static void Run(ParticleSystem one, bool on)
+    {
+        if (on)
+        {
+            one.Play(false);
+        }
+        else
+        {
+            one.Pause(false);
+        }
+    }
+
+    private static List<Renderer> DrawnIn<T>() where T : Behaviour
+    {
+        return All<T>().SelectMany(one => one.GetComponentsInChildren<Renderer>()).Where(one => one.enabled).ToList();
     }
 
     private static List<T> All<T>() where T : Behaviour
