@@ -12,6 +12,7 @@ internal static class SupportClearedPatch
     internal static void Postfix(WearNTear __instance)
     {
         NeighbourSupport.Drop(__instance);
+        SleepingPieces.Wake(__instance);
         if (RuleLog.Due("SupportClearedPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SupportClearedPatch", RuleLog.DetailSeconds, $"SupportClearedPatch: {__instance.name}");

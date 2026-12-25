@@ -32,6 +32,7 @@ internal static class WearSpread
             ? SpareTime.Grant(WorkPriority.Medium, WearRound.FrameBudgetMs, Round.IsLate(now))
             : 0d;
         Clock.Restart();
+        SleepingPieces.Look();
         int done = 0;
         bool more = share > 0;
         while (more && pieces.Count > 0)
@@ -63,8 +64,33 @@ internal static class WearSpread
         Round.Clear();
     }
 
-    // the same three calls the game makes for a piece in one round
+    // a sleeping piece is only asked whether it still sleeps; the others get the same three calls as in the game
     private static void Check(WearNTear piece, float roofSeconds, float now)
+    {
+        float slept = 0f;
+        bool sleeps = SleepingPieces.Works && SleepingPieces.Sleeps(piece, now, out slept);
+        BuildingsFeature.Sleep.Counter.Count(!sleeps);
+        if (!sleeps || (CheckMode.On && CheckMode.GameRunsToo(BuildingsFeature.Sleep)))
+        {
+            float before = SleepingPieces.Support(piece);
+            CheckAwake(piece, PieceRest.RoofSeconds(roofSeconds, slept, Round.LastRoundSeconds), now);
+            if (sleeps)
+            {
+                BuildingsFeature.Sleep.Compare(SleepingPieces.Support(piece).Equals(before),
+                    $"{piece.name}, support {before:R} -> {SleepingPieces.Support(piece):R} while it slept");
+            }
+
+            SleepingPieces.Checked(piece, before, now);
+        }
+
+        if (RuleLog.Due("WearSpread.Check.Sleep", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("WearSpread.Check.Sleep", RuleLog.DetailSeconds, $"WearSpread.Check: {piece.name}, " +
+                                                                           $"sleeps={sleeps}");
+        }
+    }
+
+    private static void CheckAwake(WearNTear piece, float roofSeconds, float now)
     {
         bool active = piece.enabled;
         if (active)
