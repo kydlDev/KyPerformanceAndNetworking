@@ -70,6 +70,11 @@ internal sealed class DrawingFeature : IFeature
         new ListenerPart("SmallShadows", () => FeatureBook.Ticked += SmallShadows.Round,
             () => FeatureBook.Ticked -= SmallShadows.Round));
 
+    /// <summary>REN-13: the next frame starts early; has a switch of its own.</summary>
+    internal static FeatureUnit Early { get; } = FeatureUnits.Make("REN-13", EarlyFrame.Forget,
+        new ListenerPart("EarlyFrame", () => FeatureBook.Ticked += EarlyFrame.Round,
+            () => FeatureBook.Ticked -= EarlyFrame.Round));
+
     /// <summary>FND-10: keeps a frame rate; has a switch of its own.</summary>
     internal static FeatureUnit Keeping { get; } = FeatureUnits.Make("FND-10", QualitySteps.Forget,
         new ListenerPart("QualitySteps", () => FeatureBook.Ticked += QualitySteps.Round,

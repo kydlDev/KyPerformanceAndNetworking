@@ -74,6 +74,18 @@ internal static class VillageTestHooks
         return near;
     }
 
+    /// What is in the blocks: still parts of furniture too, and one shadow model for all solid materials. Returns both.
+    [TestHook("KyPerformanceAndNetworking.blocksAs")]
+    private static string BlocksAs(bool furniture, bool oneShadow)
+    {
+        PieceParts.FurnitureToo = furniture;
+        BlockModel.OneShadow = oneShadow;
+        FarBuildings.Forget();
+        string result = $"furniture={furniture}, one shadow={oneShadow}";
+        ModLog.Info($"VillageTestHooks.BlocksAs: {result}");
+        return result;
+    }
+
     /// The blocks begin at another distance; 0 is the usual one. Returns the distance.
     [TestHook("KyPerformanceAndNetworking.blocksFrom")]
     private static float BlocksFrom(float metres)

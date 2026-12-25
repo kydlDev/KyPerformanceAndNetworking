@@ -79,6 +79,15 @@ internal static class LookTestHooks
         return SignTexts.Hidden;
     }
 
+    /// Does the next frame start early now, and how long were the frames of both ways?
+    [TestHook("KyPerformanceAndNetworking.earlyFrame")]
+    private static string EarlyFrameNow()
+    {
+        string text = EarlyFrame.Text();
+        ModLog.Info($"LookTestHooks.EarlyFrameNow: {text}");
+        return text;
+    }
+
     /// Entries that would put two equal plants or rocks on the same spot (FIX-11). Expected in the plain game: none.
     [TestHook("KyPerformanceAndNetworking.doublePlants")]
     private static string DoublePlants()

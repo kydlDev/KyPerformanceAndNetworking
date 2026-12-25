@@ -1,0 +1,2119 @@
+{
+  "name": "castle-ways",
+  "description": "The big building: walls in blocks, furniture too, one shadow model",
+  "timeout": 2700,
+  "steps": [
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": false,
+        "DebugLog/Compare Results With The Game": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "bench.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "bench.quiet",
+      "contains": "quiet",
+      "label": "the logs of all mods are off"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castle",
+      "args": {
+        "size": "big"
+      },
+      "expect": 24982,
+      "stop": true,
+      "label": "one big building"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "bench.allPlaced",
+        "expect": true
+      },
+      "timeout": 420,
+      "label": "all of it is placed",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 130
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true,
+        "Drawing/Start The Next Frame Earlier": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocksAs",
+      "args": {
+        "furniture": false,
+        "oneShadow": false
+      },
+      "contains": "furniture"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 80
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-walls-outside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-outside",
+        "side": "walls"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-outside,walls,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-outside-full",
+        "side": "walls"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-outside-full,walls,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "inside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-walls-inside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-inside",
+        "side": "walls"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-inside,walls,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-inside-full",
+        "side": "walls"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-inside-full,walls,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "upstairs"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-walls-upstairs"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-upstairs",
+        "side": "walls"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-upstairs,walls,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-upstairs-full",
+        "side": "walls"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-upstairs-full,walls,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true,
+        "Drawing/Start The Next Frame Earlier": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocksAs",
+      "args": {
+        "furniture": true,
+        "oneShadow": false
+      },
+      "contains": "furniture"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 80
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-furniture-outside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-outside",
+        "side": "furniture"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-outside,furniture,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-outside-full",
+        "side": "furniture"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-outside-full,furniture,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "inside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-furniture-inside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-inside",
+        "side": "furniture"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-inside,furniture,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-inside-full",
+        "side": "furniture"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-inside-full,furniture,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "upstairs"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-furniture-upstairs"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-upstairs",
+        "side": "furniture"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-upstairs,furniture,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-upstairs-full",
+        "side": "furniture"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-upstairs-full,furniture,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true,
+        "Drawing/Start The Next Frame Earlier": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocksAs",
+      "args": {
+        "furniture": true,
+        "oneShadow": true
+      },
+      "contains": "furniture"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 80
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-shadow-outside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-outside",
+        "side": "shadow"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-outside,shadow,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-outside-full",
+        "side": "shadow"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-outside-full,shadow,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "inside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-shadow-inside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-inside",
+        "side": "shadow"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-inside,shadow,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-inside-full",
+        "side": "shadow"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-inside-full,shadow,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "upstairs"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-shadow-upstairs"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-upstairs",
+        "side": "shadow"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-upstairs,shadow,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-upstairs-full",
+        "side": "shadow"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-upstairs-full,shadow,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false,
+        "Drawing/Start The Next Frame Earlier": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocksAs",
+      "args": {
+        "furniture": true,
+        "oneShadow": true
+      },
+      "contains": "furniture"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-off-outside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-outside",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-outside,off,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-outside-full",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-outside-full,off,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "inside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-off-inside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-inside",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-inside,off,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-inside-full",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-inside-full,off,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "upstairs"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-off-upstairs"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-upstairs",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-upstairs,off,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-upstairs-full",
+        "side": "off"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-upstairs-full,off,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true,
+        "Drawing/Start The Next Frame Earlier": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocksAs",
+      "args": {
+        "furniture": true,
+        "oneShadow": true
+      },
+      "contains": "furniture"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 80
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-early-outside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-outside",
+        "side": "early"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-outside,early,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-outside-full",
+        "side": "early"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-outside-full,early,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "inside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-early-inside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-inside",
+        "side": "early"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-inside,early,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-inside-full",
+        "side": "early"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-inside-full,early,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "upstairs"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-early-upstairs"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-upstairs",
+        "side": "early"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-upstairs,early,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-upstairs-full",
+        "side": "early"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-upstairs-full,early,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true,
+        "Drawing/Start The Next Frame Earlier": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocksAs",
+      "args": {
+        "furniture": true,
+        "oneShadow": true
+      },
+      "contains": "furniture"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 80
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "outside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-shadow-outside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-outside",
+        "side": "shadow"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-outside,shadow,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-outside-full",
+        "side": "shadow"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-outside-full,shadow,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "inside"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-shadow-inside"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-inside",
+        "side": "shadow"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-inside,shadow,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-inside-full",
+        "side": "shadow"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-inside-full,shadow,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.castleSpot",
+      "args": {
+        "where": "upstairs"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.blocks",
+      "contains": "blocks"
+    },
+    {
+      "do": "hook",
+      "name": "bench.whatIsDrawn",
+      "contains": "single"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.photo",
+      "args": {
+        "name": "castle-ways-shadow-upstairs"
+      },
+      "contains": "photo"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-upstairs",
+        "side": "shadow"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-upstairs,shadow,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "hook",
+      "name": "bench.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStart",
+      "args": {
+        "scene": "castle-ways-upstairs-full",
+        "side": "shadow"
+      },
+      "contains": "measures"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "bench.measureStop",
+      "contains": "castle-ways-upstairs-full,shadow,"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.earlyFrame",
+      "contains": "early"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "bench.bigBaseGoes"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "bench.bigBaseBuilt",
+        "expect": 0
+      },
+      "timeout": 240,
+      "label": "the building is gone"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": []
+}

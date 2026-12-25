@@ -10,14 +10,18 @@ using UnityEngine.Rendering;
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
 /// <summary>
-///     What of a piece may be drawn together with others (REN-01)? Only plain pieces: walls, floors, beams, roofs.
-///     Everything that opens, burns, holds something, has text, is see-through or has a component that is not known
-///     here stays with the game.
+///     What of a piece may be drawn together with others (REN-01)? All of walls, floors, beams and roofs, and of
+///     furniture the parts that never change. Everything that opens, burns, holds something, has text or is see-through
+///     stays with the game.
 /// </summary>
 internal static class PieceParts
 {
     private const string PieceShader = "Custom/Piece";
     private const string OwnPlace = "_TriplanarLocalPos";
+    private const string Holes = "_ALPHATEST_ON";
+    private const string Moves = "_VALUENOISEVERTEX_ON";
+    private const string Sides = "_Cull";
+    private const float BackHidden = 2f;
 
     // a piece that flattens or mirrors its model needs other corners
     private const float LeastScale = 0.01f;
@@ -32,7 +36,13 @@ internal static class PieceParts
     // a tool of the game's makers that was left on walls, floors and roofs; it does nothing in the game
     private const string LeftOverTool = "SimpleMeshCombine";
 
+    private static readonly HashSet<Transform> None = new();
+
+    /// <summary>Furniture too, unless a test wants only the walls.</summary>
+    internal static bool FurnitureToo { get; set; } = true;
+
     private static readonly Dictionary<int, bool> Plain = new();
+    private static readonly Dictionary<int, bool> Still = new();
     private static readonly List<Component> Found = new();
     private static readonly List<Material> Now = new();
 
@@ -44,13 +54,14 @@ internal static class PieceParts
     internal static List<Part> Of(WearNTear piece, float tangent, float distance, BlockModel before)
     {
         List<Part> parts = null;
-        if (IsPlain(piece))
+        bool plain = IsPlain(piece);
+        if (plain || (FurnitureToo && IsStill(piece)))
         {
+            HashSet<Transform> living = plain ? None : LivingParts.Of(piece.gameObject);
             MeshRenderer[] all = piece.GetComponentsInChildren<MeshRenderer>(false)
-                .Where(one => one.enabled || (before != null && before.Hides(one))).ToArray();
-            parts = all.Length > 0 && Array.TrueForAll(all, MayBeJoined) 
-                ? Shown(piece, all, tangent, distance)
-                : null;
+                .Where(one => one.enabled || (before != null && before.Hides(one)))
+                .Where(one => !LivingParts.Has(living, one.transform) && MayBeJoined(one)).ToArray();
+            parts = all.Length > 0 ? Shown(piece, all, tangent, distance) : null;
         }
 
         if (RuleLog.Due("PieceParts.Of", RuleLog.DetailSeconds))
@@ -66,6 +77,8 @@ internal static class PieceParts
     {
         RuleLog.Verbose($"PieceParts.Forget: {Plain.Count} kind(s)");
         Plain.Clear();
+        Still.Clear();
+        LivingParts.Forget();
         Found.Clear();
         Now.Clear();
     }
@@ -89,6 +102,17 @@ internal static class PieceParts
         }
 
         return plain;
+    }
+
+    private static bool IsStill(WearNTear piece)
+    {
+        int kind = Utils.GetPrefabName(piece.gameObject).GetStableHashCode();
+        if (!Still.TryGetValue(kind, out bool still))
+        {
+            Still[kind] = still = LivingParts.StandsStill(piece.gameObject);
+        }
+
+        return RuleLog.Decision("PieceParts.IsStill", still);
     }
 
     internal static bool IsKnown(Component part)
@@ -122,6 +146,17 @@ internal static class PieceParts
                       material.renderQueue <= (int)RenderQueue.GeometryLast &&
                       (!material.HasProperty(OwnPlace) || material.GetFloat(OwnPlace) <= 0f);
         return RuleLog.Decision("PieceParts.IsPieceMaterial", result);
+    }
+
+    /// <summary>
+    ///     Is its shadow the same as that of any other solid material? Not with holes, with a thin sheet that is seen
+    ///     from both sides, or when the shader moves the corners.
+    /// </summary>
+    internal static bool IsSolid(Material material)
+    {
+        bool result = !material.IsKeywordEnabled(Holes) && !material.IsKeywordEnabled(Moves) &&
+                      material.HasProperty(Sides) && Mathf.Approximately(material.GetFloat(Sides), BackHidden);
+        return RuleLog.Decision("PieceParts.IsSolid", result);
     }
 
     private static List<Part> Shown(WearNTear piece, MeshRenderer[] all, float tangent, float distance)

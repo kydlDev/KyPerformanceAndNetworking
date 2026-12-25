@@ -30,6 +30,8 @@ internal static class DrawingSettings
 
     internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
 
+    internal static ConfigEntry<bool> StartFramesEarly { get; private set; }
+
     internal static ConfigEntry<bool> KeepsFrameRate { get; private set; }
 
     internal static ConfigEntry<int> KeepFrameRate { get; private set; }
@@ -39,8 +41,9 @@ internal static class DrawingSettings
     {
         FarBuildingsAsBlocks = c.Bind("Drawing", "Draw Buildings As Blocks", true, SettingText.Of(
             "Walls, floors, beams and roofs are drawn as blocks of 16 m instead of one by one. Uses up to an eighth " +
-            "of the graphics card's memory, 1 GB at the most. Doors, fires, chests, furniture and the pieces around " +
-            "one you point at with the hammer are drawn by the game. New: compare how it looks with it on and off.",
+            "of the graphics card's memory, 1 GB at the most. Furniture, stations and chests too, except what moves, " +
+            "opens, burns or holds something. Pieces around one you point at with the hammer are drawn by the game. " +
+            "New: compare how it looks with it on and off.",
             "more FPS in large bases, because the processor has much less to draw."));
         NoSmallFarShadows = c.Bind("Drawing", "No Shadows Of Small Far Things", true, SettingText.Of(
             "Dropped items, crops, berries and other things under two metres cast no shadow from 60 m on. Buildings, " +
@@ -81,6 +84,12 @@ internal static class DrawingSettings
             "Embers, smoke, sparks and drifting snow of far objects rest while they are only a small spot on your " +
             "screen, and go on when you come closer. Weather and everything near you stay the same.",
             "more FPS with a large view distance, above all in the Ashlands and the Deep North."));
+        StartFramesEarly = c.Bind("Drawing", "Start The Next Frame Earlier", true, SettingText.Of(
+            "The game already works on the next frame while the last picture is still being drawn, instead of " +
+            "waiting for it. Every minute both ways are tried for a moment, and the faster one is used. Your mouse " +
+            "and keys can show on the screen up to one frame later.",
+            "more FPS where the processor is the limit, such as in large bases. With a slow graphics card it " +
+            "switches itself off."));
         KeepsFrameRate = c.Bind("Drawing", "Keep A Steady Frame Rate", true, SettingText.Of(
             "While the frame rate stays below the one you want, a little of the far picture is taken away, one step " +
             "at a time: shadows, lights, grass, details. It comes back when there is time again. Nothing near you " +

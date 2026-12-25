@@ -17,11 +17,15 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 internal sealed class BlockModel
 {
     private const int BytesPerPoint = 60;
+    private const int BytesPerShadowPoint = 28;
     private const int SmallNumbers = 65535;
     private readonly HashSet<LODGroup> _details = new();
     private readonly List<Mesh> _meshes = new();
     private readonly List<PieceParts.Part> _parts = new();
     private readonly HashSet<Renderer> _hidden = new();
+    private readonly List<CombineInstance> _shadow = new();
+    private Material _solid;
+    private int _shadowLayer;
     private int _compared;
     private GameObject _one;
 
@@ -33,6 +37,9 @@ internal sealed class BlockModel
         IsNear = near;
         ModLog.Verbose($"BlockModel: {place}, near={near}");
     }
+
+    /// <summary>One shadow for all solid materials of a block, unless a test wants the old way.</summary>
+    internal static bool OneShadow { get; set; } = true;
 
     /// <summary>Does it have the finest models?</summary>
     internal bool IsNear { get; }
@@ -152,7 +159,10 @@ internal sealed class BlockModel
             Collect(PieceParts.Of(piece, tangent, CellRules.DetailDistance(IsNear), before), toCell, groups);
             if (_parts.Count > count)
             {
-                _details.UnionWith(piece.GetComponentsInChildren<LODGroup>(false));
+                // one that still chooses for a part of its own goes on
+                var mine = new HashSet<Renderer>(_parts.Skip(count).Select(part => part.Renderer));
+                _details.UnionWith(piece.GetComponentsInChildren<LODGroup>(false).Where(group =>
+                    group.GetLODs().SelectMany(step => step.renderers).All(one => one == null || mine.Contains(one))));
             }
 
             yield return _parts.Count;
@@ -165,6 +175,12 @@ internal sealed class BlockModel
         foreach (KeyValuePair<(Material, int, ShadowCastingMode, bool), List<CombineInstance>> group in groups)
         {
             Join(group.Key, group.Value);
+            yield return _meshes.Count;
+        }
+
+        if (_shadow.Count > 0)
+        {
+            JoinShadow();
             yield return _meshes.Count;
         }
 
@@ -192,7 +208,14 @@ internal sealed class BlockModel
                         groups[key] = group = new List<CombineInstance>();
                     }
 
-                    group.Add(new CombineInstance { mesh = mesh, subMeshIndex = i, transform = toCell * part.At });
+                    var one = new CombineInstance { mesh = mesh, subMeshIndex = i, transform = toCell * part.At };
+                    group.Add(one);
+                    if (CastsWithOthers(key.shadowCastingMode, part.Materials[i]))
+                    {
+                        _shadow.Add(one);
+                        _solid ??= part.Materials[i];
+                        _shadowLayer = key.layer;
+                    }
                 }
             }
         }
@@ -202,6 +225,35 @@ internal sealed class BlockModel
             RuleLog.Every("BlockModel.Collect", RuleLog.DetailSeconds, $"BlockModel.Collect: {Place}, {drawn?.Count} " +
                                                                          $"drawn, {groups.Count} material(s)");
         }
+    }
+
+    private static bool CastsWithOthers(ShadowCastingMode mode, Material material)
+    {
+        bool result = OneShadow && mode == ShadowCastingMode.On && PieceParts.IsSolid(material);
+        return RuleLog.Decision("BlockModel.CastsWithOthers", result);
+    }
+
+    // solid things throw the same shadow whatever they are made of, so one model does for all of them
+    private void JoinShadow()
+    {
+        var mesh = new Mesh { name = "KyPAN shadow", indexFormat = IndexFormat.UInt32 };
+        mesh.CombineMeshes(_shadow.ToArray(), true, true, false);
+        mesh.RecalculateBounds();
+        mesh.uv = null;
+        mesh.uv2 = null;
+        mesh.colors32 = null;
+        mesh.tangents = null;
+        _meshes.Add(mesh);
+        Bytes += (long)mesh.vertexCount * BytesPerShadowPoint;
+        mesh.UploadMeshData(true);
+        var part = new GameObject(mesh.name) { layer = _shadowLayer };
+        part.transform.SetParent(_one.transform, false);
+        part.AddComponent<MeshFilter>().sharedMesh = mesh;
+        MeshRenderer renderer = part.AddComponent<MeshRenderer>();
+        renderer.sharedMaterial = _solid;
+        renderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+        ModLog.Verbose($"BlockModel.JoinShadow: {Place}, {_shadow.Count} part(s)");
+        _shadow.Clear();
     }
 
     private void Join((Material Material, int Layer, ShadowCastingMode Shadows, bool Receives) kind,
@@ -233,7 +285,9 @@ internal sealed class BlockModel
         part.AddComponent<MeshFilter>().sharedMesh = mesh;
         MeshRenderer renderer = part.AddComponent<MeshRenderer>();
         renderer.sharedMaterial = kind.Material;
-        renderer.shadowCastingMode = kind.Shadows;
+        renderer.shadowCastingMode = CastsWithOthers(kind.Shadows, kind.Material)
+            ? ShadowCastingMode.Off
+            : kind.Shadows;
         renderer.receiveShadows = kind.Receives;
         ModLog.Verbose($"BlockModel.Join: {kind.Material.name}, {group.Count} part(s), {points} point(s)");
     }
