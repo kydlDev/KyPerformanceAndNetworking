@@ -35,8 +35,8 @@ internal sealed class BuildingCell
     /// <summary>Is there one model for the block?</summary>
     internal bool IsBuilt => _model != null;
 
-    /// <summary>Does that model have the finest details?</summary>
-    internal bool IsNear => _model is { IsNear: true };
+    /// <summary>Which models of its pieces it is made of.</summary>
+    internal BlockDetail Detail => _model?.Detail ?? BlockDetail.Coarse;
 
     /// <summary>Is the one model shown?</summary>
     internal bool IsOne => _model is { IsShown: true };
@@ -144,10 +144,10 @@ internal sealed class BuildingCell
     /// <summary>
     ///     Begins to make a model; the caller goes on with it step by step and then calls <see cref="Built" />.
     /// </summary>
-    internal IEnumerator<int> Build(bool near, float tangent)
+    internal IEnumerator<int> Build(BlockDetail detail, float tangent)
     {
-        _next = new BlockModel(Place, near);
-        ModLog.Verbose($"BuildingCell.Build: {Place}, returns the steps for {_pieces.Count} piece(s), near={near}");
+        _next = new BlockModel(Place, detail);
+        ModLog.Verbose($"BuildingCell.Build: {Place}, returns the steps for {_pieces.Count} piece(s), {detail}");
         return _next.Build(_pieces.ToList(), tangent, _model);
     }
 

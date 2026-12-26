@@ -23,16 +23,41 @@ public class CellRulesTests
     [Test]
     public void IsOne_DoesNotSwapBackAndForthAtTheBorder()
     {
-        Assert.That(CellRules.IsOne(false, false, 28f), Is.False);
-        Assert.That(CellRules.IsOne(false, true, 28f), Is.True);
-        Assert.That(CellRules.IsOne(false, true, 24f), Is.False);
-        Assert.That(CellRules.IsOne(false, false, 31f), Is.True);
-        Assert.That(CellRules.IsOne(true, false, 0f), Is.True, "the finest models are good enough everywhere");
-        Assert.That(CellRules.IsNear(false, 31f), Is.False);
-        Assert.That(CellRules.IsNear(false, 29f), Is.True);
-        Assert.That(CellRules.IsNear(true, 34f), Is.True);
-        Assert.That(CellRules.IsNear(true, 36f), Is.False);
-        Assert.That(CellRules.DetailDistance(true), Is.LessThan(CellRules.DetailDistance(false)));
+        Assert.That(CellRules.IsOne(BlockDetail.Middle, false, 28f), Is.False);
+        Assert.That(CellRules.IsOne(BlockDetail.Middle, true, 28f), Is.True);
+        Assert.That(CellRules.IsOne(BlockDetail.Middle, true, 24f), Is.False);
+        Assert.That(CellRules.IsOne(BlockDetail.Middle, false, 31f), Is.True);
+        Assert.That(CellRules.IsOne(BlockDetail.Fine, false, 0f), Is.True, "the finest are good enough everywhere");
+        Assert.That(CellRules.IsOne(BlockDetail.Coarse, true, 47f), Is.True);
+        Assert.That(CellRules.IsOne(BlockDetail.Coarse, true, 44f), Is.False, "too coarse beside the player");
+    }
+
+    [TestCase(10f, BlockDetail.Fine)]
+    [TestCase(40f, BlockDetail.Middle)]
+    [TestCase(90f, BlockDetail.Coarse)]
+    public void DetailFor_FinerNearThePlayer(float distance, object expected)
+    {
+        Assert.That(CellRules.DetailFor(distance), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void NeedsFiner_OnlyWhenThePlayerComesNearer()
+    {
+        Assert.That(CellRules.NeedsFiner(BlockDetail.Fine, 200f), Is.False, "finer than needed does no harm");
+        Assert.That(CellRules.NeedsFiner(BlockDetail.Middle, 29f), Is.True);
+        Assert.That(CellRules.NeedsFiner(BlockDetail.Middle, 31f), Is.False);
+        Assert.That(CellRules.NeedsFiner(BlockDetail.Coarse, 74f), Is.True);
+        Assert.That(CellRules.NeedsFiner(BlockDetail.Coarse, 79f), Is.False);
+    }
+
+    [Test]
+    public void DetailDistance_NoBlockIsShownCoarserThanTheGameShowsItsPieces()
+    {
+        Assert.That(CellRules.DetailDistance(BlockDetail.Fine), Is.LessThan(CellRules.UsualFar));
+        Assert.That(CellRules.DetailDistance(BlockDetail.Middle), Is.LessThan(CellRules.UsualFar));
+        Assert.That(CellRules.DetailDistance(BlockDetail.Coarse), Is.LessThan(CellRules.UsualCoarse));
+        Assert.That(CellRules.DetailFor(CellRules.DetailDistance(BlockDetail.Coarse) - 1f),
+            Is.EqualTo(BlockDetail.Middle));
     }
 
     [TestCase(20, 10d, 50f, true)]

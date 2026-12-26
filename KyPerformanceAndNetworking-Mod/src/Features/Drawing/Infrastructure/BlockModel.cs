@@ -13,8 +13,8 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
 /// <summary>
 ///     The joined models of one block of buildings, and the single pieces they stand for (REN-02). There is one with
-///     the finest models for a block near the player and one with simpler models for a far block. The two ways to draw
-///     are swapped in one moment, so nothing is ever missing or drawn twice.
+///     the finest models for a block near the player, others with simpler ones for far blocks. The two ways to draw are
+///     swapped in one moment, so nothing is ever missing or drawn twice.
 /// </summary>
 internal sealed class BlockModel
 {
@@ -30,19 +30,19 @@ internal sealed class BlockModel
     private JoinGroup _shadow;
 
     /// <param name="place">The block.</param>
-    /// <param name="near">With the finest models, for a player who stands beside it?</param>
-    internal BlockModel((int X, int Y, int Z) place, bool near)
+    /// <param name="detail">Which models of the pieces it is made of.</param>
+    internal BlockModel((int X, int Y, int Z) place, BlockDetail detail)
     {
         Place = place;
-        IsNear = near;
-        ModLog.Verbose($"BlockModel: {place}, near={near}");
+        Detail = detail;
+        ModLog.Verbose($"BlockModel: {place}, {detail}");
     }
 
     /// <summary>One shadow for all solid materials of a block, unless a test wants the old way.</summary>
     internal static bool OneShadow { get; set; } = true;
 
-    /// <summary>Does it have the finest models?</summary>
-    internal bool IsNear { get; }
+    /// <summary>Which models of the pieces it is made of.</summary>
+    internal BlockDetail Detail { get; }
 
     internal bool IsShown { get; private set; }
 
@@ -156,7 +156,7 @@ internal sealed class BlockModel
         foreach (WearNTear piece in pieces.Where(piece => piece != null))
         {
             int count = _parts.Count;
-            Collect(PieceParts.Of(piece, tangent, CellRules.DetailDistance(IsNear), before), toCell, groups);
+            Collect(PieceParts.Of(piece, tangent, CellRules.DetailDistance(Detail), before), toCell, groups);
             if (_parts.Count > count)
             {
                 // one that still chooses for a part of its own goes on
@@ -188,8 +188,8 @@ internal sealed class BlockModel
         }
 
         work.End();
-        ModLog.Verbose($"BlockModel.Build: {Place}, near={IsNear}, {_parts.Count} part(s) in {_meshes.Count} " +
-                       $"model(s), {Bytes / 1024} KB");
+        ModLog.Verbose($"BlockModel.Build: {Place}, {Detail}, {_parts.Count} part(s) in {_meshes.Count} model(s), " +
+                       $"{Bytes / 1024} KB");
     }
 
     private void Collect(List<PieceParts.Part> parts, Matrix4x4 toCell,

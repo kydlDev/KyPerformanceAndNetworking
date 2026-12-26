@@ -6,7 +6,8 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 
 /// <summary>
 ///     When is a block of buildings drawn as one (REN-02)? After nothing in it has changed for some seconds. A block
-///     near the player has the finest models, a far one those the game shows from there.
+///     near the player has the finest models, a far one those the game shows from there. A block is only made again
+///     when the player comes nearer than its models are good for: finer ones than needed do no harm.
 /// </summary>
 internal static class CellRules
 {
@@ -15,6 +16,12 @@ internal static class CellRules
 
     /// <summary>A block is far beyond this distance, unless a test asks for another one.</summary>
     internal const float UsualFar = 30f;
+
+    /// <summary>From here on a block may be made of the models for far away, unless a test asks for more.</summary>
+    internal const float UsualCoarse = 80f;
+
+    // a coarse block that is not made again in time gives way to its single pieces here
+    private const float CoarseShown = 50f;
 
     private const float Between = 5f;
     private const float Beside1 = 1f;
@@ -33,6 +40,9 @@ internal static class CellRules
     /// <summary>The models for far blocks are used beyond this distance.</summary>
     internal static float Far { get; private set; } = UsualFar;
 
+    /// <summary>The models for blocks far away are used beyond this distance.</summary>
+    internal static float Coarse { get; private set; } = UsualCoarse;
+
     /// <summary>They are not good enough nearer than this.</summary>
     internal static float Near => Far - Between;
 
@@ -40,21 +50,30 @@ internal static class CellRules
     {
         Far = far;
         NearToo = nearToo;
+        Coarse = Math.Max(UsualCoarse, far + CoarseShown);
         RuleLog.Verbose($"CellRules.BeginAt: {far:0}m, near blocks too={nearToo}");
     }
 
-    /// <summary>Does a block at this distance need the finest models?</summary>
-    /// <param name="before">Does it have them now?</param>
-    /// <param name="distance">Metres to the block.</param>
-    internal static bool IsNear(bool before, float distance)
+    /// <summary>Which models does a new block at this distance get?</summary>
+    internal static BlockDetail DetailFor(float distance)
     {
-        return RuleLog.Decision("CellRules.IsNear", distance < (before ? Far + Between : Far));
+        BlockDetail result = distance < Coarse ? BlockDetail.Middle : BlockDetail.Coarse;
+        return RuleLog.Decision("CellRules.DetailFor", NearToo && distance < Far ? BlockDetail.Fine : result);
+    }
+
+    /// <summary>Is the player so near that a block needs finer models than it has?</summary>
+    internal static bool NeedsFiner(BlockDetail now, float distance)
+    {
+        bool result = (now == BlockDetail.Coarse && distance < Coarse - Between) ||
+                      (now == BlockDetail.Middle && NearToo && distance < Far);
+        return RuleLog.Decision("CellRules.NeedsFiner", result);
     }
 
     /// <summary>From how far away the models of a block are looked at, at the nearest.</summary>
-    internal static float DetailDistance(bool near)
+    internal static float DetailDistance(BlockDetail detail)
     {
-        return RuleLog.Decision("CellRules.DetailDistance", near ? Beside1 : Near);
+        float far = detail == BlockDetail.Coarse ? Coarse - Between : Near;
+        return RuleLog.Decision("CellRules.DetailDistance", detail == BlockDetail.Fine ? Beside1 : far);
     }
 
     internal static (int X, int Y, int Z) CellOf(float x, float y, float z)
@@ -81,12 +100,14 @@ internal static class CellRules
     }
 
     /// <summary>Is the block shown as one model now?</summary>
-    /// <param name="near">Does the model have the finest details?</param>
+    /// <param name="detail">Which models is it made of?</param>
     /// <param name="before">Is it shown already?</param>
     /// <param name="distance">Metres to the block.</param>
-    internal static bool IsOne(bool near, bool before, float distance)
+    internal static bool IsOne(BlockDetail detail, bool before, float distance)
     {
-        return RuleLog.Decision("CellRules.IsOne", near || distance > (before ? Near : Far));
+        float from = detail == BlockDetail.Coarse ? CoarseShown : Far;
+        return RuleLog.Decision("CellRules.IsOne",
+            detail == BlockDetail.Fine || distance > (before ? from - Between : from));
     }
 
     /// <summary>

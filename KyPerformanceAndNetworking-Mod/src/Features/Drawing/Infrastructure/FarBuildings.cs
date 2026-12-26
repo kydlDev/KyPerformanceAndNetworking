@@ -135,6 +135,7 @@ internal static class FarBuildings
     internal static string Text()
     {
         string text = $"{InTurn.Count(cell => cell.IsOne)} of {Cells.Count} blocks of buildings drawn as one, " +
+                      $"{InTurn.Count(cell => cell.IsBuilt && cell.Detail == BlockDetail.Coarse)} for far away, " +
                       $"{InTurn.Sum(cell => cell.Bytes) / Megabyte} MB";
         ModLog.Verbose($"FarBuildings.Text: {text}");
         return text;
@@ -187,7 +188,7 @@ internal static class FarBuildings
             BuildingCell cell = InTurn[_nextCell];
             if (cell.IsBuilt && cell != _building)
             {
-                bool one = now >= cell.TouchedUntil && CellRules.IsOne(cell.IsNear, cell.IsOne,
+                bool one = now >= cell.TouchedUntil && CellRules.IsOne(cell.Detail, cell.IsOne,
                     CellRules.Distance(cell.Place, eye.x, eye.y, eye.z));
 
                 // before it is shown; after that see Compare
@@ -243,9 +244,14 @@ internal static class FarBuildings
         Clock.Restart();
         if (_building == null && now >= _searchAt)
         {
-            (BuildingCell wanted, bool near) = Next(eye, now);
-            _building = wanted != null && HasRoom(wanted, eye, now) ? wanted : null;
-            _steps = _building?.Build(near, tangent);
+            (BuildingCell wanted, BlockDetail detail) = Next(eye, now);
+            if (wanted != null && !HasRoom())
+            {
+                (wanted, detail) = MakeRoom(wanted, detail, eye, now);
+            }
+
+            _building = wanted;
+            _steps = _building?.Build(detail, tangent);
             _searchAt = _building == null ? now + SearchSeconds : now;
         }
 
@@ -272,47 +278,61 @@ internal static class FarBuildings
         }
     }
 
-    // the nearest block without a model, or with one that no longer fits the distance
-    private static (BuildingCell Cell, bool Near) Next(Vector3 eye, float now)
+    // the nearest block without a model, or with one that is too coarse for the distance
+    private static (BuildingCell Cell, BlockDetail Detail) Next(Vector3 eye, float now)
     {
-        (BuildingCell Cell, bool Near) next = (null, false);
+        (BuildingCell Cell, BlockDetail Detail) next = (null, BlockDetail.Coarse);
         float nearest = float.MaxValue;
         foreach (BuildingCell cell in InTurn)
         {
             float distance = CellRules.Distance(cell.Place, eye.x, eye.y, eye.z);
-            bool near = CellRules.NearToo && CellRules.IsNear(cell.IsNear, distance);
-            if (!cell.IsBroken && distance < nearest && (!cell.IsBuilt || cell.IsNear != near) &&
+            if (!cell.IsBroken && distance < nearest &&
+                (!cell.IsBuilt || CellRules.NeedsFiner(cell.Detail, distance)) &&
                 CellRules.MayBuild(cell.Count, now - cell.ChangedAt, distance))
             {
                 nearest = distance;
-                next = (cell, near);
+                next = (cell, CellRules.DetailFor(distance));
             }
         }
 
         if (RuleLog.Due("FarBuildings.Next", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarBuildings.Next", RuleLog.DetailSeconds, $"FarBuildings.Next: {next.Cell?.Place}, " +
-                                                                      $"near={next.Near}, at {nearest:0}m");
+                                                                      $"{next.Detail}, at {nearest:0}m");
         }
 
         return next;
     }
 
-    // when the memory is full, the farthest block gives way to one near the player
-    private static bool HasRoom(BuildingCell wanted, Vector3 eye, float now)
+    private static bool HasRoom()
     {
-        bool room = InTurn.Sum(cell => cell.Bytes) < Most();
-        BuildingCell farthest = room
-            ? null
-            : InTurn.Where(cell => cell.IsBuilt && cell != wanted).OrderByDescending(cell => Metres(cell, eye))
-                .FirstOrDefault();
-        if (farthest != null && CellRules.GivesWay(Metres(farthest, eye), Metres(wanted, eye)))
+        return RuleLog.Decision("FarBuildings.HasRoom", InTurn.Sum(cell => cell.Bytes) < Most());
+    }
+
+    // when the memory is full, the farthest fine block is made of coarse models; when there is none, the farthest block
+    // gives way to one near the player
+    private static (BuildingCell Cell, BlockDetail Detail) MakeRoom(BuildingCell wanted, BlockDetail detail,
+        Vector3 eye, float now)
+    {
+        List<BuildingCell> built = InTurn.Where(cell => cell.IsBuilt && cell != wanted)
+            .OrderByDescending(cell => Metres(cell, eye)).ToList();
+        BuildingCell fine = built.Find(cell => cell.Detail != BlockDetail.Coarse &&
+                                               Metres(cell, eye) > CellRules.Coarse);
+        (BuildingCell Cell, BlockDetail Detail) next = (fine, BlockDetail.Coarse);
+        if (fine == null)
         {
-            farthest.Dissolve(now);
-            room = InTurn.Sum(cell => cell.Bytes) < Most();
+            BuildingCell farthest = built.FirstOrDefault();
+            if (farthest != null && CellRules.GivesWay(Metres(farthest, eye), Metres(wanted, eye)))
+            {
+                farthest.Dissolve(now);
+            }
+
+            next = (HasRoom() ? wanted : null, detail);
         }
 
-        return RuleLog.Decision("FarBuildings.HasRoom", room);
+        ModLog.Verbose($"FarBuildings.MakeRoom: for {wanted.Place}, {built.Count} built, next {next.Cell?.Place}, " +
+                       $"{next.Detail}");
+        return next;
     }
 
     private static float Metres(BuildingCell cell, Vector3 eye)
