@@ -47,6 +47,43 @@ internal static class ModelTestHooks
         return $"points {all}, lod bias {QualitySettings.lodBias}";
     }
 
+    /// What is in the points of each model of a piece? The log has the list. Returns how many models there are.
+    [TestHook("KyPerformanceAndNetworking.modelData")]
+    private static string ModelData(string prefab)
+    {
+        List<MeshFilter> models = ZNetScene.instance.GetPrefab(prefab).GetComponentsInChildren<MeshFilter>(true)
+            .Where(one => one.sharedMesh != null).ToList();
+        foreach (Mesh mesh in models.Select(one => one.sharedMesh).Distinct())
+        {
+            string layout = string.Join(" ", mesh.GetVertexAttributes()
+                .Select(one => $"{one.attribute}:{one.format}x{one.dimension}@{one.stream}"));
+            ModLog.Info($"ModelData: {prefab} {mesh.name}, {mesh.vertexCount} point(s), {layout}");
+            for (int i = 0; i < mesh.subMeshCount; i++)
+            {
+                PointSource points = ModelPoints.Of(mesh, i);
+                ModLog.Info($"ModelData: {mesh.name} {i}: " + (points == null
+                    ? "cannot be joined"
+                    : $"{points.Places.Length} point(s), normals " +
+                      $"{Span(points.Normals.Select(one => one.magnitude))}, sides " +
+                      $"{Span(points.Sides.Select(one => ((Vector3)one).magnitude))}, mirror " +
+                      $"{Span(points.Sides.Select(one => one.w))}, normal to side {Span(points.Sides.Select((one, k) =>
+                          Vector3.Dot(points.Normals[k].normalized, ((Vector3)one).normalized)))}, colours " +
+                      $"{points.Colors.Distinct().Count()}, second texture {points.Others.Length}, texture " +
+                      $"{Span(points.Looks.Select(one => one.x))} / {Span(points.Looks.Select(one => one.y))}"));
+            }
+        }
+
+        return $"{models.Count} model(s)";
+    }
+
+    private static string Span(IEnumerable<float> numbers)
+    {
+        List<float> all = numbers.ToList();
+        return all.Count == 0
+            ? "none"
+            : $"{all.Min():0.#####}..{all.Max():0.#####} ({all.Count(one => float.IsNaN(one))} broken)";
+    }
+
     private static long Points(WearNTear piece, float distance, float tangent)
     {
         var drawn = new HashSet<Renderer>(piece.GetComponentsInChildren<MeshRenderer>(false));
