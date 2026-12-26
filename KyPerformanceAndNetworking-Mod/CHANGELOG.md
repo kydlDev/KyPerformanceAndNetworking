@@ -42,6 +42,7 @@
 - Drawing: snowstorms no longer blow through walls and roofs. No snow, rain or ash is drawn below a roof or an upper floor ("No Snow Or Rain Under Roofs").
 - Drawing: furniture, lamps and fires behind walls are not drawn ("Skip Things Behind Walls").
 - Drawing: the white haze of a storm no longer fills your rooms ("Less Haze In Houses").
+- Optional: a storm draws fewer clouds of white haze, each a little denser ("Fewer Clouds Of Storm Haze", off; 20 to 100 % as you like).
 - Drawing: in a house only 20 % of the falling rain and snow is drawn ("Less Rain And Snow In Houses"; 0 to 100 % as you like).
 - When another performance mod changes the same part of the game, its part is out of the way while this mod works; saving and everything that could damage a world is left to the other mod. Optional: "Step Aside For Other Mods" leaves all such parts to it.
 - A server or host no longer looks at every object of a city for each packet while a player is still receiving it.

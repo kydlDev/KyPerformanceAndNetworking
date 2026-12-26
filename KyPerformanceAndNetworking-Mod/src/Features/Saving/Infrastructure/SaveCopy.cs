@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Saving.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Saving.Infrastructure;
@@ -35,7 +36,7 @@ internal static class SaveCopy
     {
         Clock.Restart();
         HashSet<ZDOID> ids = FindIds();
-        bool found = ids != null;
+        bool found = ids != null && SaveShare.IsWorthIt(ids.Count, ZDOMan.instance.NrOfObjects());
         if (found)
         {
             RegenerateConnections();
@@ -52,7 +53,7 @@ internal static class SaveCopy
                         $"{Clock.Elapsed.TotalMilliseconds:0.0} ms");
         }
 
-        ModLog.Verbose($"SaveCopy.TryRun: objects of the save found={found}");
+        ModLog.Verbose($"SaveCopy.TryRun: {ids?.Count ?? -1} object(s) of the save, copied here={found}");
         return found;
     }
 

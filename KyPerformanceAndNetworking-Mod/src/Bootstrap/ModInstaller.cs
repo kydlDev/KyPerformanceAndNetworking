@@ -80,6 +80,7 @@ internal sealed class ModInstaller : KyModInstaller
             new SharedFlamesFeature(),
             new HouseRainFeature(),
             new HouseHazeFeature(),
+            new StormHazeFeature(),
             new DryHousesFeature(),
             new PlantGlowFeature(),
             new FastLaneFeature(),

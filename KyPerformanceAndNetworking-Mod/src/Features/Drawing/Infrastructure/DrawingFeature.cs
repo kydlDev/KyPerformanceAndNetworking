@@ -92,6 +92,11 @@ internal sealed class DrawingFeature : IFeature
         new ListenerPart("HouseRain", () => FeatureBook.Ticked += HouseRain.Round,
             () => FeatureBook.Ticked -= HouseRain.Round));
 
+    /// <summary>REN-34: fewer clouds of storm haze; has a switch of its own.</summary>
+    internal static FeatureUnit ThinHaze { get; } = FeatureUnits.Make("REN-34", StormHaze.Forget,
+        new ListenerPart("StormHaze", () => FeatureBook.Ticked += StormHaze.Round,
+            () => FeatureBook.Ticked -= StormHaze.Round));
+
     /// <summary>REN-29: less haze while the player is in a house; has a switch of its own.</summary>
     internal static FeatureUnit HazeInHouses { get; } = FeatureUnits.Make("REN-29", HouseHaze.Forget,
         new HarmonyPatchPart("REN-29", typeof(HouseHazePatch), "the haze of a storm fills rooms", "EnvMan.SetEnv"));
