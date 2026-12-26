@@ -29,7 +29,7 @@ Every part of the mod has its own checkbox. The text of each setting tells what 
 Edits to the file are picked up while the game runs.
 
 ## Multiplayer
-Players without the mod can join, and you can join servers without it. When both sides have it, they need the same version.
+Made for the server first: install it on the server (or on the PC of the player who hosts), and everybody who plays there benefits. For players it is optional: those without the mod can join, and those who have it also get the parts that only a PC can do, such as more FPS. When both sides have it, they need the same version.
 
 ## Bug reports
 Turn on `[DebugLog] Enable`, reproduce the problem, and attach `BepInEx/LogOutput.log`.
