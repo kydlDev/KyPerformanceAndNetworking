@@ -16,8 +16,10 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 /// </summary>
 internal static class HiddenThings
 {
-    private const int PerFrame = 600;
-    private const double LookSeconds = 0.12d;
+    // one round of looks takes this long while the camera moves, and longer while it stands still
+    private const int PerFrame = 250;
+    private const double LookSeconds = 0.25d;
+    private const double CalmSeconds = 1d;
     private const double FindSeconds = 2d;
     private const int FindPerFrame = 300;
 
@@ -33,7 +35,10 @@ internal static class HiddenThings
     private static readonly List<HiddenThing> InTurn = new();
     private static readonly TurnPace Finding = new(FindSeconds, FindPerFrame);
     private static readonly TurnPace Looking = new(LookSeconds, PerFrame);
+    private static readonly TurnPace LookingCalmly = new(CalmSeconds, PerFrame);
     private static Vector3 _eyeBefore;
+    private static Vector3 _standsAt;
+    private static float _standsSince;
     private static int _nextPiece;
     private static int _next;
 
@@ -46,8 +51,14 @@ internal static class HiddenThings
             Vector3 speed = Vector3.ClampMagnitude((eye - _eyeBefore) / Mathf.Max(Time.unscaledDeltaTime, 0.001f),
                 Fastest);
             _eyeBefore = eye;
+            if (HiddenRules.HasMoved((eye - _standsAt).magnitude))
+            {
+                _standsAt = eye;
+                _standsSince = now;
+            }
+
             Find();
-            Look(eye, eye + speed * Ahead);
+            Look(eye, eye + speed * Ahead, HiddenRules.IsCalm(now - _standsSince) ? LookingCalmly : Looking);
         }
 
         if (RuleLog.Due("HiddenThings.Round", RuleLog.DetailSeconds))
@@ -102,10 +113,10 @@ internal static class HiddenThings
         }
     }
 
-    private static void Look(Vector3 eye, Vector3 soon)
+    private static void Look(Vector3 eye, Vector3 soon, TurnPace pace)
     {
         InTurn.Clear();
-        int turns = Looking.Turns(Things.Count, Time.unscaledDeltaTime);
+        int turns = pace.Turns(Things.Count, Time.unscaledDeltaTime);
         for (int i = 0; i < turns && Things.Count > 0; i++)
         {
             _next = _next < Things.Count ? _next : 0;

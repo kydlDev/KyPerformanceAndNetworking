@@ -19,6 +19,8 @@ internal static class HiddenRules
 
     // a thing nearer than this still throws its shadow, which can fall through a door
     private const float ShadowReach = 10f;
+    private const float Sway = 0.1f;
+    private const float SecondsUntilCalm = 1.5f;
     private const int Places = 9;
     private const float Inside = 0.85f;
 
@@ -32,6 +34,18 @@ internal static class HiddenRules
     internal static bool IsHidden(int misses)
     {
         return RuleLog.Decision("HiddenRules.IsHidden", misses >= Looks);
+    }
+
+    /// <summary>Is the camera somewhere else than before? It always sways a little.</summary>
+    internal static bool HasMoved(float metres)
+    {
+        return RuleLog.Decision("HiddenRules.HasMoved", metres > Sway);
+    }
+
+    /// <summary>Has the camera stood still so long that everything was looked at from here?</summary>
+    internal static bool IsCalm(float seconds)
+    {
+        return RuleLog.Decision("HiddenRules.IsCalm", seconds > SecondsUntilCalm);
     }
 
     /// <summary>Does it still throw its shadow while it is hidden?</summary>

@@ -32,6 +32,20 @@ public class HiddenRulesTests
         Assert.That(places.Distinct().Count(), Is.EqualTo(9));
     }
 
+    [TestCase(0.05f, false)]
+    [TestCase(0.5f, true)]
+    public void HasMoved_NotByItsSwaying(float metres, bool expected)
+    {
+        Assert.That(HiddenRules.HasMoved(metres), Is.EqualTo(expected));
+    }
+
+    [TestCase(1f, false)]
+    [TestCase(2f, true)]
+    public void IsCalm_AfterAllWasLookedAt(float seconds, bool expected)
+    {
+        Assert.That(HiddenRules.IsCalm(seconds), Is.EqualTo(expected));
+    }
+
     [TestCase(5f, true)]
     [TestCase(20f, false)]
     public void KeepsShadow_OnlyNearThePlayer(float distance, bool expected)
