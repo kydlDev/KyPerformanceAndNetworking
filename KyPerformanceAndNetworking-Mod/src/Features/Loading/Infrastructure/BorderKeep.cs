@@ -19,7 +19,8 @@ internal static class BorderKeep
     private const int CleanAt = 20000;
 
     private static readonly Dictionary<int, bool> Still = new();
-    private static readonly Dictionary<ZNetView, (float Since, int Run)> Out = new();
+    private static readonly Dictionary<ZNetView, (float Since, Vector3 Player, int Run)> Out = new();
+    private static Vector3 _player;
     private static int _run;
 
     internal static int Kept { get; private set; }
@@ -28,6 +29,7 @@ internal static class BorderKeep
     internal static void NextRun()
     {
         _run++;
+        _player = ZNet.instance.GetReferencePosition();
         Kept = 0;
         if (Out.Count > CleanAt)
         {
@@ -47,8 +49,8 @@ internal static class BorderKeep
     {
         ZDO record = view.GetZDO();
         bool still = record.Persistent && IsStill(record.GetPrefab(), view);
-        float since = still ? Since(view) : 0f;
-        bool keeps = KeepRules.Keeps(still, Time.time - since, Kept, loading);
+        (float since, Vector3 player) = still ? WentOut(view) : (0f, _player);
+        bool keeps = KeepRules.Keeps(still, Time.time - since, Utils.DistanceXZ(player, _player), Kept, loading);
         Kept += keeps ? 1 : 0;
         LoadingFeature.Borders.Counter.Count(keeps);
         if (RuleLog.Due("BorderKeep.Keeps", RuleLog.DetailSeconds))
@@ -68,19 +70,19 @@ internal static class BorderKeep
         Kept = 0;
     }
 
-    // it was in reach in the last run, so its time starts now
-    private static float Since(ZNetView view)
+    // when, and where the player was then; what was in reach in the last run goes out now
+    private static (float Since, Vector3 Player) WentOut(ZNetView view)
     {
-        bool known = Out.TryGetValue(view, out (float Since, int Run) last) && last.Run >= _run - 1;
-        float since = known ? last.Since : Time.time;
-        Out[view] = (since, _run);
-        if (RuleLog.Due("BorderKeep.Since", RuleLog.DetailSeconds))
+        bool known = Out.TryGetValue(view, out (float Since, Vector3 Player, int Run) last) && last.Run >= _run - 1;
+        (float Since, Vector3 Player) result = known ? (last.Since, last.Player) : (Time.time, _player);
+        Out[view] = (result.Since, result.Player, _run);
+        if (RuleLog.Due("BorderKeep.WentOut", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("BorderKeep.Since", RuleLog.DetailSeconds, $"BorderKeep.Since: {view.name}, out for " +
-                                                                     $"{Time.time - since:0.0}s");
+            RuleLog.Every("BorderKeep.WentOut", RuleLog.DetailSeconds, $"BorderKeep.WentOut: {view.name}, out for " +
+                                                                       $"{Time.time - result.Since:0.0}s");
         }
 
-        return since;
+        return result;
     }
 
     private static bool IsStill(int prefab, ZNetView view)
