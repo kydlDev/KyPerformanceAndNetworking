@@ -14,10 +14,10 @@ internal static class HiddenRules
     internal const int Looks = 3;
 
     /// <summary>A ray goes to one of so many places of a thing.</summary>
-    internal const int Places = 9;
+    internal const int Places = Steps * Steps * Steps;
 
     /// <summary>Rays of one look.</summary>
-    internal const int Rays = 4;
+    internal const int Rays = 9;
 
     /// <summary>Nearer than this a thing is always drawn.</summary>
     internal const float Beside = 3f;
@@ -27,6 +27,7 @@ internal static class HiddenRules
     private const float Sway = 0.1f;
     private const float SecondsUntilCalm = 1.5f;
     private const float Inside = 0.85f;
+    private const int Steps = 3;
 
     /// <summary>How many looks in a row saw nothing.</summary>
     internal static int Next(int misses, bool seen)
@@ -71,16 +72,15 @@ internal static class HiddenRules
     }
 
     /// <summary>
-    ///     Where a ray goes: the middle and the eight corners in turn, a little inside. -1 to 1 for each direction.
+    ///     Where a ray goes: three steps in each direction, a little inside. So one look goes to places all over it. -1
+    ///     to 1 for each direction.
     /// </summary>
     /// <param name="look">The number of the look.</param>
     /// <param name="ray">The number of the ray in it.</param>
     internal static (float X, float Y, float Z) Place(int look, int ray)
     {
-        int place = (look * Rays + ray) % Places;
-        (float, float, float) result = place == Places - 1
-            ? (0f, 0f, 0f)
-            : (Side(place & 1), Side(place & 2), Side(place & 4));
+        int place = (look + ray * Looks) % Places;
+        (float, float, float) result = (Side(place), Side(place / Steps), Side(place / (Steps * Steps)));
         if (RuleLog.Take("HiddenRules.Place", RuleLog.DetailSeconds))
         {
             ThreadNotes.Verbose($"HiddenRules.Place: look {look}, ray {ray}, returns {result}");
@@ -89,9 +89,9 @@ internal static class HiddenRules
         return result;
     }
 
-    private static float Side(int bit)
+    private static float Side(int step)
     {
-        float side = bit == 0 ? -Inside : Inside;
+        float side = (step % Steps - 1) * Inside;
         if (RuleLog.Take("HiddenRules.Side", RuleLog.DetailSeconds))
         {
             ThreadNotes.Verbose($"HiddenRules.Side: returns {side}");

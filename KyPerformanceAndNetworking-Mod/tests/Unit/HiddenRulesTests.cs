@@ -25,11 +25,11 @@ public class HiddenRulesTests
     [TestCase(0)]
     [TestCase(5)]
     [TestCase(1000)]
-    public void TheLooksBeforeItGoes_ReachAllNinePlaces(int first)
+    public void TheLooksBeforeItGoes_ReachAllPlaces(int first)
     {
         var places = Enumerable.Range(first, HiddenRules.Looks)
             .SelectMany(look => Enumerable.Range(0, HiddenRules.Rays).Select(ray => HiddenRules.Place(look, ray)));
-        Assert.That(places.Distinct().Count(), Is.EqualTo(9));
+        Assert.That(places.Distinct().Count(), Is.EqualTo(HiddenRules.Places));
     }
 
     [TestCase(0.05f, false)]
