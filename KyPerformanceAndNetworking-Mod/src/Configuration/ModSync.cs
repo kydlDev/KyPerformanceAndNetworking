@@ -17,7 +17,7 @@ internal static class ModSync
     /// <summary>The mod's own connection to KydlCore's version check and server settings.</summary>
     internal static readonly ConfigSync Sync = Make();
 
-    // KydlCore asks for equal versions; here the same first number is enough (D-030)
+    // KydlCore asks for equal versions; here the last number may differ (D-031)
     private static ConfigSync Make()
     {
         ConfigSync sync = KyNetwork.Register(Plugin.ModGuid, Plugin.ModName, Plugin.ModVersion,

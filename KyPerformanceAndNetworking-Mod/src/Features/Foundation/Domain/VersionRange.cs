@@ -1,22 +1,23 @@
-// VersionRange.cs - Which versions of this mod play together? Those with the same first number (D-030).
+// VersionRange.cs - Which versions of this mod play together? Only the last number may differ (D-031).
 
 namespace KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 /// <summary>
-///     Which versions of this mod play together (D-030)? Those with the same first number, so that a player with an
-///     older or newer copy is not locked out after an update of the server. What both sides can do, they tell each
-///     other.
+///     Which versions of this mod play together (D-031)? The first two numbers must be equal, the last may differ, so a
+///     small repair on the server does not lock out a player who has the version before it.
 /// </summary>
 internal static class VersionRange
 {
     /// <summary>
-    ///     The oldest version the other side may have. Expected outcome: 1.0.0 for 1.4.2. Both sides ask for this, so a
-    ///     1.x and a 2.x refuse each other whichever of them is the server.
+    ///     The oldest version the other side may have. Expected outcome: 1.4.0 for 1.4.2. Both sides ask for this, so
+    ///     1.4.x and 1.5.x refuse each other whichever of them is the server.
     /// </summary>
     internal static string Oldest(string version)
     {
         // the game has a class Version of its own
-        string oldest = System.Version.TryParse(version, out System.Version known) ? $"{known.Major}.0.0" : version;
+        string oldest = System.Version.TryParse(version, out System.Version known)
+            ? $"{known.Major}.{known.Minor}.0"
+            : version;
         return RuleLog.Decision("VersionRange.Oldest", oldest);
     }
 }

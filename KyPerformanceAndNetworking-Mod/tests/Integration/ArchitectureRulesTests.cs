@@ -129,10 +129,10 @@ public class ArchitectureRulesTests
                 @"KyNetworkLevel\.(EveryoneMustHave|ClientOnly)\)"),
             "EveryoneMustHave for a shared-world mod, ClientOnly for a client-only mod");
         Assert.That(sync, Does.Contain("MinimumRequiredVersion = VersionRange.Oldest(Plugin.ModVersion)"),
-            "versions with the same first number play together (D-030)");
+            "only the last number of the version may differ (D-031)");
     }
 
-    /// D-030: old and new versions talk to each other, so a message whose content changes gets a new name.
+    /// D-031: old and new versions talk to each other, so a message whose content changes gets a new name.
     [Test]
     public void EveryAbility_EndsWithTheNumberOfItsForm()
     {

@@ -25,7 +25,8 @@ namespace KyPerformanceAndNetworking.Bootstrap;
 // older one). The version here = the KydlCore version in manifest.json (a test checks it). Raise both together when the
 // mod needs a newer KydlCore.
 [BepInDependency("com.kydldev.KydlCore", "1.3.0")]
-// Network compatibility (same first number of the version) comes from KydlCore's ServerSync, see ModSync.cs.
+// Network compatibility (only the last number of the version may differ) comes from KydlCore's ServerSync, see
+// ModSync.cs.
 public sealed class Plugin : BaseUnityPlugin
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
