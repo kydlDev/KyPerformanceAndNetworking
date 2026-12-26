@@ -102,13 +102,13 @@ internal static class FarFigures
         figure.Waited += Time.deltaTime;
         bool here = one != null && figure.Body != null && figure.Body.isActiveAndEnabled is false &&
                     figure.Body.gameObject.activeInHierarchy;
-        if (one != null && MustBeFull(one, figure))
+        bool due = here && AnimationPace.Due(figure.Pace, figure.Waited);
+        if (one != null && (IsAwake(one) || (due && MustBeFull(one, figure))))
         {
             Change(figure, Pace.Full, 0);
-            here = false;
+            due = false;
         }
 
-        bool due = here && AnimationPace.Due(figure.Pace, figure.Waited);
         if (due)
         {
             figure.Body.Update(figure.Waited);
@@ -121,6 +121,13 @@ internal static class FarFigures
         }
 
         return due;
+    }
+
+    // asked in every frame: a creature that is about to strike has noticed somebody first, a player has not
+    private static bool IsAwake(Character one)
+    {
+        BaseAI mind = one.GetBaseAI();
+        return RuleLog.Decision("FarFigures.IsAwake", mind != null ? mind.IsAlerted() : one.InAttack());
     }
 
     // blows are timed by the animation, and the engine itself leaves out figures behind the camera
