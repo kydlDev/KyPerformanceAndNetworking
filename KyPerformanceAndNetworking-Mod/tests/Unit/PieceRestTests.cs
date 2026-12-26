@@ -22,4 +22,14 @@ public class PieceRestTests
     {
         Assert.That(PieceRest.RoofSeconds(perCheck, slept, round), Is.EqualTo(expected).Within(1e-6));
     }
+
+    [TestCase(100, 5f)]
+    [TestCase(10000, 5f)]
+    [TestCase(60000, 30f)]
+    [TestCase(1000000, 60f)]
+    public void Longest_OnlyVeryLargeBasesSleepLonger(int pieces, float expected)
+    {
+        Assert.That(PieceRest.Longest(pieces, 0), Is.EqualTo(expected).Within(1e-4));
+        Assert.That(PieceRest.Longest(pieces, 31), Is.InRange(expected * 0.6f, expected), "not all wake up together");
+    }
 }

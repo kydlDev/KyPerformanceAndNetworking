@@ -15,9 +15,33 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 /// </summary>
 internal static class FarPictures
 {
-    internal static FarWalk Tiny { get; } = new("tiny things", PictureShare.Tiny, 40f, Models);
+    // a part of this size is still more than a point and a half of the picture at 500 metres
+    private const float Small = 0.9f;
 
-    internal static FarWalk Particles { get; } = new("particles", PictureShare.Spot, 0f, Loops);
+    internal static FarWalk Tiny { get; } = new("tiny things", PictureShare.Tiny, 40f, HasSmall, Models);
+
+    internal static FarWalk Particles { get; } = new("particles", PictureShare.Spot, 0f, HasLoops, Loops);
+
+    private static bool HasSmall(ZNetView thing)
+    {
+        bool result = IsFilledLater(thing) || thing.GetComponentsInChildren<MeshRenderer>(true)
+            .Any(part => Mathf.Max(part.bounds.size.x, part.bounds.size.y, part.bounds.size.z) < Small);
+        return RuleLog.Decision("FarPictures.HasSmall", result);
+    }
+
+    private static bool HasLoops(ZNetView thing)
+    {
+        bool result = IsFilledLater(thing) ||
+                      thing.GetComponentsInChildren<ParticleSystem>(true).Any(one => one.main.loop);
+        return RuleLog.Decision("FarPictures.HasLoops", result);
+    }
+
+    // ruins and dungeons get their parts after they appeared
+    private static bool IsFilledLater(ZNetView thing)
+    {
+        return RuleLog.Decision("FarPictures.IsFilledLater", thing.TryGetComponent(out LocationProxy _) ||
+                                                             thing.TryGetComponent(out DungeonGenerator _));
+    }
 
     private static IEnumerable<FarPart> Models(ZNetView thing)
     {

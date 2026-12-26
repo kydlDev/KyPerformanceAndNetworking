@@ -17,35 +17,32 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 /// </summary>
 internal sealed class FarWalk
 {
-    private const float ListSeconds = 4f;
-    private const int PerFrame = 300;
+    private const int PerFrame = 150;
     private const double RoundSeconds = 2d;
-    private const double TidySeconds = 4d;
 
     private readonly Dictionary<ZNetView, List<FarPart>> _known = new();
     private readonly float _limit;
     private readonly string _name;
     private readonly float _nearest;
-    private readonly List<ZNetView> _order = new();
     private readonly TurnPace _pace = new(RoundSeconds, PerFrame);
     private readonly Func<ZNetView, IEnumerable<FarPart>> _partsOf;
-    private readonly TurnPace _tidying = new(TidySeconds, PerFrame);
-    private ZNetView[] _all = Array.Empty<ZNetView>();
-    private int _count;
+    private readonly KindWalk _search;
+    private readonly List<ZNetView> _things = new();
     private int _next;
-    private float _nextList;
-    private int _nextTidy;
 
     /// <param name="name">For the log.</param>
     /// <param name="limit">Smaller parts of the picture are left out.</param>
     /// <param name="nearest">Objects that were never farther away than this are not looked at.</param>
+    /// <param name="wanted">Has an object of this kind parts that may ever be left out?</param>
     /// <param name="partsOf">What of an object may be left out.</param>
-    internal FarWalk(string name, float limit, float nearest, Func<ZNetView, IEnumerable<FarPart>> partsOf)
+    internal FarWalk(string name, float limit, float nearest, Func<ZNetView, bool> wanted,
+        Func<ZNetView, IEnumerable<FarPart>> partsOf)
     {
         _name = name;
         _limit = limit;
         _nearest = nearest;
         _partsOf = partsOf;
+        _search = new KindWalk(name, wanted, _things.Add);
         ModLog.Verbose($"FarWalk: {name}, limit {limit}");
     }
 
@@ -56,26 +53,31 @@ internal sealed class FarWalk
         Camera camera = Utils.GetMainCamera();
         if (camera != null)
         {
-            if (now >= _nextList)
-            {
-                _nextList = now + ListSeconds;
-                _count = SceneThings.Copy(ref _all);
-            }
-
-            Tidy();
+            _search.Round(now);
             float tangent = Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            int turns = _pace.Turns(_count, Time.unscaledDeltaTime);
+            int turns = _pace.Turns(_things.Count, Time.unscaledDeltaTime);
             for (int i = 0; i < turns; i++)
             {
-                _next = _next + 1 < _count ? _next + 1 : 0;
-                Look(_all[_next], camera.transform.position, tangent);
+                _next = _next + 1 < _things.Count ? _next + 1 : 0;
+                if (_next < _things.Count && _things[_next] == null)
+                {
+                    Drop(_next);
+                }
+                else if (_next < _things.Count)
+                {
+                    Look(_things[_next], camera.transform.position, tangent);
+                }
+                else
+                {
+                    // the last ones are gone
+                }
             }
         }
 
         if (RuleLog.Due("FarWalk.Round", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("FarWalk.Round", RuleLog.DetailSeconds, $"FarWalk.Round: {_name}, {_count} object(s), " +
-                                                                  $"{Gone} part(s) left out");
+            RuleLog.Every("FarWalk.Round", RuleLog.DetailSeconds, $"FarWalk.Round: {_name}, {_things.Count} " +
+                                                                  $"object(s), {Gone} part(s) left out");
         }
     }
 
@@ -90,35 +92,29 @@ internal sealed class FarWalk
         }
 
         _known.Clear();
-        _order.Clear();
-        _all = Array.Empty<ZNetView>();
-        _count = 0;
+        _things.Clear();
+        _search.Forget();
         _next = 0;
-        _nextList = 0f;
-        _nextTidy = 0;
         Gone = 0;
     }
 
-    // objects that are gone are forgotten, some in each frame too
-    private void Tidy()
+    // an object that is gone gives its place to the last one
+    private void Drop(int place)
     {
-        int turns = _tidying.Turns(_order.Count, Time.unscaledDeltaTime);
-        for (int i = 0; i < turns; i++)
+        ZNetView thing = _things[place];
+        bool known = _known.TryGetValue(thing, out List<FarPart> parts);
+        if (known)
         {
-            _nextTidy = _nextTidy + 1 < _order.Count ? _nextTidy + 1 : 0;
-            ZNetView thing = _order[_nextTidy];
-            if (thing == null)
-            {
-                Gone -= _known[thing].Count(part => part.IsGone);
-                _known.Remove(thing);
-                _order[_nextTidy] = _order[_order.Count - 1];
-                _order.RemoveAt(_order.Count - 1);
-            }
+            Gone -= parts.Count(part => part.IsGone);
+            _known.Remove(thing);
         }
 
-        if (RuleLog.Due("FarWalk.Tidy", RuleLog.DetailSeconds))
+        _things[place] = _things[_things.Count - 1];
+        _things.RemoveAt(_things.Count - 1);
+        if (RuleLog.Due("FarWalk.Drop", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("FarWalk.Tidy", RuleLog.DetailSeconds, $"FarWalk.Tidy: {_name}, {_known.Count} known");
+            RuleLog.Every("FarWalk.Drop", RuleLog.DetailSeconds, $"FarWalk.Drop: {_name}, known={known}, " +
+                                                                 $"{_things.Count} left");
         }
     }
 
@@ -137,7 +133,6 @@ internal sealed class FarWalk
             if (parts.Count > 0 || !thing.TryGetComponent(out LocationProxy _))
             {
                 _known[thing] = parts;
-                _order.Add(thing);
             }
         }
 

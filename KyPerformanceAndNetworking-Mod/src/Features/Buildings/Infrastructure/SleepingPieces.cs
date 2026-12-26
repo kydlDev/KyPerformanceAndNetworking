@@ -14,7 +14,7 @@ namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 /// <summary>
 ///     Building pieces where nothing happens are left out of the checks (SIM-27). They wake up in the same round when a
 ///     piece near them is placed, falls or carries less, when the ground changes, when they are hit, and when it begins
-///     or stops to rain; and after five seconds in any case.
+///     or stops to rain; and after a while in any case.
 /// </summary>
 internal static class SleepingPieces
 {
@@ -111,7 +111,7 @@ internal static class SleepingPieces
             Sleepers[id] = new Rest
             {
                 Since = now,
-                Until = now + PieceRest.LongestSeconds,
+                Until = now + PieceRest.Longest(WearNTear.GetAllInstances().Count, id),
                 Place = place,
                 Weather = _weather,
                 Stirred = StirAt(place),

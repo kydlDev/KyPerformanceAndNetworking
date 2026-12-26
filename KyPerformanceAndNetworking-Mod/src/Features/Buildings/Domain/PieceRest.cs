@@ -4,15 +4,32 @@ namespace KyPerformanceAndNetworking.Features.Buildings.Domain;
 
 /// <summary>
 ///     May a building piece sleep, and until when (SIM-27)? A finished wall gives the same answer in every check. It
-///     sleeps until something near it changes, and for safety never longer than a few seconds.
+///     sleeps until something near it changes, and for safety never longer than a while.
 /// </summary>
 internal static class PieceRest
 {
-    /// <summary>The longest sleep. Things that are no building pieces, like a rock below, wake nobody.</summary>
-    internal const float LongestSeconds = 5f;
+    // things that are no building pieces, like a rock below, wake nobody
+    private const float UsualSeconds = 5f;
+    private const float MostSeconds = 60f;
+
+    // so many checks a second are no burden
+    private const float ChecksPerSecond = 2000f;
 
     // the game does not check a new piece at all in this time
     private const float NewSeconds = 31f;
+
+    /// <summary>
+    ///     The longest sleep. When all pieces of a very large base wake up every five seconds, they are never done:
+    ///     100,000 took 2 ms of every frame. The game itself needs up to half a minute for one round there.
+    /// </summary>
+    /// <param name="pieces">How many pieces there are.</param>
+    /// <param name="id">Of this piece, so that not all wake up together.</param>
+    internal static float Longest(int pieces, int id)
+    {
+        float seconds = pieces / ChecksPerSecond;
+        float limited = seconds < UsualSeconds ? UsualSeconds : System.Math.Min(MostSeconds, seconds);
+        return RuleLog.Decision("PieceRest.Longest", limited * (1f - (id & 0x1F) * 0.01f));
+    }
 
     /// <summary>Was the last check one that will come out the same again?</summary>
     /// <param name="supportBefore">What held it up before the check.</param>
