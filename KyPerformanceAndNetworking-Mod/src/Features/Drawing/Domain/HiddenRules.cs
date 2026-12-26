@@ -26,6 +26,9 @@ internal static class HiddenRules
     private const float ShadowReach = 10f;
     private const float Sway = 0.1f;
     private const float SecondsUntilCalm = 1.5f;
+    private const int FewCores = 4;
+    private const double LongRest = 4d;
+    private const double ShortRest = 2d;
     private const float Inside = 0.85f;
     private const int Steps = 3;
 
@@ -63,6 +66,15 @@ internal static class HiddenRules
     internal static bool IsCalm(float seconds)
     {
         return RuleLog.Decision("HiddenRules.IsCalm", seconds > SecondsUntilCalm);
+    }
+
+    /// <summary>
+    ///     From the begin of one search to the next, as a multiple of the time it takes: a PC with few cores needs them
+    ///     for the game.
+    /// </summary>
+    internal static double Rest(int cores)
+    {
+        return RuleLog.Decision("HiddenRules.Rest", cores <= FewCores ? LongRest : ShortRest);
     }
 
     /// <summary>Does it still throw its shadow while it is hidden?</summary>

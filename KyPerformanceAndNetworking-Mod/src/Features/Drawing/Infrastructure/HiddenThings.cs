@@ -74,7 +74,8 @@ internal static class HiddenThings
             {
                 TakeNews();
                 bool calm = HiddenRules.IsCalm(now - _standsSince);
-                _searchAt = now + Mathf.Max(calm ? CalmSeconds : SearchSeconds, (float)_watch.TookSeconds * 2f);
+                float rest = (float)(_watch.TookSeconds * HiddenRules.Rest(SystemInfo.processorCount));
+                _searchAt = now + Mathf.Max(calm ? CalmSeconds : SearchSeconds, rest);
                 _watch.Begin(WallBoxes.Of(eye), WallBoxes.Of(eye + speed * Ahead));
             }
         }

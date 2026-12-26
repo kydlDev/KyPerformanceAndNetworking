@@ -46,6 +46,13 @@ public class HiddenRulesTests
         Assert.That(HiddenRules.IsCalm(seconds), Is.EqualTo(expected));
     }
 
+    [TestCase(2)]
+    [TestCase(4)]
+    public void Rest_IsLongerOnAPcWithFewCores(int cores)
+    {
+        Assert.That(HiddenRules.Rest(cores), Is.GreaterThan(HiddenRules.Rest(8)));
+    }
+
     [TestCase(5f, true)]
     [TestCase(20f, false)]
     public void KeepsShadow_OnlyNearThePlayer(float distance, bool expected)
