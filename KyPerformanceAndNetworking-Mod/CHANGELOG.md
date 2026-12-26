@@ -29,6 +29,7 @@
 - Fires: the smoke of very many fires no longer freezes the game. At most 200 puffs are there at a time, and with much smoke the fading ones no longer push the others; no fire goes out because of it.
 - Optional: with very many fires, far flames of the same kind share the picture of eight running ones ("Far Flames Burn Alike", off).
 - Drawing: snowstorms no longer blow through walls and roofs. No snow, rain or ash is drawn below a roof or an upper floor ("No Snow Or Rain Under Roofs").
+- Drawing: the white haze of a storm no longer fills your rooms ("Less Haze In Houses").
 - Drawing: in a house only 20 % of the falling rain and snow is drawn ("Less Rain And Snow In Houses"; 0 to 100 % as you like).
 - When another performance mod changes the same part of the game, its part is out of the way while this mod works; saving and everything that could damage a world is left to the other mod. Optional: "Step Aside For Other Mods" leaves all such parts to it.
 - A server or host no longer looks at every object of a city for each packet while a player is still receiving it.

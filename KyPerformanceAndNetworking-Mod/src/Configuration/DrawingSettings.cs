@@ -38,6 +38,8 @@ internal static class DrawingSettings
 
     internal static ConfigEntry<bool> NoWeatherUnderRoofs { get; private set; }
 
+    internal static ConfigEntry<bool> LessHazeInHouses { get; private set; }
+
     internal static ConfigEntry<bool> LessRainInHouses { get; private set; }
 
     internal static ConfigEntry<int> HouseRainPercent { get; private set; }
@@ -116,6 +118,11 @@ internal static class DrawingSettings
             "ash is drawn below a roof or an upper floor. Through doors and windows you still see the weather " +
             "outside. What gets wet or cold stays the same, and mist is never changed.",
             "clear rooms in a storm, and a little more FPS there."));
+        LessHazeInHouses = c.Bind("Drawing", "Less Haze In Houses", true, SettingText.Of(
+            "In the game the white haze of a storm fills your rooms too. With this on, the air clears within two " +
+            "seconds when you are in a house, and comes back when you go out. While you are inside, the view through " +
+            "doors and windows is clearer as well. Dungeons and the mist of the Mistlands stay as they are.",
+            "clear rooms in every storm."));
         LessRainInHouses = c.Bind("Drawing", "Less Rain And Snow In Houses", true, SettingText.Of(
             "While you are in a house, only a part of the falling rain and snow is drawn. Outside you see all of it. " +
             "What gets wet stays the same, and mist is never changed.",
