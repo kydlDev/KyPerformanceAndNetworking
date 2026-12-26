@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using UnityEngine;
@@ -19,12 +18,12 @@ internal static class SignTexts
     private const int PerFrame = 40;
     private const double RoundSeconds = 1d;
 
-    private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> All =
-        AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
-
     private static readonly List<Canvas> Texts = new();
     private static readonly HashSet<Canvas> Off = new();
     private static readonly TurnPace Pace = new(RoundSeconds, PerFrame);
+
+    private static readonly KindWalk Signs = new("signs", thing => thing.TryGetComponent(out Sign _), Add);
+
     private static float _nextList;
     private static int _next;
 
@@ -38,13 +37,12 @@ internal static class SignTexts
         {
             _nextList = now + ListSeconds;
             Off.RemoveWhere(text => text == null);
-            Texts.Clear();
-            Texts.AddRange(All(ZNetScene.instance).Values.Where(thing => thing != null)
-                .Select(thing => thing.TryGetComponent(out Sign sign) ? sign.m_textWidget : null)
-                .Where(text => text != null)
+            Texts.RemoveAll(text => text == null);
+        }
 
-                // not text.canvas: that forgets a surface as soon as it is switched off
-                .Select(text => text.GetComponentInParent<Canvas>(true)).Where(canvas => canvas != null));
+        if (camera != null)
+        {
+            Signs.Round(now);
         }
 
         int turns = Pace.Turns(Texts.Count, Time.unscaledDeltaTime);
@@ -72,7 +70,25 @@ internal static class SignTexts
 
         Off.Clear();
         Texts.Clear();
+        Signs.Forget();
         _nextList = 0f;
+    }
+
+    private static void Add(ZNetView thing)
+    {
+        // not text.canvas: that forgets a surface as soon as it is switched off
+        Canvas canvas = thing.TryGetComponent(out Sign sign) && sign.m_textWidget != null
+            ? sign.m_textWidget.GetComponentInParent<Canvas>(true)
+            : null;
+        if (canvas != null)
+        {
+            Texts.Add(canvas);
+        }
+
+        if (RuleLog.Due("SignTexts.Add", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SignTexts.Add", RuleLog.DetailSeconds, $"SignTexts.Add: has a text={canvas != null}");
+        }
     }
 
     private static void Look(Canvas text, Vector3 eye)

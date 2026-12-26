@@ -4,7 +4,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using UnityEngine;
@@ -28,13 +27,10 @@ internal static class SmallShadows
     private const int PerFrame = 80;
     private const double RoundSeconds = 1.5d;
 
-    private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> All =
-        AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
-
     private static readonly List<ZNetView> Things = new();
     private static readonly Dictionary<ZNetView, List<(Renderer Part, ShadowCastingMode Mode)>> Off = new();
-    private static readonly Dictionary<int, bool> Kinds = new();
     private static readonly TurnPace Pace = new(RoundSeconds, PerFrame);
+    private static readonly KindWalk SmallOnes = new("small things", IsSmall, Things.Add);
     private static float _nextList;
     private static int _next;
 
@@ -46,12 +42,16 @@ internal static class SmallShadows
         if (camera != null && now >= _nextList)
         {
             _nextList = now + ListSeconds;
-            Things.Clear();
-            Things.AddRange(All(ZNetScene.instance).Values.Where(IsSmall));
+            Things.RemoveAll(thing => thing == null);
             foreach (ZNetView gone in Off.Keys.Where(thing => thing == null).ToList())
             {
                 Off.Remove(gone);
             }
+        }
+
+        if (camera != null)
+        {
+            SmallOnes.Round(now);
         }
 
         int turns = Pace.Turns(Things.Count, Time.unscaledDeltaTime);
@@ -79,7 +79,7 @@ internal static class SmallShadows
 
         Off.Clear();
         Things.Clear();
-        Kinds.Clear();
+        SmallOnes.Forget();
         _nextList = 0f;
     }
 
@@ -139,24 +139,11 @@ internal static class SmallShadows
     // the size of the first one of a kind counts for all
     private static bool IsSmall(ZNetView thing)
     {
-        int kind = thing == null || !thing.IsValid() ? 0 : thing.GetZDO().GetPrefab();
-        bool small = false;
-        if (kind != 0 && !Kinds.TryGetValue(kind, out small))
-        {
-            Renderer[] parts = thing.GetComponentsInChildren<Renderer>();
-            small = parts.Length > 0 && thing.GetComponent<Piece>() == null &&
-                    thing.GetComponent<Character>() == null && thing.GetComponent<Projectile>() == null &&
-                    thing.GetComponent<Ragdoll>() == null &&
-                    parts.All(part => part.bounds.size.magnitude < Small);
-            Kinds[kind] = small;
-        }
-
-        if (RuleLog.Due("SmallShadows.IsSmall", RuleLog.DetailSeconds))
-        {
-            RuleLog.Every("SmallShadows.IsSmall", RuleLog.DetailSeconds, $"SmallShadows.IsSmall: kind {kind}, " +
-                                                                         $"returns {small}");
-        }
-
-        return small;
+        Renderer[] parts = thing.GetComponentsInChildren<Renderer>();
+        bool small = parts.Length > 0 && thing.GetComponent<Piece>() == null &&
+                     thing.GetComponent<Character>() == null && thing.GetComponent<Projectile>() == null &&
+                     thing.GetComponent<Ragdoll>() == null &&
+                     parts.All(part => part.bounds.size.magnitude < Small);
+        return RuleLog.Decision("SmallShadows.IsSmall", small);
     }
 }

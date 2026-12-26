@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
@@ -20,12 +19,12 @@ internal static class FarPlantLights
     private const int PerFrame = 100;
     private const double RoundSeconds = 0.15d;
 
-    private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> All =
-        AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
-
-    private static readonly HashSet<ZNetView> Seen = new();
     private static readonly List<GlowingPlant> Plants = new();
     private static readonly TurnPace Pace = new(RoundSeconds, PerFrame);
+
+    private static readonly KindWalk Growing = new("glowing plants",
+        thing => thing.TryGetComponent(out Pickable _) || thing.TryGetComponent(out Plant _), Add);
+
     private static float _nextList;
     private static int _next;
     private static int _percent;
@@ -45,7 +44,12 @@ internal static class FarPlantLights
         if (camera != null && now >= _nextList)
         {
             _nextList = now + ListSeconds;
-            FindNew();
+            Plants.RemoveAll(plant => plant.IsGone);
+        }
+
+        if (camera != null)
+        {
+            Growing.Round(now);
         }
 
         int turns = Pace.Turns(Plants.Count, Time.unscaledDeltaTime);
@@ -69,34 +73,24 @@ internal static class FarPlantLights
         Plants.ForEach(plant => plant.Restore());
         Plants.Clear();
         GlowingPlant.ForgetLooks();
-        Seen.Clear();
+        Growing.Forget();
         _nextList = 0f;
     }
 
-    // every object is asked once
-    private static void FindNew()
+    private static void Add(ZNetView thing)
     {
-        Seen.RemoveWhere(thing => thing == null);
-        Plants.RemoveAll(plant => plant.IsGone);
-        foreach (ZNetView thing in All(ZNetScene.instance).Values)
+        // one that already has the game's own rule for far lights keeps it
+        var lights = thing.GetComponentsInChildren<Light>(true)
+            .Where(light => !light.TryGetComponent(out LightLod _)).ToList();
+        if (lights.Count > 0)
         {
-            if (thing != null && Seen.Add(thing) &&
-                (thing.TryGetComponent(out Pickable _) || thing.TryGetComponent(out Plant _)))
-            {
-                // one that already has the game's own rule for far lights keeps it
-                var lights = thing.GetComponentsInChildren<Light>(true)
-                    .Where(light => !light.TryGetComponent(out LightLod _)).ToList();
-                if (lights.Count > 0)
-                {
-                    Plants.Add(new GlowingPlant(thing, lights, _percent / 100f));
-                }
-            }
+            Plants.Add(new GlowingPlant(thing, lights, _percent / 100f));
         }
 
-        if (RuleLog.Due("FarPlantLights.FindNew", RuleLog.DetailSeconds))
+        if (RuleLog.Due("FarPlantLights.Add", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("FarPlantLights.FindNew", RuleLog.DetailSeconds, $"FarPlantLights.FindNew: {Seen.Count} " +
-                                                                           $"object(s), {Plants.Count} plant(s)");
+            RuleLog.Every("FarPlantLights.Add", RuleLog.DetailSeconds, $"FarPlantLights.Add: {lights.Count} " +
+                                                                       $"light(s), {Plants.Count} plant(s)");
         }
     }
 }
