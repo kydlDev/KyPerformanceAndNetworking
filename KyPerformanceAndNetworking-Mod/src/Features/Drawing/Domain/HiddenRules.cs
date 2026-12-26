@@ -1,5 +1,7 @@
 // HiddenRules.cs - When is a thing behind walls not drawn? (REN-05)
 
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+
 namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 
 /// <summary>
@@ -11,6 +13,9 @@ internal static class HiddenRules
     /// <summary>So many looks in a row see nothing. Together they reach every <see cref="Place" />.</summary>
     internal const int Looks = 3;
 
+    /// <summary>A ray goes to one of so many places of a thing.</summary>
+    internal const int Places = 9;
+
     /// <summary>Rays of one look.</summary>
     internal const int Rays = 4;
 
@@ -21,19 +26,30 @@ internal static class HiddenRules
     private const float ShadowReach = 10f;
     private const float Sway = 0.1f;
     private const float SecondsUntilCalm = 1.5f;
-    private const int Places = 9;
     private const float Inside = 0.85f;
 
     /// <summary>How many looks in a row saw nothing.</summary>
     internal static int Next(int misses, bool seen)
     {
         int more = misses < Looks ? misses + 1 : Looks;
-        return RuleLog.Decision("HiddenRules.Next", seen ? 0 : more);
+        int result = seen ? 0 : more;
+        if (RuleLog.Take("HiddenRules.Next", RuleLog.DetailSeconds))
+        {
+            ThreadNotes.Verbose($"HiddenRules.Next: seen={seen}, returns {result}");
+        }
+
+        return result;
     }
 
     internal static bool IsHidden(int misses)
     {
-        return RuleLog.Decision("HiddenRules.IsHidden", misses >= Looks);
+        bool hidden = misses >= Looks;
+        if (RuleLog.Take("HiddenRules.IsHidden", RuleLog.DetailSeconds))
+        {
+            ThreadNotes.Verbose($"HiddenRules.IsHidden: {misses} miss(es), returns {hidden}");
+        }
+
+        return hidden;
     }
 
     /// <summary>Is the camera somewhere else than before? It always sways a little.</summary>
@@ -65,11 +81,22 @@ internal static class HiddenRules
         (float, float, float) result = place == Places - 1
             ? (0f, 0f, 0f)
             : (Side(place & 1), Side(place & 2), Side(place & 4));
-        return RuleLog.Decision("HiddenRules.Place", result);
+        if (RuleLog.Take("HiddenRules.Place", RuleLog.DetailSeconds))
+        {
+            ThreadNotes.Verbose($"HiddenRules.Place: look {look}, ray {ray}, returns {result}");
+        }
+
+        return result;
     }
 
     private static float Side(int bit)
     {
-        return RuleLog.Decision("HiddenRules.Side", bit == 0 ? -Inside : Inside);
+        float side = bit == 0 ? -Inside : Inside;
+        if (RuleLog.Take("HiddenRules.Side", RuleLog.DetailSeconds))
+        {
+            ThreadNotes.Verbose($"HiddenRules.Side: returns {side}");
+        }
+
+        return side;
     }
 }

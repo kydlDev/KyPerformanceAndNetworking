@@ -11,13 +11,8 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 /// <summary>Furniture, a lamp or a fire that may be behind walls (REN-05). Its light always stays on.</summary>
 internal sealed class HiddenThing
 {
-    // so many looks later it is asked again what it is made of: a fire was lit, a thing was put on a stand
-    private const int LooksUntilNew = 32;
-
     private readonly List<(Renderer Part, ShadowCastingMode Mode)> _left = new();
     private readonly Piece _piece;
-    private bool _any;
-    private int _misses;
     private Renderer[] _parts;
 
     internal HiddenThing(Piece piece)
@@ -35,34 +30,31 @@ internal sealed class HiddenThing
 
     internal Bounds Box { get; private set; }
 
-    /// <summary>The number of its next look.</summary>
-    internal int Look { get; private set; }
+    /// <summary>Its number in the search; -1 until it takes part.</summary>
+    internal int Number { get; set; } = -1;
 
-    /// <summary>What it is made of now. Expected outcome: false when nothing of it is drawn.</summary>
+    /// <summary>
+    ///     What it is made of now: a fire was lit, a thing was put on a stand. Expected outcome: false when nothing of
+    ///     it is drawn.
+    /// </summary>
     internal bool Measure()
     {
-        if (_parts == null || Look % LooksUntilNew == 0)
+        _parts = _piece.GetComponentsInChildren<Renderer>(false);
+        bool any = false;
+        foreach (Renderer part in _parts.Where(IsDrawn))
         {
-            _parts = _piece.GetComponentsInChildren<Renderer>(false);
-            _any = false;
-            foreach (Renderer part in _parts.Where(IsDrawn))
-            {
-                Bounds box = Box;
-                box.Encapsulate(part.bounds);
-                Box = _any ? box : part.bounds;
-                _any = true;
-            }
+            Bounds box = Box;
+            box.Encapsulate(part.bounds);
+            Box = any ? box : part.bounds;
+            any = true;
         }
 
-        return RuleLog.Decision("HiddenThing.Measure", _any);
+        return RuleLog.Decision("HiddenThing.Measure", any);
     }
 
-    /// <summary>The answer of one look.</summary>
-    internal void Answer(bool seen, float distance)
+    /// <summary>The answer of the search.</summary>
+    internal void Set(bool hidden, float distance)
     {
-        Look++;
-        _misses = HiddenRules.Next(_misses, seen);
-        bool hidden = HiddenRules.IsHidden(_misses);
         if (hidden && !IsHidden)
         {
             Hide(HiddenRules.KeepsShadow(distance));
@@ -76,10 +68,10 @@ internal sealed class HiddenThing
             // it stays as it is
         }
 
-        if (RuleLog.Due("HiddenThing.Answer", RuleLog.DetailSeconds))
+        if (RuleLog.Due("HiddenThing.Set", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("HiddenThing.Answer", RuleLog.DetailSeconds, $"HiddenThing.Answer: seen={seen}, at " +
-                                                                       $"{distance:0}m, hidden={IsHidden}");
+            RuleLog.Every("HiddenThing.Set", RuleLog.DetailSeconds, $"HiddenThing.Set: at {distance:0}m, " +
+                                                                    $"hidden={IsHidden}");
         }
     }
 
@@ -97,7 +89,6 @@ internal sealed class HiddenThing
         }
 
         _left.Clear();
-        _misses = 0;
         IsHidden = false;
     }
 

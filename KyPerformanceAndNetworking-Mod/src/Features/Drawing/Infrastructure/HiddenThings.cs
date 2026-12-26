@@ -5,25 +5,28 @@ using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
 /// <summary>
 ///     Furniture, lamps and flames behind walls are not drawn (REN-05). In a castle of 25,000 pieces the engine draws
-///     5,400 of them one by one, and the player sees 200. Walls, floors and roofs themselves are always drawn. It does
-///     not matter where the camera looks, only where it is, so turning around shows nothing new.
+///     them one by one, and most are behind walls. Walls, floors and roofs themselves are always drawn. It does not
+///     matter where the camera looks, only where it is, so turning around shows nothing new.
 /// </summary>
 internal static class HiddenThings
 {
-    // one round of looks takes this long while the camera moves, and longer while it stands still
-    private const int PerFrame = 250;
-    private const double LookSeconds = 0.25d;
-    private const double CalmSeconds = 1d;
     private const double FindSeconds = 2d;
     private const int FindPerFrame = 300;
+    private const double MeasureSeconds = 5d;
+    private const int MeasurePerFrame = 40;
 
-    // where the camera will be when all have been looked at
+    // from the begin of one search to the next: while the camera moves, and while it stands still
+    private const float SearchSeconds = 0.1f;
+    private const float CalmSeconds = 1f;
+
+    // where the camera will be when the next search is over
     private const float Ahead = 0.3f;
     private const float Fastest = 12f;
 
@@ -32,20 +35,28 @@ internal static class HiddenThings
 
     private static readonly HashSet<int> Known = new();
     private static readonly List<HiddenThing> Things = new();
-    private static readonly List<HiddenThing> InTurn = new();
+    private static readonly List<HiddenThing> ByNumber = new();
+
+    // the search has no lock: what changes meanwhile waits until it is idle
+    private static readonly List<HiddenThing> Measured = new();
+    private static readonly List<HiddenThing> Gone = new();
+    private static readonly List<(int Piece, WallBox Box)> NewWalls = new();
+    private static readonly List<int> GoneWalls = new();
     private static readonly TurnPace Finding = new(FindSeconds, FindPerFrame);
-    private static readonly TurnPace Looking = new(LookSeconds, PerFrame);
-    private static readonly TurnPace LookingCalmly = new(CalmSeconds, PerFrame);
+    private static readonly TurnPace Measuring = new(MeasureSeconds, MeasurePerFrame);
+    private static WallWatch _watch;
     private static Vector3 _eyeBefore;
     private static Vector3 _standsAt;
     private static float _standsSince;
+    private static float _searchAt;
     private static int _nextPiece;
     private static int _next;
 
     internal static void Round(float now)
     {
         Camera camera = Utils.GetMainCamera();
-        if (camera != null && !SpareTimeIsLoading())
+        _watch ??= new WallWatch();
+        if (camera != null && !SpareTime.Loading && !_watch.HasFailed)
         {
             Vector3 eye = camera.transform.position;
             Vector3 speed = Vector3.ClampMagnitude((eye - _eyeBefore) / Mathf.Max(Time.unscaledDeltaTime, 0.001f),
@@ -58,13 +69,39 @@ internal static class HiddenThings
             }
 
             Find();
-            Look(eye, eye + speed * Ahead, HiddenRules.IsCalm(now - _standsSince) ? LookingCalmly : Looking);
+            MeasureSome();
+            if (_watch.IsIdle && now >= _searchAt)
+            {
+                TakeNews();
+                bool calm = HiddenRules.IsCalm(now - _standsSince);
+                _searchAt = now + Mathf.Max(calm ? CalmSeconds : SearchSeconds, (float)_watch.TookSeconds * 2f);
+                _watch.Begin(WallBoxes.Of(eye), WallBoxes.Of(eye + speed * Ahead));
+            }
+        }
+
+        if (_watch.HasFailed && Things.Count > 0)
+        {
+            Forget();
         }
 
         if (RuleLog.Due("HiddenThings.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("HiddenThings.Round", RuleLog.DetailSeconds, $"HiddenThings.Round: at {now:0}s, " +
-                $"{Things.Count} thing(s), {Things.Count(one => one.IsHidden)} behind walls");
+                $"{Things.Count} thing(s), {Things.Count(one => one.IsHidden)} behind {_watch?.Walls.Pieces} wall(s)");
+        }
+    }
+
+    /// <summary>A piece of a building is gone: one may look through there now.</summary>
+    internal static void WallGone(WearNTear piece)
+    {
+        int id = piece.GetInstanceID();
+        NewWalls.RemoveAll(wall => wall.Piece == id);
+        GoneWalls.Add(id);
+        Known.Remove(id);
+        _searchAt = 0f;
+        if (RuleLog.Due("HiddenThings.WallGone", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("HiddenThings.WallGone", RuleLog.DetailSeconds, $"HiddenThings.WallGone: {piece.name}");
         }
     }
 
@@ -72,17 +109,22 @@ internal static class HiddenThings
     internal static void Forget()
     {
         ModLog.Verbose($"HiddenThings.Forget: {Things.Count} thing(s)");
-        Things.ForEach(one => one.Show());
+        bool failed = _watch != null && _watch.HasFailed;
+        Things.Where(one => one.IsHidden).ToList().ForEach(one => one.Show());
         Things.Clear();
+        ByNumber.Clear();
         Known.Clear();
-        WallLooks.Forget();
+        Measured.Clear();
+        Gone.Clear();
+        NewWalls.Clear();
+        GoneWalls.Clear();
+        _watch?.End();
+
+        // after a fault it stays, so nothing begins again
+        _watch = failed ? _watch : null;
         _next = 0;
         _nextPiece = 0;
-    }
-
-    private static bool SpareTimeIsLoading()
-    {
-        return RuleLog.Decision("HiddenThings.SpareTimeIsLoading", Foundation.Infrastructure.SpareTime.Loading);
+        _searchAt = 0f;
     }
 
     private static void Find()
@@ -92,17 +134,9 @@ internal static class HiddenThings
         for (int i = 0; i < turns; i++)
         {
             _nextPiece = _nextPiece + 1 < all.Count ? _nextPiece + 1 : 0;
-            Piece piece = all[_nextPiece];
-
-            // walls and floors belong to the blocks; ships and carts move
-            if (!Known.Contains(piece.GetInstanceID()) && piece.TryGetComponent(out ZNetView view) && view.IsValid())
+            if (all[_nextPiece].TryGetComponent(out WearNTear wear) && !Known.Contains(wear.GetInstanceID()))
             {
-                Known.Add(piece.GetInstanceID());
-                if (piece.TryGetComponent(out WearNTear wear) && !PieceParts.IsPlain(wear) &&
-                    piece.GetComponentInParent<Rigidbody>() == null)
-                {
-                    Things.Add(new HiddenThing(piece));
-                }
+                Meet(all[_nextPiece], wear);
             }
         }
 
@@ -113,35 +147,129 @@ internal static class HiddenThings
         }
     }
 
-    private static void Look(Vector3 eye, Vector3 soon, TurnPace pace)
+    // a wall hides other things; furniture can be hidden; ships and carts move and are left alone
+    private static void Meet(Piece piece, WearNTear wear)
     {
-        InTurn.Clear();
-        int turns = pace.Turns(Things.Count, Time.unscaledDeltaTime);
-        for (int i = 0; i < turns && Things.Count > 0; i++)
+        int id = wear.GetInstanceID();
+        bool real = piece.TryGetComponent(out ZNetView view) && view.IsValid();
+        bool plain = real && PieceParts.IsPlain(wear);
+        if (plain)
         {
-            _next = _next < Things.Count ? _next : 0;
+            WallBoxes.Of(wear).ForEach(box => NewWalls.Add((id, box)));
+        }
+        else if (real && piece.GetComponentInParent<Rigidbody>() == null)
+        {
+            Things.Add(new HiddenThing(piece));
+        }
+        else
+        {
+            // the piece in the player's hand
+        }
+
+        if (real)
+        {
+            Known.Add(id);
+        }
+
+        if (RuleLog.Due("HiddenThings.Meet", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("HiddenThings.Meet", RuleLog.DetailSeconds, $"HiddenThings.Meet: {piece.name}, " +
+                                                                      $"real={real}, plain={plain}");
+        }
+    }
+
+    private static void MeasureSome()
+    {
+        int turns = Measuring.Turns(Things.Count, Time.unscaledDeltaTime);
+        for (int i = 0; i < turns; i++)
+        {
+            _next = _next + 1 < Things.Count ? _next + 1 : 0;
             HiddenThing one = Things[_next];
             if (!one.IsThere)
             {
-                // the last one takes its place
-                Things[_next] = Things[Things.Count - 1];
-                Things.RemoveAt(Things.Count - 1);
+                Gone.Add(one);
+            }
+            else if (one.Measure())
+            {
+                Measured.Add(one);
             }
             else
             {
-                _next++;
-                if (one.Measure())
-                {
-                    InTurn.Add(one);
-                }
+                // nothing of it is drawn, so there is nothing to gain
             }
         }
 
-        WallLooks.Ask(InTurn, eye, soon);
-        DrawingFeature.BehindWalls.Counter.Count(InTurn.Exists(one => one.IsHidden));
-        if (RuleLog.Due("HiddenThings.Look", RuleLog.DetailSeconds))
+        if (RuleLog.Due("HiddenThings.MeasureSome", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("HiddenThings.Look", RuleLog.DetailSeconds, $"HiddenThings.Look: {InTurn.Count} in turn");
+            RuleLog.Every("HiddenThings.MeasureSome", RuleLog.DetailSeconds, $"HiddenThings.MeasureSome: {turns}, " +
+                                                                             $"{Gone.Count} gone");
+        }
+    }
+
+    // while the search is idle: first its answers, because after that the numbers may change
+    private static void TakeNews()
+    {
+        foreach ((int thing, bool hidden, float metres) in _watch.News)
+        {
+            if (ByNumber[thing].IsThere)
+            {
+                ByNumber[thing].Set(hidden, metres);
+            }
+        }
+
+        DrawingFeature.BehindWalls.Counter.Count(_watch.News.Count > 0);
+        GoneWalls.ForEach(piece => _watch.Walls.Remove(piece));
+        NewWalls.ForEach(wall => _watch.Walls.Add(wall.Piece, wall.Box));
+        Measured.ForEach(Place);
+        Gone.Distinct().ToList().ForEach(TakeOut);
+        if (RuleLog.Due("HiddenThings.TakeNews", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("HiddenThings.TakeNews", RuleLog.DetailSeconds, $"HiddenThings.TakeNews: " +
+                $"{_watch.News.Count} changed, {NewWalls.Count} new wall(s), {GoneWalls.Count} gone");
+        }
+
+        GoneWalls.Clear();
+        NewWalls.Clear();
+        Measured.Clear();
+        Gone.Clear();
+    }
+
+    private static void Place(HiddenThing one)
+    {
+        var box = new ThingBox(WallBoxes.Of(one.Box.center), WallBoxes.Of(one.Box.extents));
+        if (one.Number < 0)
+        {
+            one.Number = _watch.Add(box);
+            ByNumber.Add(one);
+        }
+        else
+        {
+            _watch.Move(one.Number, box);
+        }
+
+        if (RuleLog.Due("HiddenThings.Place", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("HiddenThings.Place", RuleLog.DetailSeconds, $"HiddenThings.Place: number {one.Number}");
+        }
+    }
+
+    // the last one gets its number
+    private static void TakeOut(HiddenThing one)
+    {
+        Things.Remove(one);
+        if (one.Number >= 0)
+        {
+            _watch.Remove(one.Number);
+            HiddenThing last = ByNumber[ByNumber.Count - 1];
+            ByNumber[one.Number] = last;
+            last.Number = one.Number;
+            ByNumber.RemoveAt(ByNumber.Count - 1);
+        }
+
+        if (RuleLog.Due("HiddenThings.TakeOut", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("HiddenThings.TakeOut", RuleLog.DetailSeconds, $"HiddenThings.TakeOut: number " +
+                                                                         $"{one.Number}, {ByNumber.Count} left");
         }
     }
 }

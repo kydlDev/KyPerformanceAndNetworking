@@ -63,7 +63,9 @@ internal sealed class DrawingFeature : IFeature
     /// <summary>REN-05: things behind walls; has a switch of its own.</summary>
     internal static FeatureUnit BehindWalls { get; } = FeatureUnits.Make("REN-05", HiddenThings.Forget,
         new ListenerPart("HiddenThings", () => FeatureBook.Ticked += HiddenThings.Round,
-            () => FeatureBook.Ticked -= HiddenThings.Round));
+            () => FeatureBook.Ticked -= HiddenThings.Round),
+        new ListenerPart("GoneWalls", () => Changes.PieceGone += HiddenThings.WallGone,
+            () => Changes.PieceGone -= HiddenThings.WallGone));
 
     /// <summary>REN-08: far glowing plants give no light; has a switch of its own.</summary>
     internal static FeatureUnit PlantGlow { get; } = FeatureUnits.Make("REN-08", FarPlantLights.Forget,
