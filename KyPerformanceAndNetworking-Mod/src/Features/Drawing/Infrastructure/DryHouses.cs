@@ -100,11 +100,12 @@ internal static class DryHouses
         }
     }
 
-    // left out of the list instead of ended: the end of a drop would make a splash
+    // it stays in the list without a size: every flake that leaves it is made again above the roof, and with a house in
+    // the storm most flakes would then be new ones high up, so the storm outside would get thin
     private static int TakeOut(ParticleSystem part, StormView view)
     {
         int count = part == null ? 0 : part.particleCount;
-        int kept = 0;
+        int gone = 0;
         if (count > 0)
         {
             if (_all.Length < count)
@@ -115,25 +116,26 @@ internal static class DryHouses
             count = part.GetParticles(_all);
             for (int i = 0; i < count; i++)
             {
-                if (!StormPicture.IsInHouse(Of(_all[i].position), _all[i].startSize, view, Room, Indoors))
+                if (_all[i].startSize > 0f &&
+                    StormPicture.IsInHouse(Of(_all[i].position), _all[i].startSize, view, Room, Indoors))
                 {
-                    _all[kept] = _all[i];
-                    kept++;
+                    _all[i].startSize3D = Vector3.zero;
+                    gone++;
                 }
             }
 
-            if (kept < count)
+            if (gone > 0)
             {
-                part.SetParticles(_all, kept);
+                part.SetParticles(_all, count);
             }
         }
 
         if (RuleLog.Due("DryHouses.TakeOut", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("DryHouses.TakeOut", RuleLog.DetailSeconds, $"DryHouses.TakeOut: {kept} of {count} stay");
+            RuleLog.Every("DryHouses.TakeOut", RuleLog.DetailSeconds, $"DryHouses.TakeOut: {gone} of {count} go");
         }
 
-        return count - kept;
+        return gone;
     }
 
     private static (float X, float Y, float Z) Of(Vector3 place)
