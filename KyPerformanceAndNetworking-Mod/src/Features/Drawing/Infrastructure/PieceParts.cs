@@ -17,9 +17,6 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 internal static class PieceParts
 {
     private const string PlainShader = "Standard";
-
-    // none of them moves a corner or looks at the place of its own model; lanterns and braziers use the engine's own
-    private static readonly string[] Shaders = { "Custom/Piece", PlainShader, "Standard TwoSided" };
     private const string OwnPlace = "_TriplanarLocalPos";
     private const string Holes = "_ALPHATEST_ON";
     private const string Moves = "_VALUENOISEVERTEX_ON";
@@ -29,6 +26,12 @@ internal static class PieceParts
     // a piece that flattens or mirrors its model needs other corners
     private const float LeastScale = 0.01f;
 
+    // a tool of the game's makers that was left on walls, floors and roofs; it does nothing in the game
+    private const string LeftOverTool = "SimpleMeshCombine";
+
+    // none of them moves a corner or looks at the place of its own model; lanterns and braziers use the engine's own
+    private static readonly string[] Shaders = { "Custom/Piece", PlainShader, "Standard TwoSided" };
+
     private static readonly Type[] KnownTypes =
     {
         typeof(Transform), typeof(MeshFilter), typeof(MeshRenderer), typeof(Piece), typeof(WearNTear), typeof(ZNetView),
@@ -36,19 +39,17 @@ internal static class PieceParts
         typeof(RandomPieceRotation)
     };
 
-    // a tool of the game's makers that was left on walls, floors and roofs; it does nothing in the game
-    private const string LeftOverTool = "SimpleMeshCombine";
-
     private static readonly HashSet<Transform> None = new();
-
-    /// <summary>Furniture too? Off: it took much memory and gained nothing (2026-12-25); tests can ask for
-    /// it.</summary>
-    internal static bool FurnitureToo { get; set; }
 
     private static readonly Dictionary<int, bool> Plain = new();
     private static readonly Dictionary<int, bool> Still = new();
     private static readonly List<Component> Found = new();
     private static readonly List<Material> Now = new();
+
+    /// <summary>
+    ///     Furniture too? Off: it took much memory and gained nothing (2026-12-25); tests can ask for it.
+    /// </summary>
+    internal static bool FurnitureToo { get; set; }
 
     /// <summary>Expected outcome: everything the piece shows from afar; null when it stays with the game.</summary>
     /// <param name="piece">The piece.</param>

@@ -20,14 +20,14 @@ internal sealed class BlockModel
     private const int BytesPerShadowPoint = 28;
     private const int SmallNumbers = 65535;
     private readonly HashSet<LODGroup> _details = new();
+    private readonly HashSet<Renderer> _hidden = new();
     private readonly List<Mesh> _meshes = new();
     private readonly List<PieceParts.Part> _parts = new();
-    private readonly HashSet<Renderer> _hidden = new();
     private readonly List<CombineInstance> _shadow = new();
-    private Material _solid;
-    private int _shadowLayer;
     private int _compared;
     private GameObject _one;
+    private int _shadowLayer;
+    private Material _solid;
 
     /// <param name="place">The block.</param>
     /// <param name="near">With the finest models, for a player who stands beside it?</param>
@@ -223,7 +223,7 @@ internal sealed class BlockModel
         if (RuleLog.Due("BlockModel.Collect", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BlockModel.Collect", RuleLog.DetailSeconds, $"BlockModel.Collect: {Place}, {drawn?.Count} " +
-                                                                         $"drawn, {groups.Count} material(s)");
+                                                                       $"drawn, {groups.Count} material(s)");
         }
     }
 

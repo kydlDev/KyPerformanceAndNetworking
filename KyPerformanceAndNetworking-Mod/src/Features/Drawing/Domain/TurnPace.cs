@@ -36,7 +36,7 @@ internal sealed class TurnPace
         if (RuleLog.Due("TurnPace.Turns", RuleLog.DetailSeconds))
         {
             RuleLog.Every("TurnPace.Turns", RuleLog.DetailSeconds, $"TurnPace.Turns: {count} thing(s), returns " +
-                $"{turns}");
+                                                                   $"{turns}");
         }
 
         return turns;

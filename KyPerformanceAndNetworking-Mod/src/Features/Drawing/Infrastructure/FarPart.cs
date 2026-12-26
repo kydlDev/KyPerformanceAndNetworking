@@ -15,9 +15,9 @@ internal sealed class FarPart
     // particles that have not appeared yet have no size
     private const float LeastParticles = 2f;
     private readonly Renderer _drawn;
-    private readonly ParticleSystem _particles;
-    private readonly float _grain;
     private readonly bool _glow;
+    private readonly float _grain;
+    private readonly ParticleSystem _particles;
     private float _size;
     private bool _still;
     private bool _wasPlaying;

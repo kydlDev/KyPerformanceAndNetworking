@@ -17,7 +17,7 @@ internal static class GroundHeightPatch
     [HarmonyPriority(Priority.First)]
     internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
-        var code = HighGround.Widen(instructions, "TerrainComp.ApplyToHeightmap");
+        List<CodeInstruction> code = HighGround.Widen(instructions, "TerrainComp.ApplyToHeightmap");
         ModLog.Verbose($"GroundHeightPatch: returns {code.Count} instruction(s)");
         return code;
     }

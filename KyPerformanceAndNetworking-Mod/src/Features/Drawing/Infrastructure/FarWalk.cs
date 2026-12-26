@@ -27,10 +27,10 @@ internal sealed class FarWalk
 
     private readonly Dictionary<ZNetView, List<FarPart>> _known = new();
     private readonly float _limit;
-    private readonly float _nearest;
     private readonly string _name;
-    private readonly Func<ZNetView, IEnumerable<FarPart>> _partsOf;
+    private readonly float _nearest;
     private readonly TurnPace _pace = new(RoundSeconds, PerFrame);
+    private readonly Func<ZNetView, IEnumerable<FarPart>> _partsOf;
     private readonly List<ZNetView> _things = new();
     private int _next;
     private float _nextList;

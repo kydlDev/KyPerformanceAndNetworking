@@ -1,5 +1,6 @@
 // BigBaseTestHooks.cs - the DrakesTestLab hooks of a base with tens of thousands of pieces.
 
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -72,7 +73,7 @@ internal static class BigBaseTestHooks
     // about six cells of one kind stand together
     private static string Mixed(string wood, int house)
     {
-        string mixed = Styles[house % Styles.Length][System.Array.IndexOf(Styles[0], wood)];
+        string mixed = Styles[house % Styles.Length][Array.IndexOf(Styles[0], wood)];
         return ZNetScene.instance.GetPrefab(mixed) != null ? mixed : wood;
     }
 

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
 using KydlCore.Common;
@@ -64,7 +65,7 @@ internal static class CreationPacePatch
     {
         var code = instructions.ToList();
         int sort = Only(code, "Sort", i => code[i].opcode == OpCodes.Callvirt &&
-                                           code[i].operand is System.Reflection.MethodInfo { Name: "Sort" });
+                                           code[i].operand is MethodInfo { Name: "Sort" });
         code[sort].opcode = OpCodes.Call;
         code[sort].operand = AccessTools.Method(typeof(CreationPacePatch), nameof(SortFirst));
 
@@ -87,7 +88,7 @@ internal static class CreationPacePatch
         if (RuleLog.Due("CreationPacePatch.SortFirst", RuleLog.DetailSeconds))
         {
             RuleLog.Every("CreationPacePatch.SortFirst", RuleLog.DetailSeconds, $"CreationPacePatch.SortFirst: " +
-                                                                                $"{_waiting} waiting");
+                $"{_waiting} waiting");
         }
     }
 
@@ -108,7 +109,7 @@ internal static class CreationPacePatch
 
     private static int Only(List<CodeInstruction> code, string what, Predicate<int> fits)
     {
-        List<int> places = Enumerable.Range(1, code.Count - 1).Where(i => fits(i)).ToList();
+        var places = Enumerable.Range(1, code.Count - 1).Where(i => fits(i)).ToList();
         if (places.Count != 1)
         {
             throw new InvalidOperationException($"expected {what} at one place, found {places.Count}");

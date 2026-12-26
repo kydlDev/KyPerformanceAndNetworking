@@ -113,7 +113,8 @@ internal sealed class BuildingCell
         }
     }
 
-    /// <summary>Begins to make a model; the caller goes on with it step by step and then calls <see cref="Built" />.
+    /// <summary>
+    ///     Begins to make a model; the caller goes on with it step by step and then calls <see cref="Built" />.
     /// </summary>
     internal IEnumerator<int> Build(bool near, float tangent)
     {

@@ -16,8 +16,9 @@ internal static class RainShare
     private const float PerSecond = 0.5f;
     private const float Whole = 100f;
 
-    /// <summary>The share after some time. Expected outcome: closer to what the place asks for, never past
-    /// it.</summary>
+    /// <summary>
+    ///     The share after some time. Expected outcome: closer to what the place asks for, never past it.
+    /// </summary>
     /// <param name="now">The share so far, 0 to 1.</param>
     /// <param name="sheltered">Is the player in a house?</param>
     /// <param name="percent">How much he wants to see there, 0 to 100.</param>

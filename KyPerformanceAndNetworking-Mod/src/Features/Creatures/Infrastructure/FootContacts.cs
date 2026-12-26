@@ -24,12 +24,14 @@ internal static class FootContacts
     private static readonly AccessTools.FieldRef<Character, bool> Touches = Field<bool>("m_groundContact");
     private static readonly AccessTools.FieldRef<Character, Vector3> Normal = Field<Vector3>("m_groundContactNormal");
     private static readonly AccessTools.FieldRef<Character, Vector3> Point = Field<Vector3>("m_groundContactPoint");
+
     private static readonly AccessTools.FieldRef<Character, Collider> Lowest =
         Field<Collider>("m_lowestContactCollider");
 
     private static readonly AccessTools.FieldRef<Character, float> StandUp = Field<float>("m_standUp");
     private static readonly AccessTools.FieldRef<Character, float> JumpTimer = Field<float>("m_jumpTimer");
     private static readonly AccessTools.FieldRef<Character, float> HitWorld = Field<float>("m_hitWorldTime");
+
     private static readonly AccessTools.FieldRef<Character, CapsuleCollider> Body =
         Field<CapsuleCollider>("m_collider");
 

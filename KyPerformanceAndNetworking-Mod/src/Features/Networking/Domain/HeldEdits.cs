@@ -65,7 +65,7 @@ internal sealed class HeldEdits<TRecord>
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"HeldEdits.Note: field {field.Kind}/{field.Hash}, {_held.Count} record(s), returns " +
-                $"{taken}");
+                            $"{taken}");
         }
 
         return taken;

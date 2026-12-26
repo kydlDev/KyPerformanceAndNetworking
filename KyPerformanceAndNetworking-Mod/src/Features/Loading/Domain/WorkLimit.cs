@@ -32,7 +32,7 @@ internal static class WorkLimit
         {
             RuleLog.Every("WorkLimit.MayRemove", RuleLog.DetailSeconds,
                 $"WorkLimit.MayRemove: removed={removed}, parts={parts}, spent={spentMs:0.00}ms, loading={loading} " +
-                    $"-> {more}");
+                $"-> {more}");
         }
 
         return more;

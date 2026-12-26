@@ -37,8 +37,9 @@ internal static class OwnershipZones
     /// <summary>Is a round still under way?</summary>
     internal static bool Busy => Waiting.Count > 0;
 
-    /// <summary>A player's turn. Expected outcome: true when his zones wait here now; false = too few
-    /// records.</summary>
+    /// <summary>
+    ///     A player's turn. Expected outcome: true when his zones wait here now; false = too few records.
+    /// </summary>
     internal static bool Takes(ZDOMan man, Vector3 place, long player)
     {
         SimulationDistance distance = ZNet.instance.GetSyncedSimulationDistance();

@@ -28,8 +28,9 @@ internal static class HighGround
 
     private static float _metres = GroundReach.Usual;
 
-    /// <summary>Stands where the game limits a height. Called for every point of the ground, so it asks
-    /// nobody.</summary>
+    /// <summary>
+    ///     Stands where the game limits a height. Called for every point of the ground, so it asks nobody.
+    /// </summary>
     internal static float Limit(float value, float least, float most)
     {
         float result = _metres > GroundReach.Usual
@@ -54,7 +55,7 @@ internal static class HighGround
         if (RuleLog.Due("HighGround.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("HighGround.Round", RuleLog.DetailSeconds, $"HighGround.Round: {_metres:0} m, " +
-                $"{seconds:0.000} s");
+                                                                     $"{seconds:0.000} s");
         }
     }
 

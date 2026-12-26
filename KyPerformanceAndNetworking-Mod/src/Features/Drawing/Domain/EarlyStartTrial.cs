@@ -24,11 +24,12 @@ internal sealed class EarlyStartTrial
     private readonly List<double> _early = new();
     private readonly List<double> _usual = new();
     private int _left = Settling;
-    private bool _trying = true;
     private double _nextAt;
+    private bool _trying = true;
 
-    /// <summary>The usual frame in milliseconds when it starts early, from the last trial; 0 before the
-    /// first.</summary>
+    /// <summary>
+    ///     The usual frame in milliseconds when it starts early, from the last trial; 0 before the first.
+    /// </summary>
     internal double EarlyMs { get; private set; }
 
     /// <summary>The usual frame in milliseconds the way the game does it.</summary>
@@ -97,7 +98,7 @@ internal sealed class EarlyStartTrial
         if (RuleLog.Due("EarlyStartTrial.Measure", RuleLog.DetailSeconds))
         {
             RuleLog.Every("EarlyStartTrial.Measure", RuleLog.DetailSeconds, $"EarlyStartTrial.Measure: " +
-                $"early={IsEarly}");
+                                                                            $"early={IsEarly}");
         }
     }
 

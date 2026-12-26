@@ -37,7 +37,7 @@ internal static class InOtherLightPatch
         if (RuleLog.Due("InOtherLightPatch.Postfix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("InOtherLightPatch.Postfix", RuleLog.DetailSeconds, $"InOtherLightPatch.Postfix: " +
-                $"compares={compare}");
+                                                                              $"compares={compare}");
         }
     }
 }

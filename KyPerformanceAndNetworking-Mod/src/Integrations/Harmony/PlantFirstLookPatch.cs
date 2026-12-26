@@ -1,12 +1,12 @@
 // PlantFirstLookPatch.cs - A plant that has just appeared is looked at at once (FIX-08).
 
 using HarmonyLib;
-using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
-/// <summary>A plant that has just appeared is looked at at once, so a grown one never shows as a seedling
-/// (FIX-08).</summary>
+/// <summary>
+///     A plant that has just appeared is looked at at once, so a grown one never shows as a seedling (FIX-08).
+/// </summary>
 [HarmonyPatch(typeof(Plant), "Start")]
 internal static class PlantFirstLookPatch
 {

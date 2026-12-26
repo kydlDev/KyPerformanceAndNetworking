@@ -2,6 +2,7 @@
 
 // kydl:read-only-observer - it passes on where a figure is; the game of its owner moves it.
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
@@ -193,7 +194,7 @@ internal static class FastLane
             foreach (KeyValuePair<ZDOID, FastStates<ZDOID, Spot>.Entry> one in Heard.All.Where(one =>
                          one.Value.Order > upTo))
             {
-                newest = System.Math.Max(newest, one.Value.Order);
+                newest = Math.Max(newest, one.Value.Order);
                 ZDO record = ZDOMan.instance.GetZDO(one.Key);
                 if (record != null && record.GetOwner() != peer.m_uid && IsNear(record, there))
                 {

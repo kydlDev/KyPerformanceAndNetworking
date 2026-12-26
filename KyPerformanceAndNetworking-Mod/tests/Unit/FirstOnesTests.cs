@@ -1,7 +1,6 @@
 // FirstOnesTests.cs - unit tests: the first ones are the right ones, and nothing is lost (STR-02).
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 
@@ -19,7 +18,7 @@ public class FirstOnesTests
     {
         var random = new Random(seed);
         var all = Enumerable.Range(0, count).Select(_ => random.Next(different)).ToList();
-        List<int> right = all.OrderBy(number => number).ToList();
+        var right = all.OrderBy(number => number).ToList();
 
         FirstOnes.Sort(all, few, (a, b) => a.CompareTo(b));
 

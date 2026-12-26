@@ -8,8 +8,9 @@ using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Testing.TestHooks;
 
-/// <summary>DrakesTestLab hooks of the scene in the mist: sources and wisp lights around the player, on any
-/// land.</summary>
+/// <summary>
+///     DrakesTestLab hooks of the scene in the mist: sources and wisp lights around the player, on any land.
+/// </summary>
 internal static class MistTestHooks
 {
     private const float SourceRadius = 50f, SourceHeight = 10f, LightRange = 8f;
@@ -24,8 +25,9 @@ internal static class MistTestHooks
     [TestHook("KyPerformanceAndNetworking.mistOn")]
     private static string MistOn(int sources, int lights)
     {
-        EnvSetup misty = EnvMan.instance.m_environments.First(one => one.m_psystems != null && one.m_psystems.Any(
-            thing => thing != null && thing.GetComponentInChildren<ParticleMist>(true) != null));
+        EnvSetup misty = EnvMan.instance.m_environments.First(one =>
+            one.m_psystems != null && one.m_psystems.Any(thing =>
+                thing != null && thing.GetComponentInChildren<ParticleMist>(true) != null));
         _weather = EnvMan.instance.m_debugEnv;
         EnvMan.instance.m_debugEnv = misty.m_name;
 

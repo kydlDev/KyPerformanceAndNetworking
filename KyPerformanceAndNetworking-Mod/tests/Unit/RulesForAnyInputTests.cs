@@ -8,6 +8,7 @@ using FsCheck;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using KyPerformanceAndNetworking.Tests.Common;
+using Random = System.Random;
 
 namespace KyPerformanceAndNetworking.Tests.Unit;
 
@@ -30,10 +31,10 @@ public class RulesForAnyInputTests
         return from old in Bytes(400)
                from seed in Gen.Choose(0, int.MaxValue - 1)
                from changes in Gen.Choose(0, 6)
-               select (old, Changed(old, changes, new System.Random(seed)));
+               select (old, Changed(old, changes, new Random(seed)));
     }
 
-    private static byte[] Changed(byte[] old, int changes, System.Random random)
+    private static byte[] Changed(byte[] old, int changes, Random random)
     {
         var data = old.ToList();
         for (int i = 0; i < changes; i++)
@@ -128,9 +129,9 @@ public class RulesForAnyInputTests
     [Test]
     public void NearestFew_KeepsTheBest_AlsoBesideAThingWithoutAPlace()
     {
-        Gen<float> value = Gen.Frequency(Tuple.Create(9, Props.GameFloat(50f)),
+        var value = Gen.Frequency(Tuple.Create(9, Props.GameFloat(50f)),
             Tuple.Create(1, Gen.Elements(float.NaN, float.PositiveInfinity)));
-        Arbitrary<float[]> list = Gen.ListOf(value).Select(all => all.ToArray()).ToArbitrary();
+        var list = Gen.ListOf(value).Select(all => all.ToArray()).ToArbitrary();
         Props.Check(Prop.ForAll(list, Gen.Choose(1, 20).ToArbitrary(), (values, most) =>
         {
             var few = new NearestFew<int>(most);

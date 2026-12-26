@@ -6,6 +6,7 @@ using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace KyPerformanceAndNetworking.Testing.TestHooks;
 
@@ -44,7 +45,7 @@ internal static class StationTestHooks
         foreach (Vector3 at in Places(count, side, first, perRow))
         {
             GameObject made = SceneTestHooks.Put(prefab, at, at.y, 1, 0);
-            var station = made.GetComponent<Smelter>();
+            Smelter station = made.GetComponent<Smelter>();
             for (int i = 0; i < amount; i++)
             {
                 QueueOre(station, input, false);
@@ -120,7 +121,7 @@ internal static class StationTestHooks
     {
         foreach (Vector3 at in Places(count, 1.25f, first, 20))
         {
-            Loose.Add(UnityEngine.Object.Instantiate(ZNetScene.instance.GetPrefab(prefab), at, Quaternion.identity));
+            Loose.Add(Object.Instantiate(ZNetScene.instance.GetPrefab(prefab), at, Quaternion.identity));
         }
 
         return count;
@@ -138,7 +139,7 @@ internal static class StationTestHooks
     [TestHook("KyPerformanceAndNetworking.clearField")]
     private static int ClearField(string grown)
     {
-        List<GameObject> all = Loose.Where(one => one != null).Concat(UnityEngine.Object
+        var all = Loose.Where(one => one != null).Concat(Object
             .FindObjectsByType<Pickable>(FindObjectsSortMode.None).Where(one => one.name.StartsWith(grown))
             .Select(one => one.gameObject)).Distinct().ToList();
         foreach (GameObject one in all)
@@ -177,7 +178,7 @@ internal static class StationTestHooks
     [TestHook("KyPerformanceAndNetworking.pickables")]
     private static int Pickables(string prefab)
     {
-        return UnityEngine.Object.FindObjectsByType<Pickable>(FindObjectsSortMode.None)
+        return Object.FindObjectsByType<Pickable>(FindObjectsSortMode.None)
             .Count(one => one.name.StartsWith(prefab));
     }
 

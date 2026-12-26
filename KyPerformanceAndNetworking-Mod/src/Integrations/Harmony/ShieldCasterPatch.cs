@@ -7,8 +7,9 @@ using KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
-/// <summary>Notes who cast a magic shield (FIX-21). The game tells every effect, but a shield does not keep
-/// it.</summary>
+/// <summary>
+///     Notes who cast a magic shield (FIX-21). The game tells every effect, but a shield does not keep it.
+/// </summary>
 [HarmonyPatch(typeof(StatusEffect), nameof(StatusEffect.SetAttacker))]
 internal static class ShieldCasterPatch
 {

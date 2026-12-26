@@ -34,8 +34,7 @@ public class SendingBenchmarks : IRecordView<SendingBenchmarks.Record>
     private int _place;
     private Record[] _records;
 
-    [Params(false, true)]
-    public bool DebugLog { get; set; }
+    [Params(false, true)] public bool DebugLog { get; set; }
 
     public bool Owes(Record record)
     {

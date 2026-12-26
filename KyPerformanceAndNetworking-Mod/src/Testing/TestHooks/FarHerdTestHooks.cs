@@ -47,7 +47,7 @@ internal static class FarHerdTestHooks
     private static bool PortalToLand(float metres)
     {
         Vector3 from = Player.m_localPlayer.transform.position;
-        List<Vector3> land = Enumerable.Range(0, Directions).Select(i => i * Mathf.PI * 2f / Directions)
+        var land = Enumerable.Range(0, Directions).Select(i => i * Mathf.PI * 2f / Directions)
             .Select(turn => from + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * metres)
             .Select(at => new Vector3(at.x, WorldGenerator.instance.GetHeight(at.x, at.z), at.z))
             .Where(at => at.y > SeaLevel + 2f).ToList();

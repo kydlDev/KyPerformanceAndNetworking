@@ -8,6 +8,7 @@ using KydlCore.Common;
 using KyPerformanceAndNetworking.Bootstrap;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace KyPerformanceAndNetworking.Testing.TestHooks;
 
@@ -72,7 +73,7 @@ internal static class MeasureTestHooks
             return "nothing was measured";
         }
 
-        UnityEngine.Object.Destroy(_clock);
+        Object.Destroy(_clock);
         _clock = null;
         QualitySettings.vSyncCount = _sync;
         Application.targetFrameRate = _limit;

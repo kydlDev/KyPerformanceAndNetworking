@@ -37,7 +37,7 @@ internal static class InOtherMistPatch
         if (RuleLog.Due("InOtherMistPatch.Postfix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("InOtherMistPatch.Postfix", RuleLog.DetailSeconds, $"InOtherMistPatch.Postfix: " +
-                $"compares={compare}");
+                                                                             $"compares={compare}");
         }
     }
 }

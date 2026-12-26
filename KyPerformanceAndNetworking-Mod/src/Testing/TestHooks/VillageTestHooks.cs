@@ -106,12 +106,13 @@ internal static class VillageTestHooks
 
     private static string Reasons(GameObject piece)
     {
-        var parts = piece.GetComponentsInChildren<Component>(true)
+        IEnumerable<string> parts = piece.GetComponentsInChildren<Component>(true)
             .Where(one => one != null && !PieceParts.IsKnown(one))
             .Select(one => one.GetType().Name);
 
         // the snow on a piece is there but off until it snows
-        var looks = piece.GetComponentsInChildren<MeshRenderer>(true).Where(one => one.gameObject.activeSelf)
+        IEnumerable<string> looks = piece.GetComponentsInChildren<MeshRenderer>(true)
+            .Where(one => one.gameObject.activeSelf)
             .SelectMany(one => one.sharedMaterials)
             .Where(one => one != null && !PieceParts.IsPieceMaterial(one))
             .Select(one => $"{one.shader.name} {one.renderQueue}");

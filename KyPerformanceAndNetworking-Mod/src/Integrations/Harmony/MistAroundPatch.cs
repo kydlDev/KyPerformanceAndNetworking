@@ -38,7 +38,7 @@ internal static class MistAroundPatch
         if (RuleLog.Due("MistAroundPatch.Finalizer", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MistAroundPatch.Finalizer", RuleLog.DetailSeconds, $"MistAroundPatch: " +
-                $"open={MistPlaces.IsOpen}");
+                                                                              $"open={MistPlaces.IsOpen}");
         }
     }
 }

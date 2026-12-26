@@ -146,9 +146,6 @@ internal static class LivingParts
                 }
 
                 break;
-            default:
-                // nothing is linked there
-                break;
         }
 
         if (RuleLog.Due("LivingParts.Add", RuleLog.DetailSeconds))

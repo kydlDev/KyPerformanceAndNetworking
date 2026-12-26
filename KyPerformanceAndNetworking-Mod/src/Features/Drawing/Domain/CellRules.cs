@@ -89,8 +89,9 @@ internal static class CellRules
         return RuleLog.Decision("CellRules.IsOne", near || distance > (before ? Near : Far));
     }
 
-    /// <summary>May a block give its memory to another one? Only when that is clearly nearer, so they do not
-    /// swap.</summary>
+    /// <summary>
+    ///     May a block give its memory to another one? Only when that is clearly nearer, so they do not swap.
+    /// </summary>
     /// <param name="built">Metres to the block that has a model.</param>
     /// <param name="wanted">Metres to the block that needs one.</param>
     internal static bool GivesWay(float built, float wanted)

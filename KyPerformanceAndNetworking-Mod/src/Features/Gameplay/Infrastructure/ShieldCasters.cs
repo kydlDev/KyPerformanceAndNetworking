@@ -3,7 +3,6 @@
 
 using System.Runtime.CompilerServices;
 using KydlCore.Common;
-using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Gameplay.Domain;
 

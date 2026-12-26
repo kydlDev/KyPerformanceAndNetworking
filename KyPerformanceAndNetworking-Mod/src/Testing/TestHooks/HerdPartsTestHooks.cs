@@ -28,7 +28,7 @@ internal static class HerdPartsTestHooks
     [TestHook("KyPerformanceAndNetworking.animalsWithout")]
     private static string AnimalsWithout(string part)
     {
-        List<GameObject> all = Character.GetAllCharacters().Where(one => !one.IsPlayer())
+        var all = Character.GetAllCharacters().Where(one => !one.IsPlayer())
             .Select(one => one.gameObject).ToList();
         string kind = part.Replace("only ", "");
         return kind == part
@@ -75,7 +75,7 @@ internal static class HerdPartsTestHooks
 
     private static int Off<T>(List<GameObject> herd, Func<T, bool> isOn, Action<T, bool> set) where T : Component
     {
-        List<T> parts = herd.SelectMany(one => one.GetComponentsInChildren<T>()).Where(isOn).ToList();
+        var parts = herd.SelectMany(one => one.GetComponentsInChildren<T>()).Where(isOn).ToList();
         parts.ForEach(one => set(one, true));
         Undo.Add(() => parts.Where(one => one != null).ToList().ForEach(one => set(one, false)));
         return parts.Count;
@@ -91,7 +91,7 @@ internal static class HerdPartsTestHooks
     // creatures no longer touch each other, but they still touch the ground and the walls
     private static int NoBumping(List<GameObject> herd)
     {
-        List<int> layers = herd.SelectMany(one => one.GetComponentsInChildren<Collider>())
+        var layers = herd.SelectMany(one => one.GetComponentsInChildren<Collider>())
             .Select(one => one.gameObject.layer).Distinct().ToList();
         int changed = 0;
         foreach (int one in layers)

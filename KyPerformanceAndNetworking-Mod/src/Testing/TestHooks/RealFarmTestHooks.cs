@@ -28,7 +28,7 @@ internal static class RealFarmTestHooks
     private static string WhatIsHere()
     {
         var animals = Character.GetAllCharacters().Where(one => !one.IsPlayer()).ToList();
-        var kinds = animals.GroupBy(one => one.name.Replace("(Clone)", "")).OrderByDescending(kind => kind.Count())
+        string[] kinds = animals.GroupBy(one => one.name.Replace("(Clone)", "")).OrderByDescending(kind => kind.Count())
             .Select(kind => $"{kind.Key} {kind.Count()}").ToArray();
         int mine = animals.Count(one => one.IsOwner());
         string text = $"objects {ZNetScene.instance.NrOfInstances()}, pieces {WearNTear.GetAllInstances().Count}, " +

@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Bootstrap;
-using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 

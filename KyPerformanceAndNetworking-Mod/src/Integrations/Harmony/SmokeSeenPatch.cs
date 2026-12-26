@@ -4,7 +4,6 @@ using HarmonyLib;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
-using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;

@@ -79,8 +79,9 @@ internal static class FeatureBook
         }
     }
 
-    /// <summary>The player changed his mind about other mods. Expected outcome: it counts at once in this
-    /// world.</summary>
+    /// <summary>
+    ///     The player changed his mind about other mods. Expected outcome: it counts at once in this world.
+    /// </summary>
     internal static void AskAgain(object sender, EventArgs change)
     {
         FeatureUnit[] asked = InWorld ? Units.Where(unit => unit.Wanted).ToArray() : Array.Empty<FeatureUnit>();

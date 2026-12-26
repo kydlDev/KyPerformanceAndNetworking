@@ -110,8 +110,12 @@ internal static class SleepingPieces
 
             Sleepers[id] = new Rest
             {
-                Since = now, Until = now + PieceRest.LongestSeconds, Place = place, Weather = _weather,
-                Stirred = StirAt(place), Ground = GroundSupport.RevisionAt(place)
+                Since = now,
+                Until = now + PieceRest.LongestSeconds,
+                Place = place,
+                Weather = _weather,
+                Stirred = StirAt(place),
+                Ground = GroundSupport.RevisionAt(place)
             };
         }
         else

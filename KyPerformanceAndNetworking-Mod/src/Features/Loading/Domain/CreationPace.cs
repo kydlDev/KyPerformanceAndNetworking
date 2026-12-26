@@ -18,8 +18,9 @@ internal sealed class CreationPace
 
     internal const double LoadingBudgetMs = 30d;
 
-    /// <summary>With so many waiting objects a run gets its full time, so a city is there as soon as in the
-    /// game.</summary>
+    /// <summary>
+    ///     With so many waiting objects a run gets its full time, so a city is there as soon as in the game.
+    /// </summary>
     internal const int City = 10000;
 
     /// <summary>The most milliseconds of a run while a city is waiting.</summary>

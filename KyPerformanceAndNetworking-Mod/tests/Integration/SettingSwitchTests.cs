@@ -28,10 +28,10 @@ public class SettingSwitchTests
     // checkboxes that are not the switch of one feature: the whole mod, room for others, a part of the building checks,
     // and the log
     private static readonly string[] NoFeature =
-        {
-            "Enable Mod", Understood, "Roofs Protect Within Seconds", "Enable", "Compare Results With The Game",
-            "Step Aside For Other Mods"
-        };
+    {
+        "Enable Mod", Understood, "Roofs Protect Within Seconds", "Enable", "Compare Results With The Game",
+        "Step Aside For Other Mods"
+    };
 
     private Dictionary<string, Func<bool>> _features;
 

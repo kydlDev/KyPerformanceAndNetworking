@@ -81,7 +81,7 @@ internal static class DrawingSettings
             "notice it. It might also help on servers with 10 or more players in one place."));
         NoFarSignText = c.Bind("Drawing", "No Text On Far Signs", true, SettingText.Of(
             "The text of signs more than 45 meters away is not drawn. It comes back when you get closer than 40 " +
-                "meters.",
+            "meters.",
             "more FPS in bases with many signs."));
         FarPlantsGiveNoLight = c.Bind("Drawing", "Dim Glowing Plants", true, SettingText.Of(
             "Thistles, yellow mushrooms and other glowing plants glow much less, near and far. Their light on the " +

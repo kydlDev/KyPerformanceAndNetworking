@@ -36,7 +36,7 @@ internal static class PeerTestHooks
     private static int OwedToOthers()
     {
         List<ZDOMan.ZDOPeer> peers = All();
-        List<ZDO> records = SceneTestHooks.Marked().Select(piece => piece.GetComponent<ZNetView>().GetZDO()).ToList();
+        var records = SceneTestHooks.Marked().Select(piece => piece.GetComponent<ZNetView>().GetZDO()).ToList();
         int owed = peers.Count == 0 ? -1 : peers.Sum(peer => records.Count(peer.ShouldSend));
         ModLog.Info($"PeerTestHooks.OwedToOthers: {records.Count} piece(s), {peers.Count} player(s), returns {owed}");
         return owed;
@@ -46,11 +46,11 @@ internal static class PeerTestHooks
     [TestHook("KyPerformanceAndNetworking.scratchAll")]
     private static int ScratchAll()
     {
-        List<WearNTear> pieces = SceneTestHooks.Marked().Select(piece => piece.GetComponent<WearNTear>())
+        var pieces = SceneTestHooks.Marked().Select(piece => piece.GetComponent<WearNTear>())
             .Where(wear => wear != null).ToList();
         foreach (WearNTear wear in pieces)
         {
-            wear.ApplyDamage(1f, null);
+            wear.ApplyDamage(1f);
         }
 
         return pieces.Count;

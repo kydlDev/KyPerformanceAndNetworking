@@ -1,9 +1,11 @@
 // FlameKind.cs - All flames of one kind, and the one picture that shows most of the far ones (REN-14).
 
+using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
@@ -79,7 +81,7 @@ internal sealed class FlameKind
         if (RuleLog.Due("FlameKind.Choose", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FlameKind.Choose", RuleLog.DetailSeconds, $"FlameKind.Choose: {_name}, {_all.Count} " +
-                $"there, {_far.Count} far, {Sharing} share");
+                                                                     $"there, {_far.Count} far, {Sharing} share");
         }
     }
 
@@ -218,7 +220,7 @@ internal sealed class FlameKind
         if (RuleLog.Due("FlameKind.Settle", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FlameKind.Settle", RuleLog.DetailSeconds, $"FlameKind.Settle: {count} particle(s), " +
-                $"world={inWorld}, size={size:0.00}");
+                                                                     $"world={inWorld}, size={size:0.00}");
         }
     }
 
@@ -227,7 +229,7 @@ internal sealed class FlameKind
         int count = _counts[leader];
         if (from + count > _written.Length)
         {
-            System.Array.Resize(ref _written, Mathf.Max(from + count, _written.Length * 2));
+            Array.Resize(ref _written, Mathf.Max(from + count, _written.Length * 2));
         }
 
         // the wind blows the same way everywhere, whatever way a torch is turned

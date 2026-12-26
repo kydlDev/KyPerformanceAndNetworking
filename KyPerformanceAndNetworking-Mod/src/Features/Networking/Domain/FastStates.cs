@@ -32,7 +32,13 @@ internal sealed class FastStates<TId, TState>
         if (newer)
         {
             _known[id] = new Entry
-            { Owner = state.Owner, Data = state.Data, Value = value, At = now, Order = ++_order };
+            {
+                Owner = state.Owner,
+                Data = state.Data,
+                Value = value,
+                At = now,
+                Order = ++_order
+            };
         }
 
         return RuleLog.Decision("FastStates.Take", newer);

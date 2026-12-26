@@ -22,7 +22,7 @@ internal static class FarmTestHooks
     private static readonly string[] Goods =
     {
         "Wood", "Stone", "Resin", "Flint", "Coal", "LeatherScraps", "DeerHide", "BoneFragments", "Raspberry", "Bluebe" +
-            "rries"
+        "rries"
     };
 
     /// Fed loxes on the right of the base and fed wolves on the left. Returns how many animals.
@@ -64,7 +64,7 @@ internal static class FarmTestHooks
         {
             Vector3 at = from + new Vector3((i % 20 - 9.5f) * 2f, 0f, -26f - i / 20 * 2f);
             GameObject chest = SceneTestHooks.Put("piece_chest_woo" +
-                "d", at, ZoneSystem.instance.GetGroundHeight(at), 1, 0);
+                                                  "d", at, ZoneSystem.instance.GetGroundHeight(at), 1, 0);
             Inventory goods = chest.GetComponent<Container>().GetInventory();
             foreach (string one in Goods)
             {

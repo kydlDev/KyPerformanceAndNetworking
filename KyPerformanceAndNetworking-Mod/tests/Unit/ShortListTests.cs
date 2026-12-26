@@ -105,7 +105,7 @@ public class ShortListTests
 
         internal List<int> Turn()
         {
-            List<int> packet = Waiting().OrderBy(number => number).Take(Packet).ToList();
+            var packet = Waiting().OrderBy(number => number).Take(Packet).ToList();
             packet.ForEach(number => _things[number].Sent = true);
             return packet;
         }

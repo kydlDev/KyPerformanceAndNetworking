@@ -17,7 +17,7 @@ internal static class GroundLevelPatch
     [HarmonyPriority(Priority.First)]
     internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
-        var code = HighGround.Widen(instructions, "TerrainComp.LevelTerrain");
+        List<CodeInstruction> code = HighGround.Widen(instructions, "TerrainComp.LevelTerrain");
         ModLog.Verbose($"GroundLevelPatch: returns {code.Count} instruction(s)");
         return code;
     }

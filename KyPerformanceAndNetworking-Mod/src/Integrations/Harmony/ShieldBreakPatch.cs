@@ -1,7 +1,6 @@
 // ShieldBreakPatch.cs - The caster gets the skill when a magic shield breaks (FIX-21).
 
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
