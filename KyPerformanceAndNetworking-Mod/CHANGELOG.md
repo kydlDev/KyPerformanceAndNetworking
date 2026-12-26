@@ -27,6 +27,7 @@
   Ashlands and the Deep North.
 - Loading: on PCs with more than four cores, up to three more of them help to build the ground while you travel.
 - Loading: the look of each stone of the Ashlands is set once instead of five times.
+- Buildings: when the stability of a piece changes, only the pieces that can touch it are checked again.
 - Buildings: bases of more than 100,000 pieces no longer check their finished pieces again and again.
 - Drawing: blocks of buildings take half the memory of the graphics card and are joined by another core, so very large
   bases fit into them; stone of the Ashlands is joined too.

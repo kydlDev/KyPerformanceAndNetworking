@@ -31,14 +31,25 @@ internal static class PieceRest
         return RuleLog.Decision("PieceRest.Longest", limited * (1f - (id & 0x1F) * 0.01f));
     }
 
+    /// <summary>
+    ///     Support that changes by less than this matters to nobody: a hundredth of what a piece needs to stay up. It
+    ///     comes nearer to its last value in ever smaller steps, and each of them woke the neighbours.
+    /// </summary>
+    internal static float Tolerance(float least)
+    {
+        return RuleLog.Decision("PieceRest.Tolerance", least * 0.01f);
+    }
+
     /// <summary>Was the last check one that will come out the same again?</summary>
     /// <param name="supportBefore">What held it up before the check.</param>
     /// <param name="supportAfter">What holds it up now.</param>
     /// <param name="age">Seconds since it appeared.</param>
     /// <param name="wearing">Does rain, ash, fire or snow work on it, or is it about to fall?</param>
-    internal static bool MaySleep(float supportBefore, float supportAfter, float age, bool wearing)
+    /// <param name="tolerance">A smaller change of support does not matter.</param>
+    internal static bool MaySleep(float supportBefore, float supportAfter, float age, bool wearing,
+        float tolerance = 0f)
     {
-        bool result = supportBefore.Equals(supportAfter) && age > NewSeconds && !wearing;
+        bool result = System.Math.Abs(supportBefore - supportAfter) <= tolerance && age > NewSeconds && !wearing;
         return RuleLog.Decision("PieceRest.MaySleep", result);
     }
 

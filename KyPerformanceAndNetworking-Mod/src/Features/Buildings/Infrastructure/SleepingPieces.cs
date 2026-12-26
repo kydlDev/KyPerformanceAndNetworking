@@ -39,7 +39,8 @@ internal static class SleepingPieces
     private static readonly Func<WearNTear, float> LeastSupport =
         AccessTools.MethodDelegate<Func<WearNTear, float>>(AccessTools.Method(typeof(WearNTear), "GetMinSupport"));
 
-    private static readonly ChangeGrid Stirred = new();
+    private static readonly ChangeGrid Fallen = new();
+    private static readonly StirGrid Stirred = new();
     private static readonly Dictionary<int, Rest> Sleepers = new();
     private static int _weather;
     private static bool _wet;
@@ -98,14 +99,16 @@ internal static class SleepingPieces
     {
         float support = SupportOf(piece);
         Vector3 place = piece.transform.position;
-        if (!support.Equals(supportBefore))
+        float least = LeastSupport(piece);
+        float tolerance = PieceRest.Tolerance(least);
+        if (Math.Abs(support - supportBefore) > tolerance)
         {
-            Stirred.Added(place.x, place.z);
+            Stirred.Added(place.x, place.y, place.z, PieceReach.Of(piece));
         }
 
         // a piece that nothing holds must fall at the next check
-        bool busy = Wears(piece) || support < LeastSupport(piece);
-        bool sleeps = PieceRest.MaySleep(supportBefore, support, now - MadeAt(piece), busy);
+        bool busy = Wears(piece) || support < least;
+        bool sleeps = PieceRest.MaySleep(supportBefore, support, now - MadeAt(piece), busy, tolerance);
         int id = piece.GetInstanceID();
         if (sleeps)
         {
@@ -153,7 +156,7 @@ internal static class SleepingPieces
     {
         Vector3 place = piece.transform.position;
         Sleepers.Remove(piece.GetInstanceID());
-        Stirred.Added(place.x, place.z);
+        Fallen.Added(place.x, place.z);
         if (RuleLog.Due("SleepingPieces.Gone", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SleepingPieces.Gone", RuleLog.DetailSeconds, $"SleepingPieces.Gone: {piece.name} at " +
@@ -197,13 +200,16 @@ internal static class SleepingPieces
     {
         ModLog.Verbose($"SleepingPieces.Forget: {Sleepers.Count} asleep");
         Sleepers.Clear();
+        Fallen.Clear();
         Stirred.Clear();
+        PieceReach.Forget();
     }
 
-    // both numbers only ever rise, so their sum is another one after any change
+    // all numbers only ever rise, so their sum is another one after any change
     private static int StirAt(Vector3 place)
     {
-        return RuleLog.Decision("SleepingPieces.StirAt", Stirred.NumberAt(place.x, place.z) +
+        return RuleLog.Decision("SleepingPieces.StirAt", Fallen.NumberAt(place.x, place.z) +
+                                                         Stirred.NumberAt(place.x, place.y, place.z) +
                                                          NewPieces.NumberAt(place));
     }
 
