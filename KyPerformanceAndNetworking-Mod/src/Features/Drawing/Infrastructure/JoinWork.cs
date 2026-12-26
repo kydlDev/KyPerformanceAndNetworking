@@ -1,0 +1,278 @@
+// JoinWork.cs - Another thread joins the models of a block of buildings (REN-02).
+
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Threading;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
+
+/// <summary>
+///     Another thread joins the models of a block of buildings (REN-02). The main thread says what is joined, goes on
+///     with the game, and later only hands the finished lists to the graphics card.
+/// </summary>
+internal sealed class JoinWork
+{
+    private const float Most16 = 32767f;
+    private const float Most8 = 127f;
+    private const int Half = 16;
+    private const uint Low16 = 0xFFFF;
+    private const uint Low8 = 0xFF;
+    private const uint AllWhite = 0xFFFFFFFF;
+
+    private const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds |
+                                          MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
+
+    // the lists of the block before; most blocks are made one after the other
+    private static Lists _spare;
+
+    private readonly List<JoinGroup> _groups;
+    private Lists _lists;
+    private volatile bool _ready;
+
+    internal JoinWork(List<JoinGroup> groups)
+    {
+        _groups = groups;
+        RuleLog.Verbose($"JoinWork: {groups.Count} material(s)");
+    }
+
+    /// <summary>Did the other thread finish?</summary>
+    internal bool IsReady => _ready;
+
+    /// <summary>Something went wrong; there is no result.</summary>
+    internal bool HasFailed { get; private set; }
+
+    /// <summary>The numbers of all points, for tests.</summary>
+    internal uint[] Words => _lists.Words;
+
+    internal static void Forget()
+    {
+        RuleLog.Verbose($"JoinWork.Forget: kept lists={_spare != null}");
+        _spare = null;
+    }
+
+    internal void Begin()
+    {
+        int words = 0;
+        int large = 0;
+        int small = 0;
+        foreach (JoinGroup group in _groups)
+        {
+            group.FirstWord = words;
+            group.FirstCorner = group.IsLarge ? large : small;
+            words += group.Points * group.Words;
+            large += group.IsLarge ? group.Corners : 0;
+            small += group.IsLarge ? 0 : group.Corners;
+        }
+
+        _lists = Interlocked.Exchange(ref _spare, null) ?? new Lists();
+        _lists.Fit(words, large, small);
+        ThreadPool.QueueUserWorkItem(_ => Work());
+        RuleLog.Verbose($"JoinWork.Begin: {words} word(s), {large} + {small} corner(s)");
+    }
+
+    /// <summary>
+    ///     The lists are free for the next block. Not for a block that is given up while the thread works.
+    /// </summary>
+    internal void End()
+    {
+        RuleLog.Verbose($"JoinWork.End: ready={_ready}");
+        if (_ready)
+        {
+            _spare = _lists;
+        }
+    }
+
+    /// <summary>On the main thread: the joined model of one material, on its way to the graphics card.</summary>
+    internal Mesh MeshOf(JoinGroup group)
+    {
+        var mesh = new Mesh();
+        mesh.SetVertexBufferParams(group.Points, group.Layout());
+        mesh.SetVertexBufferData(_lists.Words, group.FirstWord, 0, group.Points * group.Words, 0, Quick);
+        if (group.IsLarge)
+        {
+            mesh.SetIndexBufferParams(group.Corners, IndexFormat.UInt32);
+            mesh.SetIndexBufferData(_lists.Large, group.FirstCorner, 0, group.Corners, Quick);
+        }
+        else
+        {
+            mesh.SetIndexBufferParams(group.Corners, IndexFormat.UInt16);
+            mesh.SetIndexBufferData(_lists.Small, group.FirstCorner, 0, group.Corners, Quick);
+        }
+
+        mesh.subMeshCount = 1;
+        mesh.SetSubMesh(0, new SubMeshDescriptor(0, group.Corners)
+        {
+            firstVertex = 0, vertexCount = group.Points, bounds = group.Bounds
+        }, Quick);
+        mesh.bounds = group.Bounds;
+        mesh.UploadMeshData(true);
+        RuleLog.Verbose($"JoinWork.MeshOf: {group.Parts.Count} part(s), {group.Points} point(s), {group.Bounds}");
+        return mesh;
+    }
+
+    // on another thread
+    private void Work()
+    {
+        try
+        {
+            foreach (JoinGroup group in _groups)
+            {
+                Join(group);
+            }
+        }
+        catch (Exception ex)
+        {
+            HasFailed = true;
+            ThreadNotes.Warn($"JoinWork.Work: {ex.GetType().FullName}: {ex.Message}. This block of buildings is " +
+                             $"drawn piece by piece.");
+        }
+
+        _ready = true;
+        if (RuleLog.Take("JoinWork.Work", RuleLog.DetailSeconds))
+        {
+            ThreadNotes.Verbose($"JoinWork.Work: {_groups.Count} material(s), failed={HasFailed}");
+        }
+    }
+
+    private void Join(JoinGroup group)
+    {
+        int word = group.FirstWord;
+        int corner = group.FirstCorner;
+        int first = 0;
+        Vector3 low = Vector3.positiveInfinity;
+        Vector3 high = Vector3.negativeInfinity;
+        foreach ((PointSource Source, Matrix4x4 At, Vector2 Shift) part in group.Parts)
+        {
+            PutPoints(group, part, word, ref low, ref high);
+            int[] corners = part.Source.Corners;
+            for (int i = 0; i < corners.Length; i++)
+            {
+                if (group.IsLarge)
+                {
+                    _lists.Large[corner + i] = (uint)(first + corners[i]);
+                }
+                else
+                {
+                    _lists.Small[corner + i] = (ushort)(first + corners[i]);
+                }
+            }
+
+            corner += corners.Length;
+            first += part.Source.Places.Length;
+            word += part.Source.Places.Length * group.Words;
+        }
+
+        group.Bounds = new Bounds((low + high) * 0.5f, high - low);
+        if (RuleLog.Take("JoinWork.Join", RuleLog.DetailSeconds))
+        {
+            ThreadNotes.Verbose($"JoinWork.Join: {group.Parts.Count} part(s), {group.Points} point(s)");
+        }
+    }
+
+    private void PutPoints(JoinGroup group, (PointSource Source, Matrix4x4 At, Vector2 Shift) part, int word,
+        ref Vector3 low, ref Vector3 high)
+    {
+        uint[] words = _lists.Words;
+        PointSource from = part.Source;
+        Matrix4x4 at = part.At;
+        var x = new Vector3(at.m00, at.m01, at.m02);
+        var y = new Vector3(at.m10, at.m11, at.m12);
+        var z = new Vector3(at.m20, at.m21, at.m22);
+        var move = new Vector3(at.m03, at.m13, at.m23);
+
+        // a surface of a stretched model looks another way than its points move
+        Vector3 acrossX = Vector3.Cross(y, z);
+        Vector3 acrossY = Vector3.Cross(z, x);
+        Vector3 acrossZ = Vector3.Cross(x, y);
+        for (int i = 0; i < from.Places.Length; i++)
+        {
+            Vector3 place = Turn(x, y, z, from.Places[i]) + move;
+            low = Vector3.Min(low, place);
+            high = Vector3.Max(high, place);
+            words[word++] = Bits.Of(place.x);
+            words[word++] = Bits.Of(place.y);
+            words[word++] = Bits.Of(place.z);
+            if (group.HasNormals)
+            {
+                Vector3 up = Turn(acrossX, acrossY, acrossZ, At(from.Normals, i, Vector3.up)).normalized;
+                words[word++] = In16(up.x) | (In16(up.y) << Half);
+                words[word++] = In16(up.z);
+            }
+
+            if (group.HasSides)
+            {
+                Vector4 side = At(from.Sides, i, new Vector4(1f, 0f, 0f, 1f));
+                Vector3 turned = Turn(x, y, z, side).normalized;
+                words[word++] = In8(turned.x) | (In8(turned.y) << 8) | (In8(turned.z) << Half) | (In8(side.w) << 24);
+            }
+
+            if (group.HasColors)
+            {
+                words[word++] = from.Colors.Length > 0 ? In32(from.Colors[i]) : AllWhite;
+            }
+
+            if (group.HasLooks)
+            {
+                Vector2 look = At(from.Looks, i, Vector2.zero) + part.Shift;
+                words[word++] = Bits.Of(look.x);
+                words[word++] = Bits.Of(look.y);
+            }
+
+            if (group.HasOthers)
+            {
+                Vector2 other = At(from.Others, i, Vector2.zero);
+                words[word++] = Bits.Of(other.x);
+                words[word++] = Bits.Of(other.y);
+            }
+        }
+
+        if (RuleLog.Take("JoinWork.PutPoints", RuleLog.DetailSeconds))
+        {
+            ThreadNotes.Verbose($"JoinWork.PutPoints: {from.Places.Length} point(s), shift {part.Shift}");
+        }
+    }
+
+    private static T At<T>(T[] all, int i, T other) => all.Length > 0 ? all[i] : other;
+
+    private static Vector3 Turn(Vector3 x, Vector3 y, Vector3 z, Vector3 one) =>
+        new(Vector3.Dot(x, one), Vector3.Dot(y, one), Vector3.Dot(z, one));
+
+    private static uint In16(float share) => (uint)Mathf.RoundToInt(Mathf.Clamp(share, -1f, 1f) * Most16) & Low16;
+
+    private static uint In8(float share) => (uint)Mathf.RoundToInt(Mathf.Clamp(share, -1f, 1f) * Most8) & Low8;
+
+    private static uint In32(Color32 color) =>
+        color.r | ((uint)color.g << 8) | ((uint)color.b << Half) | ((uint)color.a << 24);
+
+    // the same 32 bits, once as a number with a comma and once without
+    [StructLayout(LayoutKind.Explicit)]
+    private struct Bits
+    {
+        [FieldOffset(0)] private float _number;
+        [FieldOffset(0)] private readonly uint _word;
+
+        internal static uint Of(float number) => new Bits { _number = number }._word;
+    }
+
+    private sealed class Lists
+    {
+        internal uint[] Words { get; private set; } = Array.Empty<uint>();
+
+        internal uint[] Large { get; private set; } = Array.Empty<uint>();
+
+        internal ushort[] Small { get; private set; } = Array.Empty<ushort>();
+
+        // a quarter more, so the next larger block needs no new ones
+        internal void Fit(int words, int large, int small)
+        {
+            Words = Words.Length < words ? new uint[words + words / 4] : Words;
+            Large = Large.Length < large ? new uint[large + large / 4] : Large;
+            Small = Small.Length < small ? new ushort[small + small / 4] : Small;
+            RuleLog.Verbose($"JoinWork.Lists: room for {Words.Length}, {Large.Length} and {Small.Length}");
+        }
+    }
+}

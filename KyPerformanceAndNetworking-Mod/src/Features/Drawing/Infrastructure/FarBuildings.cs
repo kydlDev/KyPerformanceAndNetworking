@@ -43,7 +43,7 @@ internal static class FarBuildings
     private static BuildingCell _building;
     private static IEnumerator<int> _steps;
 
-    /// <summary>A test may give the blocks another limit; 0 is the usual one.</summary>
+    /// <summary>A test may give the blocks another limit; 0 is the usual one, -1 allows none.</summary>
     internal static long TestMegabytes { get; set; }
 
     private static bool HasScreen { get; } = SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
@@ -127,6 +127,8 @@ internal static class FarBuildings
         Homes.Clear();
         InTurn.Clear();
         ReadableMeshes.Forget();
+        ModelPoints.Forget();
+        JoinWork.Forget();
         PieceParts.Forget();
     }
 
@@ -247,9 +249,14 @@ internal static class FarBuildings
             _searchAt = _building == null ? now + SearchSeconds : now;
         }
 
-        while (_building != null && Clock.Elapsed.TotalMilliseconds < budget)
+        bool waits = false;
+        while (_building != null && !waits && Clock.Elapsed.TotalMilliseconds < budget)
         {
-            if (!_steps.MoveNext())
+            if (_steps.MoveNext())
+            {
+                waits = _steps.Current == BlockModel.Waits;
+            }
+            else
             {
                 _building.Built(now);
                 _building = null;
@@ -317,7 +324,7 @@ internal static class FarBuildings
     private static long Most()
     {
         long usual = Math.Min(MostMegabytes, SystemInfo.graphicsMemorySize / 8);
-        long result = (TestMegabytes > 0 ? TestMegabytes : usual) * Megabyte;
+        long result = (TestMegabytes != 0 ? TestMegabytes : usual) * Megabyte;
         return RuleLog.Decision("FarBuildings.Most", result);
     }
 

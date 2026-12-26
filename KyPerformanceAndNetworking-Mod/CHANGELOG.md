@@ -26,6 +26,8 @@
   rest (both "Skip Things Too Small To See" and "Fewer Particles Far Away"); made for large view distances, the
   Ashlands and the Deep North.
 - Loading: on PCs with more than four cores, up to three more of them help to build the ground while you travel.
+- Drawing: blocks of buildings take half the memory of the graphics card and are joined by another core, so very large
+  bases fit into them; stone of the Ashlands is joined too.
 - Loading: leaving a very large base no longer takes most of the FPS until all of it is gone.
 - Loading: travelling fast no longer keeps old land behind you for twelve seconds, which cost FPS.
 - Loading: a very large base no longer appears in portions of a hundredth in one frame but by time, and only the nearest objects are sorted.

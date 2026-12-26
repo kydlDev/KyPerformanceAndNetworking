@@ -19,7 +19,8 @@ internal static class LivingParts
     // what they link to only changes together with the wear of the piece, and that is noticed
     private static readonly Type[] Still =
     {
-        typeof(Piece), typeof(WearNTear), typeof(ZNetView), typeof(MaterialManNotifier), typeof(RandomPieceRotation)
+        typeof(Piece), typeof(WearNTear), typeof(ZNetView), typeof(MaterialManNotifier), typeof(RandomPieceRotation),
+        typeof(RandomMaterialValues)
     };
 
     private static readonly Dictionary<Type, FieldInfo[]> Links = new();

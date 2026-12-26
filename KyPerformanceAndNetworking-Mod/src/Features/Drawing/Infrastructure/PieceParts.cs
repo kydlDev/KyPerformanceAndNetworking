@@ -36,7 +36,7 @@ internal static class PieceParts
     {
         typeof(Transform), typeof(MeshFilter), typeof(MeshRenderer), typeof(Piece), typeof(WearNTear), typeof(ZNetView),
         typeof(LODGroup), typeof(ParticleSystem), typeof(ParticleSystemRenderer), typeof(MaterialManNotifier),
-        typeof(RandomPieceRotation)
+        typeof(RandomPieceRotation), typeof(RandomMaterialValues)
     };
 
     private static readonly HashSet<Transform> None = new();
@@ -135,7 +135,9 @@ internal static class PieceParts
     {
         Matrix4x4 at = part.transform.localToWorldMatrix;
         Vector3 scale = part.transform.lossyScale;
-        bool joined = !part.HasPropertyBlock() && part.additionalVertexStreams == null && at.determinant > 0f &&
+        bool joined = TextureShift.IsAll(part, out Vector2 shift) &&
+                      (shift == Vector2.zero || Array.TrueForAll(part.sharedMaterials, TextureShift.IsPlain)) &&
+                      part.additionalVertexStreams == null && at.determinant > 0f &&
                       Mathf.Min(scale.x, scale.y, scale.z) > LeastScale &&
                       part.TryGetComponent(out MeshFilter filter) && filter.sharedMesh != null &&
                       Array.TrueForAll(part.sharedMaterials, IsPieceMaterial);
@@ -189,7 +191,8 @@ internal static class PieceParts
             Drawn = drawn.Contains(one),
             Mesh = one.GetComponent<MeshFilter>().sharedMesh,
             Materials = one.sharedMaterials,
-            At = one.transform.localToWorldMatrix
+            At = one.transform.localToWorldMatrix,
+            Shift = TextureShift.IsAll(one, out Vector2 shift) ? shift : Vector2.zero
         }).ToList();
         if (RuleLog.Due("PieceParts.Shown", RuleLog.DetailSeconds))
         {
@@ -214,12 +217,15 @@ internal static class PieceParts
 
         internal Matrix4x4 At { get; set; }
 
+        /// <summary>How far the game moved the texture of this one piece.</summary>
+        internal Vector2 Shift { get; set; }
+
         /// <summary>Is it still what was joined? Its own drawing is switched off, so that says nothing.</summary>
         internal bool IsSame()
         {
             Now.Clear();
             bool same = Renderer != null && (AsleepToo || Renderer.gameObject.activeInHierarchy) &&
-                        !Renderer.HasPropertyBlock() &&
+                        TextureShift.IsAll(Renderer, out Vector2 shift) && shift == Shift &&
                         Renderer.transform.localToWorldMatrix.Equals(At);
             if (same)
             {

@@ -53,11 +53,16 @@ internal static class BasePartsTestHooks
         return $"without {part}: {changed}";
     }
 
-    /// Gives the blocks of buildings another limit of memory; 0 is the usual one. Returns the limit.
+    /// Gives the blocks of buildings another limit of memory; 0 is the usual one, -1 none. Returns it.
     [TestHook("KyPerformanceAndNetworking.blockMemory")]
     private static string BlockMemory(int megabytes)
     {
         FarBuildings.TestMegabytes = megabytes;
+        if (megabytes <= 0)
+        {
+            FarBuildings.Forget();
+        }
+
         return $"limit {megabytes} MB";
     }
 

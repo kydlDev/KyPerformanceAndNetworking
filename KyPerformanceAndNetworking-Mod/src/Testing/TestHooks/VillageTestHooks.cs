@@ -26,7 +26,10 @@ internal static class VillageTestHooks
     {
         "woodwall", "wood_wall_half", "wood_floor", "wood_roof", "wood_roof_45", "wood_wall_log_4x0.5", "wood_beam",
         "darkwood_roof", "darkwood_beam", "stone_wall_2x1", "stone_wall_4x2", "stone_floor_2x2", "stone_arch",
-        "blackmarble_2x2x2", "blackmarble_floor", "piece_grausten_wall_2x2", "ashwood_wall_2x2", "woodiron_beam"
+        "blackmarble_2x2x2", "blackmarble_floor", "Piece_grausten_wall_2x2", "ashwood_wall_2x2", "woodiron_beam",
+        "Piece_grausten_pillarbase_small", "Piece_grausten_pillarbeam_small", "Piece_grausten_pillar_arch_small",
+        "Piece_grausten_pillarbase_tapered", "Piece_grausten_floor_2x2", "Piece_grausten_wall_arch",
+        "piece_grausten_roof_45", "crystal_wall_1x1", "piece_dvergr_metal_wall_2x2"
     };
 
     /// Fields of every kind of piece in two levels, so far away from the player. Returns which kinds there are.
