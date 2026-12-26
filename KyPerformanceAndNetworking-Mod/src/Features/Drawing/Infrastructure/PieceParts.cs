@@ -224,7 +224,13 @@ internal static class PieceParts
             if (same)
             {
                 Renderer.GetSharedMaterials(Now);
-                same = Now.SequenceEqual(Materials);
+                same = Now.Count == Materials.Length;
+
+                // hundreds of times in a frame, so nothing is made for it
+                for (int i = 0; same && i < Materials.Length; i++)
+                {
+                    same = ReferenceEquals(Now[i], Materials[i]);
+                }
             }
 
             if (RuleLog.Due("PieceParts.IsSame", RuleLog.DetailSeconds))

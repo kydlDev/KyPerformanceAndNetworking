@@ -270,11 +270,11 @@ internal static class FarBuildings
     {
         (BuildingCell Cell, bool Near) next = (null, false);
         float nearest = float.MaxValue;
-        foreach (BuildingCell cell in InTurn.Where(cell => !cell.IsBroken))
+        foreach (BuildingCell cell in InTurn)
         {
             float distance = CellRules.Distance(cell.Place, eye.x, eye.y, eye.z);
             bool near = CellRules.NearToo && CellRules.IsNear(cell.IsNear, distance);
-            if (distance < nearest && (!cell.IsBuilt || cell.IsNear != near) &&
+            if (!cell.IsBroken && distance < nearest && (!cell.IsBuilt || cell.IsNear != near) &&
                 CellRules.MayBuild(cell.Count, now - cell.ChangedAt, distance))
             {
                 nearest = distance;
