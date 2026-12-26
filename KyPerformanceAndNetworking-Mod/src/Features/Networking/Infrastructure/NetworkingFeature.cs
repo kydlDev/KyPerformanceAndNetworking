@@ -31,7 +31,7 @@ internal sealed class NetworkingFeature : IFeature
             Order, Window, Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
             Joining, Broadcast, Ownership, Leaving, Passengers,
             Edits, OldNews, Clock, Doors, Leave, Belongings, Pickup, Markers, Packed, Changed,
-            Stamps, Crossplay, Leavers, Place);
+            Stamps, Crossplay, Leavers, Place, OpenOnes, Blocks);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -250,6 +250,17 @@ internal sealed class NetworkingFeature : IFeature
     internal static FeatureUnit Place { get; } = FeatureUnits.Make("NET-29", PlaceReport.Forget,
         new HarmonyPatchPart("NET-29", typeof(PlaceReportPatch), "after a portal the server sends the old place for " +
                                                                  "up to two seconds", "ZNet.SendPeriodicData"));
+
+    /// <summary>NET-31: open portals are compared by name.</summary>
+    internal static FeatureUnit OpenOnes { get; } = FeatureUnits.Make("NET-31", OpenPortals.Begin,
+        new HarmonyPatchPart("NET-31", typeof(PortalRoundPatch), "every open portal is compared with every other",
+            "Game.ConnectPortals"),
+        new HarmonyPatchPart("NET-31", typeof(PortalPartnerPatch), "every open portal is compared with every other",
+            "Game.FindRandomUnconnectedPortal"));
+
+    /// <summary>NET-32: blocks of bytes with the same content; works inside the patch of NET-23.</summary>
+    internal static FeatureUnit Blocks { get; } = FeatureUnits.Make("NET-32", () => { },
+        new ListenerPart("SameBytes", () => { }, () => { }));
 
     public string Id => FeatureId;
 

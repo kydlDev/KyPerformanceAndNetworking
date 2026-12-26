@@ -160,3 +160,5 @@
 - Networking: after a portal the server hears at once where you are, so the new place arrives up to two seconds earlier.
 - Lights: places with thousands of lamps make far less garbage when they load or are left.
 - Map: uncovering new land sends only the changed part of the map to the graphics card.
+- Networking: ground and content that did not change is not sent and saved again.
+- Servers: hundreds of open portals cost almost nothing while they wait for a partner.

@@ -18,7 +18,7 @@ internal sealed class MovementFeature : IFeature
     internal MovementFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.LighterMovement, Resting, Ground, Standing, Waves,
-            Sails);
+            Sails, Touches, Looks);
         ModLog.Verbose($"MovementFeature: made, id={Id}");
     }
 
@@ -48,6 +48,15 @@ internal sealed class MovementFeature : IFeature
     internal static FeatureUnit Sails { get; } = FeatureUnits.Make("EXT-03", ShipSails.Forget,
         new HarmonyPatchPart("EXT-03", typeof(SailPatch), "sails are set up again 50 times a second",
             "Ship.UpdateSailSize"));
+
+    /// <summary>SIM-15b: touching bodies are told with one object.</summary>
+    internal static FeatureUnit Touches { get; } = FeatureUnits.Make("SIM-15b", () => { },
+        new ListenerPart("TouchLists", TouchLists.Begin, TouchLists.End));
+
+    /// <summary>SIM-33: a look that depends on the place around it.</summary>
+    internal static FeatureUnit Looks { get; } = FeatureUnits.Make("SIM-33", LookByPlacePatch.Forget,
+        new HarmonyPatchPart("SIM-33", typeof(LookByPlacePatch), "some things ask for their place in every frame",
+            "MaterialVariationWorld.Update"));
 
     public string Id => FeatureId;
 
