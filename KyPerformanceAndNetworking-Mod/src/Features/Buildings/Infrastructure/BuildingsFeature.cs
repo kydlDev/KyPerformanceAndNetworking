@@ -18,9 +18,18 @@ internal sealed class BuildingsFeature : IFeature
     internal BuildingsFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.LighterBuildingChecks, Added, Support, Hold, Roofs,
-            Round, Appearance, Tenants, Snow, Sleep);
+            Round, Appearance, Tenants, Snow, Sleep, Looks);
         ModLog.Verbose($"BuildingsFeature: made, id={Id}");
     }
+
+    /// <summary>SIM-37: the look of each stone is set once.</summary>
+    internal static FeatureUnit Looks { get; } = FeatureUnits.Make("SIM-37", WaitingLooks.Forget,
+        new HarmonyPatchPart("SIM-37", typeof(LookWaitsPatch), "loading stones of the Ashlands takes longer",
+            "MaterialMan.QueuePropertyUpdate"),
+        new HarmonyPatchPart("SIM-37", typeof(LooksSetPatch), "loading stones of the Ashlands takes longer",
+            "MaterialMan.Update"),
+        new HarmonyPatchPart("SIM-37", typeof(StoneLookPatch), "loading stones of the Ashlands takes longer",
+            "RandomMaterialValues.CheckMaterial"));
 
     /// <summary>BIO-01: snow that settles is told in steps.</summary>
     internal static FeatureUnit Snow { get; } = FeatureUnits.Make("BIO-01", SettlingSnow.Forget,

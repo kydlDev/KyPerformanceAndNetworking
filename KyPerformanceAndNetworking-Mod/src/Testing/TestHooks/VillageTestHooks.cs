@@ -22,6 +22,8 @@ internal static class VillageTestHooks
     private const int Columns = 4, Rows = 4, PerLevel = 9;
     private const float Step = 2.05f, Field = 9f, Level = 9.5f;
 
+    private static float _usualBias;
+
     private static readonly string[] Kinds =
     {
         "woodwall", "wood_wall_half", "wood_floor", "wood_roof", "wood_roof_45", "wood_wall_log_4x0.5", "wood_beam",
@@ -102,6 +104,15 @@ internal static class VillageTestHooks
             ShaderPropertyType.Int => material.GetInteger(id).ToString(),
             _ => material.GetFloat(id).ToString("R")
         };
+    }
+
+    /// The game shows its finest models at any distance; 0 is the usual setting again. Returns the setting.
+    [TestHook("KyPerformanceAndNetworking.finestModels")]
+    private static string FinestModels(float bias)
+    {
+        _usualBias = _usualBias > 0f ? _usualBias : QualitySettings.lodBias;
+        QualitySettings.lodBias = bias > 0f ? bias : _usualBias;
+        return $"bias {QualitySettings.lodBias}";
     }
 
     /// Blocks near the player too, or only the far ones as before. Returns what was asked for.
