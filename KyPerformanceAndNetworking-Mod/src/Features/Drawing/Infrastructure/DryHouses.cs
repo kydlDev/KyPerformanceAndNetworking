@@ -34,17 +34,18 @@ internal static class DryHouses
     {
         Camera camera = Utils.GetMainCamera();
         int gone = 0;
-        if (now - _lastLook >= LookSeconds && camera != null && Player.m_localPlayer != null)
+        bool looks = now - _lastLook >= LookSeconds && camera != null && Player.m_localPlayer != null;
+        if (looks)
         {
             _lastLook = now;
             Follow(Weather(EnvMan.instance));
-            RoofMap.Begin(Player.m_localPlayer.transform.position, now);
-            StormView view = ViewOf(camera);
-            if (Parts.Exists(part => part != null && part.particleCount > 0))
-            {
-                Room.Look(view, Indoors);
-            }
+        }
 
+        if (looks && Parts.Exists(part => part != null && part.particleCount > 0))
+        {
+            RoofMap.Begin(Player.m_localPlayer.transform.position);
+            StormView view = ViewOf(camera);
+            Room.Look(view, Indoors);
             gone = Parts.Sum(part => TakeOut(part, view));
             DrawingFeature.DryRooms.Counter.Count(gone > 0);
         }
