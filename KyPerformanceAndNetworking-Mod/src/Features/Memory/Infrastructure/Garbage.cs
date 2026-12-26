@@ -1,4 +1,4 @@
-// Garbage.cs - Garbage of the program is not collected while loading or in a fight, within limits (SAV-12).
+// Garbage.cs - Garbage of the program is collected rarely and when nobody notices it, within limits (SAV-12).
 
 using System;
 using HarmonyLib;
@@ -10,7 +10,7 @@ using UnityEngine.Scripting;
 
 namespace KyPerformanceAndNetworking.Features.Memory.Infrastructure;
 
-/// <summary>Garbage of the program is not collected while loading or in a fight, within limits (SAV-12).</summary>
+/// <summary>Garbage of the program is collected rarely and when nobody notices it, within limits (SAV-12).</summary>
 internal static class Garbage
 {
     // a part takes one millisecond
@@ -18,11 +18,19 @@ internal static class Garbage
     private const long LeastMegabytes = 128;
     private const long MostMegabytes = 1024;
 
+    // in play a smaller share of the free memory, and no more waiting when little is left
+    private const long PlayMegabytes = 768;
+    private const long PlayShare = 8;
+    private const long ShortMegabytes = 1024;
+    private const float AskSeconds = 10f;
+
     private static readonly AccessTools.FieldRef<MusicMan, float> FightTime =
         AccessTools.FieldRefAccess<MusicMan, float>("m_combatTimer");
 
     private static bool _more;
     private static bool _ready;
+    private static bool _short;
+    private static float _askAt;
     private static GarbageTiming _timing;
 
     internal static void Enter()
@@ -31,9 +39,12 @@ internal static class Garbage
         long free = FreeMemory.Megabytes();
         long limit = Math.Min(MostMegabytes, (free < 0 ? SystemInfo.systemMemorySize / 4 : free) / 4);
         bool holds = !ZNet.instance.IsDedicated() && limit >= LeastMegabytes;
-        _timing = holds ? new GarbageTiming(limit << 20) : null;
-        ModLog.Verbose($"Garbage.Enter: holds={holds}, {limit} MB while loading, in " +
-                       $"parts={GarbageCollector.isIncremental}");
+        long play = Math.Min(PlayMegabytes, Math.Max(0L, free) / PlayShare);
+        bool playToo = GarbageCollector.isIncremental && play >= LeastMegabytes;
+        long inPlay = playToo ? play << 20 : 0L;
+        _timing = holds ? new GarbageTiming(limit << 20, inPlay) : null;
+        ModLog.Verbose($"Garbage.Enter: holds={holds}, {limit} MB while loading, {play} MB in play={playToo}, {free} " +
+                       $"MB are free");
     }
 
     /// <summary>The loading screen is about to go away.</summary>
@@ -54,7 +65,15 @@ internal static class Garbage
             bool loading = SpareTime.Loading;
             bool fight = GarbageCollector.isIncremental && MusicMan.instance != null &&
                          FightTime(MusicMan.instance) > 0f;
-            GarbageStep step = _timing.Next(loading, _ready, fight, GC.GetTotalMemory(false), _more, now);
+            if (now >= _askAt)
+            {
+                _askAt = now + AskSeconds;
+                long free = FreeMemory.Megabytes();
+                _short = free is >= 0L and < ShortMegabytes;
+            }
+
+            GarbageStep step = _timing.Next(loading, _ready, fight, GC.GetTotalMemory(false), _more, now,
+                _short || Menu.IsVisible());
             Do(step);
             _ready &= loading;
         }
@@ -73,6 +92,8 @@ internal static class Garbage
         _timing = null;
         _ready = false;
         _more = false;
+        _short = false;
+        _askAt = 0f;
     }
 
     private static void Do(GarbageStep step)

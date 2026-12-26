@@ -1,4 +1,4 @@
-// GarbageTiming.cs - When is garbage collected? Not while loading and not in a fight, with limits (SAV-12).
+// GarbageTiming.cs - When is garbage collected? Rarely, in small parts, and not while loading, with limits (SAV-12).
 
 using System;
 
@@ -6,7 +6,9 @@ namespace KyPerformanceAndNetworking.Features.Memory.Domain;
 
 /// <summary>
 ///     When is garbage collected (SAV-12)? While loading it waits up to a limit and is done once before the screen goes
-///     away. In a fight it waits for a limited time and amount, and is made up for in small parts afterwards.
+///     away. In a fight it waits for a limited time and amount, and is made up for in small parts afterwards. On a PC
+///     with enough free memory it waits in normal play too, because the end of every collection stops the game for a
+///     moment: in a very large base for 60 to 100 ms every ten seconds.
 /// </summary>
 internal sealed class GarbageTiming
 {
@@ -22,17 +24,26 @@ internal sealed class GarbageTiming
     /// <summary>After the parts the next fight waits so long before it may hold back again.</summary>
     internal const double RestSeconds = 30d;
 
+    /// <summary>At a quiet moment so much is worth a collection.</summary>
+    internal const long QuietBytes = 64L << 20;
+
+    // after a finished collection the next one may be held back at once
+    private const double Breath = 1d;
+
     private readonly long _loadingBytes;
+    private readonly long _playBytes;
     private long _base;
     private Phase _phase;
     private double _restUntil = double.NegativeInfinity;
     private double _since;
 
     /// <param name="loadingBytes">So much more memory may be used while loading.</param>
-    internal GarbageTiming(long loadingBytes)
+    /// <param name="playBytes">And so much more in normal play; 0 leaves that to the game.</param>
+    internal GarbageTiming(long loadingBytes, long playBytes = 0L)
     {
         _loadingBytes = loadingBytes;
-        RuleLog.Verbose($"GarbageTiming: up to {loadingBytes >> 20} MB while loading");
+        _playBytes = playBytes;
+        RuleLog.Verbose($"GarbageTiming: up to {loadingBytes >> 20} MB while loading, {playBytes >> 20} in play");
     }
 
     /// <param name="loading">Is a loading screen up?</param>
@@ -41,9 +52,11 @@ internal sealed class GarbageTiming
     /// <param name="used">Memory in use, in bytes.</param>
     /// <param name="moreParts">Was something left after the last part?</param>
     /// <param name="now">Seconds.</param>
-    internal GarbageStep Next(bool loading, bool ready, bool fight, long used, bool moreParts, double now)
+    /// <param name="quiet">Would nobody notice a short stop, or is memory short?</param>
+    internal GarbageStep Next(bool loading, bool ready, bool fight, long used, bool moreParts, double now,
+        bool quiet = false)
     {
-        GarbageStep step = loading ? WhileLoading(ready, used, now) : InPlay(fight, used, moreParts, now);
+        GarbageStep step = loading ? WhileLoading(ready, used, now) : InPlay(fight, used, moreParts, now, quiet);
         if (RuleLog.Due("GarbageTiming.Next", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GarbageTiming.Next", RuleLog.DetailSeconds, $"GarbageTiming.Next: loading={loading}, " +
@@ -87,7 +100,7 @@ internal sealed class GarbageTiming
         return step;
     }
 
-    private GarbageStep InPlay(bool fight, long used, bool moreParts, double now)
+    private GarbageStep InPlay(bool fight, long used, bool moreParts, double now, bool quiet)
     {
         GarbageStep step = GarbageStep.Usual;
         switch (_phase)
@@ -99,7 +112,11 @@ internal sealed class GarbageTiming
             case Phase.Fight when fight && now - _since < FightSeconds && used - _base < FightBytes:
                 step = GarbageStep.Hold;
                 break;
+            case Phase.Play when used - _base < (quiet ? QuietBytes : _playBytes):
+                step = GarbageStep.Hold;
+                break;
             case Phase.Fight:
+            case Phase.Play:
                 Enter(Phase.Parts, used, now);
                 step = GarbageStep.Part;
                 break;
@@ -108,10 +125,15 @@ internal sealed class GarbageTiming
                 break;
             case Phase.Parts:
                 Enter(Phase.Usual, used, now);
-                _restUntil = now + RestSeconds;
+                _restUntil = now + (_playBytes > 0L && !moreParts ? Breath : RestSeconds);
                 break;
             default:
-                if (fight && now >= _restUntil)
+                if (_playBytes > 0L && now >= _restUntil)
+                {
+                    Enter(Phase.Play, used, now);
+                    step = GarbageStep.Hold;
+                }
+                else if (fight && now >= _restUntil)
                 {
                     Enter(Phase.Fight, used, now);
                     step = GarbageStep.Hold;
@@ -151,6 +173,7 @@ internal sealed class GarbageTiming
         Loading,
         Loaded,
         Fight,
+        Play,
         Parts
     }
 }

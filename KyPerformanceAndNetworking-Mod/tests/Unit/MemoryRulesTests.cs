@@ -76,6 +76,48 @@ public class MemoryRulesTests
     }
 
     [Test]
+    public void Play_WaitsForTheLimit_ThenGoesInParts_AndWaitsAgain()
+    {
+        var timing = new GarbageTiming(500 * Mb, 300 * Mb);
+        var steps = new List<GarbageStep>
+        {
+            timing.Next(false, false, false, 1000 * Mb, false, 0d),
+            timing.Next(false, false, false, 1299 * Mb, false, 60d),
+            timing.Next(false, false, true, 1299 * Mb, false, 61d),
+            timing.Next(false, false, false, 1300 * Mb, false, 62d),
+            timing.Next(false, false, false, 1300 * Mb, true, 63d),
+            timing.Next(false, false, false, 1010 * Mb, false, 64d),
+            timing.Next(false, false, false, 1012 * Mb, false, 65d),
+            timing.Next(false, false, false, 1300 * Mb, false, 90d)
+        };
+        Assert.That(steps, Is.EqualTo(new[]
+        {
+            GarbageStep.Hold, GarbageStep.Hold, GarbageStep.Hold, GarbageStep.Part, GarbageStep.Part, GarbageStep.Usual,
+            GarbageStep.Hold, GarbageStep.Hold
+        }));
+    }
+
+    [Test]
+    public void Play_UsesAQuietMomentEarly()
+    {
+        var timing = new GarbageTiming(500 * Mb, 300 * Mb);
+        timing.Next(false, false, false, 1000 * Mb, false, 0d);
+        Assert.That(timing.Next(false, false, false, 1063 * Mb, false, 1d, true), Is.EqualTo(GarbageStep.Hold));
+        Assert.That(timing.Next(false, false, false, 1064 * Mb, false, 2d, true), Is.EqualTo(GarbageStep.Part));
+    }
+
+    [Test]
+    public void Play_UnfinishedParts_AreLeftToTheGameForAWhile()
+    {
+        var timing = new GarbageTiming(500 * Mb, 300 * Mb);
+        timing.Next(false, false, false, 1000 * Mb, false, 0d);
+        timing.Next(false, false, false, 1300 * Mb, false, 1d);
+        Assert.That(timing.Next(false, false, false, 1300 * Mb, true, 12d), Is.EqualTo(GarbageStep.Usual));
+        Assert.That(timing.Next(false, false, false, 1300 * Mb, true, 20d), Is.EqualTo(GarbageStep.Usual));
+        Assert.That(timing.Next(false, false, false, 1300 * Mb, false, 43d), Is.EqualTo(GarbageStep.Hold));
+    }
+
+    [Test]
     public void OldEntries_GoAfterHalfAnHour_AFewAtATime()
     {
         var list = Enumerable.Range(0, 700).ToDictionary(i => i, _ => 1L);

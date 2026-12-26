@@ -30,6 +30,7 @@
 - Drawing: blocks of buildings from 80 m on are made of the simpler models the game shows from there and need half
   the memory; that helps graphics cards with 8 GB or less.
 - Buildings: when the stability of a piece changes, only the pieces that can touch it are checked again.
+- Memory: on PCs with enough free memory the program cleans up rarely and in small parts, also in normal play.
 - Buildings: bases of more than 100,000 pieces no longer check their finished pieces again and again.
 - Drawing: blocks of buildings take half the memory of the graphics card and are joined by another core, so very large
   bases fit into them; stone of the Ashlands is joined too.
