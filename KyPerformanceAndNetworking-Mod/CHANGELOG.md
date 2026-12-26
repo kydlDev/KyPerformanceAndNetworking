@@ -45,6 +45,7 @@
 - Water below the ground is not drawn, and lamps high above water no longer light it.
 - An object that vanished without a word no longer keeps a loading screen up.
 - Servers with mods that search the world for one kind of object again and again: the answer comes from a list, with the same objects in the same order.
+- Joining a server you were on before no longer waits for the question whether it is a crossplay server.
 - What is inside a dungeon is only sent when somebody comes near its entrance. Works for players without the mod too, when the server has it.
 - Optional: the log names the mod that makes a slow frame, and every ten minutes the mods that cost the most ("Find Out What Makes Slow Frames", off).
 - Leaving a big base no longer sends and saves the support of every single piece twice.

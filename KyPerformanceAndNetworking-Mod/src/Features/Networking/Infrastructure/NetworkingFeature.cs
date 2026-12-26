@@ -31,7 +31,7 @@ internal sealed class NetworkingFeature : IFeature
             Order, Window, Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
             Joining, Broadcast, Ownership, Leaving, Passengers,
             Edits, OldNews, Clock, Doors, Leave, Belongings, Pickup, Markers, Packed, Changed,
-            Stamps, Crossplay, Leavers, Place, OpenOnes, Blocks, Insides, Kinds);
+            Stamps, Crossplay, Leavers, Place, OpenOnes, Blocks, Insides, Kinds, SteamJoins);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -278,6 +278,13 @@ internal sealed class NetworkingFeature : IFeature
             "ZDO.SetPrefab"),
         new HarmonyPatchPart("NET-37", typeof(KindSearchPatch), "a search for one kind goes through the whole world",
             "ZDOMan.GetAllZDOsWithPrefabIterative"));
+
+    /// <summary>NET-34: a known server is joined without asking whether it is a crossplay one.</summary>
+    internal static FeatureUnit SteamJoins { get; } = FeatureUnits.Make("NET-34", SteamServers.Forget,
+        new ListenerPart("SteamServers", () => FeatureBook.Ticked += SteamServers.Round,
+            () => FeatureBook.Ticked -= SteamServers.Round),
+        new HarmonyPatchPart("NET-34", typeof(CrossplayQuestionPatch), "every join first asks an online service",
+            "ZPlayFabMatchmaking.FindHostByIp"));
 
     /// <summary>NET-32: blocks of bytes with the same content; works inside the patch of NET-23.</summary>
     internal static FeatureUnit Blocks { get; } = FeatureUnits.Make("NET-32", () => { },
