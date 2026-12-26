@@ -9,6 +9,7 @@ using KyPerformanceAndNetworking.Bootstrap;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace KyPerformanceAndNetworking.Testing.TestHooks;
 
@@ -63,6 +64,41 @@ internal static class VillageTestHooks
         string text = $"{lines.Count(line => line.EndsWith(";"))} of {lines.Count} kinds of pieces may be in a block";
         ModLog.Info($"VillageTestHooks.BlockKinds: {text}");
         return text;
+    }
+
+    /// What do the random looks of a stone change, and what can its shader do? The log has the list.
+    [TestHook("KyPerformanceAndNetworking.randomLooks")]
+    private static string RandomLooks()
+    {
+        var kinds = ZNetScene.instance.m_prefabs.Where(one => one != null)
+            .SelectMany(one => one.GetComponentsInChildren<RandomMaterialValues>(true)).ToList();
+        kinds.ForEach(one => ModLog.Info($"RandomLooks: {one.name}: " + string.Join("; ", one.m_vectorProperties.Select(
+            value => $"{string.Join(" ", value.m_propertyNames)} {value.m_minimum:R} to {value.m_maximum:R}"))));
+        var materials = kinds.SelectMany(one => one.GetComponentsInChildren<MeshRenderer>(true))
+            .SelectMany(one => one.sharedMaterials).Where(one => one != null).Distinct().ToList();
+        materials.ForEach(one => ModLog.Info($"RandomLooks material: {one.name}, {one.shader.name}, " +
+                                             $"copies={one.enableInstancing}, {string.Join(" ", one.shaderKeywords)}"));
+        foreach (Material one in materials.GroupBy(one => one.shader).Select(group => group.First()))
+        {
+            var texts = Enumerable.Range(0, one.shader.GetPropertyCount()).Select(i =>
+                $"{one.shader.GetPropertyName(i)} ({one.shader.GetPropertyDescription(i)}) = {Value(one, i)}");
+            ModLog.Info($"RandomLooks shader: {one.shader.name}, words: " +
+                        $"{string.Join(" ", one.shader.keywordSpace.keywordNames)}, {string.Join(", ", texts)}");
+        }
+
+        return $"{kinds.Count} kinds, {materials.Count} materials";
+    }
+
+    private static string Value(Material material, int i)
+    {
+        int id = material.shader.GetPropertyNameId(i);
+        return material.shader.GetPropertyType(i) switch
+        {
+            ShaderPropertyType.Color or ShaderPropertyType.Vector => material.GetVector(id).ToString("R"),
+            ShaderPropertyType.Texture => material.GetTexture(id) is { } texture ? texture.name : "none",
+            ShaderPropertyType.Int => material.GetInteger(id).ToString(),
+            _ => material.GetFloat(id).ToString("R")
+        };
     }
 
     /// Blocks near the player too, or only the far ones as before. Returns what was asked for.
