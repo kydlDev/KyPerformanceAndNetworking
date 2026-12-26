@@ -8,6 +8,7 @@ using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
+using KyPerformanceAndNetworking.Features.Networking.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using UnityEngine;
 
@@ -82,8 +83,8 @@ internal static class SceneBook
         bool fresh = !IsOpen || place != _place;
         if (fresh)
         {
-            Enter(zone, reach);
             _place = place;
+            Enter(zone, reach);
         }
 
         News.ForEach(record => Sort(scene, record, player));
@@ -212,14 +213,15 @@ internal static class SceneBook
     private static void Sort(ZNetScene scene, ZDO record, Vector3 player)
     {
         bool here = record.IsValid() && Reaches(record);
-        bool waits = here && !record.Created && (ZNet.instance.IsServer() || scene.IsPrefabZDOValid(record));
+        bool waits = here && !record.Created && (ZNet.instance.IsServer() || scene.IsPrefabZDOValid(record)) &&
+                     !IsQuiet(record);
         if (waits && Listed.Add(record))
         {
             float away = Utils.DistanceSqr(player, record.GetPosition());
             int ring = (int)(Mathf.Sqrt(away) / RingMetres);
             record.m_tempSortValue = away;
             bool near = _zones[record.GetSectorIndex().Sector];
-            (near ? NearBook : FarBook).Put(near ? (int)record.Type : 0, ring, record);
+            (near ? NearBook : FarBook).Put(near ? CreationOrder.Rank((int)record.Type, ring) : 0, ring, record);
         }
         else if (!here && record.Created && scene.FindInstance(record) is { } view && view != null)
         {
@@ -234,6 +236,20 @@ internal static class SceneBook
         {
             RuleLog.Every("SceneBook.Sort", RuleLog.DetailSeconds, $"SceneBook.Sort: here={here}, waits={waits}");
         }
+    }
+
+    // the inside of a dungeon nobody is near; another zone of the player looks at everything again
+    private static bool IsQuiet(ZDO record)
+    {
+        Vector3 place = record.GetPosition();
+        bool quiet = false;
+        if (place.y > AwakeInsides.InsideFrom)
+        {
+            Vector2s zone = ZoneSystem.GetZone(place);
+            quiet = !CreationOrder.IsNearInside(zone.x, zone.y, _place.East, _place.North);
+        }
+
+        return RuleLog.Decision("SceneBook.IsQuiet", quiet);
     }
 
     // what stands there now goes out, and the next ones come in front

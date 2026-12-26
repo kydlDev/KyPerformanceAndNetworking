@@ -6,13 +6,15 @@ using UnityEngine;
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
 /// <summary>
-///     Who wants a part of the picture left out (REN-05, BIO-02, BIO-03)? The engine has one switch for it, and two of
-///     our features use it: too small from here, and behind a wall. It is drawn again when none of them wants it gone.
+///     Who wants a part of the picture left out (REN-05, BIO-02, BIO-03, REN-31)? The engine has one switch for it, and
+///     three of our features use it: too small from here, behind a wall, and below the ground. It is drawn again when
+///     none of them wants it gone.
 /// </summary>
 internal static class HideBook
 {
     internal const int TooSmall = 1;
     internal const int BehindWalls = 2;
+    internal const int UnderGround = 4;
 
     private static readonly Dictionary<Renderer, int> Reasons = new();
 

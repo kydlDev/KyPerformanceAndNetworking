@@ -29,6 +29,7 @@ internal static class Arrival
     private static double _bedMissingSince = double.NaN;
     private static double _began = double.NegativeInfinity;
     private static double _lastNew;
+    private static int _lookedFor;
     private static int _question;
     private static Vector3 _target;
     private static double _toldAt = double.NegativeInfinity;
@@ -53,6 +54,12 @@ internal static class Arrival
         bool known = ZNet.instance.IsServer() || _answered;
         bool ground = waited > ArrivalRules.Shortest && ZoneSystem.instance.IsActiveAreaLoaded() &&
                       ZNetScene.instance.IsAreaReady(target);
+        if (!ground && waited > ArrivalRules.LookForVanished && _lookedFor != _question)
+        {
+            _lookedFor = _question;
+            BringBack(target);
+        }
+
         bool ready = ArrivalRules.MayEnd(waited, ground, known, Now - _lastNew);
         LoadingFeature.Arriving.Counter.Count(ready);
         if (ready)
@@ -183,6 +190,22 @@ internal static class Arrival
         }
 
         ModLog.Verbose($"Arrival.Begin: {target}, question {_question}, asks the server={asks}");
+    }
+
+    // another mod or an error took the object away without telling: the game waits for it for ever (STR-27)
+    private static void BringBack(Vector3 place)
+    {
+        var records = new List<ZDO>();
+        ZDOMan.instance.FindSectorObjects(ZoneSystem.GetZone(place), new SimulationDistance(1, 0), records);
+        List<ZDO> vanished = records.Where(record => record.IsValid() && record.Created &&
+                                                     ZNetScene.instance.FindInstance(record) == null).ToList();
+        vanished.ForEach(record => record.Created = false);
+        if (vanished.Count > 0)
+        {
+            ModLog.Info($"{vanished.Count} object(s) near you vanished without a word; they are created again.");
+        }
+
+        ModLog.Verbose($"Arrival.BringBack: {vanished.Count} of {records.Count} object(s) at {place}");
     }
 
     private static string Missing(Vector3 place)

@@ -20,6 +20,9 @@ internal static class ArrivalRules
     /// <summary>After this an object that cannot be created is given up (STR-18).</summary>
     internal const double GiveUp = 30d;
 
+    /// <summary>After this an object that vanished without a word is created again (STR-27).</summary>
+    internal const double LookForVanished = 8d;
+
     /// <summary>So long a bed may be missing before the game believes that it is gone (STR-19).</summary>
     internal const double BedWait = 10d;
 

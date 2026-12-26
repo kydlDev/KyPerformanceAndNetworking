@@ -41,6 +41,9 @@
 - Optional: with very many fires, far flames of the same kind share the picture of eight running ones ("Far Flames Burn Alike", off).
 - Drawing: snowstorms no longer blow through walls and roofs. No snow, rain or ash is drawn below a roof or an upper floor ("No Snow Or Rain Under Roofs").
 - Doors that stand still are no longer animated in every frame.
+- Arriving at a big base: animals, chests and stations near you appear right after the floors around you, not after the last wall of the base.
+- Water below the ground is not drawn, and lamps high above water no longer light it.
+- An object that vanished without a word no longer keeps a loading screen up.
 - What is inside a dungeon is only sent when somebody comes near its entrance. Works for players without the mod too, when the server has it.
 - Optional: the log names the mod that makes a slow frame, and every ten minutes the mods that cost the most ("Find Out What Makes Slow Frames", off).
 - Leaving a big base no longer sends and saves the support of every single piece twice.

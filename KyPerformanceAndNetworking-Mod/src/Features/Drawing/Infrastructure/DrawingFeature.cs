@@ -50,6 +50,11 @@ internal sealed class DrawingFeature : IFeature
         new HarmonyPatchPart("REN-12", typeof(ReflectionPatch), "reflections are drawn every three seconds",
             "ReflectionUpdate.Update"));
 
+    /// <summary>REN-31: water below the ground, and lamps above water; belongs to the lighter lights.</summary>
+    internal static FeatureUnit Water { get; } = FeatureUnits.Make("REN-31", LowWater.Forget,
+        new ListenerPart("LowWater", () => FeatureBook.Ticked += LowWater.Round,
+            () => FeatureBook.Ticked -= LowWater.Round));
+
     /// <summary>REN-14: no text on far signs; has a switch of its own.</summary>
     internal static FeatureUnit SignText { get; } = FeatureUnits.Make("REN-14", SignTexts.Forget,
         new ListenerPart("SignTexts", () => FeatureBook.Ticked += SignTexts.Round,

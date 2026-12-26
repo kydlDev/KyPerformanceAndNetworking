@@ -19,7 +19,7 @@ internal sealed class AmbienceFeature : IFeature
     internal AmbienceFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.LighterLightsAndSounds, Sounds, Lights, Texts,
-            Grass, Mist, DrawingFeature.Reflections,
+            Grass, Mist, DrawingFeature.Reflections, DrawingFeature.Water,
             SmokeBodies, Listeners);
         ModLog.Verbose($"AmbienceFeature: made, id={Id}");
     }
