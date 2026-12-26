@@ -54,6 +54,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Lighter Movement And Water", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Memory", "key": "Reserve Memory For Fewer Cleanups", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "World saving", "key": "Keep Objects Of Missing Mods", "value": "true" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Server", "key": "Find Out What Makes Slow Frames", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Lighter Smelters And Chests", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "General", "key": "Enable Lighter Lights And Sounds", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "I Understand That These Changes Affect Gameplay", "value": "false" },

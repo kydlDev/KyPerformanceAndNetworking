@@ -76,6 +76,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> KeepMissingMods { get; private set; }
 
+    internal static ConfigEntry<bool> NameSlowCauses { get; private set; }
+
     internal static ConfigEntry<bool> SaveAtCalmMoment { get; private set; }
 
     // [Gameplay changes]
@@ -323,6 +325,11 @@ internal static class ModSettings
             "map open, three minutes at most and never in a fight. The map in your character file is packed quicker " +
             "for everybody, with the same content.",
             "the freeze of a save comes when it does not disturb you."));
+        NameSlowCauses = c.Bind("Server", "Find Out What Makes Slow Frames", false, SettingText.Of(
+            "The log names what made a frame of 80 milliseconds or longer: a mod, a cleanup of the memory, or saving " +
+            "the world, and every ten minutes the mods that cost the most. Works on a server and in your own game. " +
+            "Measuring costs a little itself, so switch it on while you search and off again afterwards.",
+            "you see which mod to look at when a server stutters."));
         KeepMissingMods = c.Bind("World saving", "Keep Objects Of Missing Mods", true, SettingText.Of(
             "When a mod is missing or failed to start, the game deletes everything that was built with it as soon as " +
             "somebody comes near. With this on it stays in the world, unseen, until the mod is back. Switch it off " +

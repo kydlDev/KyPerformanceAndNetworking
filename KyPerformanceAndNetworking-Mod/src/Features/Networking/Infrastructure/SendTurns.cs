@@ -88,6 +88,12 @@ internal static class SendTurns
         ModLog.Verbose($"SendTurns.GoesTo: {place}, {Goals.Count} player(s) on their way");
     }
 
+    /// <summary>Where is he on his way to? Expected outcome: null when he is where he is.</summary>
+    internal static Vector3? GoalOf(ZNetPeer peer)
+    {
+        return RuleLog.Decision("SendTurns.GoalOf", Goals.TryGetValue(peer, out Vector3 goal) ? goal : (Vector3?)null);
+    }
+
     /// <summary>Something for this player cannot wait for his next turn.</summary>
     internal static void Hurry(ZDOMan.ZDOPeer peer)
     {

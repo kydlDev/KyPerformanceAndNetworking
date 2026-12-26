@@ -30,7 +30,8 @@ internal sealed class PeerRecords : IRecordView<ZDO>
     // a record object that was given back to the game's pool is not valid any more
     public bool Owes(ZDO record)
     {
-        return RuleLog.Decision("PeerRecords.Owes", record.IsValid() && _peer.ShouldSend(record));
+        return RuleLog.Decision("PeerRecords.Owes", record.IsValid() && _peer.ShouldSend(record) &&
+                                                       !QuietInsides.Waits(record));
     }
 
     public uint ZoneOf(ZDO record)

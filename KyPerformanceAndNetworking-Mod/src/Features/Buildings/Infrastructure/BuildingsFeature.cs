@@ -18,7 +18,7 @@ internal sealed class BuildingsFeature : IFeature
     internal BuildingsFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.LighterBuildingChecks, Added, Support, Hold, Roofs,
-            Round, Appearance, Tenants, Snow, Sleep, Looks);
+            Round, Appearance, Tenants, Snow, Border, Sleep, Looks);
         ModLog.Verbose($"BuildingsFeature: made, id={Id}");
     }
 
@@ -35,6 +35,10 @@ internal sealed class BuildingsFeature : IFeature
     internal static FeatureUnit Snow { get; } = FeatureUnits.Make("BIO-01", SettlingSnow.Forget,
         new HarmonyPatchPart("BIO-01", typeof(SettlingSnowPatch), "snow on buildings is sent and saved every second",
             "WearNTear.UpdateWear"));
+
+    /// <summary>NET-33: support of pieces that are left behind; works inside the patch of BIO-01.</summary>
+    internal static FeatureUnit Border { get; } = FeatureUnits.Make("NET-33", () => { },
+        new ListenerPart("BorderSupport", () => { }, () => { }));
 
     /// <summary>SIM-27: pieces where nothing happens are left out for a while; works inside SIM-02.</summary>
     internal static FeatureUnit Sleep { get; } = FeatureUnits.Make("SIM-27", SleepingPieces.Forget,

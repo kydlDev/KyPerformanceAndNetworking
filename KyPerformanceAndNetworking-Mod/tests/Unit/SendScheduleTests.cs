@@ -39,6 +39,16 @@ public class SendScheduleTests
         Assert.That(TurnsPerSecond(players, 60d), Is.All.InRange(18d, 21d));
     }
 
+    /// NET-36: what is left of the time counts for the next turn, so frames that do not fit into the pace cost no
+    /// turns.
+    [TestCase(22d)]
+    [TestCase(30d)]
+    [TestCase(45d)]
+    public void Pace_StaysTheSame_WhenTheServerIsSlow(double fps)
+    {
+        Assert.That(TurnsPerSecond(3, fps), Is.All.InRange(18.5d, 21d));
+    }
+
     [Test]
     public void Pace_IsAtMostTheFrameRate()
     {

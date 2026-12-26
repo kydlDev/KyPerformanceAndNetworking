@@ -31,7 +31,7 @@ internal sealed class NetworkingFeature : IFeature
             Order, Window, Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
             Joining, Broadcast, Ownership, Leaving, Passengers,
             Edits, OldNews, Clock, Doors, Leave, Belongings, Pickup, Markers, Packed, Changed,
-            Stamps, Crossplay, Leavers, Place, OpenOnes, Blocks);
+            Stamps, Crossplay, Leavers, Place, OpenOnes, Blocks, Insides);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -257,6 +257,11 @@ internal sealed class NetworkingFeature : IFeature
             "Game.ConnectPortals"),
         new HarmonyPatchPart("NET-31", typeof(PortalPartnerPatch), "every open portal is compared with every other",
             "Game.FindRandomUnconnectedPortal"));
+
+    /// <summary>NET-30: the insides of dungeons wait until somebody comes near; works inside NET-06.</summary>
+    internal static FeatureUnit Insides { get; } = FeatureUnits.Make("NET-30", QuietInsides.Forget,
+        new ListenerPart("QuietInsides", () => FeatureBook.Ticked += QuietInsides.Round,
+            () => FeatureBook.Ticked -= QuietInsides.Round));
 
     /// <summary>NET-32: blocks of bytes with the same content; works inside the patch of NET-23.</summary>
     internal static FeatureUnit Blocks { get; } = FeatureUnits.Make("NET-32", () => { },
