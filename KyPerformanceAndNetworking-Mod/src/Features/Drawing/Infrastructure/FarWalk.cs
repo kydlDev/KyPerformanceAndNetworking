@@ -17,8 +17,12 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 /// </summary>
 internal sealed class FarWalk
 {
-    private const int PerFrame = 150;
+    private const int PerFrame = 100;
     private const double RoundSeconds = 2d;
+
+    // while the player stands, nothing gets larger or smaller in the picture
+    private const float StandsWithin = 3f;
+    private const float WhileStanding = 0.25f;
 
     private readonly Dictionary<ZNetView, List<FarPart>> _known = new();
     private readonly float _limit;
@@ -29,6 +33,8 @@ internal sealed class FarWalk
     private readonly KindWalk _search;
     private readonly List<ZNetView> _things = new();
     private int _next;
+    private Vector3 _seenFrom;
+    private bool _stands;
 
     /// <param name="name">For the log.</param>
     /// <param name="limit">Smaller parts of the picture are left out.</param>
@@ -55,17 +61,26 @@ internal sealed class FarWalk
         {
             _search.Round(now);
             float tangent = Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            int turns = _pace.Turns(_things.Count, Time.unscaledDeltaTime);
+            Vector3 eye = camera.transform.position;
+            _stands = _stands && Vector3.Distance(eye, _seenFrom) < StandsWithin;
+            int turns = _pace.Turns(_things.Count, Time.unscaledDeltaTime * (_stands ? WhileStanding : 1f));
             for (int i = 0; i < turns; i++)
             {
                 _next = _next + 1 < _things.Count ? _next + 1 : 0;
+                if (_next == 0)
+                {
+                    // one whole round without a step: all were looked at from here
+                    _stands = Vector3.Distance(eye, _seenFrom) < StandsWithin;
+                    _seenFrom = eye;
+                }
+
                 if (_next < _things.Count && _things[_next] == null)
                 {
                     Drop(_next);
                 }
                 else if (_next < _things.Count)
                 {
-                    Look(_things[_next], camera.transform.position, tangent);
+                    Look(_things[_next], eye, tangent);
                 }
                 else
                 {

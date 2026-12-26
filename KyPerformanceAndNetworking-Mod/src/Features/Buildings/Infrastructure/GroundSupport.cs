@@ -15,8 +15,8 @@ namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 /// </summary>
 internal static class GroundSupport
 {
-    // object numbers are never used twice in a session: the table starts again before it grows without end
-    private const int MostPieces = 100000;
+    // more than the largest bases have: when the table is full it starts again, and every piece is checked again
+    private const int MostPieces = 400000;
 
     // a piece on a rock has full support without touching ground: do not look for ground again on each check
     private const float LookAgainSeconds = 30f;
@@ -98,6 +98,17 @@ internal static class GroundSupport
         }
 
         return ground != null;
+    }
+
+    /// <summary>The piece is gone; it leaves the table.</summary>
+    internal static void Gone(WearNTear piece)
+    {
+        bool known = Stamps.Remove(piece.GetInstanceID());
+        if (RuleLog.Due("GroundSupport.Gone", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("GroundSupport.Gone", RuleLog.DetailSeconds, $"GroundSupport.Gone: {piece.name}, " +
+                $"known={known}, {Stamps.Count} left");
+        }
     }
 
     internal static void Forget()

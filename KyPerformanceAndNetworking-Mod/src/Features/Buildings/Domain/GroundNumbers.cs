@@ -18,7 +18,7 @@ internal sealed class GroundNumbers
     internal const float Margin = 20f;
 
     // then it starts again; every old answer is void once
-    private const int MostSquares = 100000;
+    private const int MostSquares = 400000;
     private readonly Dictionary<(int East, int North), int> _numbers = new();
     private int _others;
     private int _raised;

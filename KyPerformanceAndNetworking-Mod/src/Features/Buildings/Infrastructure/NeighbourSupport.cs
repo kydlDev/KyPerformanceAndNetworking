@@ -19,8 +19,8 @@ namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 /// </summary>
 internal static class NeighbourSupport
 {
-    // object numbers are never used twice in a session: the table starts again before it grows without end
-    private const int MostPieces = 100000;
+    // more than the largest bases have: when the table is full it starts again, and every piece is checked again
+    private const int MostPieces = 400000;
 
     // things that are not building pieces, like a rock that is loaded late, can only add support
     private const float LongestSeconds = 30f;
@@ -99,6 +99,17 @@ internal static class NeighbourSupport
         {
             RuleLog.Every("NeighbourSupport.Drop", RuleLog.DetailSeconds, $"NeighbourSupport.Drop: {piece.name}, " +
                                                                           $"known={known}");
+        }
+    }
+
+    /// <summary>The piece is gone; it leaves the table.</summary>
+    internal static void Gone(WearNTear piece)
+    {
+        bool known = Stamps.Remove(piece.GetInstanceID());
+        if (RuleLog.Due("NeighbourSupport.Gone", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("NeighbourSupport.Gone", RuleLog.DetailSeconds, $"NeighbourSupport.Gone: {piece.name}, " +
+                $"known={known}, {Stamps.Count} left");
         }
     }
 

@@ -15,7 +15,7 @@ internal sealed class OpenSky
 {
     // a tree or a rock over a piece is not a building piece; it is found after this time
     private const float LongestSeconds = 30f;
-    private const int MostPieces = 100000;
+    private const int MostPieces = 400000;
 
     private readonly string _name;
     private readonly Dictionary<int, (int Added, Vector3 Place, float Until)> _open = new();

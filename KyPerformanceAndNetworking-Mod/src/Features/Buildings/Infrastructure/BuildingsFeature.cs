@@ -64,6 +64,8 @@ internal sealed class BuildingsFeature : IFeature
             GroundSupport.Forget();
             NeighbourSupport.Forget();
         },
+        new ListenerPart("GoneSupport", () => Changes.PieceGone += ForgetSupport,
+            () => Changes.PieceGone -= ForgetSupport),
         new HarmonyPatchPart("SIM-01", typeof(SupportClearedPatch), "support is checked the game's way",
             "WearNTear.ClearCachedSupport"),
         new HarmonyPatchPart("SIM-01", typeof(GroundSupportPatch), "support is checked the game's way",
@@ -85,6 +87,17 @@ internal sealed class BuildingsFeature : IFeature
     internal static FeatureUnit Appearance { get; } = FeatureUnits.Make("SIM-04", PieceAppearancePatch.Forget,
         new HarmonyPatchPart("SIM-04", typeof(PieceAppearancePatch), "looks are set again on every check",
             "WearNTear.UpdateVisual"));
+
+    private static void ForgetSupport(WearNTear piece)
+    {
+        GroundSupport.Gone(piece);
+        NeighbourSupport.Gone(piece);
+        if (RuleLog.Due("BuildingsFeature.ForgetSupport", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("BuildingsFeature.ForgetSupport", RuleLog.DetailSeconds,
+                $"BuildingsFeature.ForgetSupport: {piece.name}");
+        }
+    }
 
     public string Id => FeatureId;
 

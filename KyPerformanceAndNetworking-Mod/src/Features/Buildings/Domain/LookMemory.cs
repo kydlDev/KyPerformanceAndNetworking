@@ -11,7 +11,7 @@ namespace KyPerformanceAndNetworking.Features.Buildings.Domain;
 internal sealed class LookMemory
 {
     // object numbers are never used twice in a session: the table starts again before it grows without end
-    private const int MostPieces = 100000;
+    private const int MostPieces = 400000;
     private readonly Dictionary<int, KeyValuePair<float, float>> _shown = new();
 
     internal int Count => _shown.Count;

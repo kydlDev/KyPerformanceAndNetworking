@@ -18,7 +18,13 @@ namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 /// </summary>
 internal static class SleepingPieces
 {
-    private const int MostPieces = 200000;
+    /// <summary>What <see cref="Why" /> says about a piece that needs no check now.</summary>
+    internal const string Asleep = "asleep";
+
+    private const int MostPieces = 400000;
+
+    // the game does not check a new piece at all in this time
+    private const float NewSeconds = 31f;
 
     private static readonly AccessTools.FieldRef<WearNTear, float> SupportOf = Number("m_support");
     private static readonly AccessTools.FieldRef<WearNTear, float> MadeAt = Number("m_createTime");
@@ -153,6 +159,38 @@ internal static class SleepingPieces
             RuleLog.Every("SleepingPieces.Gone", RuleLog.DetailSeconds, $"SleepingPieces.Gone: {piece.name} at " +
                                                                         $"{place}");
         }
+    }
+
+    /// <summary>For tests: does this piece sleep, and if not, why?</summary>
+    internal static string Why(WearNTear piece, float now)
+    {
+        string why = Asleep;
+        if (!Sleepers.TryGetValue(piece.GetInstanceID(), out Rest rest))
+        {
+            why = Wears(piece) ? "it wears" : $"not asleep yet, new={now - MadeAt(piece) < NewSeconds}";
+        }
+        else if (rest.Weather != _weather)
+        {
+            why = "the weather changed";
+        }
+        else if (rest.Stirred != StirAt(rest.Place))
+        {
+            why = "something near it changed";
+        }
+        else if (rest.Ground != GroundSupport.RevisionAt(rest.Place))
+        {
+            why = "the ground changed";
+        }
+        else if (now >= rest.Until)
+        {
+            why = "it slept long enough";
+        }
+        else
+        {
+            // it sleeps
+        }
+
+        return RuleLog.Decision("SleepingPieces.Why", why);
     }
 
     internal static void Forget()

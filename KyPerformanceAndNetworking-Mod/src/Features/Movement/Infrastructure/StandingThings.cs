@@ -15,7 +15,7 @@ namespace KyPerformanceAndNetworking.Features.Movement.Infrastructure;
 /// </summary>
 internal static class StandingThings
 {
-    private const int MostThings = 100000;
+    private const int MostThings = 400000;
     private static readonly Dictionary<int, (int Ground, Vector3 Place)> Standing = new();
 
     // the number of the ground only rises while this part of the mod works
