@@ -25,6 +25,7 @@
 - Optional: far things of a point or two on the screen are not drawn, and particles that are only a small spot far away
   rest (both "Skip Things Too Small To See" and "Fewer Particles Far Away"); made for large view distances, the
   Ashlands and the Deep North.
+- Loading: on PCs with more than four cores, up to three more of them help to build the ground while you travel.
 - Loading: a very large base no longer appears in portions of a hundredth in one frame but by time, and only the nearest objects are sorted.
 - Fires: the smoke of very many fires no longer freezes the game. At most 200 puffs are there at a time, and with much smoke the fading ones no longer push the others; no fire goes out because of it.
 - Optional: with very many fires, far flames of the same kind share the picture of eight running ones ("Far Flames Burn Alike", off).

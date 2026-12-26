@@ -85,7 +85,10 @@ internal sealed class LoadingFeature : IFeature
     /// <summary>STR-08, first part: the ground the game waits for, and the thread that builds it.</summary>
     internal static FeatureUnit Ground { get; } = FeatureUnits.Make("STR-08", () => { },
         new HarmonyPatchPart("STR-08", typeof(UrgentGroundPatch), GroundWaits, "HeightmapBuilder.RequestTerrainSync"),
-        new HarmonyPatchPart("STR-08", typeof(GroundThreadPatch), GroundWaits, "HeightmapBuilder.BuildThread"));
+        new HarmonyPatchPart("STR-08", typeof(GroundThreadPatch), GroundWaits, "HeightmapBuilder.BuildThread"),
+        new HarmonyPatchPart("STR-08", typeof(GroundAskedPatch), GroundWaits, "HeightmapBuilder.RequestTerrain"),
+        new HarmonyPatchPart("STR-08", typeof(GroundReadyPatch), GroundWaits, "HeightmapBuilder.IsTerrainReady"),
+        new ListenerPart("GroundHelpers", GroundHelpers.Begin, GroundHelpers.End));
 
     /// <summary>STR-09 and STR-11: ground is built again when its heights changed, far pictures by time.</summary>
     internal static FeatureUnit Shapes { get; } = FeatureUnits.Make("STR-09", GroundShapes.Finish,

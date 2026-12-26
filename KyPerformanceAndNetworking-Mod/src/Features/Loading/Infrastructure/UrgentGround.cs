@@ -36,9 +36,11 @@ internal static class UrgentGround
     internal static HeightmapBuilder.HMBuildData TryBuild(HeightmapBuilder builder, HeightmapBuilder.HMBuildData wanted)
     {
         bool mine;
+        bool inWork = GroundHelpers.IsInWork(builder, wanted);
         lock (Lock(builder))
         {
-            mine = !Ready(builder).Exists(tile => IsSame(tile, wanted)) && TakeFromQueue(Waiting(builder), wanted);
+            bool done = Ready(builder).Exists(tile => IsSame(tile, wanted));
+            mine = !inWork && !done && TakeFromQueue(Waiting(builder), wanted);
         }
 
         if (mine)
@@ -66,7 +68,8 @@ internal static class UrgentGround
         return found;
     }
 
-    private static bool IsSame(HeightmapBuilder.HMBuildData tile, HeightmapBuilder.HMBuildData wanted)
+    /// <summary>Do both mean the same piece of ground?</summary>
+    internal static bool IsSame(HeightmapBuilder.HMBuildData tile, HeightmapBuilder.HMBuildData wanted)
     {
         bool result = tile.IsEqual(wanted.m_center, wanted.m_width, wanted.m_scale, wanted.m_distantLod,
             wanted.m_worldGen);
