@@ -24,8 +24,9 @@ internal static class FrameWatch
         double frameMs = Time.unscaledDeltaTime * MsPerSecond;
         int collections = GC.CollectionCount(0);
 
-        // the engine's own times of a frame are never known in this game, and asking for them makes every frame longer
-        FrameLimit vote = FrameJudge.Vote(0d, 0d, 0d, 0d);
+        // the engine's own times of a frame are never known in this game, and asking for them makes every frame longer;
+        // screen sync and the frame limit are settings, so they are known
+        FrameLimit vote = AtCap(frameMs) ? FrameLimit.FrameCap : FrameLimit.Unknown;
         Judge.Add(now, vote, collections != _collections, frameMs / _usualMs);
         _collections = collections;
         _usualMs += (Math.Min(frameMs, _usualMs * 2d) - _usualMs) * 0.05d;
@@ -34,6 +35,14 @@ internal static class FrameWatch
             RuleLog.Every("FrameWatch.Frame", RuleLog.DetailSeconds,
                 $"FrameWatch.Frame: collections {collections}, usual {_usualMs:0.0}ms, limit {Limit}");
         }
+    }
+
+    /// <summary>Is a frame of this length as short as screen sync or the frame limit allows?</summary>
+    internal static bool AtCap(double frameMs)
+    {
+        double cap = FrameCap.Ms(QualitySettings.vSyncCount, Screen.currentResolution.refreshRateRatio.value,
+            UnityEngine.Application.targetFrameRate);
+        return RuleLog.Decision("FrameWatch.AtCap", FrameCap.Holds(frameMs, cap));
     }
 
     internal static string Text()

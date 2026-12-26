@@ -50,7 +50,7 @@ internal static class QualitySteps
             _nextSecond = now + 1f;
             _frames = 0;
             int wanted = DrawingSettings.KeepFrameRate.Value;
-            if (Judge.Second(now, frameMs, MsPerSecond / Math.Max(1, wanted), FrameWatch.Limit == FrameLimit.FrameCap))
+            if (Judge.Second(now, frameMs, MsPerSecond / Math.Max(1, wanted), FrameWatch.AtCap(frameMs)))
             {
                 Apply();
             }
