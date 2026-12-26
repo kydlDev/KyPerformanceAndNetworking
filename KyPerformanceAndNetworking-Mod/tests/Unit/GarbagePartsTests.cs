@@ -24,19 +24,20 @@ public class GarbagePartsTests
         var timing = new GarbageTiming(Limit, Limit);
         Assert.That(timing.Next(false, false, false, 0L, false, 1d), Is.EqualTo(GarbageStep.Hold));
         Assert.That(timing.Next(false, false, false, Limit, false, 60d), Is.EqualTo(GarbageStep.Part));
-        int finished = 0;
+        int finished = 0, parts = 0;
         bool more = true;
         for (int frame = 1; frame <= 300; frame++)
         {
             GarbageStep step = timing.Next(false, false, false, Limit, more, 60d + frame / 100d);
 
-            // an engine that always says that there is more, and finishes a collection every 20 parts
-            int before = finished;
-            finished += step == GarbageStep.Part && frame % 20 == 0 ? 1 : 0;
-            more = GarbageTiming.HasMore(step == GarbageStep.Part, before, finished);
+            // as in Garbage.Do: an engine that always says that there is more, and ends a collection between two frames
+            bool part = GarbageTiming.HasMore(step == GarbageStep.Part, 0, finished);
+            parts += part ? 1 : 0;
+            more = GarbageTiming.HasMore(part, 0, finished);
+            finished += part && parts % 20 == 0 ? 1 : 0;
         }
 
-        Assert.That(finished, Is.EqualTo(1));
+        Assert.That((finished, parts), Is.EqualTo((1, 20)));
         Assert.That(timing.Next(false, false, false, Limit, false, 63.1d), Is.EqualTo(GarbageStep.Hold));
     }
 }

@@ -28,6 +28,7 @@ internal static class Garbage
         AccessTools.FieldRefAccess<MusicMan, float>("m_combatTimer");
 
     private static bool _more;
+    private static int _finished;
     private static bool _ready;
     private static bool _short;
     private static float _askAt;
@@ -92,6 +93,7 @@ internal static class Garbage
         _timing = null;
         _ready = false;
         _more = false;
+        _finished = 0;
         _short = false;
         _askAt = 0f;
     }
@@ -111,9 +113,11 @@ internal static class Garbage
             ModLog.Verbose($"Garbage.Do: collected all, {GC.GetTotalMemory(false) >> 20} MB are left");
         }
 
-        int before = GC.CollectionCount(0);
-        bool more = step == GarbageStep.Part && GarbageCollector.CollectIncremental(PartNanoseconds);
-        _more = GarbageTiming.HasMore(more, before, GC.CollectionCount(0));
+        // it mostly ends while another method asks for memory, so it counts from the moment the parts began
+        _finished = step == GarbageStep.Part ? _finished : GC.CollectionCount(0);
+        bool part = GarbageTiming.HasMore(step == GarbageStep.Part, _finished, GC.CollectionCount(0));
+        bool more = part && GarbageCollector.CollectIncremental(PartNanoseconds);
+        _more = GarbageTiming.HasMore(more, _finished, GC.CollectionCount(0));
         MemoryFeature.Collecting.Counter.Count(step == GarbageStep.Hold);
         if (RuleLog.Due("Garbage.Do", RuleLog.DetailSeconds))
         {
