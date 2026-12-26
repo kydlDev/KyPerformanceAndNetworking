@@ -152,7 +152,7 @@ internal static class DrawingSettings
         StormHazePercent = c.Bind("Drawing", "Storm Haze In Percent", 50, new ConfigDescription(
             SettingText.Of(
                 "How many of the clouds are drawn with Fewer Clouds Of Storm Haze (20-100). 100 is the storm of the " +
-                    "game.",
+                "game.",
                 "you choose between more FPS and the exact look of the game."),
             new AcceptableValueRange<int>(20, 100)));
         StartFramesEarly = c.Bind("Drawing", "Start The Next Frame Earlier", false, SettingText.Of(

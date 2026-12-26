@@ -64,7 +64,7 @@ internal sealed class AwakeInsides
         }
 
         return from x in Enumerable.Range(-Beside, Beside * 2 + 1)
-            from y in Enumerable.Range(-Beside, Beside * 2 + 1)
-            select (zone.X + x, zone.Y + y);
+               from y in Enumerable.Range(-Beside, Beside * 2 + 1)
+               select (zone.X + x, zone.Y + y);
     }
 }

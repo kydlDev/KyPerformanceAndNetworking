@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
+using Random = UnityEngine.Random;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
@@ -49,7 +50,7 @@ internal static class OpenPortals
             RuleLog.Every("OpenPortals.Partner", RuleLog.DetailSeconds, $"OpenPortals.Partner: {fitting.Count} fit");
         }
 
-        return fitting.Count == 0 ? null : fitting[UnityEngine.Random.Range(0, fitting.Count)];
+        return fitting.Count == 0 ? null : fitting[Random.Range(0, fitting.Count)];
     }
 
     private static void Sort(List<ZDO> portals)

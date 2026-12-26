@@ -1,5 +1,6 @@
 // KnownServers.cs - The last servers that were joined over Steam (NET-34).
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -51,7 +52,7 @@ internal sealed class KnownServers
         {
             _servers.Remove(server);
             _servers.Insert(0, server);
-            _servers.RemoveRange(System.Math.Min(Most, _servers.Count), System.Math.Max(0, _servers.Count - Most));
+            _servers.RemoveRange(Math.Min(Most, _servers.Count), Math.Max(0, _servers.Count - Most));
         }
 
         return RuleLog.Decision("KnownServers.Joined", changes);

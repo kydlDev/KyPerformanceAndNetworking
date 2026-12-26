@@ -77,15 +77,16 @@ internal static class VillageTestHooks
     {
         var kinds = ZNetScene.instance.m_prefabs.Where(one => one != null)
             .SelectMany(one => one.GetComponentsInChildren<RandomMaterialValues>(true)).ToList();
-        kinds.ForEach(one => ModLog.Info($"RandomLooks: {one.name}: " + string.Join("; ", one.m_vectorProperties.Select(
-            value => $"{string.Join(" ", value.m_propertyNames)} {value.m_minimum:R} to {value.m_maximum:R}"))));
+        kinds.ForEach(one => ModLog.Info($"RandomLooks: {one.name}: " + string.Join("; ",
+            one.m_vectorProperties.Select(value =>
+                $"{string.Join(" ", value.m_propertyNames)} {value.m_minimum:R} to {value.m_maximum:R}"))));
         var materials = kinds.SelectMany(one => one.GetComponentsInChildren<MeshRenderer>(true))
             .SelectMany(one => one.sharedMaterials).Where(one => one != null).Distinct().ToList();
         materials.ForEach(one => ModLog.Info($"RandomLooks material: {one.name}, {one.shader.name}, " +
                                              $"copies={one.enableInstancing}, {string.Join(" ", one.shaderKeywords)}"));
         foreach (Material one in materials.GroupBy(one => one.shader).Select(group => group.First()))
         {
-            var texts = Enumerable.Range(0, one.shader.GetPropertyCount()).Select(i =>
+            IEnumerable<string> texts = Enumerable.Range(0, one.shader.GetPropertyCount()).Select(i =>
                 $"{one.shader.GetPropertyName(i)} ({one.shader.GetPropertyDescription(i)}) = {Value(one, i)}");
             ModLog.Info($"RandomLooks shader: {one.shader.name}, words: " +
                         $"{string.Join(" ", one.shader.keywordSpace.keywordNames)}, {string.Join(", ", texts)}");

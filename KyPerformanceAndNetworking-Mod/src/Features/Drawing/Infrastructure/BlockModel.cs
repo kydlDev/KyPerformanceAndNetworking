@@ -246,7 +246,8 @@ internal sealed class BlockModel
         if (RuleLog.Due("BlockModel.Collect.Part", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BlockModel.Collect.Part", RuleLog.DetailSeconds, $"BlockModel.Collect: {material.name}, " +
-                $"{group.Points} point(s), with others={castsWithOthers}");
+                                                                            $"{group.Points} point(s), with " +
+                                                                            $"others={castsWithOthers}");
         }
     }
 

@@ -38,7 +38,12 @@ public class BigBaseBenchmarks
     {
         RuleLog.Connect(_ => { }, () => _debugLog);
         var random = new Random(20261226);
-        float Next(float most) => (float)random.NextDouble() * most;
+
+        float Next(float most)
+        {
+            return (float)random.NextDouble() * most;
+        }
+
         _debugLog = false;
         _records = Enumerable.Range(0, Objects).Select(_ => new Record { Distance = Next(200f) }).ToArray();
         _places = Enumerable.Range(0, Objects).Select(_ => (Next(320f), Next(320f))).ToArray();

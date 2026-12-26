@@ -1,5 +1,6 @@
 // HiddenRulesTests.cs - unit tests: what a wall hides goes after some looks and comes back at once (REN-05).
 
+using System.Collections.Generic;
 using System.Linq;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 
@@ -27,7 +28,7 @@ public class HiddenRulesTests
     [TestCase(1000)]
     public void TheLooksBeforeItGoes_ReachAllPlaces(int first)
     {
-        var places = Enumerable.Range(first, HiddenRules.Looks)
+        IEnumerable<(float X, float Y, float Z)> places = Enumerable.Range(first, HiddenRules.Looks)
             .SelectMany(look => Enumerable.Range(0, HiddenRules.Rays).Select(ray => HiddenRules.Place(look, ray)));
         Assert.That(places.Distinct().Count(), Is.EqualTo(HiddenRules.Places));
     }

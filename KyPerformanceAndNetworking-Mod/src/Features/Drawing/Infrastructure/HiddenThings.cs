@@ -65,7 +65,7 @@ internal static class HiddenThings
         if (camera != null && !SpareTime.Loading && !_watch.HasFailed)
         {
             Vector3 eye = camera.transform.position;
-            Vector3 speed = Vector3.ClampMagnitude((eye - _eyeBefore) / Mathf.Max(Time.unscaledDeltaTime, 0.001f),
+            var speed = Vector3.ClampMagnitude((eye - _eyeBefore) / Mathf.Max(Time.unscaledDeltaTime, 0.001f),
                 Fastest);
             _eyeBefore = eye;
             if (HiddenRules.HasMoved((eye - _standsAt).magnitude))
@@ -93,7 +93,9 @@ internal static class HiddenThings
         if (RuleLog.Due("HiddenThings.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("HiddenThings.Round", RuleLog.DetailSeconds, $"HiddenThings.Round: at {now:0}s, " +
-                $"{Things.Count} thing(s), {Things.Count(one => one.IsHidden)} behind {_watch?.Walls.Pieces} wall(s)");
+                                                                       $"{Things.Count} thing(s), " +
+                                                                       $"{Things.Count(one => one.IsHidden)} behind " +
+                                                                       $"{_watch?.Walls.Pieces} wall(s)");
         }
     }
 
@@ -238,8 +240,9 @@ internal static class HiddenThings
         if (RuleLog.Due("HiddenThings.TakeNews", RuleLog.DetailSeconds))
         {
             RuleLog.Every("HiddenThings.TakeNews", RuleLog.DetailSeconds, $"HiddenThings.TakeNews: " +
-                $"{_watch.News.Count} changed, {NewWalls.Count} new wall(s) and {Gone.Count} thing(s) wait, " +
-                $"done={done}");
+                                                                          $"{_watch.News.Count} changed, " +
+                                                                          $"{NewWalls.Count} new wall(s) and " +
+                                                                          $"{Gone.Count} thing(s) wait, done={done}");
         }
 
         return done;

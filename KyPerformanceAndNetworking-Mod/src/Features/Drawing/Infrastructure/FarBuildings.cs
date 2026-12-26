@@ -314,7 +314,7 @@ internal static class FarBuildings
     private static (BuildingCell Cell, BlockDetail Detail) MakeRoom(BuildingCell wanted, BlockDetail detail,
         Vector3 eye, float now)
     {
-        List<BuildingCell> built = InTurn.Where(cell => cell.IsBuilt && cell != wanted)
+        var built = InTurn.Where(cell => cell.IsBuilt && cell != wanted)
             .OrderByDescending(cell => Metres(cell, eye)).ToList();
         BuildingCell fine = built.Find(cell => cell.Detail != BlockDetail.Coarse &&
                                                Metres(cell, eye) > CellRules.Coarse);

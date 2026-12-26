@@ -51,7 +51,7 @@ internal static class ModelTestHooks
     [TestHook("KyPerformanceAndNetworking.modelData")]
     private static string ModelData(string prefab)
     {
-        List<MeshFilter> models = ZNetScene.instance.GetPrefab(prefab).GetComponentsInChildren<MeshFilter>(true)
+        var models = ZNetScene.instance.GetPrefab(prefab).GetComponentsInChildren<MeshFilter>(true)
             .Where(one => one.sharedMesh != null).ToList();
         foreach (Mesh mesh in models.Select(one => one.sharedMesh).Distinct())
         {
@@ -78,7 +78,7 @@ internal static class ModelTestHooks
 
     private static string Span(IEnumerable<float> numbers)
     {
-        List<float> all = numbers.ToList();
+        var all = numbers.ToList();
         return all.Count == 0
             ? "none"
             : $"{all.Min():0.#####}..{all.Max():0.#####} ({all.Count(one => float.IsNaN(one))} broken)";

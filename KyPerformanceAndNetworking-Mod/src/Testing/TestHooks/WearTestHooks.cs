@@ -21,7 +21,8 @@ internal static class WearTestHooks
         string text = string.Join(", ", all.GroupBy(one => one.Why).OrderByDescending(one => one.Count())
             .Select(one => $"{one.Key}: {one.Count()}"));
         ModLog.Info($"WearWhy: {all.Count} piece(s), {text}");
-        foreach (var kind in all.Where(one => one.Why != SleepingPieces.Asleep).GroupBy(one => (one.Why, one.Kind))
+        foreach (IGrouping<(string Why, string Kind), (string Why, string Kind)> kind in all
+                     .Where(one => one.Why != SleepingPieces.Asleep).GroupBy(one => (one.Why, one.Kind))
                      .OrderByDescending(one => one.Count()).Take(Kinds))
         {
             ModLog.Info($"WearWhy kind: {kind.Key.Why}, {kind.Key.Kind}: {kind.Count()}");

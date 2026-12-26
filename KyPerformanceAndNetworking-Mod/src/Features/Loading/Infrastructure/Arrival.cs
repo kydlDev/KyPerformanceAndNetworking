@@ -197,8 +197,8 @@ internal static class Arrival
     {
         var records = new List<ZDO>();
         ZDOMan.instance.FindSectorObjects(ZoneSystem.GetZone(place), new SimulationDistance(1, 0), records);
-        List<ZDO> vanished = records.Where(record => record.IsValid() && record.Created &&
-                                                     ZNetScene.instance.FindInstance(record) == null).ToList();
+        var vanished = records.Where(record => record.IsValid() && record.Created &&
+                                               ZNetScene.instance.FindInstance(record) == null).ToList();
         vanished.ForEach(record => record.Created = false);
         if (vanished.Count > 0)
         {

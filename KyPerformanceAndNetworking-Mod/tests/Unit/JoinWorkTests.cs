@@ -93,7 +93,7 @@ public class JoinWorkTests
     [Test]
     public void Shadow_NeedsFewerPoints()
     {
-        PointSource shape = PointSource.ShapeOf(Triangle());
+        var shape = PointSource.ShapeOf(Triangle());
         Assert.That(shape.Places, Has.Length.EqualTo(2));
         Assert.That(shape.Corners, Is.EqualTo(new[] { 0, 1, 0 }));
         Assert.That(shape.Looks, Is.Empty);

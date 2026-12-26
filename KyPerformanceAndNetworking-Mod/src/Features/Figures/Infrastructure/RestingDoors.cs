@@ -84,8 +84,9 @@ internal static class RestingDoors
     {
         AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
         return RuleLog.Decision("RestingDoors.Still", animator.isInitialized &&
-            DoorRest.StandsStill(animator.IsInTransition(0), state.IsTag(Tag(door)), state.loop, state.length,
-                state.normalizedTime));
+                                                      DoorRest.StandsStill(animator.IsInTransition(0),
+                                                          state.IsTag(Tag(door)), state.loop, state.length,
+                                                          state.normalizedTime));
     }
 
     private static string Tag(Door door)

@@ -185,9 +185,9 @@ internal sealed class JoinWork
         var move = new Vector3(at.m03, at.m13, at.m23);
 
         // a surface of a stretched model looks another way than its points move
-        Vector3 acrossX = Vector3.Cross(y, z);
-        Vector3 acrossY = Vector3.Cross(z, x);
-        Vector3 acrossZ = Vector3.Cross(x, y);
+        var acrossX = Vector3.Cross(y, z);
+        var acrossY = Vector3.Cross(z, x);
+        var acrossZ = Vector3.Cross(x, y);
         for (int i = 0; i < from.Places.Length; i++)
         {
             Vector3 place = Turn(x, y, z, from.Places[i]) + move;
@@ -236,17 +236,30 @@ internal sealed class JoinWork
         }
     }
 
-    private static T At<T>(T[] all, int i, T other) => all.Length > 0 ? all[i] : other;
+    private static T At<T>(T[] all, int i, T other)
+    {
+        return all.Length > 0 ? all[i] : other;
+    }
 
-    private static Vector3 Turn(Vector3 x, Vector3 y, Vector3 z, Vector3 one) =>
-        new(Vector3.Dot(x, one), Vector3.Dot(y, one), Vector3.Dot(z, one));
+    private static Vector3 Turn(Vector3 x, Vector3 y, Vector3 z, Vector3 one)
+    {
+        return new Vector3(Vector3.Dot(x, one), Vector3.Dot(y, one), Vector3.Dot(z, one));
+    }
 
-    private static uint In16(float share) => (uint)Mathf.RoundToInt(Mathf.Clamp(share, -1f, 1f) * Most16) & Low16;
+    private static uint In16(float share)
+    {
+        return (uint)Mathf.RoundToInt(Mathf.Clamp(share, -1f, 1f) * Most16) & Low16;
+    }
 
-    private static uint In8(float share) => (uint)Mathf.RoundToInt(Mathf.Clamp(share, -1f, 1f) * Most8) & Low8;
+    private static uint In8(float share)
+    {
+        return (uint)Mathf.RoundToInt(Mathf.Clamp(share, -1f, 1f) * Most8) & Low8;
+    }
 
-    private static uint In32(Color32 color) =>
-        color.r | ((uint)color.g << 8) | ((uint)color.b << Half) | ((uint)color.a << 24);
+    private static uint In32(Color32 color)
+    {
+        return color.r | ((uint)color.g << 8) | ((uint)color.b << Half) | ((uint)color.a << 24);
+    }
 
     // the same 32 bits, once as a number with a comma and once without
     [StructLayout(LayoutKind.Explicit)]
@@ -255,7 +268,10 @@ internal sealed class JoinWork
         [FieldOffset(0)] private float _number;
         [FieldOffset(0)] private readonly uint _word;
 
-        internal static uint Of(float number) => new Bits { _number = number }._word;
+        internal static uint Of(float number)
+        {
+            return new Bits { _number = number }._word;
+        }
     }
 
     private sealed class Lists

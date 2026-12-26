@@ -1,5 +1,8 @@
 // VersionRange.cs - Which versions of this mod play together? Only the last number may differ (D-031).
 
+// the game has a class Version of its own
+using Numbers = System.Version;
+
 namespace KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 /// <summary>
@@ -14,8 +17,7 @@ internal static class VersionRange
     /// </summary>
     internal static string Oldest(string version)
     {
-        // the game has a class Version of its own
-        string oldest = System.Version.TryParse(version, out System.Version known)
+        string oldest = Numbers.TryParse(version, out Numbers known)
             ? $"{known.Major}.{known.Minor}.0"
             : version;
         return RuleLog.Decision("VersionRange.Oldest", oldest);

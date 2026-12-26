@@ -31,7 +31,7 @@ internal sealed class PeerRecords : IRecordView<ZDO>
     public bool Owes(ZDO record)
     {
         return RuleLog.Decision("PeerRecords.Owes", record.IsValid() && _peer.ShouldSend(record) &&
-                                                       !QuietInsides.Waits(record));
+                                                    !QuietInsides.Waits(record));
     }
 
     public uint ZoneOf(ZDO record)

@@ -92,17 +92,6 @@ internal sealed class BuildingsFeature : IFeature
         new HarmonyPatchPart("SIM-04", typeof(PieceAppearancePatch), "looks are set again on every check",
             "WearNTear.UpdateVisual"));
 
-    private static void ForgetSupport(WearNTear piece)
-    {
-        GroundSupport.Gone(piece);
-        NeighbourSupport.Gone(piece);
-        if (RuleLog.Due("BuildingsFeature.ForgetSupport", RuleLog.DetailSeconds))
-        {
-            RuleLog.Every("BuildingsFeature.ForgetSupport", RuleLog.DetailSeconds,
-                $"BuildingsFeature.ForgetSupport: {piece.name}");
-        }
-    }
-
     public string Id => FeatureId;
 
     public bool IsEnabled()
@@ -118,5 +107,16 @@ internal sealed class BuildingsFeature : IFeature
     public bool Stop()
     {
         return RuleLog.Decision("BuildingsFeature.Stop", _group.Stop());
+    }
+
+    private static void ForgetSupport(WearNTear piece)
+    {
+        GroundSupport.Gone(piece);
+        NeighbourSupport.Gone(piece);
+        if (RuleLog.Due("BuildingsFeature.ForgetSupport", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("BuildingsFeature.ForgetSupport", RuleLog.DetailSeconds,
+                $"BuildingsFeature.ForgetSupport: {piece.name}");
+        }
     }
 }

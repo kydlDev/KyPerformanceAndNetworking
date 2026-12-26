@@ -1,5 +1,7 @@
 // PieceRest.cs - May a building piece sleep, and until when? (SIM-27)
 
+using System;
+
 namespace KyPerformanceAndNetworking.Features.Buildings.Domain;
 
 /// <summary>
@@ -27,7 +29,7 @@ internal static class PieceRest
     internal static float Longest(int pieces, int id)
     {
         float seconds = pieces / ChecksPerSecond;
-        float limited = seconds < UsualSeconds ? UsualSeconds : System.Math.Min(MostSeconds, seconds);
+        float limited = seconds < UsualSeconds ? UsualSeconds : Math.Min(MostSeconds, seconds);
         return RuleLog.Decision("PieceRest.Longest", limited * (1f - (id & 0x1F) * 0.01f));
     }
 
@@ -49,7 +51,7 @@ internal static class PieceRest
     internal static bool MaySleep(float supportBefore, float supportAfter, float age, bool wearing,
         float tolerance = 0f)
     {
-        bool result = System.Math.Abs(supportBefore - supportAfter) <= tolerance && age > NewSeconds && !wearing;
+        bool result = Math.Abs(supportBefore - supportAfter) <= tolerance && age > NewSeconds && !wearing;
         return RuleLog.Decision("PieceRest.MaySleep", result);
     }
 

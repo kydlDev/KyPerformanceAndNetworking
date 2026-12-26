@@ -107,7 +107,7 @@ internal static class GroundSupport
         if (RuleLog.Due("GroundSupport.Gone", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GroundSupport.Gone", RuleLog.DetailSeconds, $"GroundSupport.Gone: {piece.name}, " +
-                $"known={known}, {Stamps.Count} left");
+                                                                       $"known={known}, {Stamps.Count} left");
         }
     }
 

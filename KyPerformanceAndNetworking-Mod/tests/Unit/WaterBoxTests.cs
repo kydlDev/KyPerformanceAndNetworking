@@ -24,7 +24,7 @@ public class WaterBoxTests
     [TestCase(20f, false, Description = "below the water")]
     public void OnePointOfTheGround_IsEnoughToShowIt(float lowest, bool buried)
     {
-        List<float> ground = Enumerable.Repeat(50f, 100).ToList();
+        var ground = Enumerable.Repeat(50f, 100).ToList();
         ground[37] = lowest;
         Assert.That(WaterBox.IsBuried(ground, 0f, Water, WaterBox.Reserve), Is.EqualTo(buried));
     }

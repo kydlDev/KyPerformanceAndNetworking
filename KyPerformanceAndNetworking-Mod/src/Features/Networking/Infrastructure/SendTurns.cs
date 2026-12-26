@@ -91,7 +91,8 @@ internal static class SendTurns
     /// <summary>Where is he on his way to? Expected outcome: null when he is where he is.</summary>
     internal static Vector3? GoalOf(ZNetPeer peer)
     {
-        return RuleLog.Decision("SendTurns.GoalOf", Goals.TryGetValue(peer, out Vector3 goal) ? goal : (Vector3?)null);
+        Vector3? place = Goals.TryGetValue(peer, out Vector3 goal) ? goal : null;
+        return RuleLog.Decision("SendTurns.GoalOf", place);
     }
 
     /// <summary>Something for this player cannot wait for his next turn.</summary>

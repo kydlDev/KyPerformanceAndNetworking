@@ -3,7 +3,6 @@
 using System.Linq;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
-using NUnit.Framework;
 
 namespace KyPerformanceAndNetworking.Tests.Unit;
 

@@ -102,7 +102,8 @@ internal static class SceneBook
         if (RuleLog.Due("SceneBook.Run", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SceneBook.Run", RuleLog.DetailSeconds, $"SceneBook.Run: {before} in front, {Waiting} near " +
-                $"and {FarBook.Count} far wait, zone {_nextZone} of {_order.Count}, new place={fresh}");
+                                                                  $"and {FarBook.Count} far wait, zone {_nextZone} " +
+                                                                  $"of {_order.Count}, new place={fresh}");
         }
     }
 

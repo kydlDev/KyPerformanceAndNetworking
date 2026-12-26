@@ -109,7 +109,7 @@ internal static class NeighbourSupport
         if (RuleLog.Due("NeighbourSupport.Gone", RuleLog.DetailSeconds))
         {
             RuleLog.Every("NeighbourSupport.Gone", RuleLog.DetailSeconds, $"NeighbourSupport.Gone: {piece.name}, " +
-                $"known={known}, {Stamps.Count} left");
+                                                                          $"known={known}, {Stamps.Count} left");
         }
     }
 

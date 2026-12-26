@@ -59,7 +59,13 @@ public class LoggingRulesTests
         "NearestFew.cs: Swap",
         "NearestFew.cs: IsBetterThan",
         "OwedRecords.cs: Equals",
-        "OwedRecords.cs: GetHashCode"
+        "OwedRecords.cs: GetHashCode",
+        "JoinWork.cs: At",
+        "JoinWork.cs: Turn",
+        "JoinWork.cs: In16",
+        "JoinWork.cs: In8",
+        "JoinWork.cs: In32",
+        "JoinWork.cs: Of"
     };
 
     // these run on other threads: their lines go to ThreadNotes, and the main thread writes them (PROJECT_RULES 38)

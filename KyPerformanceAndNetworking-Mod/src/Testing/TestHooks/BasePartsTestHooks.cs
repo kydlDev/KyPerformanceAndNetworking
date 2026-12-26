@@ -79,14 +79,16 @@ internal static class BasePartsTestHooks
             Parts: piece.GetComponentsInChildren<Renderer>().Where(one => one.enabled).ToList())).ToList();
         int all = single.Count;
         single.RemoveAll(one => one.Parts.Count == 0);
-        foreach (var why in single.GroupBy(one => (one.Why, one.Plain)).OrderByDescending(one => one.Count()))
+        foreach (IGrouping<(string Why, bool Plain), (string Kind, string Why, bool Plain, List<Renderer> Parts)> why in
+                 single.GroupBy(one => (one.Why, one.Plain)).OrderByDescending(one => one.Count()))
         {
             ModLog.Info($"DrawnSingly: {why.Key.Why}, plain={why.Key.Plain}: {why.Count()} piece(s), " +
                         $"{why.Sum(one => one.Parts.Count)} part(s), " +
                         $"{why.Sum(one => one.Parts.Count(part => part.isVisible))} seen");
         }
 
-        foreach (var kind in single.GroupBy(one => (one.Kind, one.Why))
+        foreach (IGrouping<(string Kind, string Why), (string Kind, string Why, bool Plain, List<Renderer> Parts)> kind
+                 in single.GroupBy(one => (one.Kind, one.Why))
                      .OrderByDescending(one => one.Sum(piece => piece.Parts.Count)).Take(70))
         {
             ModLog.Info($"DrawnSingly kind: {kind.Key.Kind}, {kind.Key.Why}, plain={kind.First().Plain}: " +
@@ -208,7 +210,7 @@ internal static class BasePartsTestHooks
     private static int Asleep(float metres)
     {
         Vector3 eye = Player.m_localPlayer.transform.position;
-        List<GameObject> far = WearNTear.GetAllInstances().Where(one =>
+        var far = WearNTear.GetAllInstances().Where(one =>
                 one != null && Vector3.Distance(one.transform.position, eye) > metres && PieceParts.IsPlain(one) &&
                 one.GetComponentsInChildren<MeshRenderer>().All(part => !part.enabled))
             .Select(one => one.gameObject).ToList();

@@ -26,8 +26,9 @@ internal static class SteamServers
     private static bool _loaded;
     private static float _nextLook;
 
-    /// <summary>The player joins the server at this address. Expected outcome: true when nobody must be
-    /// asked.</summary>
+    /// <summary>
+    ///     The player joins the server at this address. Expected outcome: true when nobody must be asked.
+    /// </summary>
     internal static bool Skips(string address)
     {
         if (!_loaded)

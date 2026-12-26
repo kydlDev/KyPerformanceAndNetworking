@@ -227,7 +227,7 @@ internal static class ObjectRemoval
         if (RuleLog.Due("ObjectRemoval.Look", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ObjectRemoval.Look", RuleLog.DetailSeconds, $"ObjectRemoval.Look: {_looked} of {_count}, " +
-                $"{OutOfReach.Count} out of reach, keep={keep}");
+                                                                       $"{OutOfReach.Count} out of reach, keep={keep}");
         }
     }
 

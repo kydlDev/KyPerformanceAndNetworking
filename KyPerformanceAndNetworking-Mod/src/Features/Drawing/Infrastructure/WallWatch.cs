@@ -19,11 +19,11 @@ internal sealed class WallWatch
 {
     private readonly AutoResetEvent _begins = new(false);
     private readonly List<(int Thing, bool Hidden, float Metres)> _news = new();
-    private WatchedThing[] _things = new WatchedThing[1024];
     private volatile bool _busy;
     private volatile bool _ends;
     private Spot _eye;
     private Spot _soon;
+    private WatchedThing[] _things = new WatchedThing[1024];
 
     internal WallWatch()
     {
@@ -95,7 +95,8 @@ internal sealed class WallWatch
         if (RuleLog.Due("WallWatch.Begin", RuleLog.DetailSeconds))
         {
             RuleLog.Every("WallWatch.Begin", RuleLog.DetailSeconds, $"WallWatch.Begin: {Count} thing(s), " +
-                $"{Walls.Pieces} wall(s), the last round took {TookSeconds * 1000d:0.0}ms");
+                                                                    $"{Walls.Pieces} wall(s), the last round took " +
+                                                                    $"{TookSeconds * 1000d:0.0}ms");
         }
     }
 

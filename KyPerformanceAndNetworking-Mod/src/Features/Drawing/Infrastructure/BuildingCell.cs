@@ -44,6 +44,8 @@ internal sealed class BuildingCell
     /// <summary>Joining it went wrong once: it stays with the game.</summary>
     internal bool IsBroken { get; private set; }
 
+    internal long Bytes => (_model?.Bytes ?? 0L) + (_next?.Bytes ?? 0L);
+
     /// <summary>Why are pieces of this block drawn one by one?</summary>
     internal string Why()
     {
@@ -71,8 +73,6 @@ internal sealed class BuildingCell
 
         return RuleLog.Decision("BuildingCell.Why", why);
     }
-
-    internal long Bytes => (_model?.Bytes ?? 0L) + (_next?.Bytes ?? 0L);
 
     internal void Add(WearNTear piece, double now)
     {

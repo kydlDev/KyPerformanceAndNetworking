@@ -1,6 +1,5 @@
 // BorderSupport.cs - A piece that is left behind keeps the support it has (NET-33).
 
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
