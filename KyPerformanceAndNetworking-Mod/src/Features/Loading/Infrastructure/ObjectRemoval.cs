@@ -22,6 +22,9 @@ internal static class ObjectRemoval
 {
     private const int LowestByte = 0xFF;
 
+    // between two looks at a place where he stays
+    private const double RestSeconds = 2d;
+
     private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> Instances =
         AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
 
@@ -41,16 +44,70 @@ internal static class ObjectRemoval
     private static int _movingLeft;
     private static int _outBefore;
     private static Vector2s _beganIn;
+    private static bool _byPlace;
+    private static byte _mark;
+    private static double _restUntil;
 
     /// <summary>How many objects must still go after the last run.</summary>
     internal static int Left { get; private set; }
 
+    /// <summary>The game's lists tell what is in reach.</summary>
     internal static void Run(ZNetScene scene, List<ZDO> near, List<ZDO> far)
     {
-        Dictionary<ZDO, ZNetView> instances = Instances(scene);
+        _byPlace = false;
+        _mark = Mark(near, far);
+        _restUntil = 0d;
+        Work(Instances(scene));
+        if (RuleLog.Due("ObjectRemoval.Run", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ObjectRemoval.Run", RuleLog.DetailSeconds, $"ObjectRemoval.Run: {near.Count} near, " +
+                                                                      $"{far.Count} far");
+        }
+    }
+
+    /// <summary>The zone of a record tells whether it is in reach, so nothing has to be marked (STR-01).</summary>
+    /// <param name="scene">The scene.</param>
+    /// <param name="fresh">The player is in another zone: a new look begins at once.</param>
+    internal static void RunByPlace(ZNetScene scene, bool fresh)
+    {
+        _byPlace = true;
+        if (fresh)
+        {
+            Moving.Clear();
+            Loose.Clear();
+            Later.Clear();
+            _looked = _count;
+            _restUntil = 0d;
+        }
+
+        Work(Instances(scene));
+        if (RuleLog.Due("ObjectRemoval.RunByPlace", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ObjectRemoval.RunByPlace", RuleLog.DetailSeconds, $"ObjectRemoval.RunByPlace: new " +
+                                                                             $"place={fresh}, {Left} left");
+        }
+    }
+
+    /// <summary>This one is out of reach: it need not wait for the next look.</summary>
+    internal static void Add(ZNetView view)
+    {
+        OutOfReach.Add(view);
+        if (RuleLog.Due("ObjectRemoval.Add", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ObjectRemoval.Add", RuleLog.DetailSeconds, $"ObjectRemoval.Add: {view.name}");
+        }
+    }
+
+    private static bool IsOut(ZDO record)
+    {
+        return RuleLog.Decision("ObjectRemoval.IsOut",
+            _byPlace ? !SceneBook.Reaches(record) : record.TempRemoveEarmark != _mark);
+    }
+
+    private static void Work(Dictionary<ZDO, ZNetView> instances)
+    {
         bool loading = SpareTime.Loading;
-        byte mark = Mark(near, far);
-        Look(instances, mark, loading);
+        Look(instances, loading);
         double wanted = loading ? WorkLimit.LoadingMs : WorkLimit.PlayMs;
         double budget = _next < OutOfReach.Count ? SpareTime.Grant(WorkPriority.Low, wanted, false) : 0d;
         Clock.Restart();
@@ -64,7 +121,7 @@ internal static class ObjectRemoval
         {
             ZNetView view = OutOfReach[_next++];
             _movingLeft--;
-            if (view != null && view.GetZDO() is { } record && record.TempRemoveEarmark != mark)
+            if (view != null && view.GetZDO() is { } record && IsOut(record))
             {
                 parts += view.transform.hierarchyCount;
                 Remove(instances, view);
@@ -81,10 +138,10 @@ internal static class ObjectRemoval
         // while a look goes on nobody knows yet, and when he went on meanwhile its first part is old: one more run
         bool open = _looked < _count || !Zone().Equals(_beganIn);
         Left = OutOfReach.Count - _next + (open ? 1 : 0);
-        if (RuleLog.Due("ObjectRemoval.Run", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ObjectRemoval.Work", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ObjectRemoval.Run", RuleLog.StatusSeconds,
-                $"ObjectRemoval.Run: removed={removed}, {Left} left, {parts} part(s), loading={loading}, " +
+            RuleLog.Every("ObjectRemoval.Work", RuleLog.StatusSeconds,
+                $"ObjectRemoval.Work: removed={removed}, {Left} left, {parts} part(s), loading={loading}, " +
                 $"took={Clock.Elapsed.TotalMilliseconds:0.00}ms");
         }
     }
@@ -103,6 +160,7 @@ internal static class ObjectRemoval
         _next = 0;
         _movingLeft = 0;
         _outBefore = 0;
+        _restUntil = 0d;
         Left = 0;
     }
 
@@ -124,11 +182,13 @@ internal static class ObjectRemoval
     }
 
     // a look over all objects takes as many runs as it needs; then the next one begins
-    private static void Look(Dictionary<ZDO, ZNetView> instances, byte mark, bool loading)
+    private static void Look(Dictionary<ZDO, ZNetView> instances, bool loading)
     {
-        if (_looked >= _count || loading)
+        bool goesOn = _looked < _count;
+        if (loading || (!goesOn && Time.unscaledTimeAsDouble >= _restUntil))
         {
             Begin(instances);
+            goesOn = true;
         }
 
         int until = WorkLimit.LookUntil(_looked, _count, loading);
@@ -137,7 +197,7 @@ internal static class ObjectRemoval
         {
             ZNetView view = _all[_looked];
             ZDO record = view.GetZDO();
-            if (record != null && record.TempRemoveEarmark != mark)
+            if (record != null && IsOut(record))
             {
                 keep = keep && KeepRules.MayKeep(BorderKeep.Kept);
                 if (!keep || !BorderKeep.Keeps(view, loading))
@@ -147,8 +207,10 @@ internal static class ObjectRemoval
             }
         }
 
-        if (_looked >= _count)
+        if (goesOn && _looked >= _count)
         {
+            _restUntil = _byPlace ? Time.unscaledTimeAsDouble + RestSeconds : 0d;
+
             // what the last look left over is found again by this one
             OutOfReach.Clear();
             OutOfReach.AddRange(Moving);

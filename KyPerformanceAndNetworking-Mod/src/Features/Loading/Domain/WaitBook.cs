@@ -1,0 +1,90 @@
+// WaitBook.cs - What is still to be created, by kind and distance, so nobody goes through all of it (STR-01).
+
+using System;
+using System.Collections.Generic;
+
+namespace KyPerformanceAndNetworking.Features.Loading.Domain;
+
+/// <summary>
+///     What is still to be created, by kind and distance (STR-01). The game sorts everything that waits in every run;
+///     in a large city that are tens of thousands of objects, for the fifty that are created then.
+/// </summary>
+internal sealed class WaitBook<T>
+{
+    private readonly Dictionary<(int Rank, int Ring), List<T>> _lists = new();
+
+    /// <summary>How many wait.</summary>
+    internal int Count { get; private set; }
+
+    /// <param name="rank">The higher ranks come first.</param>
+    /// <param name="ring">How far away, in rings around the player; of a rank the nearest rings come first.</param>
+    /// <param name="item">What waits.</param>
+    internal void Put(int rank, int ring, T item)
+    {
+        if (!_lists.TryGetValue((rank, ring), out List<T> list))
+        {
+            _lists[(rank, ring)] = list = new List<T>();
+        }
+
+        list.Add(item);
+        Count++;
+        if (RuleLog.Due("WaitBook.Put", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("WaitBook.Put", RuleLog.DetailSeconds, $"WaitBook.Put: rank {rank}, ring {ring}, {Count} " +
+                                                                 $"wait");
+        }
+    }
+
+    /// <summary>Takes the first ones out. Expected outcome: so many, or all when there are fewer.</summary>
+    internal int Take(int most, Comparison<T> compare, List<T> into)
+    {
+        int taken = 0;
+        while (taken < most && Count > 0)
+        {
+            (int Rank, int Ring) first = First();
+            List<T> list = _lists[first];
+            int part = Math.Min(list.Count, most - taken);
+            if (part < list.Count)
+            {
+                FirstOnes.Sort(list, part, compare);
+            }
+
+            into.AddRange(list.GetRange(0, part));
+            list.RemoveRange(0, part);
+            if (list.Count == 0)
+            {
+                _lists.Remove(first);
+            }
+
+            taken += part;
+            Count -= part;
+        }
+
+        return RuleLog.Decision("WaitBook.Take", taken);
+    }
+
+    internal void Clear()
+    {
+        if (RuleLog.Due("WaitBook.Clear", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("WaitBook.Clear", RuleLog.DetailSeconds, $"WaitBook.Clear: {Count} waited");
+        }
+
+        _lists.Clear();
+        Count = 0;
+    }
+
+    private (int Rank, int Ring) First()
+    {
+        (int Rank, int Ring) first = (int.MinValue, int.MaxValue);
+        foreach ((int Rank, int Ring) key in _lists.Keys)
+        {
+            if (key.Rank > first.Rank || (key.Rank == first.Rank && key.Ring < first.Ring))
+            {
+                first = key;
+            }
+        }
+
+        return RuleLog.Decision("WaitBook.First", first);
+    }
+}

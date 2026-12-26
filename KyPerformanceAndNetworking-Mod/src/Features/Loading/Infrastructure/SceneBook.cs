@@ -1,0 +1,268 @@
+// SceneBook.cs - Knows what is still to be created and what must go, without going through all objects (STR-01).
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+using KyPerformanceAndNetworking.Features.Loading.Domain;
+using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
+using UnityEngine;
+
+namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
+
+/// <summary>
+///     Knows what is still to be created and what must go, without going through all objects (STR-01). The game goes
+///     through everything around the player thirty times a second: with 117,600 objects that took 8 of 24 ms while he
+///     stood still, and 19 ms while the place was loading. Here every new or moved record is told about, and a slow
+///     look goes round for what nobody told. How an object is created stays the game's own way. Behind a loading
+///     screen, where nobody sees a long frame, the game goes through all as before.
+/// </summary>
+internal static class SceneBook
+{
+    // about a quarter of a millisecond
+    private const int LooksPerRun = 4000;
+    private const double RestSeconds = 2d;
+    private const float RingMetres = 16f;
+
+    // the game sorts the ones it gets, so it gets a few hundred
+    private const int Full = 500;
+    private const int Low = 100;
+
+    // so many runs without a new object: those in front may wait for their ground, others need not
+    private const int StuckRuns = 15;
+
+    private static readonly AccessTools.FieldRef<ZDOMan, List<ZDO>[]> Sectors =
+        AccessTools.FieldRefAccess<ZDOMan, List<ZDO>[]>("m_objectsBySector");
+
+    private static readonly AccessTools.FieldRef<ZDOMan, Dictionary<ZoneSystem.SectorIndex, List<ZDO>>> Portals =
+        AccessTools.FieldRefAccess<ZDOMan, Dictionary<ZoneSystem.SectorIndex, List<ZDO>>>("m_portalObjects");
+
+    private static readonly Action<ZNetScene, List<ZDO>, List<ZDO>> Create =
+        AccessTools.MethodDelegate<Action<ZNetScene, List<ZDO>, List<ZDO>>>(
+            AccessTools.Method(typeof(ZNetScene), "CreateObjects"));
+
+    private static readonly WaitBook<ZDO> NearBook = new();
+    private static readonly WaitBook<ZDO> FarBook = new();
+    private static readonly List<ZDO> NearFront = new();
+    private static readonly List<ZDO> FarFront = new();
+    private static readonly HashSet<ZDO> Listed = new(new SameRecord());
+    private static readonly List<ZDO> News = new();
+    private static Dictionary<uint, bool> _zones = new();
+    private static List<uint> _order = new();
+    private static (int East, int North, int Near, int Far) _place;
+    private static int _idle;
+    private static int _nextPlace;
+    private static int _nextZone;
+    private static double _restUntil;
+
+    /// <summary>Is the book kept now? Then it wants to hear of every record that is new or moved.</summary>
+    internal static bool IsOpen { get; private set; }
+
+    /// <summary>How many objects near the player are still to be created.</summary>
+    internal static int Waiting => NearBook.Count + NearFront.Count;
+
+    /// <summary>Expected outcome: false behind a loading screen, and when one of the parts it needs is off.</summary>
+    internal static bool MayRun()
+    {
+        return RuleLog.Decision("SceneBook.MayRun", !SpareTime.Loading && !CheckMode.On &&
+                                                    LifecycleRules.IsAttached(LoadingFeature.Removal.State) &&
+                                                    LifecycleRules.IsAttached(LoadingFeature.Creation.State));
+    }
+
+    /// <summary>One run instead of the game's.</summary>
+    internal static void Run(ZNetScene scene)
+    {
+        Vector3 player = ZNet.instance.GetReferencePosition();
+        Vector2s zone = ZoneSystem.GetZone(player);
+        SimulationDistance reach = ZNet.instance.GetSyncedSimulationDistance();
+        (int, int, int, int) place = (zone.x, zone.y, reach.NearSimulationDistance, reach.TotalSimulationDistance);
+        bool fresh = !IsOpen || place != _place;
+        if (fresh)
+        {
+            Enter(zone, reach);
+            _place = place;
+        }
+
+        News.ForEach(record => Sort(scene, record, player));
+        News.Clear();
+        Look(scene, player);
+        int before = NearFront.Count + FarFront.Count;
+        if (before > 0)
+        {
+            Create(scene, NearFront, FarFront);
+        }
+
+        Fill(NearFront, NearBook);
+        Fill(FarFront, FarBook);
+        ObjectRemoval.RunByPlace(scene, fresh);
+        if (RuleLog.Due("SceneBook.Run", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SceneBook.Run", RuleLog.DetailSeconds, $"SceneBook.Run: {before} in front, {Waiting} near " +
+                $"and {FarBook.Count} far wait, zone {_nextZone} of {_order.Count}, new place={fresh}");
+        }
+    }
+
+    /// <summary>A record is new, or in another zone since now. It may not know yet what it is.</summary>
+    internal static void Tell(ZDO record)
+    {
+        News.Add(record);
+        if (RuleLog.Due("SceneBook.Tell", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SceneBook.Tell", RuleLog.DetailSeconds, $"SceneBook.Tell: {News.Count} new");
+        }
+    }
+
+    /// <summary>Is the record in one of the zones around the player? Far away only what is seen from afar.</summary>
+    internal static bool Reaches(ZDO record)
+    {
+        bool here = _zones.TryGetValue(record.GetSectorIndex().Sector, out bool near) && (near || record.Distant);
+        return RuleLog.Decision("SceneBook.Reaches", here);
+    }
+
+    /// <summary>The game goes through everything itself again.</summary>
+    internal static void Close()
+    {
+        if (IsOpen)
+        {
+            ModLog.Verbose($"SceneBook.Close: {Waiting} waited");
+            Empty();
+            _zones.Clear();
+            _order.Clear();
+            IsOpen = false;
+        }
+    }
+
+    // zones that were not in reach before come first: there is what must be created
+    private static void Enter(Vector2s zone, SimulationDistance reach)
+    {
+        Dictionary<uint, bool> before = _zones;
+        _zones = ZonesAroundPlayer.Of(zone, reach);
+        _order = _zones.Keys.OrderBy(one => before.ContainsKey(one) ? 1 : 0).ToList();
+        Empty();
+        _nextZone = 0;
+        _nextPlace = 0;
+        IsOpen = true;
+        ModLog.Verbose($"SceneBook.Enter: {zone.x}/{zone.y}, {_order.Count} zone(s)");
+    }
+
+    private static void Empty()
+    {
+        if (RuleLog.Due("SceneBook.Empty", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SceneBook.Empty", RuleLog.DetailSeconds, $"SceneBook.Empty: {Listed.Count} listed");
+        }
+
+        NearBook.Clear();
+        FarBook.Clear();
+        NearFront.Clear();
+        FarFront.Clear();
+        Listed.Clear();
+        News.Clear();
+        _idle = 0;
+    }
+
+    // some records in each run: after a new place the next round begins at once, otherwise after a rest
+    private static void Look(ZNetScene scene, Vector3 player)
+    {
+        if (_nextZone >= _order.Count && Time.unscaledTimeAsDouble >= _restUntil)
+        {
+            _nextZone = 0;
+            _nextPlace = 0;
+        }
+
+        int left = LooksPerRun;
+        while (left > 0 && _nextZone < _order.Count)
+        {
+            var zone = new ZoneSystem.SectorIndex(_order[_nextZone]);
+            List<ZDO> all = Sectors(ZDOMan.instance)[zone.Sector];
+            if (_nextPlace == 0 && Portals(ZDOMan.instance).TryGetValue(zone, out List<ZDO> portals))
+            {
+                portals.ForEach(record => Sort(scene, record, player));
+            }
+
+            int count = all?.Count ?? 0;
+            int end = Math.Min(count, _nextPlace + left);
+            left -= Math.Max(0, end - _nextPlace) + 1;
+            for (; _nextPlace < end; _nextPlace++)
+            {
+                if (!all[_nextPlace].Created)
+                {
+                    Sort(scene, all[_nextPlace], player);
+                }
+            }
+
+            if (_nextPlace >= count)
+            {
+                _nextPlace = 0;
+                _nextZone++;
+                _restUntil = Time.unscaledTimeAsDouble + RestSeconds;
+            }
+        }
+
+        if (RuleLog.Due("SceneBook.Look", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SceneBook.Look", RuleLog.DetailSeconds, $"SceneBook.Look: at zone {_nextZone}, {left} left");
+        }
+    }
+
+    // a server deletes objects that nobody knows any more, so it gets them too; elsewhere they would wait for ever
+    private static void Sort(ZNetScene scene, ZDO record, Vector3 player)
+    {
+        bool here = record.IsValid() && Reaches(record);
+        bool waits = here && !record.Created && (ZNet.instance.IsServer() || scene.IsPrefabZDOValid(record));
+        if (waits && Listed.Add(record))
+        {
+            float away = Utils.DistanceSqr(player, record.GetPosition());
+            int ring = (int)(Mathf.Sqrt(away) / RingMetres);
+            record.m_tempSortValue = away;
+            bool near = _zones[record.GetSectorIndex().Sector];
+            (near ? NearBook : FarBook).Put(near ? (int)record.Type : 0, ring, record);
+        }
+        else if (!here && record.Created && scene.FindInstance(record) is { } view && view != null)
+        {
+            ObjectRemoval.Add(view);
+        }
+        else
+        {
+            // it stands there already, or it is none of our business
+        }
+
+        if (RuleLog.Due("SceneBook.Sort", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SceneBook.Sort", RuleLog.DetailSeconds, $"SceneBook.Sort: here={here}, waits={waits}");
+        }
+    }
+
+    // what stands there now goes out, and the next ones come in front
+    private static void Fill(List<ZDO> front, WaitBook<ZDO> book)
+    {
+        int before = front.Count;
+        front.RemoveAll(IsDone);
+        _idle = front.Count < before || before == 0 ? 0 : _idle + 1;
+        if (book.Count > 0 && (front.Count < Low || _idle >= StuckRuns))
+        {
+            book.Take(Full, (one, other) => one.m_tempSortValue.CompareTo(other.m_tempSortValue), front);
+            _idle = 0;
+        }
+
+        if (RuleLog.Due("SceneBook.Fill", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SceneBook.Fill", RuleLog.DetailSeconds, $"SceneBook.Fill: {before} to {front.Count}, " +
+                                                                   $"{book.Count} behind");
+        }
+    }
+
+    private static bool IsDone(ZDO record)
+    {
+        bool done = record.Created || !record.IsValid() || !Reaches(record);
+        if (done)
+        {
+            Listed.Remove(record);
+        }
+
+        return RuleLog.Decision("SceneBook.IsDone", done);
+    }
+}

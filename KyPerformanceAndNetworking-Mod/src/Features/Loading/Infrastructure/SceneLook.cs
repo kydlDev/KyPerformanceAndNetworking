@@ -27,9 +27,21 @@ internal static class SceneLook
     /// <summary>Expected outcome: true when the game must look now.</summary>
     internal static bool Begin()
     {
+        bool book = SceneBook.MayRun();
+        if (book)
+        {
+            Calm.Clear();
+            SceneBook.Run(ZNetScene.instance);
+        }
+        else
+        {
+            SceneBook.Close();
+        }
+
         Vector2s zone = ZoneSystem.GetZone(ZNet.instance.GetReferencePosition());
         int distance = ZNet.instance.GetSyncedSimulationDistance().TotalSimulationDistance;
-        bool look = Calm.MustLook((zone.x, zone.y, distance), SpareTime.Loading, Time.unscaledTimeAsDouble);
+        bool look = !book && Calm.MustLook((zone.x, zone.y, distance), SpareTime.Loading,
+            Time.unscaledTimeAsDouble);
         LoadingFeature.Look.Counter.Count(look);
         if (RuleLog.Due("SceneLook.Begin", RuleLog.DetailSeconds))
         {
@@ -62,7 +74,12 @@ internal static class SceneLook
     /// <summary>A record is in another zone since now, or it is new.</summary>
     internal static void Moved(ZDO record)
     {
-        bool matters = record.Created || IsNear(record.GetPosition());
+        bool matters = !SceneBook.IsOpen && (record.Created || IsNear(record.GetPosition()));
+        if (SceneBook.IsOpen)
+        {
+            SceneBook.Tell(record);
+        }
+
         if (matters)
         {
             Calm.News();
@@ -77,6 +94,7 @@ internal static class SceneLook
     internal static void Forget()
     {
         ModLog.Verbose($"SceneLook.Forget: world={ZNet.instance != null}");
+        SceneBook.Close();
         Calm.Clear();
     }
 

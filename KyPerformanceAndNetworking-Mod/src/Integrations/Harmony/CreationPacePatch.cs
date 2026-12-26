@@ -23,6 +23,9 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(ZNetScene), "CreateObjectsSorted")]
 internal static class CreationPacePatch
 {
+    // the game creates one in a hundred of all that wait, and it sees only the first ones of them now
+    private const int CityShare = 100;
+
     private static readonly CreationPace Pace = new();
     private static readonly Stopwatch Clock = new();
     private static int _waiting;
@@ -41,8 +44,8 @@ internal static class CreationPacePatch
         {
             bool loading = SpareTime.Loading;
             double wanted = loading ? CreationPace.LoadingBudgetMs : CreationPace.PlayBudgetMs;
-            maxCreatedPerFrame = Pace.Allowed(maxCreatedPerFrame, SpareTime.Grant(WorkPriority.High, wanted, false),
-                loading);
+            maxCreatedPerFrame = Math.Max(SceneBook.Waiting / CityShare, Pace.Allowed(maxCreatedPerFrame,
+                SpareTime.Grant(WorkPriority.High, wanted, false), loading));
         }
         catch (Exception ex)
         {
@@ -83,7 +86,7 @@ internal static class CreationPacePatch
 
     internal static void SortFirst(List<ZDO> waiting, Comparison<ZDO> compare)
     {
-        _waiting = waiting.Count;
+        _waiting = Math.Max(waiting.Count, SceneBook.Waiting);
         FirstOnes.Sort(waiting, FirstOnes.Few, compare);
         if (RuleLog.Due("CreationPacePatch.SortFirst", RuleLog.DetailSeconds))
         {
