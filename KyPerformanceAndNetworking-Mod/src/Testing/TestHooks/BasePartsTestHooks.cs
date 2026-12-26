@@ -41,6 +41,9 @@ internal static class BasePartsTestHooks
             "lights" => Off(All<Light>()),
             "particles" => Off(Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)
                 .Where(one => one.isPlaying).ToList(), Run),
+            "weather" => Off(Weather()),
+            "drawn particles" => Off(Object.FindObjectsByType<ParticleSystemRenderer>(FindObjectsSortMode.None)
+                .Where(one => one.enabled).ToList<Renderer>()),
             "grass" => Off(All<InstanceRenderer>()),
             "pieces" => Off(DrawnIn<WearNTear>()),
             "plants" => Off(DrawnIn<Pickable>()),
@@ -108,6 +111,13 @@ internal static class BasePartsTestHooks
     private static List<Renderer> DrawnIn<T>() where T : Behaviour
     {
         return All<T>().SelectMany(one => one.GetComponentsInChildren<Renderer>()).Where(one => one.enabled).ToList();
+    }
+
+    // the rain, snow and drifting clouds of the weather that is on now
+    private static List<Renderer> Weather()
+    {
+        return EnvMan.instance.GetCurrentEnvironment().m_psystems.Where(one => one != null)
+            .SelectMany(one => one.GetComponentsInChildren<Renderer>()).Where(one => one.enabled).ToList();
     }
 
     private static List<T> All<T>() where T : Behaviour
