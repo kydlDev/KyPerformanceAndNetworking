@@ -42,6 +42,7 @@ internal static class BasePartsTestHooks
             "particles" => Off(Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)
                 .Where(one => one.isPlaying).ToList(), Run),
             "weather" => Off(Weather()),
+            _ when part.StartsWith("weather ") => Off(Layer(int.Parse(part.Substring(8)))),
             "drawn particles" => Off(Object.FindObjectsByType<ParticleSystemRenderer>(FindObjectsSortMode.None)
                 .Where(one => one.enabled).ToList<Renderer>()),
             "grass" => Off(All<InstanceRenderer>()),
@@ -118,6 +119,37 @@ internal static class BasePartsTestHooks
     {
         return EnvMan.instance.GetCurrentEnvironment().m_psystems.Where(one => one != null)
             .SelectMany(one => one.GetComponentsInChildren<Renderer>()).Where(one => one.enabled).ToList();
+    }
+
+    private static List<Renderer> Layer(int number)
+    {
+        return Weather().Skip(number).Take(1).ToList();
+    }
+
+    /// The layers of the weather that is on now: how many particles, how large, and what they are made of.
+    [TestHook("KyPerformanceAndNetworking.weatherLayers")]
+    private static string WeatherLayers()
+    {
+        List<Renderer> layers = Weather();
+        for (int i = 0; i < layers.Count; i++)
+        {
+            ParticleSystem system = layers[i].GetComponent<ParticleSystem>();
+            Material material = layers[i].sharedMaterial;
+            string what = system == null
+                ? "no particles"
+                : $"{system.particleCount} of {system.main.maxParticles} particles, size " +
+                  $"{system.main.startSize.constantMin:0.##} to {system.main.startSize.constantMax:0.##}, " +
+                  $"{system.emission.rateOverTime.constantMax:0} a second, live " +
+                  $"{system.main.startLifetime.constantMax:0.#}s, {((ParticleSystemRenderer)layers[i]).renderMode}, " +
+                  $"largest {((ParticleSystemRenderer)layers[i]).maxParticleSize}, colour " +
+                  $"{system.main.startColor.color}";
+            ModLog.Info($"WeatherLayers {i}: {layers[i].transform.parent?.name}/{layers[i].name}, " +
+                        $"{material?.shader.name}, {material?.mainTexture?.name}, queue {material?.renderQueue}, " +
+                        $"{what}, box {layers[i].bounds.size}, " +
+                        $"{string.Join(" ", material?.shaderKeywords ?? new string[0])}");
+        }
+
+        return $"{layers.Count} layers of {EnvMan.instance.GetCurrentEnvironment().m_name}";
     }
 
     private static List<T> All<T>() where T : Behaviour
