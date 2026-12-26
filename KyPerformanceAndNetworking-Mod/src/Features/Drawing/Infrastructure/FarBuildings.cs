@@ -28,7 +28,7 @@ internal static class FarBuildings
     private const double BuildMs = 2d;
     private const float SearchSeconds = 0.1f;
     private const long Megabyte = 1024L * 1024L;
-    private const long MostMegabytes = 1024L;
+    private const long MostMegabytes = 2048L;
 
     private static readonly Dictionary<(int, int, int), BuildingCell> Cells = new();
     private static readonly Dictionary<WearNTear, BuildingCell> Homes = new();
@@ -320,7 +320,7 @@ internal static class FarBuildings
         return RuleLog.Decision("FarBuildings.Metres", CellRules.Distance(cell.Place, eye.x, eye.y, eye.z));
     }
 
-    // an eighth of the graphics card's memory, and never more than a gigabyte
+    // an eighth of the graphics card's memory, and never more than two gigabytes
     private static long Most()
     {
         long usual = Math.Min(MostMegabytes, SystemInfo.graphicsMemorySize / 8);
