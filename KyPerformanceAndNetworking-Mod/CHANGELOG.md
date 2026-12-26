@@ -156,3 +156,7 @@
   is switched on. On a server the admin decides that for what the server decides, every player for his own PC.
 - Every setting tells its benefits, and every gameplay change also its side effects.
 - Every part has its own switch and can be changed while playing.
+- Loading: walking over the border of a zone in a very large base no longer freezes the game several times in a row.
+- Networking: after a portal the server hears at once where you are, so the new place arrives up to two seconds earlier.
+- Lights: places with thousands of lamps make far less garbage when they load or are left.
+- Map: uncovering new land sends only the changed part of the map to the graphics card.

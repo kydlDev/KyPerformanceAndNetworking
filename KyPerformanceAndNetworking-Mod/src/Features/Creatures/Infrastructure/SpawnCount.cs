@@ -1,5 +1,7 @@
 // SpawnCount.cs - Counts all kinds of creatures around a zone in one go (SIM-08).
 
+// kydl:read-only-observer - only counts creatures, never drives them
+
 using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
@@ -19,18 +21,21 @@ internal static class SpawnCount
 
     private static readonly Dictionary<int, (int All, int FromRaids)> Counts = new();
     private static readonly Dictionary<GameObject, int> Hashes = new();
+    private static readonly Dictionary<int, bool> Kinds = new();
     private static List<ZDO> _list;
     private static int _version;
 
     internal static int Of(GameObject prefab, List<ZDO> records, bool raidsOnly)
     {
-        bool known = ReferenceEquals(records, _list) && Version(records) == _version;
+        int kind = HashOf(prefab);
+        bool known = Matters(kind) && ReferenceEquals(records, _list) && Version(records) == _version;
         if (!known)
         {
+            Kinds[kind] = true;
             Count(records);
         }
 
-        Counts.TryGetValue(HashOf(prefab), out (int All, int FromRaids) count);
+        Counts.TryGetValue(kind, out (int All, int FromRaids) count);
         CreaturesFeature.Spawning.Counter.Count(known);
         if (RuleLog.Due("SpawnCount.Of", RuleLog.DetailSeconds))
         {
@@ -46,6 +51,7 @@ internal static class SpawnCount
         ModLog.Verbose($"SpawnCount.Forget: {Hashes.Count} prefab(s)");
         Counts.Clear();
         Hashes.Clear();
+        Kinds.Clear();
         _list = null;
     }
 
@@ -54,9 +60,13 @@ internal static class SpawnCount
         Counts.Clear();
         foreach (ZDO record in records)
         {
-            Counts.TryGetValue(record.GetPrefab(), out (int All, int FromRaids) count);
-            int raid = record.GetBool(ZDOVars.s_eventCreature) ? 1 : 0;
-            Counts[record.GetPrefab()] = (count.All + 1, count.FromRaids + raid);
+            int kind = record.GetPrefab();
+            if (Matters(kind))
+            {
+                Counts.TryGetValue(kind, out (int All, int FromRaids) count);
+                int raid = record.GetBool(ZDOVars.s_eventCreature) ? 1 : 0;
+                Counts[kind] = (count.All + 1, count.FromRaids + raid);
+            }
         }
 
         _list = records;
@@ -66,6 +76,22 @@ internal static class SpawnCount
             RuleLog.Every("SpawnCount.Count", RuleLog.DetailSeconds, $"SpawnCount.Count: {records.Count} object(s), " +
                                                                      $"{Counts.Count} kind(s)");
         }
+    }
+
+    // walls and furniture are never asked for: in a base of 100,000 pieces they took 60 ms. A kind that is asked for
+    // without being a creature is counted from then on
+    private static bool Matters(int kind)
+    {
+        if (!Kinds.TryGetValue(kind, out bool matters))
+        {
+            GameObject prefab = ZNetScene.instance.GetPrefab(kind);
+            matters = prefab != null && (prefab.GetComponent<Character>() != null ||
+                                         prefab.GetComponent<Fish>() != null ||
+                                         prefab.GetComponent<RandomFlyingBird>() != null);
+            Kinds[kind] = matters;
+        }
+
+        return RuleLog.Decision("SpawnCount.Matters", matters);
     }
 
     // the name of a prefab is made new at every question, so its number is kept

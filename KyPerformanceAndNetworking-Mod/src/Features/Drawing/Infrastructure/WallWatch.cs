@@ -139,6 +139,9 @@ internal sealed class WallWatch
                     _news.Add((i, _things[i].Hidden, _things[i].Box.Distance(_eye)));
                 }
             }
+
+            // what can be seen now comes first, because it is missing in the picture
+            _news.Sort((one, other) => one.Hidden.CompareTo(other.Hidden));
         }
         catch (Exception ex)
         {

@@ -1,4 +1,4 @@
-// ZoneUsePatch.cs - One walk over the scene tells for all zones whether they are still in use (STR-05).
+// ZoneUsePatch.cs - Only a zone and its neighbours are asked whether it is still in use (STR-05).
 
 using System;
 using HarmonyLib;
@@ -9,7 +9,7 @@ using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
-/// <summary>One walk over the scene tells for all zones whether they are still in use (STR-05).</summary>
+/// <summary>Only a zone and its neighbours are asked whether it is still in use (STR-05).</summary>
 [HarmonyPatch(typeof(ZNetScene), "HaveInstanceInSector")]
 internal static class ZoneUsePatch
 {

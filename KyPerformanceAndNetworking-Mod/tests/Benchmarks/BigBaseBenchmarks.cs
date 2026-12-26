@@ -27,7 +27,6 @@ public class BigBaseBenchmarks
     private readonly LookMemory _looks = new();
     private readonly WallMap _map = new();
     private readonly List<Record> _order = new(Objects);
-    private readonly OccupiedZones<(int X, int Y)> _zones = new();
     private WallBox[] _boxes;
     private bool _debugLog;
     private (float X, float Z)[] _places;
@@ -120,19 +119,6 @@ public class BigBaseBenchmarks
         _order.AddRange(_records);
         FirstOnes.Sort(_order, FirstOnes.Few, (one, other) => one.Distance.CompareTo(other.Distance));
         return _order[0].Distance;
-    }
-
-    // Runs: once a second while zones are left. Which zones still hold objects?
-    [Benchmark]
-    public bool Loading_ZonesInUse()
-    {
-        _zones.Begin(1, 1d);
-        foreach ((float x, float z) in _places)
-        {
-            _zones.Add(((int)Math.Floor(x / 64f), (int)Math.Floor(z / 64f)));
-        }
-
-        return _zones.Holds((2, 2));
     }
 
     // Runs: in every frame, for the pieces whose wear is looked at

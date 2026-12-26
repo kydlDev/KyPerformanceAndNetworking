@@ -1,6 +1,8 @@
 // HiddenThings.cs - Furniture, lamps and flames behind walls are not drawn (REN-05).
 
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
@@ -25,6 +27,9 @@ internal static class HiddenThings
     // from the begin of one search to the next: while the camera moves, and while it stands still
     private const float SearchSeconds = 0.1f;
     private const float CalmSeconds = 1f;
+
+    // for the answers in one frame: a border of a large base brings thousands at once
+    private const double NewsSeconds = 0.002d;
 
     // where the camera will be when the next search is over
     private const float Ahead = 0.3f;
@@ -51,6 +56,7 @@ internal static class HiddenThings
     private static float _searchAt;
     private static int _nextPiece;
     private static int _next;
+    private static int _told;
 
     internal static void Round(float now)
     {
@@ -70,9 +76,8 @@ internal static class HiddenThings
 
             Find();
             MeasureSome();
-            if (_watch.IsIdle && now >= _searchAt)
+            if (_watch.IsIdle && now >= _searchAt && TakeNews())
             {
-                TakeNews();
                 bool calm = HiddenRules.IsCalm(now - _standsSince);
                 float rest = (float)(_watch.TookSeconds * HiddenRules.Rest(SystemInfo.processorCount));
                 _searchAt = now + Mathf.Max(calm ? CalmSeconds : SearchSeconds, rest);
@@ -124,6 +129,7 @@ internal static class HiddenThings
         // after a fault it stays, so nothing begins again
         _watch = failed ? _watch : null;
         _next = 0;
+        _told = 0;
         _nextPiece = 0;
         _searchAt = 0f;
     }
@@ -160,7 +166,7 @@ internal static class HiddenThings
         }
         else if (real && piece.GetComponentInParent<Rigidbody>() == null)
         {
-            Things.Add(new HiddenThing(piece));
+            Things.Add(new HiddenThing(piece) { Place = Things.Count });
         }
         else
         {
@@ -207,32 +213,49 @@ internal static class HiddenThings
         }
     }
 
-    // while the search is idle: first its answers, because after that the numbers may change
-    private static void TakeNews()
+    // while the search is idle, some in each frame: first its answers, because after that the numbers may change
+    private static bool TakeNews()
     {
-        foreach ((int thing, bool hidden, float metres) in _watch.News)
+        long end = Stopwatch.GetTimestamp() + (long)(NewsSeconds * Stopwatch.Frequency);
+        for (; _told < _watch.News.Count && Stopwatch.GetTimestamp() < end; _told++)
         {
+            (int thing, bool hidden, float metres) = _watch.News[_told];
             if (ByNumber[thing].IsThere)
             {
                 ByNumber[thing].Set(hidden, metres);
             }
         }
 
-        DrawingFeature.BehindWalls.Counter.Count(_watch.News.Count > 0);
-        GoneWalls.ForEach(piece => _watch.Walls.Remove(piece));
-        NewWalls.ForEach(wall => _watch.Walls.Add(wall.Piece, wall.Box));
-        Measured.ForEach(Place);
-        Gone.Distinct().ToList().ForEach(TakeOut);
+        bool done = _told >= _watch.News.Count && IsDone(GoneWalls, piece => _watch.Walls.Remove(piece), end) &&
+                    IsDone(NewWalls, wall => _watch.Walls.Add(wall.Piece, wall.Box), end) &&
+                    IsDone(Measured, Place, end) && IsDone(Gone, TakeOut, end);
+        if (done)
+        {
+            DrawingFeature.BehindWalls.Counter.Count(_watch.News.Count > 0);
+            _told = 0;
+        }
+
         if (RuleLog.Due("HiddenThings.TakeNews", RuleLog.DetailSeconds))
         {
             RuleLog.Every("HiddenThings.TakeNews", RuleLog.DetailSeconds, $"HiddenThings.TakeNews: " +
-                $"{_watch.News.Count} changed, {NewWalls.Count} new wall(s), {GoneWalls.Count} gone");
+                $"{_watch.News.Count} changed, {NewWalls.Count} new wall(s) and {Gone.Count} thing(s) wait, " +
+                $"done={done}");
         }
 
-        GoneWalls.Clear();
-        NewWalls.Clear();
-        Measured.Clear();
-        Gone.Clear();
+        return done;
+    }
+
+    // from the end of the list, until it is empty or the time is over
+    private static bool IsDone<T>(List<T> waiting, Action<T> each, long end)
+    {
+        while (waiting.Count > 0 && Stopwatch.GetTimestamp() < end)
+        {
+            T one = waiting[waiting.Count - 1];
+            waiting.RemoveAt(waiting.Count - 1);
+            each(one);
+        }
+
+        return RuleLog.Decision("HiddenThings.IsDone", waiting.Count == 0);
     }
 
     private static void Place(HiddenThing one)
@@ -254,10 +277,18 @@ internal static class HiddenThings
         }
     }
 
-    // the last one gets its number
+    // the last one gets its number and its place
     private static void TakeOut(HiddenThing one)
     {
-        Things.Remove(one);
+        if (one.Place >= 0)
+        {
+            HiddenThing end = Things[Things.Count - 1];
+            Things[one.Place] = end;
+            end.Place = one.Place;
+            Things.RemoveAt(Things.Count - 1);
+            one.Place = -1;
+        }
+
         if (one.Number >= 0)
         {
             _watch.Remove(one.Number);
@@ -265,6 +296,7 @@ internal static class HiddenThings
             ByNumber[one.Number] = last;
             last.Number = one.Number;
             ByNumber.RemoveAt(ByNumber.Count - 1);
+            one.Number = -1;
         }
 
         if (RuleLog.Due("HiddenThings.TakeOut", RuleLog.DetailSeconds))

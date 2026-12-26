@@ -18,7 +18,7 @@ internal sealed class PanelsFeature : IFeature
     internal PanelsFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.LighterMenus, Build, Crosshair, Icons, Recipe, Tooltip,
-            Snapping);
+            Snapping, Fog);
         ModLog.Verbose($"PanelsFeature: made, id={Id}");
     }
 
@@ -53,6 +53,13 @@ internal sealed class PanelsFeature : IFeature
     internal static FeatureUnit Snapping { get; } = FeatureUnits.Make("SIM-24f", SnapPoints.Forget,
         new HarmonyPatchPart("SIM-24f", typeof(SnapPointsPatch), "snap points are searched per collider",
             "Piece.GetSnapPoints"));
+
+    /// <summary>REN-30: the fog on the map.</summary>
+    internal static FeatureUnit Fog { get; } = FeatureUnits.Make("REN-30", MapFog.Forget,
+        new HarmonyPatchPart("REN-30", typeof(MapFogPatch), "exploring sends the whole map to the graphics card",
+            "Minimap.Explore"),
+        new HarmonyPatchPart("REN-30", typeof(MapPointPatch), "exploring sends the whole map to the graphics card",
+            "Minimap.Explore"));
 
     public string Id => FeatureId;
 

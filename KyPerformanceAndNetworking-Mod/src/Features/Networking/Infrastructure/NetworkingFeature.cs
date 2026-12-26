@@ -31,7 +31,7 @@ internal sealed class NetworkingFeature : IFeature
             Order, Window, Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
             Joining, Broadcast, Ownership, Leaving, Passengers,
             Edits, OldNews, Clock, Doors, Leave, Belongings, Pickup, Markers, Packed, Changed,
-            Stamps, Crossplay, Leavers);
+            Stamps, Crossplay, Leavers, Place);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 
@@ -245,6 +245,11 @@ internal sealed class NetworkingFeature : IFeature
     internal static FeatureUnit Passengers { get; } = FeatureUnits.Make("CHK-01", () => { },
         new HarmonyPatchPart("CHK-01", typeof(PassengerSpeedPatch), "passengers on ships move unevenly for others",
             "ZSyncTransform.OwnerSync"));
+
+    /// <summary>NET-29: after a portal the server hears at once where the player is.</summary>
+    internal static FeatureUnit Place { get; } = FeatureUnits.Make("NET-29", PlaceReport.Forget,
+        new HarmonyPatchPart("NET-29", typeof(PlaceReportPatch), "after a portal the server sends the old place for " +
+                                                                 "up to two seconds", "ZNet.SendPeriodicData"));
 
     public string Id => FeatureId;
 

@@ -1,4 +1,4 @@
-// OccupiedZonesTests.cs - unit tests: a zone is only called empty by a look at the scene in this very frame (STR-05).
+// OccupiedZonesTests.cs - unit tests: only "in use" is remembered, and only for a second (STR-05).
 
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 
@@ -7,46 +7,37 @@ namespace KyPerformanceAndNetworking.Tests.Unit;
 public class OccupiedZonesTests
 {
     [Test]
-    public void NeedsWalk_AtFirst()
+    public void IsInUse_NobodyLooked()
     {
-        Assert.That(new OccupiedZones<int>().NeedsWalk(1, 1, 0d), Is.True);
+        Assert.That(new OccupiedZones<int>().IsInUse(1, 0d), Is.False);
     }
 
     [Test]
-    public void SameFrame_AnswersEveryZone()
-    {
-        OccupiedZones<int> zones = Walked();
-        Assert.That(zones.NeedsWalk(1, 10, 5d), Is.False);
-        Assert.That(zones.NeedsWalk(2, 10, 5d), Is.False);
-        Assert.That(zones.Holds(1), Is.True);
-        Assert.That(zones.Holds(2), Is.False);
-    }
-
-    [Test]
-    public void LaterFrame_InUseIsBelievedForASecond_EmptyNever()
-    {
-        OccupiedZones<int> zones = Walked();
-        Assert.That(zones.NeedsWalk(1, 11, 5.9d), Is.False);
-        Assert.That(zones.NeedsWalk(2, 11, 5.1d), Is.True);
-        Assert.That(zones.NeedsWalk(1, 12, 6d), Is.True);
-        Assert.That(zones.NeedsWalk(1, 12, 4d), Is.True);
-    }
-
-    [Test]
-    public void BeginAndClear_ForgetEverything()
-    {
-        OccupiedZones<int> zones = Walked();
-        zones.Begin(11, 5.5d);
-        Assert.That(zones.Holds(1), Is.False);
-        zones.Clear();
-        Assert.That(zones.NeedsWalk(1, 11, 5.5d), Is.True);
-    }
-
-    private static OccupiedZones<int> Walked()
+    public void InUse_IsBelievedForASecond()
     {
         var zones = new OccupiedZones<int>();
-        zones.Begin(10, 5d);
-        zones.Add(1);
-        return zones;
+        zones.Saw(1, true, 5d);
+        Assert.That(zones.IsInUse(1, 5.9d), Is.True);
+        Assert.That(zones.IsInUse(1, 6d), Is.False);
+        Assert.That(zones.IsInUse(1, 4d), Is.False);
+        Assert.That(zones.IsInUse(2, 5.1d), Is.False);
+    }
+
+    [Test]
+    public void Empty_IsNeverRemembered()
+    {
+        var zones = new OccupiedZones<int>();
+        zones.Saw(1, true, 5d);
+        zones.Saw(1, false, 5.1d);
+        Assert.That(zones.IsInUse(1, 5.2d), Is.False);
+    }
+
+    [Test]
+    public void Clear_ForgetsEverything()
+    {
+        var zones = new OccupiedZones<int>();
+        zones.Saw(1, true, 5d);
+        zones.Clear();
+        Assert.That(zones.IsInUse(1, 5d), Is.False);
     }
 }

@@ -20,7 +20,7 @@ internal sealed class AmbienceFeature : IFeature
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.LighterLightsAndSounds, Sounds, Lights, Texts,
             Grass, Mist, DrawingFeature.Reflections,
-            SmokeBodies);
+            SmokeBodies, Listeners);
         ModLog.Verbose($"AmbienceFeature: made, id={Id}");
     }
 
@@ -64,6 +64,14 @@ internal sealed class AmbienceFeature : IFeature
             "SmokeSpawner.CustomUpdate"),
         new HarmonyPatchPart("SIM-28", typeof(FadingSmokePatch), "hundreds of fires freeze the game",
             "Smoke.StartFadeOut"));
+
+    /// <summary>SIM-29: one listener for all flickering lights.</summary>
+    internal static FeatureUnit Listeners { get; } = FeatureUnits.Make("SIM-29", () => { },
+        new ListenerPart("LightListeners", LightListeners.Begin, LightListeners.End),
+        new HarmonyPatchPart("SIM-29", typeof(LightListensPatch), "coming to a place with many lamps makes garbage",
+            "LightFlicker.OnEnable"),
+        new HarmonyPatchPart("SIM-29", typeof(LightLeavesPatch), "leaving a place with many lamps makes garbage",
+            "LightFlicker.OnDisable"));
 
     public string Id => FeatureId;
 

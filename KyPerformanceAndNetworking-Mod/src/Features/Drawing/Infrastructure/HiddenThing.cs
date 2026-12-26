@@ -33,6 +33,9 @@ internal sealed class HiddenThing
     /// <summary>Its number in the search; -1 until it takes part.</summary>
     internal int Number { get; set; } = -1;
 
+    /// <summary>Its place in the list of all things; -1 when it was taken out.</summary>
+    internal int Place { get; set; } = -1;
+
     /// <summary>
     ///     What it is made of now: a fire was lit, a thing was put on a stand. Expected outcome: false when nothing of
     ///     it is drawn.
