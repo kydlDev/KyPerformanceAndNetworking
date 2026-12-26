@@ -32,6 +32,8 @@ internal static class DrawingSettings
 
     internal static ConfigEntry<bool> ShareFarFlames { get; private set; }
 
+    internal static ConfigEntry<bool> SkipHiddenThings { get; private set; }
+
     internal static ConfigEntry<bool> ThinSmoke { get; private set; }
 
     internal static ConfigEntry<int> SmokePercent { get; private set; }
@@ -104,6 +106,11 @@ internal static class DrawingSettings
             "others more than 12 m away show the same flames at their own places. Light, warmth, smoke and fuel stay " +
             "with every single one. New: compare how it looks with it on and off.",
             "more FPS in bases with very many fires and torches."));
+        SkipHiddenThings = c.Bind("Drawing", "Skip Things Behind Walls", false, SettingText.Of(
+            "Furniture, lamps and fires that are completely behind walls, floors or roofs are not drawn. Their light " +
+            "stays on. Walls and buildings themselves are always drawn. New: when something appears too late around " +
+            "a corner, switch it off and tell us.",
+            "much more FPS in and around large furnished bases."));
         ThinSmoke = c.Bind("Drawing", "Show Less Smoke", true, SettingText.Of(
             "You see only a part of the smoke. All of it is still there: it gathers under a roof, puts fires out and " +
             "hurts just as in the game, so a chimney matters as before.",

@@ -31,6 +31,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Even Mist At Any Frame Rate", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "No Text On Far Signs", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Start The Next Frame Earlier", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Skip Things Behind Walls", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Show Less Smoke", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Far Flames Burn Alike", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "No Snow Or Rain Under Roofs", "value": "true" },

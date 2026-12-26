@@ -27,7 +27,7 @@ internal static class FarPictures
         List<FarPart> parts = thing.TryGetComponent(out Character _)
             ? new List<FarPart>()
             : thing.GetComponentsInChildren<MeshRenderer>(true)
-                .Where(part => !part.forceRenderingOff && !shells.Contains(part))
+                .Where(part => (!part.forceRenderingOff || HideBook.IsOurs(part)) && !shells.Contains(part))
                 .Select(part => new FarPart(part, null)).ToList();
         if (RuleLog.Due("FarPictures.Models", RuleLog.DetailSeconds))
         {

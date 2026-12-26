@@ -88,7 +88,8 @@ internal static class PieceParts
         Now.Clear();
     }
 
-    private static bool IsPlain(WearNTear piece)
+    /// <summary>Is it a wall, floor, beam or roof that never changes?</summary>
+    internal static bool IsPlain(WearNTear piece)
     {
         int kind = Utils.GetPrefabName(piece.gameObject).GetStableHashCode();
         if (!Plain.TryGetValue(kind, out bool plain))

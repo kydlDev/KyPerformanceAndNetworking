@@ -120,7 +120,7 @@ internal sealed class FarPart
         bool there = IsThere;
         if (there && shows == IsGone)
         {
-            _drawn.forceRenderingOff = !shows;
+            HideBook.Set(_drawn, HideBook.TooSmall, !shows);
             if (_particles != null)
             {
                 Move(shows);
