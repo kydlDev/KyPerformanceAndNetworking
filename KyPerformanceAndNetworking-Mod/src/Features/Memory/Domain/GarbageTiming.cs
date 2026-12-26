@@ -46,6 +46,19 @@ internal sealed class GarbageTiming
         RuleLog.Verbose($"GarbageTiming: up to {loadingBytes >> 20} MB while loading, {playBytes >> 20} in play");
     }
 
+    /// <summary>
+    ///     Is something left to do after a part? The engine begins the next collection at once when one is finished,
+    ///     and each end stops the game: 22 of them in 15 seconds, up to 66 ms each (measured on 2026-12-26). One is
+    ///     enough.
+    /// </summary>
+    /// <param name="engineHasMore">What the engine says.</param>
+    /// <param name="before">Finished collections before the part.</param>
+    /// <param name="after">Finished collections after it.</param>
+    internal static bool HasMore(bool engineHasMore, int before, int after)
+    {
+        return RuleLog.Decision("GarbageTiming.HasMore", engineHasMore && after == before);
+    }
+
     /// <param name="loading">Is a loading screen up?</param>
     /// <param name="ready">Is it about to go away?</param>
     /// <param name="fight">Is the player in a fight, and can this PC collect in parts?</param>

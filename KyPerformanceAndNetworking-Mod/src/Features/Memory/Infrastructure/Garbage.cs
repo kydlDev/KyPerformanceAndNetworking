@@ -111,7 +111,9 @@ internal static class Garbage
             ModLog.Verbose($"Garbage.Do: collected all, {GC.GetTotalMemory(false) >> 20} MB are left");
         }
 
-        _more = step == GarbageStep.Part && GarbageCollector.CollectIncremental(PartNanoseconds);
+        int before = GC.CollectionCount(0);
+        bool more = step == GarbageStep.Part && GarbageCollector.CollectIncremental(PartNanoseconds);
+        _more = GarbageTiming.HasMore(more, before, GC.CollectionCount(0));
         MemoryFeature.Collecting.Counter.Count(step == GarbageStep.Hold);
         if (RuleLog.Due("Garbage.Do", RuleLog.DetailSeconds))
         {

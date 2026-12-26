@@ -1,5 +1,6 @@
 // QuietSaveFeature.cs - Saving without a hitch for the player: a calm moment and a quick map (SAV-04, SAV-05).
 
+using BepInEx;
 using KydlCore.Common;
 using KydlCore.Core;
 using KyPerformanceAndNetworking.Configuration;
@@ -17,8 +18,11 @@ internal sealed class QuietSaveFeature : IFeature
 
     internal QuietSaveFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.SaveAtCalmMoment, Moment, Map, Cloud);
-        ModLog.Verbose($"QuietSaveFeature: made, id={Id}");
+        // a dedicated server has no cloud: the class for it is not even part of its files
+        bool hasCloud = Paths.ProcessName != "valheim_server";
+        FeatureUnit[] units = hasCloud ? new[] { Moment, Map, Cloud } : new[] { Moment, Map };
+        _group = new FeatureGroup(FeatureId, () => ModSettings.SaveAtCalmMoment, units);
+        ModLog.Verbose($"QuietSaveFeature: made, id={Id}, cloud={hasCloud}");
     }
 
     /// <summary>SAV-05: the automatic save of a host waits for a calm moment.</summary>
