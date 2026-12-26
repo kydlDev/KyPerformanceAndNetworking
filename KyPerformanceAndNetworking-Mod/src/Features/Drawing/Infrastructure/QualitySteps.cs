@@ -43,7 +43,9 @@ internal static class QualitySteps
     internal static void Round(float now)
     {
         _frames++;
-        if (now >= _nextSecond && ClutterSystem.instance != null && !SpareTime.Loading)
+        // a dedicated server draws nothing, so there is nothing to take away
+        bool draws = ClutterSystem.instance != null && (ZNet.instance == null || !ZNet.instance.IsDedicated());
+        if (now >= _nextSecond && draws && !SpareTime.Loading)
         {
             double frameMs = MsPerSecond / Math.Max(1, _frames) * Math.Max(1f, now - _nextSecond + 1f);
             _nextSecond = now + 1f;

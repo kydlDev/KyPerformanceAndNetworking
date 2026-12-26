@@ -34,4 +34,25 @@ internal static class SaveCopyPatch
 
         return run;
     }
+
+    internal static void Postfix(bool __runOriginal)
+    {
+        try
+        {
+            if (__runOriginal)
+            {
+                SaveCopy.Prove();
+            }
+        }
+        catch (Exception ex)
+        {
+            ModLog.Warn($"SaveCopyPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
+            FeatureBook.Fail(SaveCopyFeature.Copying, ex);
+        }
+
+        if (RuleLog.Due("SaveCopyPatch.Postfix", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SaveCopyPatch.Postfix", RuleLog.DetailSeconds, $"SaveCopyPatch: compared={__runOriginal}");
+        }
+    }
 }

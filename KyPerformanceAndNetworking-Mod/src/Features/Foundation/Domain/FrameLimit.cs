@@ -21,5 +21,8 @@ internal enum FrameLimit
     FrameCap,
 
     /// <summary>The collector of unused memory stopped the game.</summary>
-    GarbageCollection
+    GarbageCollection,
+
+    /// <summary>The main thread waits for the picture: the graphics card, or the thread that feeds it.</summary>
+    Picture
 }

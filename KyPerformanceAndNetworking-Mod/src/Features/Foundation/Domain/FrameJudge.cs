@@ -60,6 +60,14 @@ internal sealed class FrameJudge
         return vote;
     }
 
+    /// <summary>The vote when only the work of the main thread is known.</summary>
+    /// <param name="share">The share of the time in which it worked; below 0 when nobody knows.</param>
+    internal static FrameLimit FromShare(double share)
+    {
+        FrameLimit known = share >= Fills ? FrameLimit.MainThread : FrameLimit.Picture;
+        return RuleLog.Decision("FrameJudge.FromShare", share < 0d ? FrameLimit.Unknown : known);
+    }
+
     /// <summary>A frame has ended. Expected outcome: the answer after it.</summary>
     /// <param name="now">Seconds.</param>
     /// <param name="vote">See <see cref="Vote" />.</param>

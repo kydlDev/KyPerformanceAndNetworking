@@ -317,9 +317,10 @@ internal static class ModSettings
             "the world. With this on it is always saved. Only does something on the server or host. It does not " +
             "change how long a save takes.",
             "no items or changes that are gone after the server was started again."));
-        ShorterSaveFreeze = c.Bind("World saving", "Shorter Freeze During World Save", false, SettingText.Of(
+        ShorterSaveFreeze = c.Bind("World saving", "Shorter Freeze During World Save", true, SettingText.Of(
             "When the world is saved, only the areas that changed are copied, not the whole world. Only does " +
-            "something on the server or host. Experimental, so it is off: keep a backup of your world when you try it.",
+            "something on the server or host. The first save after a start is still copied by the game and compared " +
+            "with ours; ours is only used when both are the same.",
             "a shorter freeze at every save, above all in large worlds."));
         SaveAtCalmMoment = c.Bind("World saving", "Save At A Calm Moment", true, SettingText.Of(
             "For the player who hosts: the automatic save waits until you stand still, sit, or have a menu or the " +

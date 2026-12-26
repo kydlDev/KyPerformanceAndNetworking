@@ -60,6 +60,8 @@ public class LoggingRulesTests
         "NearestFew.cs: IsBetterThan",
         "OwedRecords.cs: Equals",
         "OwedRecords.cs: GetHashCode",
+        "SameValue.cs: Equals",
+        "SameValue.cs: GetHashCode",
         "JoinWork.cs: At",
         "JoinWork.cs: Turn",
         "JoinWork.cs: In16",

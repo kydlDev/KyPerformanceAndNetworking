@@ -1,4 +1,4 @@
-// FrameWatch.cs - Asks the engine how long each part of a frame took (FND-09).
+// FrameWatch.cs - What sets the frame rate of this PC? (FND-09)
 
 using System;
 using KydlCore.Common;
@@ -7,13 +7,15 @@ using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
-/// <summary>Asks the engine how long each part of a frame took (FND-09).</summary>
+/// <summary>What sets the frame rate of this PC (FND-09)?</summary>
 internal static class FrameWatch
 {
     private const double MsPerSecond = 1000d;
 
     private static readonly FrameJudge Judge = new();
     private static int _collections;
+    private static float _nextLook;
+    private static FrameLimit _side;
     private static double _usualMs = 16d;
 
     /// <summary>What sets the frame rate of this PC.</summary>
@@ -25,8 +27,14 @@ internal static class FrameWatch
         int collections = GC.CollectionCount(0);
 
         // the engine's own times of a frame are never known in this game, and asking for them makes every frame longer;
-        // screen sync and the frame limit are settings, so they are known
-        FrameLimit vote = AtCap(frameMs) ? FrameLimit.FrameCap : FrameLimit.Unknown;
+        // screen sync and the frame limit are settings, and Windows knows how much of a second the main thread worked
+        if (now >= _nextLook)
+        {
+            _nextLook = now + 1f;
+            _side = FrameJudge.FromShare(ThreadWork.Share());
+        }
+
+        FrameLimit vote = AtCap(frameMs) ? FrameLimit.FrameCap : _side;
         Judge.Add(now, vote, collections != _collections, frameMs / _usualMs);
         _collections = collections;
         _usualMs += (Math.Min(frameMs, _usualMs * 2d) - _usualMs) * 0.05d;
@@ -54,6 +62,7 @@ internal static class FrameWatch
             FrameLimit.GraphicsCard => "the graphics card sets the frame rate",
             FrameLimit.FrameCap => "screen sync or a frame limit sets the frame rate",
             FrameLimit.GarbageCollection => "collecting unused memory sets the frame rate",
+            FrameLimit.Picture => "drawing the picture sets the frame rate, not the game's calculations",
             _ => "what sets the frame rate is not known"
         };
         ModLog.Verbose($"FrameWatch.Text: {text}");

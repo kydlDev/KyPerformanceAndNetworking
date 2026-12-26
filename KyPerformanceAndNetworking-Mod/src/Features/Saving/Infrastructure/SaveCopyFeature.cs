@@ -1,5 +1,4 @@
-// SaveCopyFeature.cs - A world save copies only what it writes (SAV-01). Off by default; then its patch is not
-// attached.
+// SaveCopyFeature.cs - A world save copies only what it writes (SAV-01).
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -10,7 +9,7 @@ using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Saving.Infrastructure;
 
-/// <summary>A world save copies only what it writes (SAV-01). Off by default; then its patch is not attached.</summary>
+/// <summary>A world save copies only what it writes (SAV-01), after the first one proved it.</summary>
 internal sealed class SaveCopyFeature : IFeature
 {
     internal const string FeatureId = "save-copy";
@@ -23,7 +22,7 @@ internal sealed class SaveCopyFeature : IFeature
     }
 
     /// <summary>SAV-01: the copy a save is written from.</summary>
-    internal static FeatureUnit Copying { get; } = FeatureUnits.Make("SAV-01", () => { },
+    internal static FeatureUnit Copying { get; } = FeatureUnits.Make("SAV-01", SaveCopy.Forget,
         new SaveFormatPart(),
         new HarmonyPatchPart("SAV-01", typeof(SaveCopyPatch), "a save copies the whole world",
             "ZDOExtraData.PrepareSave"));

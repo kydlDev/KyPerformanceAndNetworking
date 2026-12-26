@@ -16,6 +16,14 @@ public class FrameJudgeTests
         Assert.That(FrameJudge.Vote(frame, main, render, card), Is.EqualTo((FrameLimit)expected));
     }
 
+    [TestCase(-1d, 0)]
+    [TestCase(0.97d, 1)]
+    [TestCase(0.5d, 6)]
+    public void FromShare_ABusyMainThreadSetsTheRate(double share, int expected)
+    {
+        Assert.That(FrameJudge.FromShare(share), Is.EqualTo((FrameLimit)expected));
+    }
+
     [Test]
     public void Answer_ChangesAfterThreeEqualSeconds()
     {
