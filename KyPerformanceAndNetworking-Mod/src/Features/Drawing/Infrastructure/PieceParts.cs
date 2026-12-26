@@ -51,6 +51,9 @@ internal static class PieceParts
     /// </summary>
     internal static bool FurnitureToo { get; set; }
 
+    /// <summary>A test puts far pieces to sleep: their blocks stay as they are.</summary>
+    internal static bool AsleepToo { get; set; }
+
     /// <summary>Expected outcome: everything the piece shows from afar; null when it stays with the game.</summary>
     /// <param name="piece">The piece.</param>
     /// <param name="tangent">The tangent of half the camera's angle.</param>
@@ -215,7 +218,8 @@ internal static class PieceParts
         internal bool IsSame()
         {
             Now.Clear();
-            bool same = Renderer != null && Renderer.gameObject.activeInHierarchy && !Renderer.HasPropertyBlock() &&
+            bool same = Renderer != null && (AsleepToo || Renderer.gameObject.activeInHierarchy) &&
+                        !Renderer.HasPropertyBlock() &&
                         Renderer.transform.localToWorldMatrix.Equals(At);
             if (same)
             {

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -44,6 +45,8 @@ internal static class BasePartsTestHooks
             "pieces" => Off(DrawnIn<WearNTear>()),
             "plants" => Off(DrawnIn<Pickable>()),
             "sounds" => Off(All<AudioSource>()),
+            "far pieces 64" => Asleep(64f),
+            "far pieces 32" => Asleep(32f),
             _ => throw new ArgumentException($"unknown part {part}")
         };
         ModLog.Info($"BasePartsTestHooks.BaseWithout: {part}, {changed} changed");
@@ -117,6 +120,21 @@ internal static class BasePartsTestHooks
         Physics.simulationMode = SimulationMode.Script;
         Undo.Add(() => Physics.simulationMode = before);
         return 1;
+    }
+
+    // walls, floors and roofs that a block draws do not exist beyond so many metres
+    private static int Asleep(float metres)
+    {
+        Vector3 eye = Player.m_localPlayer.transform.position;
+        List<GameObject> far = WearNTear.GetAllInstances().Where(one =>
+                one != null && Vector3.Distance(one.transform.position, eye) > metres && PieceParts.IsPlain(one) &&
+                one.GetComponentsInChildren<MeshRenderer>().All(part => !part.enabled))
+            .Select(one => one.gameObject).ToList();
+        PieceParts.AsleepToo = true;
+        far.ForEach(one => one.SetActive(false));
+        Undo.Add(() => PieceParts.AsleepToo = false);
+        Undo.Add(() => far.Where(one => one != null).ToList().ForEach(one => one.SetActive(true)));
+        return far.Count;
     }
 
     private static int Gone()
