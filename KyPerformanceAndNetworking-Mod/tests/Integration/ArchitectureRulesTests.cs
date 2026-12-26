@@ -127,7 +127,21 @@ public class ArchitectureRulesTests
             Does.Match(
                 @"KyNetwork\.Register\(Plugin\.ModGuid, Plugin\.ModName, Plugin\.ModVersion,\s+" +
                 @"KyNetworkLevel\.(EveryoneMustHave|ClientOnly)\)"),
-            "exact versions; EveryoneMustHave for a shared-world mod, ClientOnly for a client-only mod");
+            "EveryoneMustHave for a shared-world mod, ClientOnly for a client-only mod");
+        Assert.That(sync, Does.Contain("MinimumRequiredVersion = VersionRange.Oldest(Plugin.ModVersion)"),
+            "versions with the same first number play together (D-030)");
+    }
+
+    /// D-030: old and new versions talk to each other, so a message whose content changes gets a new name.
+    [Test]
+    public void EveryAbility_EndsWithTheNumberOfItsForm()
+    {
+        var names = Directory.GetFiles(Src, "*.cs", SearchOption.AllDirectories)
+            .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"const string Ability = ""([^""]*)""")
+                .Cast<Match>().Select(match => match.Groups[1].Value)).ToList();
+        Assert.That(names, Is.Not.Empty);
+        Assert.That(names, Is.Unique);
+        Assert.That(names.Where(name => !Regex.IsMatch(name, @"^[a-z]+-\d+$")), Is.Empty);
     }
 
     /// D-181 (user 2026-12-01): the built DLL references only the game, Unity, BepInEx, Harmony, .NET, KydlCore and

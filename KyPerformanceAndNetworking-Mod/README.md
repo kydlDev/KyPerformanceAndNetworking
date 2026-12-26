@@ -29,7 +29,7 @@ Every part of the mod has its own checkbox. The text of each setting tells what 
 Edits to the file are picked up while the game runs.
 
 ## Multiplayer
-Made for the server first: install it on the server (or on the PC of the player who hosts), and everybody who plays there benefits. For players it is optional: those without the mod can join, and those who have it also get the parts that only a PC can do, such as more FPS. When both sides have it, they need the same version.
+Made for the server first: install it on the server (or on the PC of the player who hosts), and everybody who plays there benefits. For players it is optional: those without the mod can join, and those who have it also get the parts that only a PC can do, such as more FPS. Versions with the same first number play together (1.2.0 with 1.5.3); after a change of the first number everybody who has the mod needs the new one.
 
 ## Bug reports
 Turn on `[DebugLog] Enable`, reproduce the problem, and attach `BepInEx/LogOutput.log`.
