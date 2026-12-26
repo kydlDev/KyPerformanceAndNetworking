@@ -18,6 +18,15 @@ internal static class KeepRules
     /// <summary>More than this, and memory is worth more than a smooth way back.</summary>
     internal const int Most = 6000;
 
+    /// <summary>
+    ///     Is anything kept at all? Not when more than that is out of reach: then he left a large base, and going
+    ///     through all of it again and again costs more than it can save.
+    /// </summary>
+    internal static bool MayKeep(int outOfReach)
+    {
+        return RuleLog.Decision("KeepRules.MayKeep", outOfReach < Most);
+    }
+
     /// <summary>Expected outcome: false for everything that can move, and always behind a loading screen.</summary>
     internal static bool Keeps(bool still, float secondsOut, float metresOn, int kept, bool loading)
     {

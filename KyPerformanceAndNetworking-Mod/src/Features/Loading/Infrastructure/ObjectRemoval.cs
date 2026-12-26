@@ -1,5 +1,6 @@
 // ObjectRemoval.cs - Takes objects that are out of reach out of the scene, a limited number per run (STR-03).
 
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using HarmonyLib;
@@ -8,13 +9,14 @@ using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 
 /// <summary>
 ///     Takes objects that are out of reach out of the scene, a limited number per run (STR-03). The game removes all of
-///     them in one frame. What is left over is found again in the next run, 30 times a second, and an object that came
-///     back into reach is then simply no longer among them.
+///     them in one frame. The look for them is shared out too: one over all objects of a large base takes 50 ms. What
+///     came back into reach meanwhile is left alone.
 /// </summary>
 internal static class ObjectRemoval
 {
@@ -23,10 +25,22 @@ internal static class ObjectRemoval
     private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> Instances =
         AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
 
+    // what goes, in this order, and how far it is done
     private static readonly List<ZNetView> OutOfReach = new();
-    private static readonly List<ZNetView> Later = new();
+
+    // the look that goes on now: all objects of the moment when it began
     private static readonly List<ZNetView> Moving = new();
+    private static readonly List<ZNetView> Loose = new();
+    private static readonly List<ZNetView> Later = new();
+    private static readonly Dictionary<int, bool> HasBody = new();
     private static readonly Stopwatch Clock = new();
+    private static ZNetView[] _all = Array.Empty<ZNetView>();
+    private static int _count;
+    private static int _looked;
+    private static int _next;
+    private static int _movingLeft;
+    private static int _outBefore;
+    private static Vector2s _beganIn;
 
     /// <summary>How many objects must still go after the last run.</summary>
     internal static int Left { get; private set; }
@@ -35,39 +49,44 @@ internal static class ObjectRemoval
     {
         Dictionary<ZDO, ZNetView> instances = Instances(scene);
         bool loading = SpareTime.Loading;
-        FindOutOfReach(instances, near, far, loading);
+        byte mark = Mark(near, far);
+        Look(instances, mark, loading);
         double wanted = loading ? WorkLimit.LoadingMs : WorkLimit.PlayMs;
-        double budget = OutOfReach.Count > 0 ? SpareTime.Grant(WorkPriority.Low, wanted, false) : 0d;
+        double budget = _next < OutOfReach.Count ? SpareTime.Grant(WorkPriority.Low, wanted, false) : 0d;
         Clock.Restart();
         int removed = 0;
         int parts = 0;
 
         // what moves by itself goes at once: a creature must not stand still at the edge of the view
-        while (removed < OutOfReach.Count &&
-               (removed < Moving.Count || WorkLimit.MayRemove(removed, parts, Clock.Elapsed.TotalMilliseconds, budget,
+        while (_next < OutOfReach.Count &&
+               (_movingLeft > 0 || WorkLimit.MayRemove(removed, parts, Clock.Elapsed.TotalMilliseconds, budget,
                    loading)))
         {
-            parts += OutOfReach[removed].transform.hierarchyCount;
-            Remove(instances, OutOfReach[removed]);
-            removed++;
+            ZNetView view = OutOfReach[_next++];
+            _movingLeft--;
+            if (view != null && view.GetZDO() is { } record && record.TempRemoveEarmark != mark)
+            {
+                parts += view.transform.hierarchyCount;
+                Remove(instances, view);
+                removed++;
+            }
         }
 
-        if (OutOfReach.Count > 0)
+        if (removed > 0)
         {
             SpareTime.Spend(Clock.Elapsed.TotalMilliseconds);
-            LoadingFeature.Removal.Counter.Count(removed == OutOfReach.Count);
+            LoadingFeature.Removal.Counter.Count(_next >= OutOfReach.Count);
         }
 
+        // while a look goes on nobody knows yet, and when he went on meanwhile its first part is old: one more run
+        bool open = _looked < _count || !Zone().Equals(_beganIn);
+        Left = OutOfReach.Count - _next + (open ? 1 : 0);
         if (RuleLog.Due("ObjectRemoval.Run", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ObjectRemoval.Run", RuleLog.StatusSeconds,
-                $"ObjectRemoval.Run: removed={removed} of {OutOfReach.Count}, {parts} part(s), loading={loading}, " +
+                $"ObjectRemoval.Run: removed={removed}, {Left} left, {parts} part(s), loading={loading}, " +
                 $"took={Clock.Elapsed.TotalMilliseconds:0.00}ms");
         }
-
-        Left = OutOfReach.Count - removed;
-        OutOfReach.Clear();
-        Moving.Clear();
     }
 
     internal static void Forget()
@@ -75,13 +94,20 @@ internal static class ObjectRemoval
         ModLog.Verbose($"ObjectRemoval.Forget: {OutOfReach.Count} object(s)");
         OutOfReach.Clear();
         Moving.Clear();
+        Loose.Clear();
         Later.Clear();
+        HasBody.Clear();
+        _all = Array.Empty<ZNetView>();
+        _count = 0;
+        _looked = 0;
+        _next = 0;
+        _movingLeft = 0;
+        _outBefore = 0;
         Left = 0;
     }
 
     // the game's own way: everything in reach gets this frame's mark, what has another mark is out of reach
-    private static void FindOutOfReach(Dictionary<ZDO, ZNetView> instances, List<ZDO> near, List<ZDO> far,
-        bool loading)
+    private static byte Mark(List<ZDO> near, List<ZDO> far)
     {
         byte mark = (byte)(Time.frameCount & LowestByte);
         foreach (ZDO record in near)
@@ -94,36 +120,102 @@ internal static class ObjectRemoval
             record.TempRemoveEarmark = mark;
         }
 
-        OutOfReach.Clear();
-        Moving.Clear();
-        Later.Clear();
-        BorderKeep.NextRun();
-        bool keep = LifecycleRules.IsAttached(LoadingFeature.Borders.State);
-        foreach (ZNetView view in instances.Values)
+        return RuleLog.Decision("ObjectRemoval.Mark", mark);
+    }
+
+    // a look over all objects takes as many runs as it needs; then the next one begins
+    private static void Look(Dictionary<ZDO, ZNetView> instances, byte mark, bool loading)
+    {
+        if (_looked >= _count || loading)
         {
-            if (view.GetZDO().TempRemoveEarmark != mark && !(keep && BorderKeep.Keeps(view, loading)))
+            Begin(instances);
+        }
+
+        int until = WorkLimit.LookUntil(_looked, _count, loading);
+        bool keep = LifecycleRules.IsAttached(LoadingFeature.Borders.State) && KeepRules.MayKeep(_outBefore);
+        for (; _looked < until; _looked++)
+        {
+            ZNetView view = _all[_looked];
+            ZDO record = view.GetZDO();
+            if (record != null && record.TempRemoveEarmark != mark)
             {
-                // creatures and items first, then what is loose, then what it stands on
-                ZDO record = view.GetZDO();
-                bool canWait = record.Persistent && record.Type != ZDO.ObjectType.Default;
-                List<ZNetView> rest = canWait ? Later : OutOfReach;
-                (Moves(view) ? Moving : rest).Add(view);
+                keep = keep && KeepRules.MayKeep(BorderKeep.Kept);
+                if (!keep || !BorderKeep.Keeps(view, loading))
+                {
+                    Sort(view, record);
+                }
             }
         }
 
-        OutOfReach.InsertRange(0, Moving);
-        OutOfReach.AddRange(Later);
-
-        if (RuleLog.Due("ObjectRemoval.FindOutOfReach", RuleLog.DetailSeconds))
+        if (_looked >= _count)
         {
-            RuleLog.Every("ObjectRemoval.FindOutOfReach", RuleLog.DetailSeconds,
-                $"ObjectRemoval.FindOutOfReach: {OutOfReach.Count} of {instances.Count}");
+            // what the last look left over is found again by this one
+            OutOfReach.Clear();
+            OutOfReach.AddRange(Moving);
+            OutOfReach.AddRange(Loose);
+            OutOfReach.AddRange(Later);
+            _next = 0;
+            _movingLeft = Moving.Count;
+            _outBefore = OutOfReach.Count + BorderKeep.Kept;
+            Moving.Clear();
+            Loose.Clear();
+            Later.Clear();
+        }
+
+        if (RuleLog.Due("ObjectRemoval.Look", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ObjectRemoval.Look", RuleLog.DetailSeconds, $"ObjectRemoval.Look: {_looked} of {_count}, " +
+                $"{OutOfReach.Count} out of reach, keep={keep}");
         }
     }
 
-    private static bool Moves(ZNetView view)
+    private static void Begin(Dictionary<ZDO, ZNetView> instances)
     {
-        return RuleLog.Decision("ObjectRemoval.Moves", view.TryGetComponent(out Rigidbody body) && !body.isKinematic);
+        _count = instances.Count;
+        _looked = 0;
+        _beganIn = Zone();
+        if (_all.Length < _count)
+        {
+            _all = new ZNetView[_count + _count / 4];
+        }
+
+        instances.Values.CopyTo(_all, 0);
+        Array.Clear(_all, _count, _all.Length - _count);
+        BorderKeep.NextRun();
+        if (RuleLog.Due("ObjectRemoval.Begin", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ObjectRemoval.Begin", RuleLog.DetailSeconds, $"ObjectRemoval.Begin: {_count} object(s)");
+        }
+    }
+
+    private static Vector2s Zone()
+    {
+        return RuleLog.Decision("ObjectRemoval.Zone", ZoneSystem.GetZone(ZNet.instance.GetReferencePosition()));
+    }
+
+    // creatures and items first, then what is loose, then what it stands on
+    private static void Sort(ZNetView view, ZDO record)
+    {
+        bool canWait = record.Persistent && record.Type != ZDO.ObjectType.Default;
+        List<ZNetView> rest = canWait ? Later : Loose;
+        (Moves(record.GetPrefab(), view) ? Moving : rest).Add(view);
+        if (RuleLog.Due("ObjectRemoval.Sort", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ObjectRemoval.Sort", RuleLog.DetailSeconds, $"ObjectRemoval.Sort: {view.name}, can " +
+                                                                       $"wait={canWait}");
+        }
+    }
+
+    // asking an object for its body is slow, and a wall never has one
+    private static bool Moves(int prefab, ZNetView view)
+    {
+        if (!HasBody.TryGetValue(prefab, out bool has))
+        {
+            HasBody[prefab] = has = view.GetComponent<Rigidbody>() != null;
+        }
+
+        return RuleLog.Decision("ObjectRemoval.Moves",
+            has && view.TryGetComponent(out Rigidbody body) && !body.isKinematic);
     }
 
     private static void Remove(Dictionary<ZDO, ZNetView> instances, ZNetView view)

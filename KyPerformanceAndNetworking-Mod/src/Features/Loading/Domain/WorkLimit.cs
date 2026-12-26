@@ -1,5 +1,7 @@
 // WorkLimit.cs - How much removing and preparing one run may do, in play and behind a loading screen (STR-03, STR-07).
 
+using System;
+
 namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 
 /// <summary>
@@ -21,6 +23,18 @@ internal static class WorkLimit
     internal const double PlayMs = 2d;
 
     internal const double LoadingMs = 25d;
+
+    /// <summary>
+    ///     So many objects are looked at in one run while playing: that takes about half a millisecond, and a usual
+    ///     place is done in two or three runs, a tenth of a second.
+    /// </summary>
+    internal const int LooksInPlay = 4000;
+
+    /// <summary>How far a run looks through all. Expected outcome: to the end behind a loading screen.</summary>
+    internal static int LookUntil(int looked, int count, bool loading)
+    {
+        return RuleLog.Decision("WorkLimit.LookUntil", loading ? count : Math.Min(count, looked + LooksInPlay));
+    }
 
     /// <summary>May one more object be removed in this run?</summary>
     internal static bool MayRemove(int removed, int parts, double spentMs, double budgetMs, bool loading)
