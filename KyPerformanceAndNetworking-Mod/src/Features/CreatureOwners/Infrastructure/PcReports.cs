@@ -1,6 +1,7 @@
 // PcReports.cs - Players with the mod tell the server how their game runs (OWN-01, OWN-09).
 
 using System.Collections.Generic;
+using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.CreatureOwners.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
@@ -8,7 +9,10 @@ using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.CreatureOwners.Infrastructure;
 
-/// <summary>Players with the mod tell the server how their game runs (OWN-01, OWN-09), every five seconds.</summary>
+/// <summary>
+///     Players with the mod tell the server how their game runs (OWN-01, OWN-09), every five seconds. For the others
+///     the server watches their signs of life, so it works when only the server has the mod.
+/// </summary>
 internal static class PcReports
 {
     internal const string Ability = "pc-1";
@@ -20,6 +24,7 @@ internal static class PcReports
     // the game sends a sign of life every second
     private const float SilentSeconds = 6f;
     private static readonly Dictionary<long, PcHealth> Known = new();
+    private static readonly PingGaps Gaps = new();
     private static float _average;
     private static float _next;
     private static int _pauses;
@@ -30,6 +35,11 @@ internal static class PcReports
         float frame = Time.unscaledDeltaTime;
         _average = Mathf.Lerp(_average, Mathf.Min(frame * 1000f, MostMs), 0.02f);
         _pauses += frame > PauseSeconds ? 1 : 0;
+        if (ZNet.instance.IsServer())
+        {
+            Watch(frame);
+        }
+
         if (now >= _next)
         {
             _next = now + Every;
@@ -79,8 +89,29 @@ internal static class PcReports
     {
         ModLog.Verbose($"PcReports.Forget: {Known.Count} player(s)");
         Known.Clear();
+        Gaps.Clear();
         _next = 0f;
         _pauses = 0;
+    }
+
+    // players who cannot tell it themselves
+    private static List<ZNetPeer> Others()
+    {
+        return RuleLog.Decision("PcReports.Others", ZNet.instance.GetPeers()
+            .Where(peer => peer.IsReady() && !Talk.Has(peer, Ability)).ToList());
+    }
+
+    private static void Watch(float frame)
+    {
+        foreach (ZNetPeer peer in Others())
+        {
+            Gaps.See(peer.m_uid, peer.m_rpc.GetTimeSinceLastPing(), frame);
+        }
+
+        if (RuleLog.Due("PcReports.Watch", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("PcReports.Watch", RuleLog.DetailSeconds, $"PcReports.Watch: frame {frame * 1000f:0}ms");
+        }
     }
 
     private static void Tell()
@@ -89,6 +120,11 @@ internal static class PcReports
         if (ZNet.instance.IsServer())
         {
             HealthOf(ZDOMan.GetSessionID()).Report(Time.realtimeSinceStartupAsDouble, _average, _pauses);
+            foreach (ZNetPeer peer in Others())
+            {
+                // how long his frames are nobody knows, so they count as usual
+                HealthOf(peer.m_uid).Report(Time.realtimeSinceStartupAsDouble, 0d, Gaps.Take(peer.m_uid));
+            }
         }
         else if (Talk.Has(server, Ability))
         {

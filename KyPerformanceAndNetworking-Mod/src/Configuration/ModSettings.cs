@@ -267,8 +267,9 @@ internal static class ModSettings
         BestPlayerRunsCreatures = c.Bind("Multiplayer", "Best Player Runs Each Creature", false, SettingText.Of(
             "In the game the first player who comes near a creature calculates it for everybody, whatever his " +
             "connection or his PC is like. With this on the server gives it to the player with whom all others near " +
-            "it see it best, never in the middle of a blow. For servers with two or more players; the server and " +
-            "best all players need the mod. New and not tried in large fights yet.",
+            "it see it best, never in the middle of a blow. For servers with two or more players. Only the server " +
+            "needs the mod; with players who have it too it can also move creatures in a fight. Not tried in large " +
+            "fights yet.",
             "creatures lag less for the group when one player has a slow PC or a bad connection."));
         EvenMovement = c.Bind("Multiplayer", "Even Movement Of Other Players", false, SettingText.Of(
             "Other players and the creatures they run move evenly in every frame, instead of being pulled towards a " +
