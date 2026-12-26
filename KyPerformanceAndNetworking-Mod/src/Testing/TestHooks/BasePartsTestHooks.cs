@@ -53,6 +53,41 @@ internal static class BasePartsTestHooks
         return $"without {part}: {changed}";
     }
 
+    /// Gives the blocks of buildings another limit of memory; 0 is the usual one. Returns the limit.
+    [TestHook("KyPerformanceAndNetworking.blockMemory")]
+    private static string BlockMemory(int megabytes)
+    {
+        FarBuildings.TestMegabytes = megabytes;
+        return $"limit {megabytes} MB";
+    }
+
+    /// Which building pieces are drawn one by one now, and why? The log has the list, the largest numbers first.
+    [TestHook("KyPerformanceAndNetworking.drawnSingly")]
+    private static string DrawnSingly()
+    {
+        var single = WearNTear.GetAllInstances().Select(piece => (Kind: Utils.GetPrefabName(piece.gameObject),
+            Why: FarBuildings.WhySingle(piece), Plain: PieceParts.IsPlain(piece),
+            Parts: piece.GetComponentsInChildren<Renderer>().Where(one => one.enabled).ToList())).ToList();
+        int all = single.Count;
+        single.RemoveAll(one => one.Parts.Count == 0);
+        foreach (var why in single.GroupBy(one => (one.Why, one.Plain)).OrderByDescending(one => one.Count()))
+        {
+            ModLog.Info($"DrawnSingly: {why.Key.Why}, plain={why.Key.Plain}: {why.Count()} piece(s), " +
+                        $"{why.Sum(one => one.Parts.Count)} part(s), " +
+                        $"{why.Sum(one => one.Parts.Count(part => part.isVisible))} seen");
+        }
+
+        foreach (var kind in single.GroupBy(one => (one.Kind, one.Why))
+                     .OrderByDescending(one => one.Sum(piece => piece.Parts.Count)).Take(70))
+        {
+            ModLog.Info($"DrawnSingly kind: {kind.Key.Kind}, {kind.Key.Why}, plain={kind.First().Plain}: " +
+                        $"{kind.Count()} piece(s), {kind.Sum(one => one.Parts.Count)} part(s), " +
+                        $"{kind.Sum(one => one.Parts.Count(part => part.isVisible))} seen");
+        }
+
+        return $"singly: {single.Count} of {all} pieces, {single.Sum(one => one.Parts.Count)} parts";
+    }
+
     private static void Run(ParticleSystem one, bool on)
     {
         if (on)

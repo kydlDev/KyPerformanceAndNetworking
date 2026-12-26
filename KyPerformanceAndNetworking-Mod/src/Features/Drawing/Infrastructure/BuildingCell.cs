@@ -44,6 +44,34 @@ internal sealed class BuildingCell
     /// <summary>Joining it went wrong once: it stays with the game.</summary>
     internal bool IsBroken { get; private set; }
 
+    /// <summary>Why are pieces of this block drawn one by one?</summary>
+    internal string Why()
+    {
+        string why = "in a shown block";
+        if (IsBroken)
+        {
+            why = "block is broken";
+        }
+        else if (_pieces.Count < CellRules.LeastPieces)
+        {
+            why = "too few in the block";
+        }
+        else if (!IsBuilt)
+        {
+            why = "block has no model";
+        }
+        else if (!IsOne)
+        {
+            why = "model is not shown";
+        }
+        else
+        {
+            // the piece itself cannot be joined
+        }
+
+        return RuleLog.Decision("BuildingCell.Why", why);
+    }
+
     internal long Bytes => (_model?.Bytes ?? 0L) + (_next?.Bytes ?? 0L);
 
     internal void Add(WearNTear piece, double now)

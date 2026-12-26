@@ -43,6 +43,9 @@ internal static class FarBuildings
     private static BuildingCell _building;
     private static IEnumerator<int> _steps;
 
+    /// <summary>A test may give the blocks another limit; 0 is the usual one.</summary>
+    internal static long TestMegabytes { get; set; }
+
     private static bool HasScreen { get; } = SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
 
     internal static void Round(float now)
@@ -133,6 +136,13 @@ internal static class FarBuildings
                       $"{InTurn.Sum(cell => cell.Bytes) / Megabyte} MB";
         ModLog.Verbose($"FarBuildings.Text: {text}");
         return text;
+    }
+
+    /// <summary>Why is this piece drawn alone?</summary>
+    internal static string WhySingle(WearNTear piece)
+    {
+        return RuleLog.Decision("FarBuildings.WhySingle",
+            Homes.TryGetValue(piece, out BuildingCell cell) ? cell.Why() : "not found yet");
     }
 
     private static void FindPieces(float now)
@@ -306,7 +316,8 @@ internal static class FarBuildings
     // an eighth of the graphics card's memory, and never more than a gigabyte
     private static long Most()
     {
-        long result = Math.Min(MostMegabytes, SystemInfo.graphicsMemorySize / 8) * Megabyte;
+        long usual = Math.Min(MostMegabytes, SystemInfo.graphicsMemorySize / 8);
+        long result = (TestMegabytes > 0 ? TestMegabytes : usual) * Megabyte;
         return RuleLog.Decision("FarBuildings.Most", result);
     }
 
