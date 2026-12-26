@@ -200,7 +200,7 @@ internal static class ModSettings
             "look for their way one after the other. It attacks the same target as without the mod.",
             "more FPS near many creatures, and less stutter when a raid or a herd appears."));
         LighterEquipmentAndAnimation = c.Bind("General", "Enable Lighter Equipment And Animation", true, SettingText.Of(
-            "Gear, hair and animations of players, creatures and armor stands are only updated when something " +
+            "Gear, hair and animations of players, creatures, armor stands and doors are only updated when something " +
             "changed. They look the same.",
             "more FPS with many of them in view."));
         LighterMovement = c.Bind("General", "Enable Lighter Movement And Water", true, SettingText.Of(

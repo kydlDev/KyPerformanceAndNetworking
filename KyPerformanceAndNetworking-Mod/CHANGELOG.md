@@ -40,6 +40,7 @@
 - Fires: the smoke of very many fires no longer freezes the game. At most 200 puffs are there at a time, and with much smoke the fading ones no longer push the others; no fire goes out because of it.
 - Optional: with very many fires, far flames of the same kind share the picture of eight running ones ("Far Flames Burn Alike", off).
 - Drawing: snowstorms no longer blow through walls and roofs. No snow, rain or ash is drawn below a roof or an upper floor ("No Snow Or Rain Under Roofs").
+- Doors that stand still are no longer animated in every frame.
 - Drawing: furniture, lamps and fires behind walls are not drawn ("Skip Things Behind Walls").
 - Drawing: the white haze of a storm no longer fills your rooms ("Less Haze In Houses").
 - Optional: a storm draws fewer clouds of white haze, each a little denser ("Fewer Clouds Of Storm Haze", off; 20 to 100 % as you like).

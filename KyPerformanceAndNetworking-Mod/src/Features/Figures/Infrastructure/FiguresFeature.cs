@@ -17,7 +17,8 @@ internal sealed class FiguresFeature : IFeature
 
     internal FiguresFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterEquipmentAndAnimation, Animation, Equipment);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.LighterEquipmentAndAnimation, Animation, Equipment,
+            Doors);
         ModLog.Verbose($"FiguresFeature: made, id={Id}");
     }
 
@@ -32,6 +33,11 @@ internal sealed class FiguresFeature : IFeature
             "VisEquipment.UpdateVisuals"),
         new HarmonyPatchPart("SIM-22", typeof(FigureColorsPatch), "skin and hair are set again in every frame",
             "VisEquipment.UpdateColors"));
+
+    /// <summary>SIM-30: doors that stand still.</summary>
+    internal static FeatureUnit Doors { get; } = FeatureUnits.Make("SIM-30", RestingDoors.Forget,
+        new HarmonyPatchPart("SIM-30", typeof(RestingDoorsPatch), "doors that stand still are animated all the time",
+            "Door.UpdateState"));
 
     /// <summary>CRW-02: far figures of a crowd are animated less often; has a switch of its own.</summary>
     internal static FeatureUnit Far { get; } = FeatureUnits.Make("CRW-02", FarFigures.Forget,
