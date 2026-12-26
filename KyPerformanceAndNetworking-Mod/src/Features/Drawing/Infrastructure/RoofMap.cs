@@ -2,13 +2,14 @@
 
 using System.Collections.Generic;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
 /// <summary>
 ///     How high is the highest roof or floor over every square metre around the player (REN-28)? Looked up once when it
-///     is asked for, and again after some seconds. A grate lets the weather through, as in the game.
+///     is asked for, and again after some seconds. What stands on a roof does not matter, only the roof does.
 /// </summary>
 internal static class RoofMap
 {
@@ -21,6 +22,7 @@ internal static class RoofMap
     private const int MostCells = 20000;
     private const string Leaky = "leaky";
     private static readonly Dictionary<(int, int), (float Until, float Height)> Cells = new();
+    private static readonly RaycastHit[] Hits = new RaycastHit[32];
     private static int _mask;
     private static float _from;
     private static float _now;
@@ -64,8 +66,26 @@ internal static class RoofMap
     private static float Look((int X, int Z) cell)
     {
         var from = new Vector3(cell.X + 0.5f, _from, cell.Z + 0.5f);
-        bool found = Physics.Raycast(from, Vector3.down, out RaycastHit hit, Far, _mask,
-            QueryTriggerInteraction.Ignore) && !hit.collider.CompareTag(Leaky);
-        return RuleLog.Decision("RoofMap.Look", found ? hit.point.y : float.NegativeInfinity);
+        int count = Physics.RaycastNonAlloc(from, Vector3.down, Hits, Far, _mask, QueryTriggerInteraction.Ignore);
+        float height = float.NegativeInfinity;
+        for (int i = 0; i < count; i++)
+        {
+            // the hits come in no order
+            if (Hits[i].point.y > height && Covers(Hits[i].collider))
+            {
+                height = Hits[i].point.y;
+            }
+        }
+
+        return RuleLog.Decision("RoofMap.Look", height);
+    }
+
+    private static bool Covers(Collider part)
+    {
+        bool leaks = part.CompareTag(Leaky);
+        WearNTear piece = leaks ? part.GetComponentInParent<WearNTear>() : null;
+        bool grate = piece != null && piece.m_materialType == WearNTear.MaterialType.Iron;
+        Vector3 size = part.bounds.size;
+        return RuleLog.Decision("RoofMap.Covers", RoofRules.Covers(leaks, grate, (size.x, size.y, size.z)));
     }
 }
