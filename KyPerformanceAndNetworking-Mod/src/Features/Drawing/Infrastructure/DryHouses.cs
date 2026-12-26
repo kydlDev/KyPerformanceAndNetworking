@@ -101,12 +101,14 @@ internal static class DryHouses
         }
     }
 
-    // it stays in the list without a size: every flake that leaves it is made again above the roof, and with a house in
-    // the storm most flakes would then be new ones high up, so the storm outside would get thin
+    // it stays in the list, too small to be seen: every flake that leaves the list is made again above the roof, and
+    // with a house in the storm most would then be new ones high up, so the storm outside would get thin. Behind the
+    // house it is seen again.
     private static int TakeOut(ParticleSystem part, StormView view)
     {
         int count = part == null ? 0 : part.particleCount;
         int gone = 0;
+        int changed = 0;
         if (count > 0)
         {
             if (_all.Length < count)
@@ -117,15 +119,18 @@ internal static class DryHouses
             count = part.GetParticles(_all);
             for (int i = 0; i < count; i++)
             {
-                if (_all[i].startSize > 0f &&
-                    StormPicture.IsInHouse(Of(_all[i].position), _all[i].startSize, view, Room, Indoors))
+                float size = _all[i].startSize;
+                bool inside = StormPicture.IsInHouse(Of(_all[i].position), FlakeSize.Real(size), view, Room, Indoors);
+                float factor = FlakeSize.Factor(size, inside);
+                gone += inside ? 1 : 0;
+                if (Math.Abs(factor - 1f) > 0f)
                 {
-                    _all[i].startSize3D = Vector3.zero;
-                    gone++;
+                    _all[i].startSize3D *= factor;
+                    changed++;
                 }
             }
 
-            if (gone > 0)
+            if (changed > 0)
             {
                 part.SetParticles(_all, count);
             }
@@ -133,7 +138,8 @@ internal static class DryHouses
 
         if (RuleLog.Due("DryHouses.TakeOut", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("DryHouses.TakeOut", RuleLog.DetailSeconds, $"DryHouses.TakeOut: {gone} of {count} go");
+            RuleLog.Every("DryHouses.TakeOut", RuleLog.DetailSeconds, $"DryHouses.TakeOut: {gone} of {count} in " +
+                                                                      $"houses, {changed} changed");
         }
 
         return gone;
