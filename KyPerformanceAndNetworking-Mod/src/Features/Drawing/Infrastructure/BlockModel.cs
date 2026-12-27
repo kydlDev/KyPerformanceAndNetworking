@@ -169,6 +169,39 @@ internal sealed class BlockModel
         }
 
         _hidden.UnionWith(_parts.Select(part => part.Renderer));
+        ModLog.Verbose($"BlockModel.Build: {Place}, {_parts.Count} part(s) of {groups.Count} material(s)");
+        IEnumerator<int> rest = Join(groups, center);
+        while (rest.MoveNext())
+        {
+            yield return rest.Current;
+        }
+    }
+
+    /// <summary>The same for pieces that do not exist yet, from what their records tell (REN-36).</summary>
+    /// <param name="records">The pieces of the block.</param>
+    /// <param name="tangent">The tangent of half the camera's angle.</param>
+    internal IEnumerator<int> Build(List<ZDO> records, float tangent)
+    {
+        var groups = new Dictionary<(Material, int, ShadowCastingMode, bool), JoinGroup>();
+        Vector3 center = new Vector3(Place.X + 0.5f, Place.Y + 0.5f, Place.Z + 0.5f) * CellRules.Side;
+        var toCell = Matrix4x4.Translate(-center);
+        foreach (ZDO record in records.Where(record => record.IsValid()))
+        {
+            Collect(RecordParts.Of(record, tangent, CellRules.DetailDistance(Detail)), toCell, groups);
+            yield return _parts.Count;
+        }
+
+        ModLog.Verbose($"BlockModel.Build: {Place}, {_parts.Count} part(s) of {groups.Count} material(s)");
+        IEnumerator<int> rest = Join(groups, center);
+        while (rest.MoveNext())
+        {
+            yield return rest.Current;
+        }
+    }
+
+    private IEnumerator<int> Join(Dictionary<(Material, int, ShadowCastingMode, bool), JoinGroup> groups,
+        Vector3 center)
+    {
         _one = new GameObject($"KyPAN block {Place}");
         _one.SetActive(false);
         _one.transform.position = center;
@@ -188,7 +221,7 @@ internal sealed class BlockModel
         }
 
         work.End();
-        ModLog.Verbose($"BlockModel.Build: {Place}, {Detail}, {_parts.Count} part(s) in {_meshes.Count} model(s), " +
+        ModLog.Verbose($"BlockModel.Join: {Place}, {Detail}, {_parts.Count} part(s) in {_meshes.Count} model(s), " +
                        $"{Bytes / 1024} KB");
     }
 
@@ -220,15 +253,16 @@ internal sealed class BlockModel
     {
         Material material = part.Materials[i];
         PointSource points = ModelPoints.Of(part.Mesh, i);
-        ShadowCastingMode shadows = part.Renderer.shadowCastingMode;
-        int layer = part.Renderer.gameObject.layer;
+        MeshRenderer like = part.Kind != null ? part.Kind : part.Renderer;
+        ShadowCastingMode shadows = like.shadowCastingMode;
+        int layer = like.gameObject.layer;
         bool castsWithOthers = CastsWithOthers(shadows, material);
-        (Material, int, ShadowCastingMode, bool) key = (material, layer, shadows, part.Renderer.receiveShadows);
+        (Material, int, ShadowCastingMode, bool) key = (material, layer, shadows, like.receiveShadows);
         if (!groups.TryGetValue(key, out JoinGroup group))
         {
             groups[key] = group = new JoinGroup
             {
-                Material = material, Layer = layer, Receives = part.Renderer.receiveShadows,
+                Material = material, Layer = layer, Receives = like.receiveShadows,
                 Shadows = castsWithOthers ? ShadowCastingMode.Off : shadows
             };
         }

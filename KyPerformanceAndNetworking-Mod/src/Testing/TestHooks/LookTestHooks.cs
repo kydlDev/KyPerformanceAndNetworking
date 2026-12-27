@@ -65,6 +65,24 @@ internal static class LookTestHooks
         return count;
     }
 
+    /// Far buildings are drawn from their records until their pieces stand there (REN-36). Returns what is on now.
+    [TestHook("KyPerformanceAndNetworking.recordBlocks")]
+    private static bool RecordBlocksOn(bool on)
+    {
+        ModLog.Info($"LookTestHooks.RecordBlocksOn: before, {RecordBlocks.Text()}");
+        RecordBlocks.Switch(on);
+        return RecordBlocks.On;
+    }
+
+    /// How many far blocks are drawn from records now. Returns the text.
+    [TestHook("KyPerformanceAndNetworking.recordBlocksNow")]
+    private static string RecordBlocksNow()
+    {
+        string text = RecordBlocks.Text();
+        ModLog.Info($"LookTestHooks.RecordBlocksNow: {text}");
+        return text;
+    }
+
     /// What the player looks at first, or all directions equal. Returns what is on now.
     [TestHook("KyPerformanceAndNetworking.viewFirst")]
     private static bool ViewFirst(bool on)

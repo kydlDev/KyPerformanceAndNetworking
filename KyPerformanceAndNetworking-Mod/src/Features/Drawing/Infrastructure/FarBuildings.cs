@@ -57,6 +57,11 @@ internal static class FarBuildings
     {
         Camera camera = Utils.GetMainCamera();
         bool works = HasScreen && camera != null && !SpareTime.Loading;
+        if (HasScreen && RecordBlocks.On)
+        {
+            RecordBlocks.Round(now);
+        }
+
         if (works)
         {
             FindPieces(now);
@@ -139,6 +144,7 @@ internal static class FarBuildings
         ModelPoints.Forget();
         JoinWork.Forget();
         PieceParts.Forget();
+        RecordBlocks.Forget();
         RecordParts.Forget();
     }
 

@@ -70,6 +70,9 @@ internal static class SceneBook
     /// <summary>No more objects than this are created; less only for a comparison with equal numbers.</summary>
     internal static int Most { get; set; } = int.MaxValue;
 
+    /// <summary>Is told every record that waits for its object from now on; null when nobody asks (REN-36).</summary>
+    internal static Action<ZDO> IsWaiting { get; set; }
+
     /// <summary>Is the book kept now? Then it wants to hear of every record that is new or moved.</summary>
     internal static bool IsOpen { get; private set; }
 
@@ -272,6 +275,7 @@ internal static class SceneBook
             bool near = _zones[record.GetSectorIndex().Sector];
             (near ? NearBook : FarBook).Put(near ? (int)record.Type : 0,
                 ViewOrder.CellOf(at.x, at.z, at.y > AwakeInsides.InsideFrom), record);
+            IsWaiting?.Invoke(record);
         }
         else if (!here && record.Created && scene.FindInstance(record) is { } view && view != null)
         {

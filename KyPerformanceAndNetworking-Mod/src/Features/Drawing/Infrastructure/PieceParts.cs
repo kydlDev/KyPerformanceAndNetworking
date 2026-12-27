@@ -208,6 +208,9 @@ internal static class PieceParts
     {
         internal MeshRenderer Renderer { get; set; }
 
+        /// <summary>The model of the kind, for a piece that is only known by its record; otherwise null.</summary>
+        internal MeshRenderer Kind { get; set; }
+
         /// <summary>False for a model the game shows only at another distance.</summary>
         internal bool Drawn { get; set; }
 

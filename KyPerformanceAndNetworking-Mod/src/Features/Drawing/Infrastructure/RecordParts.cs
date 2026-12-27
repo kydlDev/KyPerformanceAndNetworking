@@ -41,6 +41,7 @@ internal static class RecordParts
             {
                 Drawn = IsDrawn(part, look, size.y, tangent, distance),
                 Mesh = part.Mesh,
+                Kind = part.Model,
                 Materials = part.Materials,
                 At = part.At(root),
                 Shift = part.Moved == null
