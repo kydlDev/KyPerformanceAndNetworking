@@ -39,16 +39,15 @@ internal static class Broadcasts
         ZDO target = IsServer(routed) && data.m_targetPeerID == Everybody && !data.m_targetZDO.IsNone()
             ? ZDOMan.instance.GetZDO(data.m_targetZDO)
             : null;
-        // what can be seen from far away always goes to everybody
-        bool own = target != null && !target.Distant;
+        bool own = target != null;
         if (own)
         {
-            Pass(Peers(routed), data, target.GetPosition());
+            Pass(Peers(routed), data, target.GetPosition(), target.Distant);
         }
         else if (data.m_methodHash == DamageNumber && IsServer(routed) && data.m_targetPeerID == Everybody)
         {
             own = true;
-            Pass(Peers(routed), data, PlaceOfNumber(data));
+            Pass(Peers(routed), data, PlaceOfNumber(data), false);
         }
         else
         {
@@ -64,10 +63,11 @@ internal static class Broadcasts
         return own;
     }
 
-    private static void Pass(List<ZNetPeer> peers, ZRoutedRpc.RoutedRPCData data, Vector3 place)
+    // "seen from afar": he has such an object also in the zones behind the near ones
+    private static void Pass(List<ZNetPeer> peers, ZRoutedRpc.RoutedRPCData data, Vector3 place, bool seenFromAfar)
     {
         Vector2s zone = ZoneSystem.GetZone(place);
-        int ownView = ZNet.instance.GetSyncedSimulationDistance().TotalSimulationDistance;
+        int ownView = ViewOf(ZNet.instance.GetSyncedSimulationDistance(), seenFromAfar);
         ZPackage package = null;
         int sent = 0;
         foreach (ZNetPeer peer in peers)
@@ -77,7 +77,7 @@ internal static class Broadcasts
                 continue;
             }
 
-            bool matters = CanHave(peer, zone, ownView);
+            bool matters = CanHave(peer, zone, Mathf.Max(ownView, ViewOf(peer.m_simulationDistance, seenFromAfar)));
             NetworkingFeature.Broadcast.Counter.Count(matters);
             if (matters)
             {
@@ -92,6 +92,12 @@ internal static class Broadcasts
             RuleLog.Every("Broadcasts.Pass", RuleLog.DetailSeconds,
                 $"Broadcasts.Pass: message={data.m_methodHash}, sent to {sent} of {peers.Count} player(s)");
         }
+    }
+
+    private static int ViewOf(SimulationDistance distance, bool seenFromAfar)
+    {
+        int zones = seenFromAfar ? distance.TotalSimulationDistance : distance.NearSimulationDistance;
+        return RuleLog.Decision("Broadcasts.ViewOf", zones);
     }
 
     // from a copy, because the message itself is read again later
@@ -110,15 +116,15 @@ internal static class Broadcasts
     }
 
     // both the reported place and the character's own must be far away, because one of them can be older
-    private static bool CanHave(ZNetPeer peer, Vector2s zone, int ownView)
+    private static bool CanHave(ZNetPeer peer, Vector2s zone, int view)
     {
         ZDO character = peer.m_characterID.IsNone() ? null : ZDOMan.instance.GetZDO(peer.m_characterID);
         Vector2s here = ZoneSystem.GetZone(peer.m_refPos);
         bool jumped = Places.CameFrom(peer.m_uid, here.x, here.y, Time.realtimeSinceStartupAsDouble, out int oldX,
             out int oldY);
-        bool can = BroadcastReach.Matters(here.x - zone.x, here.y - zone.y, ownView) ||
-                   (jumped && BroadcastReach.Matters(oldX - zone.x, oldY - zone.y, ownView)) ||
-                   (character != null && Near(character.GetPosition(), zone, ownView));
+        bool can = BroadcastReach.Matters(here.x - zone.x, here.y - zone.y, view) ||
+                   (jumped && BroadcastReach.Matters(oldX - zone.x, oldY - zone.y, view)) ||
+                   (character != null && Near(character.GetPosition(), zone, view));
         if (RuleLog.Due("Broadcasts.CanHave", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Broadcasts.CanHave", RuleLog.DetailSeconds,
@@ -128,10 +134,10 @@ internal static class Broadcasts
         return can;
     }
 
-    private static bool Near(Vector3 place, Vector2s zone, int ownView)
+    private static bool Near(Vector3 place, Vector2s zone, int view)
     {
         Vector2s own = ZoneSystem.GetZone(place);
-        bool near = BroadcastReach.Matters(own.x - zone.x, own.y - zone.y, ownView);
+        bool near = BroadcastReach.Matters(own.x - zone.x, own.y - zone.y, view);
         if (RuleLog.Due("Broadcasts.Near", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Broadcasts.Near", RuleLog.DetailSeconds, $"Broadcasts.Near: zone {own.x}/{own.y} -> {near}");

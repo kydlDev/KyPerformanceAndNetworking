@@ -8,7 +8,7 @@
 - Networking: a player who is still loading is not thrown out for being silent, and passengers on a ship move evenly for others.
 - Creatures: the nearest enemy is tested first; the choice is the same as in the game.
 - Loading: the nearest land is made first, objects are created by time instead of a fixed number, and removed over several frames.
-- Networking: the server passes a message about one object only on to players near enough to have it.
+- Networking: the server passes a message about one object (an animation, a hit) only on to players near enough to have it, 512 m at most.
 - Loading: one look at the scene tells for all zones that were left whether they are still in use.
 - Loading: ground the game waits for is built at once, and finished ground is no longer thrown away and built again.
 - Networking: the server looks who takes care of what one player after the other instead of all in one frame.
