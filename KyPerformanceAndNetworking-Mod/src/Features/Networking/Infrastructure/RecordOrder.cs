@@ -30,7 +30,12 @@ internal static class RecordOrder
     private static readonly SendOrder<ZDO> Order = new();
     private static readonly Dictionary<int, SendClass> Kinds = new();
 
-    internal static void Sort(ZDOMan man, List<ZDO> waiting, Vector3 place, ZDOMan.ZDOPeer peer)
+    /// <param name="man">The game's records.</param>
+    /// <param name="waiting">What waits; it is in order afterwards.</param>
+    /// <param name="place">Near what is first.</param>
+    /// <param name="peer">Who gets it.</param>
+    /// <param name="loading">Is he still loading, so that ground and walls count most?</param>
+    internal static void Sort(ZDOMan man, List<ZDO> waiting, Vector3 place, ZDOMan.ZDOPeer peer, bool loading)
     {
         float now = Time.time;
         bool addFar = waiting.Count >= GameAddsFar;
@@ -50,7 +55,7 @@ internal static class RecordOrder
             }
         }
 
-        Order.MoveTo(waiting, peer.m_peer.m_characterID.IsNone());
+        Order.MoveTo(waiting, loading);
         NetworkingFeature.Order.Counter.Count(waiting.Count > 0);
         if (RuleLog.Due("RecordOrder.Sort", RuleLog.DetailSeconds))
         {

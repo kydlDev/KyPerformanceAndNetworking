@@ -28,7 +28,7 @@ internal sealed class NetworkingFeature : IFeature
         Talk.AlwaysTake(ChangedRecords.Ability);
         Talk.Offer(MapMarkers.Ability, () => LifecycleRules.IsAttached(Markers.State), MapMarkers.Take);
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, Agreements, Sending, List,
-            Order, Window, Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
+            OwnChanges, Order, Window, Upload, Encoding, Movers, Fires, Ground, Delivery, Hits, Stations,
             Joining, Broadcast, Ownership, Leaving, Passengers,
             Edits, OldNews, Clock, Doors, Leave, Belongings, Pickup, Markers, Packed, Changed,
             Stamps, Crossplay, Leavers, Place, OpenOnes, Blocks, Insides, Kinds, SteamJoins);
@@ -57,8 +57,16 @@ internal sealed class NetworkingFeature : IFeature
         new ListenerPart("ChangedZones", () => { }, () => { }),
         new HarmonyPatchPart("NET-06", typeof(SendListPatch), "the server goes through every record for every player",
             "ZDOMan.CreateSyncList"),
+        new HarmonyPatchPart("NET-06", typeof(ClientListPatch), "a PC sorts all of its changes for every packet",
+            "ZDOMan.CreateSyncList"),
         new HarmonyPatchPart("NET-06", typeof(RecordsAroundPatch), "the server goes through every record for every " +
                                                                    "player", "ZDOMan.FindSectorObjects"));
+
+    /// <summary>NET-41: the changes of a player's own PC; works inside a patch of NET-06.</summary>
+    internal static FeatureUnit OwnChanges { get; } = FeatureUnits.Make("NET-41", ClientList.Forget,
+        new HarmonyPatchPart("NET-41", typeof(ClientChangedPatch), "while a large base comes up this PC sorts all of " +
+                                                                   "its changes for every packet",
+            "ZDOMan.ClientChanged"));
 
     /// <summary>NET-05: what is sent to a player first.</summary>
     internal static FeatureUnit Order { get; } = FeatureUnits.Make("NET-05", RecordOrder.Forget,

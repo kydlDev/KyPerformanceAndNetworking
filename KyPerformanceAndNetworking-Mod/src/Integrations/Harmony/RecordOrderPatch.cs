@@ -20,7 +20,7 @@ internal static class RecordOrderPatch
         bool run;
         try
         {
-            RecordOrder.Sort(__instance, objects, refPos, peer);
+            RecordOrder.Sort(__instance, objects, refPos, peer, peer.m_peer.m_characterID.IsNone());
             run = !LifecycleRules.IsAttached(NetworkingFeature.Order.State);
         }
         catch (Exception ex)
