@@ -23,6 +23,7 @@ internal static class GroundSupport
     private static readonly Collider[] Found = new Collider[128];
     private static readonly Dictionary<int, Stamp> Stamps = new();
     private static readonly GroundNumbers Numbers = new();
+    private static int _mask;
 
     /// <summary>Another number than before when the ground there has changed its shape.</summary>
     internal static int RevisionAt(Vector3 place)
@@ -121,10 +122,10 @@ internal static class GroundSupport
     private static Collider FindGround(WearNTear piece)
     {
         Collider ground = null;
-        int mask = LayerMask.GetMask("terrain");
+        _mask = _mask != 0 ? _mask : LayerMask.GetMask("terrain");
         foreach ((Vector3 at, Vector3 half, Quaternion turn) in PieceBoxes.Of(piece))
         {
-            int hits = Physics.OverlapBoxNonAlloc(at, half, Found, turn, mask);
+            int hits = Physics.OverlapBoxNonAlloc(at, half, Found, turn, _mask);
             for (int i = 0; i < hits && ground == null; i++)
             {
                 ground = IsGround(Found[i]) ? Found[i] : null;

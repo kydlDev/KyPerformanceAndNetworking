@@ -22,10 +22,10 @@ internal sealed class BlockModel
     internal const int Waits = -1;
 
     private readonly HashSet<LODGroup> _details = new();
-    private readonly HashSet<Renderer> _hidden = new();
     private readonly List<Mesh> _meshes = new();
     private readonly List<PieceParts.Part> _parts = new();
     private int _compared;
+    private HashSet<Renderer> _hidden = new();
     private GameObject _one;
     private JoinGroup _shadow;
     private JoinWork _work;
@@ -132,6 +132,7 @@ internal sealed class BlockModel
     internal void Destroy()
     {
         Show(false);
+        PieceParts.GiveBack(_parts);
         _work?.GiveUp();
         _work = null;
         Object.Destroy(_one);
@@ -168,7 +169,13 @@ internal sealed class BlockModel
             yield return _parts.Count;
         }
 
-        _hidden.UnionWith(_parts.Select(part => part.Renderer));
+        // with the right size from the start it does not grow in steps
+        _hidden = new HashSet<Renderer>(_parts.Count);
+        foreach (PieceParts.Part part in _parts)
+        {
+            _hidden.Add(part.Renderer);
+        }
+
         ModLog.Verbose($"BlockModel.Build: {Place}, {_parts.Count} part(s) of {groups.Count} material(s)");
         IEnumerator<int> rest = Join(groups, center);
         while (rest.MoveNext())

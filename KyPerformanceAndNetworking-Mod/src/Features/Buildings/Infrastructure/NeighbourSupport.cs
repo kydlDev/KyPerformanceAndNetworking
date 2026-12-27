@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -35,6 +34,9 @@ internal static class NeighbourSupport
     private static readonly Dictionary<int, Stamp> Stamps = new();
     private static readonly List<Touch> Touching = new();
 
+    // made once, not for each of thousands of pieces in a second
+    private static readonly Predicate<Touch> Same = IsSame;
+
     /// <summary>Is everything as it was when the game checked the piece?</summary>
     internal static bool Holds(WearNTear piece, float support, int groundRevision)
     {
@@ -42,7 +44,7 @@ internal static class NeighbourSupport
         bool holds = NewPieces.Works && Stamps.TryGetValue(piece.GetInstanceID(), out Stamp stamp) &&
                      stamp.Until > Time.time && stamp.Support.Equals(support) && stamp.Place == place &&
                      stamp.GroundRevision == groundRevision && stamp.Added == NewPieces.NumberAt(place) &&
-                     Array.TrueForAll(stamp.Touches, IsSame);
+                     Array.TrueForAll(stamp.Touches, Same);
         if (RuleLog.Due("NeighbourSupport.Holds", RuleLog.DetailSeconds))
         {
             RuleLog.Every("NeighbourSupport.Holds", RuleLog.DetailSeconds, $"NeighbourSupport.Holds: {piece.name} -> " +
@@ -58,25 +60,18 @@ internal static class NeighbourSupport
     internal static bool Remember(WearNTear piece, float support, int groundRevision)
     {
         // the game's own memory answers the next check without physics
-        bool gameKnows = GameMemory(piece).Exists(value => value > support);
+        bool gameKnows = HasMore(GameMemory(piece), support);
         bool takes = !gameKnows && NewPieces.Works && Collect(piece);
         if (takes)
         {
-            if (Stamps.Count >= MostPieces)
-            {
-                Stamps.Clear();
-            }
-
             Vector3 place = piece.transform.position;
-            Stamps[piece.GetInstanceID()] = new Stamp
-            {
-                Touches = Touching.ToArray(),
-                Support = support,
-                Place = place,
-                Added = NewPieces.NumberAt(place),
-                GroundRevision = groundRevision,
-                Until = Time.time + LongestSeconds
-            };
+            Stamp stamp = StampOf(piece.GetInstanceID());
+            Touching.CopyTo(stamp.Touches);
+            stamp.Support = support;
+            stamp.Place = place;
+            stamp.Added = NewPieces.NumberAt(place);
+            stamp.GroundRevision = groundRevision;
+            stamp.Until = Time.time + LongestSeconds;
         }
 
         if (RuleLog.Due("NeighbourSupport.Remember", RuleLog.DetailSeconds))
@@ -89,6 +84,46 @@ internal static class NeighbourSupport
         }
 
         return takes;
+    }
+
+    // every piece is asked again after half a minute, and nearly always touches as many things as before
+    private static Stamp StampOf(int piece)
+    {
+        bool known = Stamps.TryGetValue(piece, out Stamp stamp);
+        if (!known)
+        {
+            if (Stamps.Count >= MostPieces)
+            {
+                Stamps.Clear();
+            }
+
+            Stamps[piece] = stamp = new Stamp();
+        }
+
+        if (stamp.Touches.Length != Touching.Count)
+        {
+            stamp.Touches = new Touch[Touching.Count];
+        }
+
+        if (RuleLog.Due("NeighbourSupport.StampOf", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("NeighbourSupport.StampOf", RuleLog.DetailSeconds, $"NeighbourSupport.StampOf: " +
+                                                                             $"known={known}, room for " +
+                                                                             $"{stamp.Touches.Length}");
+        }
+
+        return stamp;
+    }
+
+    private static bool HasMore(List<float> values, float support)
+    {
+        bool more = false;
+        for (int i = 0; !more && i < values.Count; i++)
+        {
+            more = values[i] > support;
+        }
+
+        return RuleLog.Decision("NeighbourSupport.HasMore", more);
     }
 
     /// <summary>A neighbour was placed or fell: the game clears its own memory too.</summary>
@@ -129,7 +164,13 @@ internal static class NeighbourSupport
         {
             int hits = Physics.OverlapBoxNonAlloc(at, half, Found, turn, PieceBoxes.Mask);
             complete &= hits < Found.Length;
-            Touching.AddRange(Found.Take(hits).Where(one => Counts(one, piece)).Select(TouchOf));
+            for (int i = 0; i < hits; i++)
+            {
+                if (Counts(Found[i], piece))
+                {
+                    Touching.Add(TouchOf(Found[i]));
+                }
+            }
         }
 
         if (RuleLog.Due("NeighbourSupport.Collect", RuleLog.DetailSeconds))
@@ -192,7 +233,7 @@ internal static class NeighbourSupport
         internal int GroundRevision { get; set; }
         internal Vector3 Place { get; set; }
         internal float Support { get; set; }
-        internal Touch[] Touches { get; set; }
+        internal Touch[] Touches { get; set; } = Array.Empty<Touch>();
         internal float Until { get; set; }
     }
 

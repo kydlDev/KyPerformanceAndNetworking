@@ -27,6 +27,8 @@ internal static class PieceParts
     // a piece that flattens or mirrors its model needs other corners
     private const float LeastScale = 0.01f;
 
+    private const int MostSpare = 50000;
+
     // a tool of the game's makers that was left on walls, floors and roofs; it does nothing in the game
     private const string LeftOverTool = "SimpleMeshCombine";
 
@@ -64,6 +66,9 @@ internal static class PieceParts
     private static readonly List<LOD[]> Steps = new();
     private static readonly HashSet<Renderer> Seen = new();
 
+    // of blocks that are gone
+    private static readonly Stack<Part> Spare = new();
+
     /// <summary>
     ///     Furniture too? Off: it took much memory and gained nothing (2026-12-25); tests can ask for it.
     /// </summary>
@@ -95,6 +100,32 @@ internal static class PieceParts
         }
 
         return parts;
+    }
+
+    /// <summary>
+    ///     Nobody needs these any more. A walk through a very large base makes and replaces blocks all the time, and
+    ///     new objects for all their models were millions of bytes of garbage in a second.
+    /// </summary>
+    internal static void GiveBack(List<Part> parts)
+    {
+        int before = parts.Count;
+        for (int i = 0; i < parts.Count && Spare.Count < MostSpare; i++)
+        {
+            // one that is only known by its record shares its list of materials with all of its kind
+            if (parts[i].Kind == null)
+            {
+                parts[i].Renderer = null;
+                parts[i].Mesh = null;
+                Spare.Push(parts[i]);
+            }
+        }
+
+        parts.Clear();
+        if (RuleLog.Due("PieceParts.GiveBack", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("PieceParts.GiveBack", RuleLog.DetailSeconds, $"PieceParts.GiveBack: {before} model(s), " +
+                                                                        $"{Spare.Count} spare");
+        }
     }
 
     /// <summary>
@@ -132,6 +163,7 @@ internal static class PieceParts
         Choosers.Clear();
         Steps.Clear();
         Seen.Clear();
+        Spare.Clear();
     }
 
     // the record knows the kind as a number; a name would be a new text each time
@@ -287,15 +319,14 @@ internal static class PieceParts
         var parts = new List<Part>(Models.Count);
         foreach (MeshRenderer one in Models)
         {
-            parts.Add(new Part
-            {
-                Renderer = one,
-                Drawn = Seen.Contains(one),
-                Mesh = one.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null,
-                Materials = one.sharedMaterials,
-                At = one.transform.localToWorldMatrix,
-                Shift = TextureShift.IsAll(one, out Vector2 shift) ? shift : Vector2.zero
-            });
+            Part part = Spare.Count > 0 ? Spare.Pop() : new Part();
+            part.Renderer = one;
+            part.Drawn = Seen.Contains(one);
+            part.Mesh = one.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null;
+            part.Materials = MaterialsOf(one, part.Materials);
+            part.At = one.transform.localToWorldMatrix;
+            part.Shift = TextureShift.IsAll(one, out Vector2 shift) ? shift : Vector2.zero;
+            parts.Add(part);
         }
 
         if (RuleLog.Due("PieceParts.Shown", RuleLog.DetailSeconds))
@@ -305,6 +336,15 @@ internal static class PieceParts
         }
 
         return parts;
+    }
+
+    // most models have one material, so the list of the part before nearly always fits
+    private static Material[] MaterialsOf(MeshRenderer one, Material[] before)
+    {
+        one.GetSharedMaterials(Now);
+        Material[] result = before != null && before.Length == Now.Count ? before : new Material[Now.Count];
+        Now.CopyTo(result);
+        return RuleLog.Decision("PieceParts.MaterialsOf", result);
     }
 
     // a model that belongs to no step at all is always drawn

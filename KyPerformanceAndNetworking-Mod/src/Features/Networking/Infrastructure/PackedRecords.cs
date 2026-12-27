@@ -26,6 +26,9 @@ internal static class PackedRecords
     private static readonly Action<ZDOMan, ZRpc, ZPackage> Receive =
         AccessTools.MethodDelegate<Action<ZDOMan, ZRpc, ZPackage>>(AccessTools.Method(typeof(ZDOMan), "RPC_ZDOData"));
 
+    // the game reads a message at once and keeps nothing of it
+    private static readonly ZPackage Taken = new();
+
     private static ConditionalWeakTable<ZRpc, PackingPays> _pays = new();
 
     /// <summary>The size of the last records before they were packed, in bytes.</summary>
@@ -73,7 +76,8 @@ internal static class PackedRecords
     /// <summary>Gives a whole message to the game, as if it had come the usual way.</summary>
     internal static void HandOver(ZNetPeer peer, byte[] data)
     {
-        Receive(ZDOMan.instance, peer.m_rpc, new ZPackage(data));
+        Taken.Load(data);
+        Receive(ZDOMan.instance, peer.m_rpc, Taken);
         if (RuleLog.Due("PackedRecords.HandOver", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PackedRecords.HandOver", RuleLog.DetailSeconds,
