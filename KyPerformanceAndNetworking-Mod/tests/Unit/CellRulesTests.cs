@@ -86,4 +86,12 @@ public class CellRulesTests
     {
         Assert.That(CellRules.GivesWay(built, wanted), Is.EqualTo(expected));
     }
+
+    [TestCase(2d, 1d)]
+    [TestCase(12d, 3d)]
+    [TestCase(44d, 5d)]
+    public void JoinMs_IsAQuarterOfAFrameWithLimits(double frame, double expected)
+    {
+        Assert.That(CellRules.JoinMs(frame), Is.EqualTo(expected).Within(1e-9));
+    }
 }

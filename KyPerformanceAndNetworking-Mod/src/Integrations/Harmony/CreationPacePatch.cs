@@ -30,6 +30,10 @@ internal static class CreationPacePatch
     private static readonly Stopwatch Clock = new();
     private static int _waiting;
     private static int _smallest;
+    private static int _standing;
+
+    /// <summary>So many come as fast as possible; a comparison may ask for all of them.</summary>
+    internal static int Nearest { get; set; } = CreationPace.Nearest;
 
     internal static void Forget()
     {
@@ -61,6 +65,7 @@ internal static class CreationPacePatch
 
         _smallest = __state;
         _waiting = 0;
+        _standing = ZNetScene.instance.NrOfInstances();
         Clock.Restart();
     }
 
@@ -99,7 +104,7 @@ internal static class CreationPacePatch
     internal static int MostNow(int number, int created)
     {
         bool more = SpareTime.Loading || CreationPace.MayGoOn(created, _smallest, Clock.Elapsed.TotalMilliseconds,
-            CreationPace.TimeFor(_waiting));
+            CreationPace.TimeFor(_waiting, _standing, Nearest));
         int result = more ? number : Math.Min(number, created);
         if (RuleLog.Due("CreationPacePatch.MostNow", RuleLog.DetailSeconds))
         {

@@ -11,8 +11,14 @@ namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 /// </summary>
 internal static class CreationOrder
 {
-    /// <summary>So many rings are finished one after the other; beyond them the game's order counts.</summary>
+    /// <summary>So many rings are finished one after the other when only the near ones are.</summary>
     internal const int NearRings = 4;
+
+    /// <summary>
+    ///     Off only for a comparison: beyond the near rings the game's order counts. Then a far block of buildings gets
+    ///     its walls early and the rest at the very end, and its one model is made twice.
+    /// </summary>
+    internal static bool AllRings { get; set; } = true;
 
     // the game's kinds: 3 the ground, 2 solid things, 1 urgent ones, 0 all others
     private const int Ground = 3;
@@ -32,11 +38,11 @@ internal static class CreationOrder
         {
             rank = First + kind;
         }
-        else if (kind == Solid && ring <= NearRings)
+        else if (kind == Solid && (AllRings || ring <= NearRings))
         {
             rank = First - ring * PerRing;
         }
-        else if (kind < Solid && ring < NearRings)
+        else if (kind < Solid && (AllRings || ring < NearRings))
         {
             // after the solid things of the next ring: a floor reaches over the border
             rank = First - (ring + 1) * PerRing - AfterSolids + kind;

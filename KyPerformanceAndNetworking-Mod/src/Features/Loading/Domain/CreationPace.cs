@@ -23,6 +23,12 @@ internal sealed class CreationPace
     /// </summary>
     internal const int City = 10000;
 
+    /// <summary>
+    ///     The nearest ones come as fast as possible; when so many stand there, the rest comes beside the game (user,
+    ///     2026-12-27).
+    /// </summary>
+    internal const int Nearest = 20000;
+
     /// <summary>The most milliseconds of a run while a city is waiting.</summary>
     internal const double CityBudgetMs = 12d;
 
@@ -55,9 +61,12 @@ internal sealed class CreationPace
     ///     How long a run may take while the player can move. Expected outcome: the usual time, and more the more
     ///     objects are waiting.
     /// </summary>
-    internal static double TimeFor(int waiting)
+    /// <param name="waiting">So many are still to be created.</param>
+    /// <param name="standing">So many are there.</param>
+    /// <param name="nearest">So many of them come as fast as possible.</param>
+    internal static double TimeFor(int waiting, int standing, int nearest)
     {
-        double share = Math.Min(1d, waiting / (double)City);
+        double share = standing >= nearest ? 0d : Math.Min(1d, waiting / (double)City);
         return RuleLog.Decision("CreationPace.TimeFor", PlayBudgetMs + (CityBudgetMs - PlayBudgetMs) * share);
     }
 

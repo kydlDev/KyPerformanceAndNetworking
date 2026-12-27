@@ -43,7 +43,17 @@ public class CreationOrderTests
     public void FarAway_TheOrderOfTheGameCounts()
     {
         var kinds = new List<int> { Animal, Urgent, Solid };
-        Assert.That(kinds.Select(kind => CreationOrder.Rank(kind, 8)), Is.EqualTo(kinds));
+        CreationOrder.AllRings = false;
+        try
+        {
+            Assert.That(kinds.Select(kind => CreationOrder.Rank(kind, 8)), Is.EqualTo(kinds));
+        }
+        finally
+        {
+            CreationOrder.AllRings = true;
+        }
+
+        Assert.That(CreationOrder.Rank(Animal, 8), Is.GreaterThan(CreationOrder.Rank(Solid, 10)), "whole rings");
     }
 
     [TestCase(0, 0, true)]

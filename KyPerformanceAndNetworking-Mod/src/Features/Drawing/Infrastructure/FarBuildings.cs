@@ -43,6 +43,11 @@ internal static class FarBuildings
     private static BuildingCell _building;
     private static IEnumerator<int> _steps;
 
+    /// <summary>
+    ///     Off only for a comparison: blocks get what time is left, and every new thing takes its block apart.
+    /// </summary>
+    internal static bool JoinEarly { get; set; } = true;
+
     /// <summary>A test may give the blocks another limit; 0 is the usual one, -1 allows none.</summary>
     internal static long TestMegabytes { get; set; }
 
@@ -74,7 +79,11 @@ internal static class FarBuildings
         if (known)
         {
             Homes.Remove(piece);
-            StopBuilding(cell);
+            if (cell.Has(piece))
+            {
+                StopBuilding(cell);
+            }
+
             cell.Remove(piece, Time.time);
         }
 
@@ -105,7 +114,7 @@ internal static class FarBuildings
     internal static void Changed(WearNTear piece)
     {
         bool known = Homes.TryGetValue(piece, out BuildingCell cell);
-        if (known)
+        if (known && cell.Has(piece))
         {
             StopBuilding(cell);
             cell.Dissolve(Time.time);
@@ -166,8 +175,13 @@ internal static class FarBuildings
                     InTurn.Add(cell);
                 }
 
-                StopBuilding(cell);
-                cell.Add(piece, now);
+                // a chest or a lamp stays single whatever its block does
+                if (!JoinEarly || PieceParts.FurnitureToo || PieceParts.IsPlain(piece))
+                {
+                    StopBuilding(cell);
+                    cell.Add(piece, now);
+                }
+
                 Homes[piece] = cell;
             }
         }
@@ -240,7 +254,11 @@ internal static class FarBuildings
     {
         float tangent = Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
         Vector3 eye = camera.transform.position;
-        double budget = SpareTime.Grant(WorkPriority.Low, BuildMs, false);
+
+        // single pieces make every frame longer, so with late frames joining them comes first and not last
+        double budget = JoinEarly
+            ? SpareTime.Grant(WorkPriority.Medium, CellRules.JoinMs(SpareTime.UsualFrameMs), true)
+            : SpareTime.Grant(WorkPriority.Low, BuildMs, false);
         Clock.Restart();
         if (_building == null && now >= _searchAt)
         {

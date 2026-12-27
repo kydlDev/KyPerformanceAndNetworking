@@ -24,6 +24,9 @@ internal static class SpareTime
         (ZNet.instance == null || !ZNet.instance.IsDedicated()) &&
         (Player.m_localPlayer == null || Player.m_localPlayer.IsTeleporting());
 
+    /// <summary>The usual length of a frame on this PC now, in milliseconds.</summary>
+    internal static double UsualFrameMs => Budget.UsualFrameMs;
+
     /// <summary>Did the last frames of this PC come late?</summary>
     internal static bool Tight => Budget.TotalMs < TightMs;
 

@@ -44,7 +44,9 @@ public class CreationPaceTests
     [TestCase(100000, CreationPace.CityBudgetMs)]
     public void TimeFor_MoreForACity(int waiting, double expected)
     {
-        Assert.That(CreationPace.TimeFor(waiting), Is.EqualTo(expected).Within(1e-9));
+        Assert.That(CreationPace.TimeFor(waiting, 0, CreationPace.Nearest), Is.EqualTo(expected).Within(1e-9));
+        Assert.That(CreationPace.TimeFor(waiting, CreationPace.Nearest, CreationPace.Nearest),
+            Is.EqualTo(CreationPace.PlayBudgetMs), "the nearest ones are there");
     }
 
     [TestCase(9, 99d, true, Description = "never less than the game")]

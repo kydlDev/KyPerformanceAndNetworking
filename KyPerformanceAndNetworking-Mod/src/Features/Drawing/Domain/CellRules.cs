@@ -31,6 +31,9 @@ internal static class CellRules
 
     internal const double QuietSeconds = 6d;
 
+    internal const double LeastJoinMs = 1d;
+    internal const double MostJoinMs = 5d;
+
     /// <summary>With fewer pieces there is nothing to gain.</summary>
     internal const int LeastPieces = 12;
 
@@ -118,6 +121,17 @@ internal static class CellRules
     internal static bool GivesWay(float built, float wanted)
     {
         return RuleLog.Decision("CellRules.GivesWay", built > wanted + Side);
+    }
+
+    /// <summary>
+    ///     How long may a frame work on joining blocks? A quarter of a usual one, between two limits. Before, blocks
+    ///     got what time was left: after arriving at a base of 100,000 pieces the frames were late because of the
+    ///     single pieces, so nearly nothing was left to join them (2026-12-26).
+    /// </summary>
+    /// <param name="usualFrameMs">The usual frame of this PC now.</param>
+    internal static double JoinMs(double usualFrameMs)
+    {
+        return RuleLog.Decision("CellRules.JoinMs", Math.Max(LeastJoinMs, Math.Min(MostJoinMs, usualFrameMs / 4d)));
     }
 
     internal static bool MayBuild(int pieces, double quietFor, float distance)

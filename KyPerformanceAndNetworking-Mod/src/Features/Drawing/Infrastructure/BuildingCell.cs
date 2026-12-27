@@ -74,6 +74,12 @@ internal sealed class BuildingCell
         return RuleLog.Decision("BuildingCell.Why", why);
     }
 
+    /// <summary>Is the piece one of those that are joined?</summary>
+    internal bool Has(WearNTear piece)
+    {
+        return RuleLog.Decision("BuildingCell.Has", _pieces.Contains(piece));
+    }
+
     internal void Add(WearNTear piece, double now)
     {
         _pieces.Add(piece);
@@ -87,8 +93,11 @@ internal sealed class BuildingCell
 
     internal void Remove(WearNTear piece, double now)
     {
-        _pieces.Remove(piece);
-        Dissolve(now);
+        if (_pieces.Remove(piece))
+        {
+            Dissolve(now);
+        }
+
         if (RuleLog.Due("BuildingCell.Remove", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BuildingCell.Remove", RuleLog.DetailSeconds, $"BuildingCell.Remove: {Place}, " +

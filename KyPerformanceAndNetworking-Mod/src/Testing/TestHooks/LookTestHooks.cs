@@ -6,7 +6,9 @@ using System.Linq;
 using BepInEx;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Bootstrap;
+using KyPerformanceAndNetworking.Features.Loading.Domain;
 using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
+using KyPerformanceAndNetworking.Integrations.Harmony;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Testing.TestHooks;
@@ -38,6 +40,17 @@ internal static class LookTestHooks
         string text = FarBuildings.Text();
         ModLog.Info($"LookTestHooks.Blocks: {text}");
         return text;
+    }
+
+    /// A big base comes as before 2026-12-27: all of it as fast as possible, joined with the time that is left.
+    [TestHook("KyPerformanceAndNetworking.arriveAsBefore")]
+    private static bool ArriveAsBefore(bool before)
+    {
+        FarBuildings.JoinEarly = !before;
+        CreationOrder.AllRings = !before;
+        CreationPacePatch.Nearest = before ? int.MaxValue : CreationPace.Nearest;
+        ModLog.Info($"LookTestHooks.ArriveAsBefore: returns {before}");
+        return before;
     }
 
     /// Takes a picture of the whole screen into the folder "photos" beside the comparison. Returns the file.
