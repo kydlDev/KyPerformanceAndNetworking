@@ -29,6 +29,9 @@ internal static class ArrivalRules
     /// <summary>So long a player waits for the word of the server that everything near him was sent.</summary>
     internal const double ServerPatience = 20d;
 
+    /// <summary>So long the screen waits for the last animal near the player at most.</summary>
+    internal const double AnimalPatience = 15d;
+
     /// <summary>Everything within so many rings of 16 m must stand there.</summary>
     internal const int NearRings = 4;
 

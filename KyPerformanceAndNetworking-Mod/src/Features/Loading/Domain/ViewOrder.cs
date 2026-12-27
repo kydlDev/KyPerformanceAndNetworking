@@ -37,6 +37,7 @@ internal sealed class ViewOrder
     private const float FastestRun = 30f;
     private const double LeastSeconds = 0.05d;
 
+    private readonly HashSet<(int East, int North)> _hurried = new();
     private readonly Dictionary<(int East, int North), int> _shown = new();
     private (float East, float North) _ahead;
     private (float East, float North) _here;
@@ -85,6 +86,36 @@ internal sealed class ViewOrder
     }
 
     /// <summary>
+    ///     An animal waits in this cell: the cell and all beside it count as the innermost ring, so its floor comes
+    ///     first and then the animal itself. Only near the player.
+    /// </summary>
+    internal void Hurry((int East, int North) cell)
+    {
+        for (int east = -1; east <= 1; east++)
+        {
+            for (int north = -1; north <= 1; north++)
+            {
+                _hurried.Add((cell.East + east, cell.North + north));
+            }
+        }
+
+        _shown.Clear();
+        if (RuleLog.Due("ViewOrder.Hurry", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ViewOrder.Hurry", RuleLog.DetailSeconds, $"ViewOrder.Hurry: {cell}, {_hurried.Count} in " +
+                                                                    $"all");
+        }
+    }
+
+    /// <summary>Another place: nothing is in a hurry.</summary>
+    internal void Calm()
+    {
+        RuleLog.Verbose($"ViewOrder.Calm: {_hurried.Count} cell(s)");
+        _hurried.Clear();
+        _shown.Clear();
+    }
+
+    /// <summary>
     ///     How far is the nearest edge of a cell from the player, or from where he will be soon? In rings of 16 m.
     /// </summary>
     internal int Ring((int East, int North) cell)
@@ -116,6 +147,7 @@ internal sealed class ViewOrder
             int real = Ring(cell);
             bool later = On && real >= AroundRings && !IsInPicture(cell);
             ring = later ? real + BehindRings : real;
+            ring = real < AroundRings && _hurried.Contains(cell) ? 0 : ring;
             _shown[cell] = ring;
         }
 

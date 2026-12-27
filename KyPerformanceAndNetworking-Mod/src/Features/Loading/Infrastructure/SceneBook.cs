@@ -213,6 +213,8 @@ internal static class SceneBook
         FarFront.Clear();
         Listed.Clear();
         News.Clear();
+        WaitingAnimals.Clear();
+        Order.Calm();
         _idle = 0;
     }
 
@@ -273,8 +275,9 @@ internal static class SceneBook
             Vector3 at = record.GetPosition();
             record.m_tempSortValue = Utils.DistanceSqr(player, at);
             bool near = _zones[record.GetSectorIndex().Sector];
-            (near ? NearBook : FarBook).Put(near ? (int)record.Type : 0,
-                ViewOrder.CellOf(at.x, at.z, at.y > AwakeInsides.InsideFrom), record);
+            (int, int) cell = ViewOrder.CellOf(at.x, at.z, at.y > AwakeInsides.InsideFrom);
+            (near ? NearBook : FarBook).Put(near ? (int)record.Type : 0, cell, record);
+            WaitingAnimals.Look(record, Order, cell);
             IsWaiting?.Invoke(record);
         }
         else if (!here && record.Created && scene.FindInstance(record) is { } view && view != null)

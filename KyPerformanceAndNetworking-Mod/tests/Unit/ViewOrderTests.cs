@@ -41,6 +41,26 @@ public class ViewOrderTests
     }
 
     [Test]
+    public void AnAnimalNearby_ComesBeforeFartherWalls_ButAfterEveryFloorBesideIt()
+    {
+        Assert.That(_order.Rank(Animal, (3, 0)), Is.LessThan(_order.Rank(Solid, (0, 3))));
+        _order.Hurry((3, 0));
+        Assert.That(_order.Rank(Animal, (3, 0)), Is.GreaterThan(_order.Rank(Solid, (0, 3))));
+        foreach (int east in Enumerable.Range(2, 3))
+        {
+            foreach (int north in Enumerable.Range(-1, 3))
+            {
+                Assert.That(_order.Rank(Solid, (east, north)), Is.GreaterThan(_order.Rank(Animal, (3, 0))));
+            }
+        }
+
+        _order.Hurry((0, 20));
+        Assert.That(_order.Rank(Solid, (0, 20)), Is.LessThan(_order.Rank(Solid, (0, 6))), "far away it waits");
+        _order.Calm();
+        Assert.That(_order.Rank(Animal, (3, 0)), Is.LessThan(_order.Rank(Solid, (0, 3))));
+    }
+
+    [Test]
     public void WithoutAPicture_AllDirectionsAreEqual()
     {
         _order.Look((8f, 8f), false, (0f, 0f), 2d);

@@ -152,7 +152,8 @@ internal static class Arrival
     {
         bool there = SpareTime.Loading && Vector3.Distance(place, _target) < 1f && ZNet.instance != null &&
                      Vector3.Distance(place, ZNet.instance.GetReferencePosition()) < NearTarget &&
-                     SceneBook.NearIsThere();
+                     SceneBook.NearIsThere() &&
+                     (WaitingAnimals.AllThere() || Now - _began > ArrivalRules.AnimalPatience);
         return RuleLog.Decision("Arrival.NearIsThere", there);
     }
 
