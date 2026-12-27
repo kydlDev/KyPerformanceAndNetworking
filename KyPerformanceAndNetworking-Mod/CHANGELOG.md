@@ -99,6 +99,7 @@
 - Loading screens: pictures and models go to the graphics card at full speed while the screen is black.
 - With the mod on the server and on your PC, your PC now knows of the server's mod too; before, the parts that need both sides worked in one direction only.
 - Networking: up to 2 MB can be on their way to one player (the game: 10 KB), and a server uploads up to 4096 KB per second instead of 1024 unless you set it lower.
+- Loading screens: in a very large base the screen waits for what is near you and the floors under it, no longer for the walls farther away.
 - Loading screens: a server with the mod sends to a player behind a loading screen with 100 KB at once from the first moment, ten times as much as the game.
 - Loading screens: the way through a portal begins as soon as the picture is black, and the world is hardly drawn behind it, so its time goes into loading.
 - Fixed: looking at a workbench extension restarted a timer in every frame.

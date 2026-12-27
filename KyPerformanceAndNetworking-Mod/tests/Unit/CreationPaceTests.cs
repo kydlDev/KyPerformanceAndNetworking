@@ -16,7 +16,7 @@ public class CreationPaceTests
     [TestCase(0.1d, false, 40)]
     [TestCase(0.01d, false, CreationPace.MostInPlay)]
     [TestCase(5d, false, 10)]
-    [TestCase(0.1d, true, 800)]
+    [TestCase(0.1d, true, 1200)]
     [TestCase(0.01d, true, CreationPace.MostLoading)]
     [TestCase(5d, true, 100)]
     public void Allowed_FollowsTheCost(double costMs, bool loading, int expected)

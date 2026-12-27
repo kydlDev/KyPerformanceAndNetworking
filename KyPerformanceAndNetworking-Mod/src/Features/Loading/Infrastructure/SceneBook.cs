@@ -35,9 +35,9 @@ internal static class SceneBook
     private const int Full = 500;
     private const int Low = 100;
 
-    // a run behind a loading screen makes up to two thousand of them
-    private const int FullLoading = 3500;
-    private const int LowLoading = 2000;
+    // a run behind a loading screen makes up to three thousand of them
+    private const int FullLoading = 5000;
+    private const int LowLoading = 3000;
 
     // so many runs without a new object: those in front may wait for their ground, others need not
     private const int StuckRuns = 15;
@@ -181,6 +181,7 @@ internal static class SceneBook
     {
         Camera camera = Utils.GetMainCamera();
         Vector3 sight = camera != null ? camera.transform.forward : Vector3.zero;
+        Order.Arriving = SpareTime.Loading;
         Order.Look((player.x, player.z), player.y > AwakeInsides.InsideFrom, (sight.x, sight.z),
             Time.unscaledTimeAsDouble);
         if (RuleLog.Due("SceneBook.LookAround", RuleLog.DetailSeconds))
@@ -279,7 +280,11 @@ internal static class SceneBook
             Vector3 at = record.GetPosition();
             record.m_tempSortValue = Utils.DistanceSqr(player, at);
             bool near = _zones[record.GetSectorIndex().Sector];
-            (int, int) cell = ViewOrder.CellOf(at.x, at.z, at.y > AwakeInsides.InsideFrom);
+            bool inside = at.y > AwakeInsides.InsideFrom;
+            bool floor = near && SpareTime.Loading && record.Type == ZDO.ObjectType.Solid;
+            (int, int) cell = floor
+                ? ViewOrder.FloorCell((at.x, at.z), inside, (player.x, player.z))
+                : ViewOrder.CellOf(at.x, at.z, inside);
             (near ? NearBook : FarBook).Put(near ? (int)record.Type : 0, cell, record);
             WaitingAnimals.Look(record, Order);
             IsWaiting?.Invoke(record);

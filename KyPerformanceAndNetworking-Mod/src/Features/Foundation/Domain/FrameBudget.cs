@@ -13,7 +13,7 @@ internal sealed class FrameBudget
 {
     internal const double MostMs = 6d;
     internal const double LeastMs = 1.5d;
-    internal const double LoadingMs = 80d;
+    internal const double LoadingMs = 120d;
 
     /// <summary>Frames after a freeze that hand out only the least.</summary>
     internal const int RestFrames = 3;

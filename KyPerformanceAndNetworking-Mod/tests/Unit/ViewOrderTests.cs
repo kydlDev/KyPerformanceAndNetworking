@@ -46,15 +46,15 @@ public class ViewOrderTests
         Assert.That(_order.Rank(Animal, (3, 0)), Is.LessThan(_order.Rank(Solid, (0, 3))));
         _order.Hurry((50f, 14f), false);
         Assert.That(_order.Rank(Animal, (3, 0)), Is.GreaterThan(_order.Rank(Solid, (0, 3))));
-        foreach (int east in Enumerable.Range(2, 2))
+        foreach (int east in Enumerable.Range(2, 3))
         {
-            foreach (int north in Enumerable.Range(0, 2))
+            foreach (int north in Enumerable.Range(-1, 3))
             {
                 Assert.That(_order.Rank(Solid, (east, north)), Is.GreaterThan(_order.Rank(Animal, (3, 0))));
             }
         }
 
-        Assert.That(_order.Rank(Solid, (4, 0)), Is.LessThan(_order.Rank(Animal, (3, 0))), "too far to stand on");
+        Assert.That(_order.Rank(Solid, (5, 0)), Is.LessThan(_order.Rank(Animal, (3, 0))), "too far to stand on");
         _order.Hurry((8f, 328f), false);
         Assert.That(_order.Rank(Solid, (0, 20)), Is.LessThan(_order.Rank(Solid, (0, 6))), "far away it waits");
         _order.Calm();
@@ -99,6 +99,40 @@ public class ViewOrderTests
                 }
             }
         }
+    }
+
+    [TestCase(8f, 8f)]
+    [TestCase(1f, 15f)]
+    [TestCase(15.5f, 0.5f)]
+    public void BehindALoadingScreen_NothingStandsThere_BeforeAnyFloorThatReachesUnderIt(float x, float z)
+    {
+        // metres from the middle of the largest floor to its corner
+        const int Reach = 6;
+        _order = new ViewOrder { Arriving = true };
+        _order.Look((x, z), false, (0f, 1f), 1d);
+        _order.Hurry((50f, 14f), false);
+        foreach (int east in Enumerable.Range(-120, 256))
+        {
+            foreach (int north in Enumerable.Range(-120, 256))
+            {
+                int floor = _order.Rank(Solid, ViewOrder.FloorCell((east, north), false, (x, z)));
+                int highest = new[] { -Reach, Reach }
+                    .SelectMany(a => new[] { -Reach, Reach }.Select(b => ViewOrder.CellOf(east + a, north + b, false)))
+                    .Max(cell => _order.Rank(Animal, cell));
+                Assert.That(floor, Is.GreaterThan(highest), $"floor at {east}, {north}");
+            }
+        }
+    }
+
+    [Test]
+    public void BehindALoadingScreen_WhatIsNearDoesNotWaitForFartherWalls()
+    {
+        int before = _order.Rank(Animal, (2, 0));
+        Assert.That(before, Is.LessThan(_order.Rank(Solid, (0, 3))));
+        _order.Arriving = true;
+        Assert.That(_order.Rank(Animal, (2, 0)), Is.GreaterThan(_order.Rank(Solid, (0, 3))));
+        Assert.That(_order.Rank(Animal, (2, 0)), Is.LessThan(_order.Rank(Solid, (0, 2))));
+        Assert.That(_order.Rank(Animal, (0, 9)), Is.LessThan(_order.Rank(Solid, (0, 10))), "far away as always");
     }
 
     [Test]

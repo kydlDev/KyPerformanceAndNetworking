@@ -29,6 +29,9 @@ internal sealed class ViewOrder
     // no floor piece reaches farther than that from its middle to the feet of an animal, in metres
     private const float FloorReach = 6f;
 
+    // up to this ring none of the cells beside a cell can be one that waits longer because it is out of sight
+    private const int ArrivingRings = 2;
+
     // the insides of dungeons lie high above the same place, so they get cells of their own
     private const int InsideCells = 10000;
 
@@ -51,6 +54,31 @@ internal sealed class ViewOrder
 
     /// <summary>Off only for a comparison: then all directions are equal.</summary>
     internal static bool On { get; set; } = true;
+
+    /// <summary>
+    ///     Is a loading screen up? Then what stands near the player waits only for the floors that can reach under it:
+    ///     for the last chest 32 m away all walls of the next rings had to stand, 58,000 objects (2026-12-27).
+    /// </summary>
+    internal bool Arriving { get; set; }
+
+    /// <summary>
+    ///     The cell a floor counts for behind a loading screen: of all cells it can reach into, the nearest to the
+    ///     player. So what stands in a cell needs no floor of a cell farther away.
+    /// </summary>
+    /// <param name="at">The middle of the floor, in metres.</param>
+    /// <param name="inside">Is it inside a dungeon?</param>
+    /// <param name="player">Where the player is, in metres.</param>
+    internal static (int East, int North) FloorCell((float East, float North) at, bool inside,
+        (float East, float North) player)
+    {
+        double eastLow = Math.Floor((at.East - FloorReach) / CellMetres);
+        double eastHigh = Math.Floor((at.East + FloorReach) / CellMetres);
+        double northLow = Math.Floor((at.North - FloorReach) / CellMetres);
+        double northHigh = Math.Floor((at.North + FloorReach) / CellMetres);
+        double east = Math.Max(eastLow, Math.Min(eastHigh, Math.Floor(player.East / CellMetres)));
+        double north = Math.Max(northLow, Math.Min(northHigh, Math.Floor(player.North / CellMetres)));
+        return RuleLog.Decision("ViewOrder.FloorCell", ((int)east, (int)north + (inside ? InsideCells : 0)));
+    }
 
     /// <summary>The cell of a place.</summary>
     internal static (int East, int North) CellOf(float east, float north, bool inside)
@@ -95,15 +123,16 @@ internal sealed class ViewOrder
     /// </summary>
     internal void Hurry((float East, float North) at, bool inside)
     {
+        (int East, int North) cell = CellOf(at.East, at.North, inside);
         for (int east = -1; east <= 1; east++)
         {
             for (int north = -1; north <= 1; north++)
             {
-                _hurried.Add(CellOf(at.East + east * FloorReach, at.North + north * FloorReach, inside));
+                // all of them: a loose item in the cell of the animal needs its floor too
+                _hurried.Add((cell.East + east, cell.North + north));
             }
         }
 
-        (int East, int North) cell = CellOf(at.East, at.North, inside);
         _animals.Add(cell);
         _shown.Clear();
         if (RuleLog.Due("ViewOrder.Hurry", RuleLog.DetailSeconds))
@@ -144,6 +173,8 @@ internal sealed class ViewOrder
             }
         }
 
+        bool near = Arriving && Shown(cell) <= ArrivingRings && !_hurried.Contains(cell);
+        beside = near ? Shown(cell) : beside;
         return RuleLog.Decision("ViewOrder.Rank", CreationOrder.Rank(kind, Shown(cell), beside));
     }
 

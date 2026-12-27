@@ -11,12 +11,15 @@ namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 internal sealed class CreationPace
 {
     internal const int MostInPlay = 60;
-    internal const int MostLoading = 2000;
+    internal const int MostLoading = 3000;
 
     /// <summary>The most milliseconds a run may ask the frame for.</summary>
     internal const double PlayBudgetMs = 4d;
 
-    internal const double LoadingBudgetMs = 80d;
+    /// <summary>
+    ///     Behind a loading screen: every frame costs about 25 ms beside this, so fewer and longer ones are faster.
+    /// </summary>
+    internal const double LoadingBudgetMs = 120d;
 
     /// <summary>
     ///     With so many waiting objects a run gets its full time, so a city is there as soon as in the game.
