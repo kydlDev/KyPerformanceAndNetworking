@@ -5,10 +5,12 @@ using System;
 namespace KyPerformanceAndNetworking.Features.Memory.Domain;
 
 /// <summary>
-///     When is garbage collected (SAV-12)? While loading it waits up to a limit and is done once before the screen goes
-///     away. In a fight it waits for a limited time and amount, and is made up for in small parts afterwards. On a PC
-///     with enough free memory it waits in normal play too, because the end of every collection stops the game for a
-///     moment: in a very large base for 60 to 100 ms every ten seconds.
+///     When is garbage collected (SAV-12)? While loading it waits up to a limit. It is done once as soon as the screen
+///     is black: the game waits there for two seconds in any case, and in a very large base a collection takes half a
+///     second, which came on top when it was done at the end (2026-12-27). In a fight it waits for a limited time and
+///     amount, and is made up for in small parts afterwards. On a PC with enough free memory it waits in normal play
+///     too, because the end of every collection stops the game for a moment: in a very large base for 60 to 100 ms
+///     every ten seconds.
 /// </summary>
 internal sealed class GarbageTiming
 {
@@ -24,6 +26,12 @@ internal sealed class GarbageTiming
     /// <summary>After the parts the next fight waits so long before it may hold back again.</summary>
     internal const double RestSeconds = 30d;
 
+    /// <summary>So many seconds after the begin the screen is black, and the game still waits.</summary>
+    internal const double BlackSeconds = 1.1d;
+
+    /// <summary>With so much new garbage it is done once more before the screen goes away.</summary>
+    internal const long ReadyBytes = 256L << 20;
+
     /// <summary>At a quiet moment so much is worth a collection.</summary>
     internal const long QuietBytes = 64L << 20;
 
@@ -33,6 +41,7 @@ internal sealed class GarbageTiming
     private readonly long _loadingBytes;
     private readonly long _playBytes;
     private long _base;
+    private bool _early;
     private Phase _phase;
     private double _restUntil = double.NegativeInfinity;
     private double _since;
@@ -90,11 +99,18 @@ internal sealed class GarbageTiming
         else if (_phase != Phase.Loading)
         {
             Enter(Phase.Loading, used, now);
+            _early = true;
             step = GarbageStep.Hold;
         }
         else if (ready)
         {
+            bool much = used - _base > ReadyBytes;
             Enter(Phase.Loaded, used, now);
+            step = much ? GarbageStep.Full : GarbageStep.Usual;
+        }
+        else if (_early && now - _since >= BlackSeconds)
+        {
+            _early = false;
             step = GarbageStep.Full;
         }
         else

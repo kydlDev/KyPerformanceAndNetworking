@@ -31,25 +31,38 @@ public class MemoryRulesTests
     }
 
     [Test]
-    public void Loading_HoldsThenCollectsOnceBeforeTheScreenGoes()
+    public void Loading_CollectsWhenItIsBlack_AndLaterOnlyWhenThereIsMuch()
     {
         var timing = new GarbageTiming(500 * Mb);
         var steps = new List<GarbageStep>
         {
             timing.Next(true, false, false, 100 * Mb, false, 1d),
-            timing.Next(true, false, false, 599 * Mb, false, 2d),
-            timing.Next(true, false, false, 700 * Mb, false, 3d),
-            timing.Next(true, false, false, 200 * Mb, false, 4d),
-            timing.Next(true, false, false, 690 * Mb, false, 5d),
-            timing.Next(true, true, false, 690 * Mb, false, 6d),
-            timing.Next(true, true, false, 200 * Mb, false, 7d),
-            timing.Next(false, false, false, 200 * Mb, false, 8d)
+            timing.Next(true, false, false, 100 * Mb, false, 2d),
+            timing.Next(true, false, false, 100 * Mb, false, 2.2d),
+            timing.Next(true, false, false, 200 * Mb, false, 3d),
+            timing.Next(true, false, false, 699 * Mb, false, 4d),
+            timing.Next(true, false, false, 710 * Mb, false, 5d),
+            timing.Next(true, false, false, 200 * Mb, false, 6d),
+            timing.Next(true, true, false, 460 * Mb, false, 7d),
+            timing.Next(true, true, false, 200 * Mb, false, 8d),
+            timing.Next(false, false, false, 200 * Mb, false, 9d)
         };
         Assert.That(steps, Is.EqualTo(new[]
         {
             GarbageStep.Hold, GarbageStep.Hold, GarbageStep.Full, GarbageStep.Hold, GarbageStep.Hold, GarbageStep.Full,
-            GarbageStep.Usual, GarbageStep.Usual
+            GarbageStep.Hold, GarbageStep.Full, GarbageStep.Usual, GarbageStep.Usual
         }));
+    }
+
+    [Test]
+    public void Loading_WithLittleNewGarbage_TheScreenEndsWithoutAStop()
+    {
+        var timing = new GarbageTiming(500 * Mb);
+        timing.Next(true, false, false, 100 * Mb, false, 1d);
+        Assert.That(timing.Next(true, false, false, 100 * Mb, false, 3d), Is.EqualTo(GarbageStep.Full));
+        Assert.That(timing.Next(true, false, false, 80 * Mb, false, 3.1d), Is.EqualTo(GarbageStep.Hold));
+        Assert.That(timing.Next(true, true, false, 300 * Mb, false, 5d), Is.EqualTo(GarbageStep.Usual));
+        Assert.That(timing.Next(false, false, false, 300 * Mb, false, 6d), Is.EqualTo(GarbageStep.Usual));
     }
 
     [Test]

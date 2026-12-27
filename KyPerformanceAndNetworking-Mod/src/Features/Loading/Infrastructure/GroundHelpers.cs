@@ -48,10 +48,10 @@ internal static class GroundHelpers
         _works = count > 0;
         for (int i = 0; i < count; i++)
         {
-            var helper = new Thread(() => Work(round))
-            {
-                Name = $"KyPAN ground {i}", IsBackground = true, Priority = ThreadPriority.BelowNormal
-            };
+            var helper = new Thread(() => Work(round));
+            helper.Name = $"KyPAN ground {i}";
+            helper.IsBackground = true;
+            helper.Priority = ThreadPriority.BelowNormal;
             helper.Start();
         }
 

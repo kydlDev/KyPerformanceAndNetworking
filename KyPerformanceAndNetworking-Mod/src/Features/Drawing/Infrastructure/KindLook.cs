@@ -107,8 +107,12 @@ internal sealed class KindLook
             Transform to = turns.Length > 0 ? turns[0].transform : model.transform;
             var part = new KindPart
             {
-                Mesh = mesh, Materials = materials, Model = model, Looks = looks,
-                Turn = turns.FirstOrDefault(), Moved = moved.FirstOrDefault(),
+                Mesh = mesh,
+                Materials = materials,
+                Model = model,
+                Looks = looks,
+                Turn = turns.FirstOrDefault(),
+                Moved = moved.FirstOrDefault(),
                 Before = turns.Length > 0 ? Way(to.parent) * Matrix4x4.Translate(to.localPosition) : Way(to),
                 TurnScale = to.localScale,
                 After = to.worldToLocalMatrix * model.transform.localToWorldMatrix

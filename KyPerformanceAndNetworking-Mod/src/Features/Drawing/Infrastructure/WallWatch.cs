@@ -27,10 +27,10 @@ internal sealed class WallWatch
 
     internal WallWatch()
     {
-        var thread = new Thread(Work)
-        {
-            Name = "KyPAN walls", IsBackground = true, Priority = ThreadPriority.BelowNormal
-        };
+        var thread = new Thread(Work);
+        thread.Name = "KyPAN walls";
+        thread.IsBackground = true;
+        thread.Priority = ThreadPriority.BelowNormal;
         thread.Start();
         ModLog.Verbose($"WallWatch: thread {thread.ManagedThreadId}");
     }

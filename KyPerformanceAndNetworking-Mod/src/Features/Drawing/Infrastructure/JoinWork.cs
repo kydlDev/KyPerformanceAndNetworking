@@ -171,10 +171,11 @@ internal sealed class JoinWork
         }
 
         mesh.subMeshCount = 1;
-        mesh.SetSubMesh(0, new SubMeshDescriptor(0, group.Corners)
-        {
-            firstVertex = 0, vertexCount = group.Points, bounds = group.Bounds
-        }, Quick);
+        var all = new SubMeshDescriptor(0, group.Corners);
+        all.firstVertex = 0;
+        all.vertexCount = group.Points;
+        all.bounds = group.Bounds;
+        mesh.SetSubMesh(0, all, Quick);
         mesh.bounds = group.Bounds;
         mesh.UploadMeshData(true);
         RuleLog.Verbose($"JoinWork.MeshOf: {group.Parts.Count} part(s), {group.Points} point(s), {group.Bounds}");

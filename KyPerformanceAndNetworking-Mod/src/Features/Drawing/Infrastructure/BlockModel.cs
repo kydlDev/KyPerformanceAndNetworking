@@ -279,7 +279,9 @@ internal sealed class BlockModel
         {
             groups[key] = group = new JoinGroup
             {
-                Material = material, Layer = layer, Receives = like.receiveShadows,
+                Material = material,
+                Layer = layer,
+                Receives = like.receiveShadows,
                 Shadows = castsWithOthers ? ShadowCastingMode.Off : shadows
             };
         }
@@ -289,7 +291,10 @@ internal sealed class BlockModel
         {
             _shadow ??= new JoinGroup
             {
-                Material = material, Layer = layer, Shadows = ShadowCastingMode.ShadowsOnly, IsShadow = true
+                Material = material,
+                Layer = layer,
+                Shadows = ShadowCastingMode.ShadowsOnly,
+                IsShadow = true
             };
             _shadow.Add(points.Shape, at, Vector2.zero);
         }

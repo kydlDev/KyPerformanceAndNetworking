@@ -240,14 +240,15 @@ internal static class RecordBlocks
         return RuleLog.Decision("RecordBlocks.Step", did);
     }
 
-    // the nearest one; behind a loading screen those of which he will see most, all their records are there
+    // only those he can see from where he arrived: 315 of 433 blocks were made, most of them for nobody, and every
+    // fourth frame took longer than 17 ms (2026-12-27). The one of which he sees most comes first
     private static RecordBlock Next(Vector3 eye, float now, bool loading)
     {
         RecordBlock next = InTurn
-            .Where(block => (!loading || block.Seen > 0) && !Building.Exists(one => one.Block == block) &&
+            .Where(block => block.Seen > 0 && !Building.Exists(one => one.Block == block) &&
                             RecordRules.IsDue(block.Missing, block.Shown,
                                 loading ? double.MaxValue : now - block.ChangedAt, Metres(block, eye)))
-            .OrderByDescending(block => loading ? block.Seen : 0).ThenBy(block => Metres(block, eye))
+            .OrderByDescending(block => block.Seen).ThenBy(block => Metres(block, eye))
             .FirstOrDefault();
         return RuleLog.Decision("RecordBlocks.Next", next);
     }
