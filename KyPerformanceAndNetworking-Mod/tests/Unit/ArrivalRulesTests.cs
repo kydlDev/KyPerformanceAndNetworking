@@ -6,6 +6,16 @@ namespace KyPerformanceAndNetworking.Tests.Unit;
 
 public class ArrivalRulesTests
 {
+    [TestCase(false, 9, 0, false)]
+    [TestCase(true, 4, 5000, false)]
+    [TestCase(true, 5, 5000, true)]
+    [TestCase(true, 2, 30000, false)]
+    [TestCase(true, 3, 30000, true)]
+    public void NearIsThere_FarThingsMayStillBeMissing(bool knowsAll, int firstRing, int standing, bool there)
+    {
+        Assert.That(ArrivalRules.NearIsThere(knowsAll, firstRing, standing), Is.EqualTo(there));
+    }
+
     [TestCase(3d, true, true, 0d, true)]
     [TestCase(2d, true, true, 9d, false)]
     [TestCase(7d, false, true, 9d, false)]

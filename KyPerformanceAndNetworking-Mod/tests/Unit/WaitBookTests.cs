@@ -19,6 +19,15 @@ public class WaitBookTests
     }
 
     [Test]
+    public void FirstRing_IsTheNearestOfAllKinds()
+    {
+        Assert.That(_book.FirstRing(), Is.EqualTo(int.MaxValue));
+        _book.Put(900, 6, 1);
+        _book.Put(10, 3, 2);
+        Assert.That(_book.FirstRing(), Is.EqualTo(3));
+    }
+
+    [Test]
     public void Take_TheHigherKindFirst_ThenTheNearest()
     {
         _book.Put(0, 1, 10);

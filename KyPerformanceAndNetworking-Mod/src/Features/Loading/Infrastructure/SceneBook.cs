@@ -18,8 +18,8 @@ namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 ///     Knows what is still to be created and what must go, without going through all objects (STR-01). The game goes
 ///     through everything around the player thirty times a second: with 117,600 objects that took 8 of 24 ms while he
 ///     stood still, and 19 ms while the place was loading. Here every new or moved record is told about, and a slow
-///     look goes round for what nobody told. How an object is created stays the game's own way. Behind a loading
-///     screen, where nobody sees a long frame, the game goes through all as before.
+///     look goes round for what nobody told. How an object is created stays the game's own way. Behind a loading screen
+///     everything is looked at in one go, and what is near the player comes first (STR-29).
 /// </summary>
 internal static class SceneBook
 {
@@ -63,16 +63,32 @@ internal static class SceneBook
     private static int _nextZone;
     private static double _restUntil;
 
+    /// <summary>Off only for a comparison: behind a loading screen the game goes through all itself.</summary>
+    internal static bool WhileLoading { get; set; } = true;
+
     /// <summary>Is the book kept now? Then it wants to hear of every record that is new or moved.</summary>
     internal static bool IsOpen { get; private set; }
 
     /// <summary>How many objects near the player are still to be created.</summary>
     internal static int Waiting => NearBook.Count + NearFront.Count;
 
-    /// <summary>Expected outcome: false behind a loading screen, and when one of the parts it needs is off.</summary>
+    /// <summary>Does everything near the player stand there, although far things may still be missing?</summary>
+    internal static bool NearIsThere()
+    {
+        int ring = Math.Min(NearBook.FirstRing(), FarBook.FirstRing());
+        foreach (ZDO record in NearFront.Where(record => !record.Created && record.IsValid()))
+        {
+            ring = Math.Min(ring, (int)(Mathf.Sqrt(record.m_tempSortValue) / RingMetres));
+        }
+
+        return RuleLog.Decision("SceneBook.NearIsThere", ArrivalRules.NearIsThere(
+            IsOpen && _nextZone >= _order.Count, ring, ZNetScene.instance.NrOfInstances()));
+    }
+
+    /// <summary>Expected outcome: false when one of the parts it needs is off.</summary>
     internal static bool MayRun()
     {
-        return RuleLog.Decision("SceneBook.MayRun", !SpareTime.Loading && !CheckMode.On &&
+        return RuleLog.Decision("SceneBook.MayRun", (WhileLoading || !SpareTime.Loading) && !CheckMode.On &&
                                                     LifecycleRules.IsAttached(LoadingFeature.Removal.State) &&
                                                     LifecycleRules.IsAttached(LoadingFeature.Creation.State));
     }
@@ -181,7 +197,8 @@ internal static class SceneBook
             _looks = LooksAfterwards;
         }
 
-        int left = _looks;
+        // nobody sees a long frame behind a loading screen
+        int left = SpareTime.Loading ? int.MaxValue : _looks;
         while (left > 0 && _nextZone < _order.Count)
         {
             var zone = new ZoneSystem.SectorIndex(_order[_nextZone]);

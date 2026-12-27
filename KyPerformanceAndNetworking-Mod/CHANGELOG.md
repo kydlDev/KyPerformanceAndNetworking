@@ -14,6 +14,7 @@
 - Networking: the server looks who takes care of what one player after the other instead of all in one frame.
 - Saving: what other players changed is always part of the next world save.
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
+- Portals and login: the loading screen ends when everything near you is there; far buildings of a very large base follow while you can already walk.
 - Arriving at a very large base: the nearest 20,000 objects come first and fast, the rest beside the game, and its blocks are joined as soon as they are complete.
 - Memory: nothing is kept any more of buildings you have left; before, every walk away from a large base and back made the cleanups longer.
 - Saving: a world save copies only what it writes, so everybody on a server waits much shorter, and its copy can no longer change while it is written. The first save after every start is made by the game alone and compared with ours.

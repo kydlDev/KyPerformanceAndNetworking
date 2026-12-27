@@ -22,6 +22,9 @@ internal static class Arrival
 
     private const float BedReach = 5f;
 
+    // the game moves the player there two seconds after the screen came up
+    private const float NearTarget = 10f;
+
     private static readonly Func<Game, Vector3, float, Bed> BedNear =
         AccessTools.MethodDelegate<Func<Game, Vector3, float, Bed>>(AccessTools.Method(typeof(Game), "FindBedNearby"));
 
@@ -127,6 +130,17 @@ internal static class Arrival
         }
 
         return gives;
+    }
+
+    /// <summary>
+    ///     The area is not complete. Expected outcome: true when only far things are missing (STR-29).
+    /// </summary>
+    internal static bool NearIsThere(Vector3 place)
+    {
+        bool there = SpareTime.Loading && Vector3.Distance(place, _target) < 1f && ZNet.instance != null &&
+                     Vector3.Distance(place, ZNet.instance.GetReferencePosition()) < NearTarget &&
+                     SceneBook.NearIsThere();
+        return RuleLog.Decision("Arrival.NearIsThere", there);
     }
 
     /// <summary>

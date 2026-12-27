@@ -63,6 +63,18 @@ internal sealed class WaitBook<T>
         return RuleLog.Decision("WaitBook.Take", taken);
     }
 
+    /// <summary>The nearest ring in which something waits; a very large number when nothing does.</summary>
+    internal int FirstRing()
+    {
+        int ring = int.MaxValue;
+        foreach ((int Rank, int Ring) key in _lists.Keys)
+        {
+            ring = Math.Min(ring, key.Ring);
+        }
+
+        return RuleLog.Decision("WaitBook.FirstRing", ring);
+    }
+
     internal void Clear()
     {
         if (RuleLog.Due("WaitBook.Clear", RuleLog.DetailSeconds))

@@ -26,6 +26,27 @@ internal static class ArrivalRules
     /// <summary>So long a bed may be missing before the game believes that it is gone (STR-19).</summary>
     internal const double BedWait = 10d;
 
+    /// <summary>Everything within so many rings of 16 m must stand there.</summary>
+    internal const int NearRings = 4;
+
+    /// <summary>In a very dense place it is enough when so many objects and the nearest rings are there.</summary>
+    internal const int Many = 20000;
+
+    internal const int DenseRings = 2;
+
+    /// <summary>
+    ///     Is enough there to end the loading screen, although far things are still missing (STR-29)? Coming back to a
+    ///     base of 117,000 objects the screen was black for 27 s, until the last one stood there (2026-12-27).
+    /// </summary>
+    /// <param name="knowsAll">Were all records around the place looked at?</param>
+    /// <param name="firstRing">The nearest ring in which something is still missing.</param>
+    /// <param name="standing">So many objects are there.</param>
+    internal static bool NearIsThere(bool knowsAll, int firstRing, int standing)
+    {
+        int rings = standing >= Many ? DenseRings : NearRings;
+        return RuleLog.Decision("ArrivalRules.NearIsThere", knowsAll && firstRing > rings);
+    }
+
     /// <param name="waited">Seconds since the loading screen came up.</param>
     /// <param name="ground">Is the ground around the place loaded, and every object near the spot created?</param>
     /// <param name="everythingKnown">This PC is the server, or the server said that it has sent everything.</param>

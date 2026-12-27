@@ -7,6 +7,7 @@ using BepInEx;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Bootstrap;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
+using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 using KyPerformanceAndNetworking.Integrations.Harmony;
 using UnityEngine;
@@ -48,6 +49,7 @@ internal static class LookTestHooks
     {
         FarBuildings.JoinEarly = !before;
         CreationOrder.AllRings = !before;
+        SceneBook.WhileLoading = !before;
         CreationPacePatch.Nearest = before ? int.MaxValue : CreationPace.Nearest;
         ModLog.Info($"LookTestHooks.ArriveAsBefore: returns {before}");
         return before;

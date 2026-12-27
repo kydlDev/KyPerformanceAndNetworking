@@ -1,4 +1,5 @@
-// AreaReadyPatch.cs - A loading screen does not wait for ever for an object that cannot be created (STR-18).
+// AreaReadyPatch.cs - A loading screen does not wait for ever for an object that cannot be created, nor for the last
+// wall of a city (STR-18, STR-29).
 
 using HarmonyLib;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
@@ -6,13 +7,16 @@ using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
-/// <summary>A loading screen does not wait for ever for an object that cannot be created (STR-18).</summary>
+/// <summary>
+///     A loading screen does not wait for ever for an object that cannot be created (STR-18), nor for the last wall of
+///     a city (STR-29).
+/// </summary>
 [HarmonyPatch(typeof(ZNetScene), nameof(ZNetScene.IsAreaReady))]
 internal static class AreaReadyPatch
 {
     internal static void Postfix(Vector3 point, ref bool __result)
     {
-        __result = __result || Arrival.GivesUp(point);
+        __result = __result || Arrival.NearIsThere(point) || Arrival.GivesUp(point);
         if (RuleLog.Due("AreaReadyPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("AreaReadyPatch", RuleLog.DetailSeconds, $"AreaReadyPatch: {point}, returns {__result}");
