@@ -24,9 +24,9 @@ public class PieceRestTests
     }
 
     [TestCase(100, 5f)]
-    [TestCase(10000, 5f)]
-    [TestCase(60000, 30f)]
-    [TestCase(1000000, 60f)]
+    [TestCase(5000, 5f)]
+    [TestCase(60000, 60f)]
+    [TestCase(1000000, 120f)]
     public void Longest_OnlyVeryLargeBasesSleepLonger(int pieces, float expected)
     {
         Assert.That(PieceRest.Longest(pieces, 0), Is.EqualTo(expected).Within(1e-4));

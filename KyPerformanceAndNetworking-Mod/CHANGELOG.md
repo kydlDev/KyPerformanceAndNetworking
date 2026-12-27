@@ -15,6 +15,7 @@
 - Saving: what other players changed is always part of the next world save.
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - Arriving at a very large base: the nearest 20,000 objects come first and fast, the rest beside the game, and its blocks are joined as soon as they are complete.
+- Memory: nothing is kept any more of buildings you have left; before, every walk away from a large base and back made the cleanups longer.
 - Saving: a world save copies only what it writes, so everybody on a server waits much shorter, and its copy can no longer change while it is written. The first save after every start is made by the game alone and compared with ours.
 - Loading: the loading screen of a portal or a login ends when the place is ready, not after a fixed eight seconds. It gives up on an object that cannot be created, and it does not forget your bed when it appears a moment late.
 - Optional: equal trees, rocks and bushes are drawn in one go ("Draw Equal Trees And Rocks Together").

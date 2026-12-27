@@ -8,6 +8,16 @@ namespace KyPerformanceAndNetworking.Tests.Unit;
 public class MemoryTests
 {
     [Test]
+    public void APieceThatIsGone_IsForgotten()
+    {
+        var looks = new LookMemory();
+        looks.IsNew(7, 1f, 0f);
+        looks.Drop(7);
+        Assert.That(looks.Count, Is.Zero);
+        Assert.That(looks.IsNew(7, 1f, 0f), Is.True);
+    }
+
+    [Test]
     public void Look_IsSetAgainOnlyWhenHealthOrSnowChanged()
     {
         var looks = new LookMemory();

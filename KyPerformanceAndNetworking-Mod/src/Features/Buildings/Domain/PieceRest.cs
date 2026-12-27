@@ -12,17 +12,17 @@ internal static class PieceRest
 {
     // things that are no building pieces, like a rock below, wake nobody
     private const float UsualSeconds = 5f;
-    private const float MostSeconds = 60f;
+    private const float MostSeconds = 120f;
 
     // so many checks a second are no burden
-    private const float ChecksPerSecond = 2000f;
+    private const float ChecksPerSecond = 1000f;
 
     // the game does not check a new piece at all in this time
     private const float NewSeconds = 31f;
 
     /// <summary>
     ///     The longest sleep. When all pieces of a very large base wake up every five seconds, they are never done:
-    ///     100,000 took 2 ms of every frame. The game itself needs up to half a minute for one round there.
+    ///     100,000 took 2 ms of every frame, and still 1.8 ms when each slept for 50 s (2026-12-27).
     /// </summary>
     /// <param name="pieces">How many pieces there are.</param>
     /// <param name="id">Of this piece, so that not all wake up together.</param>

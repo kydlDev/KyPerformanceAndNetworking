@@ -25,6 +25,9 @@ internal static class SceneBook
 {
     // about a quarter of a millisecond
     private const int LooksPerRun = 4000;
+
+    // after one whole round only what nobody told about is missing: 1.6 ms of every frame were spent on that
+    private const int LooksAfterwards = 1000;
     private const double RestSeconds = 2d;
     private const float RingMetres = 16f;
 
@@ -55,6 +58,7 @@ internal static class SceneBook
     private static List<uint> _order = new();
     private static (int East, int North, int Near, int Far) _place;
     private static int _idle;
+    private static int _looks = LooksPerRun;
     private static int _nextPlace;
     private static int _nextZone;
     private static double _restUntil;
@@ -146,6 +150,7 @@ internal static class SceneBook
         Empty();
         _nextZone = 0;
         _nextPlace = 0;
+        _looks = LooksPerRun;
         IsOpen = true;
         ModLog.Verbose($"SceneBook.Enter: {zone.x}/{zone.y}, {_order.Count} zone(s)");
     }
@@ -173,9 +178,10 @@ internal static class SceneBook
         {
             _nextZone = 0;
             _nextPlace = 0;
+            _looks = LooksAfterwards;
         }
 
-        int left = LooksPerRun;
+        int left = _looks;
         while (left > 0 && _nextZone < _order.Count)
         {
             var zone = new ZoneSystem.SectorIndex(_order[_nextZone]);

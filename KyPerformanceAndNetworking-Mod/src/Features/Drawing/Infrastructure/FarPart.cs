@@ -98,6 +98,16 @@ internal sealed class FarPart
         }
     }
 
+    /// <summary>Its object is gone.</summary>
+    internal void Leave()
+    {
+        HideBook.Lost(_drawn);
+        if (RuleLog.Due("FarPart.Leave", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarPart.Leave", RuleLog.DetailSeconds, $"FarPart.Leave: was left out={IsGone}");
+        }
+    }
+
     internal float ShareAt(Vector3 eye, float tangent)
     {
         if (!IsGone && _particles != null)

@@ -22,6 +22,17 @@ internal static class PieceAppearancePatch
         Shown.Clear();
     }
 
+    /// <summary>The piece is gone; its number never comes back.</summary>
+    internal static void Gone(WearNTear piece)
+    {
+        Shown.Drop(piece.GetInstanceID());
+        if (RuleLog.Due("PieceAppearancePatch.Gone", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("PieceAppearancePatch.Gone", RuleLog.DetailSeconds, $"PieceAppearancePatch.Gone: " +
+                $"{Shown.Count} left");
+        }
+    }
+
     internal static bool Prefix(WearNTear __instance, float ___m_healthPercentage)
     {
         bool run;

@@ -16,25 +16,39 @@ internal static class HideBook
     internal const int BehindWalls = 2;
     internal const int UnderGround = 4;
 
-    private static readonly Dictionary<Renderer, int> Reasons = new();
+    // by its number: a list of the parts themselves kept 148,000 of them in memory that were long gone
+    private static readonly Dictionary<int, int> Reasons = new();
 
     /// <summary>Did one of ours leave it out? Otherwise the switch belongs to the game or another mod.</summary>
     internal static bool IsOurs(Renderer part)
     {
-        return RuleLog.Decision("HideBook.IsOurs", Reasons.ContainsKey(part));
+        return RuleLog.Decision("HideBook.IsOurs", Reasons.ContainsKey(part.GetInstanceID()));
+    }
+
+    /// <summary>The part is gone with its object.</summary>
+    internal static void Lost(Renderer part)
+    {
+        // a destroyed one still knows its number; it is only null when there never was one
+        bool known = !ReferenceEquals(part, null) && Reasons.Remove(part.GetInstanceID());
+        if (RuleLog.Due("HideBook.Lost", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("HideBook.Lost", RuleLog.DetailSeconds, $"HideBook.Lost: known={known}, {Reasons.Count} " +
+                                                                  $"left out");
+        }
     }
 
     internal static void Set(Renderer part, int reason, bool hidden)
     {
-        Reasons.TryGetValue(part, out int before);
+        int id = part.GetInstanceID();
+        Reasons.TryGetValue(id, out int before);
         int now = hidden ? before | reason : before & ~reason;
         if (now == 0)
         {
-            Reasons.Remove(part);
+            Reasons.Remove(id);
         }
         else
         {
-            Reasons[part] = now;
+            Reasons[id] = now;
         }
 
         if (now != before)

@@ -78,6 +78,25 @@ internal sealed class HiddenThing
         }
     }
 
+    /// <summary>Its object is gone.</summary>
+    internal void Leave()
+    {
+        if (IsThere)
+        {
+            Show();
+        }
+
+        _left.ForEach(one => HideBook.Lost(one.Part));
+        if (RuleLog.Due("HiddenThing.Leave", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("HiddenThing.Leave", RuleLog.DetailSeconds, $"HiddenThing.Leave: {_left.Count} part(s) " +
+                                                                      $"were left out");
+        }
+
+        _left.Clear();
+        _parts = null;
+    }
+
     internal void Show()
     {
         foreach ((Renderer part, ShadowCastingMode mode) in _left.Where(one => one.Part != null))

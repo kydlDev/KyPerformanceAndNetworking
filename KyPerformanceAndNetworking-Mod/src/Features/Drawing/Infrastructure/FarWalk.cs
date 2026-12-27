@@ -121,6 +121,7 @@ internal sealed class FarWalk
         if (known)
         {
             Gone -= parts.Count(part => part.IsGone);
+            parts.ForEach(part => part.Leave());
             _known.Remove(thing);
         }
 

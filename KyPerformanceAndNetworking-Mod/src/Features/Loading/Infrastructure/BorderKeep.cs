@@ -16,10 +16,11 @@ namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 // kydl:read-only-observer - it asks whether a prefab is a creature, to leave it to the game.
 internal static class BorderKeep
 {
-    private const int CleanAt = 20000;
+    private const int FewThings = 1000;
 
     private static readonly Dictionary<int, bool> Still = new();
     private static readonly Dictionary<ZNetView, (float Since, Vector3 Player, int Run)> Out = new();
+    private static int _cleanAt = FewThings;
     private static Vector3 _player;
     private static int _run;
 
@@ -31,10 +32,11 @@ internal static class BorderKeep
         _run++;
         _player = ZNet.instance.GetReferencePosition();
         Kept = 0;
-        if (Out.Count > CleanAt)
+        if (Out.Count > _cleanAt)
         {
             Out.Where(one => one.Value.Run < _run - 1).Select(one => one.Key).ToList()
                 .ForEach(view => Out.Remove(view));
+            _cleanAt = Mathf.Max(FewThings, 2 * Out.Count);
         }
 
         if (RuleLog.Due("BorderKeep.NextRun", RuleLog.DetailSeconds))
@@ -67,6 +69,7 @@ internal static class BorderKeep
         ModLog.Verbose($"BorderKeep.Forget: {Out.Count} object(s), {Still.Count} prefab(s)");
         Out.Clear();
         Still.Clear();
+        _cleanAt = FewThings;
         Kept = 0;
     }
 

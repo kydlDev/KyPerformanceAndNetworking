@@ -290,6 +290,7 @@ internal static class HiddenThings
             end.Place = one.Place;
             Things.RemoveAt(Things.Count - 1);
             one.Place = -1;
+            one.Leave();
         }
 
         if (one.Number >= 0)

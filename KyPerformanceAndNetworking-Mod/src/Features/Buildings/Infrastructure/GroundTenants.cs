@@ -12,11 +12,13 @@ namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 /// <summary>
 ///     All pieces on a piece of ground are one group (SIM-05). In the game every piece adds itself to a list of calls
 ///     that is copied each time, and searched and copied again when the piece goes. For the 5,000th piece of a town
-///     that is 40 KB of garbage, twice. Here the ground knows one call, and that one knows the pieces.
+///     that is 40 KB of garbage, twice. Here the ground knows one call, and that one knows the pieces. A piece that
+///     goes leaves its group at once: before, the groups of a base kept 1.4 million parts of things that were long
+///     gone, after three walks away from it and back (2026-12-27).
 /// </summary>
 internal static class GroundTenants
 {
-    // destroyed pieces stay in a group until it has grown to twice its living size
+    // when nobody tells which piece goes, a group is cleaned when it has grown to twice its living size
     private const int SmallGroup = 64;
 
     private static readonly MethodInfo Clear = AccessTools.Method(typeof(WearNTear), "ClearCachedSupport");
@@ -28,6 +30,7 @@ internal static class GroundTenants
         AccessTools.FieldRefAccess<WearNTear, Heightmap>("m_connectedHeightMap");
 
     private static readonly Dictionary<Heightmap, Group> Groups = new();
+    private static readonly Dictionary<WearNTear, Group> Homes = new();
 
     /// <summary>Expected outcome: true when the piece belongs to a group now; false leaves it to the game.</summary>
     internal static bool Join(WearNTear piece)
@@ -35,7 +38,9 @@ internal static class GroundTenants
         var ground = Heightmap.FindHeightmap(piece.transform.position);
         if (ground != null)
         {
-            GroupOf(ground).Add(piece);
+            Group group = GroupOf(ground);
+            group.Add(piece);
+            Homes[piece] = group;
         }
 
         BuildingsFeature.Tenants.Counter.Count(ground != null);
@@ -47,6 +52,23 @@ internal static class GroundTenants
         }
 
         return ground != null;
+    }
+
+    /// <summary>The piece falls, is taken down or is out of reach.</summary>
+    internal static void Gone(WearNTear piece)
+    {
+        bool known = Homes.TryGetValue(piece, out Group group);
+        if (known)
+        {
+            group.Remove(piece);
+            Homes.Remove(piece);
+        }
+
+        if (RuleLog.Due("GroundTenants.Gone", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("GroundTenants.Gone", RuleLog.DetailSeconds, $"GroundTenants.Gone: known={known}, " +
+                                                                       $"{Homes.Count} left");
+        }
     }
 
     /// <summary>
@@ -61,6 +83,7 @@ internal static class GroundTenants
         }
 
         Groups.Clear();
+        Homes.Clear();
     }
 
     private static Group GroupOf(Heightmap ground)
@@ -84,14 +107,14 @@ internal static class GroundTenants
 
     private sealed class Group
     {
-        private readonly List<WearNTear> _pieces = new();
+        private readonly HashSet<WearNTear> _pieces = new();
         private int _cleanAt = SmallGroup;
 
         internal void Add(WearNTear piece)
         {
             if (_pieces.Count >= _cleanAt)
             {
-                _pieces.RemoveAll(one => one == null);
+                _pieces.RemoveWhere(one => one == null);
                 _cleanAt = Math.Max(SmallGroup, 2 * _pieces.Count);
             }
 
@@ -103,10 +126,24 @@ internal static class GroundTenants
             }
         }
 
+        internal void Remove(WearNTear piece)
+        {
+            _pieces.Remove(piece);
+            if (RuleLog.Due("GroundTenants.Remove", RuleLog.DetailSeconds))
+            {
+                RuleLog.Every("GroundTenants.Remove", RuleLog.DetailSeconds, $"GroundTenants.Remove: {_pieces.Count} " +
+                                                                             $"left");
+            }
+        }
+
         internal void GroundChanged()
         {
-            _pieces.RemoveAll(one => one == null);
-            _pieces.ForEach(ClearSupport);
+            _pieces.RemoveWhere(one => one == null);
+            foreach (WearNTear piece in _pieces)
+            {
+                ClearSupport(piece);
+            }
+
             ModLog.Verbose($"GroundTenants.GroundChanged: {_pieces.Count} piece(s)");
         }
 

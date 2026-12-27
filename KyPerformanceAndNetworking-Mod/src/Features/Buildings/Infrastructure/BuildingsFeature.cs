@@ -79,6 +79,8 @@ internal sealed class BuildingsFeature : IFeature
 
     /// <summary>SIM-05: all pieces on a piece of ground are one group.</summary>
     internal static FeatureUnit Tenants { get; } = FeatureUnits.Make("SIM-05", GroundTenants.Forget,
+        new ListenerPart("GoneTenants", () => Changes.PieceGone += GroundTenants.Gone,
+            () => Changes.PieceGone -= GroundTenants.Gone),
         new HarmonyPatchPart("SIM-05", typeof(GroundTenantsPatch), "loading and leaving a town makes a lot of garbage",
             "WearNTear.Start"));
 
@@ -89,6 +91,8 @@ internal sealed class BuildingsFeature : IFeature
 
     /// <summary>SIM-04: a look is only set when it changed.</summary>
     internal static FeatureUnit Appearance { get; } = FeatureUnits.Make("SIM-04", PieceAppearancePatch.Forget,
+        new ListenerPart("GoneLooks", () => Changes.PieceGone += PieceAppearancePatch.Gone,
+            () => Changes.PieceGone -= PieceAppearancePatch.Gone),
         new HarmonyPatchPart("SIM-04", typeof(PieceAppearancePatch), "looks are set again on every check",
             "WearNTear.UpdateVisual"));
 

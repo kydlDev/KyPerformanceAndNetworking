@@ -42,6 +42,16 @@ internal sealed class LookMemory
         return !same;
     }
 
+    /// <summary>The piece is gone.</summary>
+    internal void Drop(int id)
+    {
+        bool known = _shown.Remove(id);
+        if (RuleLog.Due("LookMemory.Drop", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("LookMemory.Drop", RuleLog.DetailSeconds, $"LookMemory.Drop: known={known}, {Count} left");
+        }
+    }
+
     internal void Clear()
     {
         RuleLog.Verbose($"LookMemory.Clear: forgets {_shown.Count} piece(s)");
