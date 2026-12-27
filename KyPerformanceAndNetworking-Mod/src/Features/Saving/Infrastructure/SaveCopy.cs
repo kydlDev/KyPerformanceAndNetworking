@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Saving.Domain;
@@ -17,8 +18,8 @@ namespace KyPerformanceAndNetworking.Features.Saving.Infrastructure;
 ///     Copies the values of the objects a save writes, and only of those (SAV-01). The game goes through every object
 ///     of the world, although it writes only the areas that changed. Its copy also shares its memory with the live
 ///     object, so a value that is added while the save is being written can push another one out of it (CHK-03). Here
-///     each copy stands on its own. The first save of a session is always copied by the game, and ours is compared with
-///     it value by value in the same moment; only when nothing differs do the next saves use ours.
+///     each copy stands on its own. The first save ever is copied by the game, and ours is compared with it value by
+///     value in the same moment; only when nothing differs do the next saves use ours, see <see cref="SaveProof" />.
 /// </summary>
 internal static class SaveCopy
 {
@@ -46,18 +47,16 @@ internal static class SaveCopy
     internal static bool TryRun()
     {
         Clock.Restart();
+        _proven = _proven || (!_refused && SaveProof.IsKnown());
         HashSet<ZDOID> ids = _proven ? FindIds() : null;
         bool found = ids != null && SaveShare.IsWorthIt(ids.Count, ZDOMan.instance.NrOfObjects());
         if (found)
         {
             RegenerateConnections();
-            int values = Copy<float>(ids, "s_floats", "s_saveFloats") +
-                         Copy<Vector3>(ids, "s_vec3", "s_saveVec3s") +
-                         Copy<Quaternion>(ids, "s_quats", "s_saveQuats") +
-                         Copy<int>(ids, "s_ints", "s_saveInts") +
-                         Copy<long>(ids, "s_longs", "s_saveLongs") +
-                         Copy<string>(ids, "s_strings", "s_saveStrings") +
-                         Copy<byte[]>(ids, "s_byteArrays", "s_saveByteArrays");
+            SaveTable[] tables = Tables();
+            Parallel.ForEach(tables, table => table.Copy(ids));
+            Array.ForEach(tables, table => table.HandOver());
+            int values = tables.Sum(table => table.Count);
             CopyConnections();
             SaveCopyFeature.Copying.Counter.Count(true);
             ModLog.Info($"World save: copied {values} value(s) of {ids.Count} object(s) in " +
@@ -75,15 +74,12 @@ internal static class SaveCopy
         if (ids is { Count: > 0 })
         {
             Clock.Restart();
-            int wrong = Differs<float>(ids, "s_floats", "s_saveFloats") +
-                        Differs<Vector3>(ids, "s_vec3", "s_saveVec3s") +
-                        Differs<Quaternion>(ids, "s_quats", "s_saveQuats") +
-                        Differs<int>(ids, "s_ints", "s_saveInts") +
-                        Differs<long>(ids, "s_longs", "s_saveLongs") +
-                        Differs<string>(ids, "s_strings", "s_saveStrings") +
-                        Differs<byte[]>(ids, "s_byteArrays", "s_saveByteArrays");
+            SaveTable[] tables = Tables();
+            Parallel.ForEach(tables, table => table.Compare(ids));
+            int wrong = tables.Sum(table => table.Count);
             _proven = wrong == 0;
             _refused = wrong > 0;
+            SaveProof.Remember(_proven);
             ModLog.Info($"World save: our copy of {ids.Count} object(s) compared with the game's in " +
                         $"{Clock.Elapsed.TotalMilliseconds:0.0} ms, {wrong} object(s) differ. The next saves use " +
                         $"{(_proven ? "ours" : "the game's")}.");
@@ -115,66 +111,18 @@ internal static class SaveCopy
         return ids;
     }
 
-    private static int Copy<T>(HashSet<ZDOID> ids, string from, string to)
+    // the seven tables of the game; reading their fields is for the main thread
+    private static SaveTable[] Tables()
     {
-        Dictionary<ZDOID, BinarySearchDictionary<int, T>> live = Table<T>(from);
-        var copies = new Dictionary<ZDOID, BinarySearchDictionary<int, T>>(ids.Count);
-        int count = 0;
-        foreach (ZDOID id in ids)
+        SaveTable[] tables =
         {
-            if (live.TryGetValue(id, out BinarySearchDictionary<int, T> values) && values.Count > 0)
-            {
-                copies.Add(id, CopyOf(values));
-                count += values.Count;
-            }
-        }
-
-        Table<T>(to) = copies;
-        ModLog.Verbose($"SaveCopy.Copy: {from}, {count} value(s) of {copies.Count} object(s), all={live.Count}");
-        return count;
-    }
-
-    // how many objects would be written another way
-    private static int Differs<T>(HashSet<ZDOID> ids, string from, string to)
-    {
-        Dictionary<ZDOID, BinarySearchDictionary<int, T>> live = Table<T>(from);
-        Dictionary<ZDOID, BinarySearchDictionary<int, T>> game = Table<T>(to);
-        int count = 0;
-        foreach (ZDOID id in ids)
-        {
-            bool ours = live.TryGetValue(id, out BinarySearchDictionary<int, T> values) && values.Count > 0;
-            bool theirs = game.TryGetValue(id, out BinarySearchDictionary<int, T> copied) && copied.Count > 0;
-            bool same = ours == theirs && (!ours || CopyOf(values).SequenceEqual(copied, SameValue<T>.One));
-            count += same ? 0 : 1;
-        }
-
-        ModLog.Verbose($"SaveCopy.Differs: {from}, {ids.Count} object(s), returns {count}");
-        return count;
-    }
-
-    // one of the game's tables of values, by the name of its field
-    private static ref Dictionary<ZDOID, BinarySearchDictionary<int, T>> Table<T>(string field)
-    {
-        ModLog.Verbose($"SaveCopy.Table: {field}, values of type {typeof(T).Name}");
-        return ref AccessTools.StaticFieldRefAccess<Dictionary<ZDOID, BinarySearchDictionary<int, T>>>(
-            typeof(ZDOExtraData), field);
-    }
-
-    private static BinarySearchDictionary<int, T> CopyOf<T>(BinarySearchDictionary<int, T> values)
-    {
-        var copy = new BinarySearchDictionary<int, T>();
-        copy.Reserve(values.Count);
-        foreach (KeyValuePair<int, T> value in values)
-        {
-            copy.Add(value.Key, value.Value);
-        }
-
-        if (RuleLog.Due("SaveCopy.CopyOf", RuleLog.DetailSeconds))
-        {
-            RuleLog.Every("SaveCopy.CopyOf", RuleLog.DetailSeconds, $"SaveCopy.CopyOf: {copy.Count} value(s)");
-        }
-
-        return copy;
+            new SaveTable<float>("s_floats", "s_saveFloats"), new SaveTable<Vector3>("s_vec3", "s_saveVec3s"),
+            new SaveTable<Quaternion>("s_quats", "s_saveQuats"), new SaveTable<int>("s_ints", "s_saveInts"),
+            new SaveTable<long>("s_longs", "s_saveLongs"), new SaveTable<string>("s_strings", "s_saveStrings"),
+            new SaveTable<byte[]>("s_byteArrays", "s_saveByteArrays")
+        };
+        ModLog.Verbose($"SaveCopy.Tables: {tables.Length}, {Environment.ProcessorCount} core(s)");
+        return tables;
     }
 
     private static void CopyConnections()
