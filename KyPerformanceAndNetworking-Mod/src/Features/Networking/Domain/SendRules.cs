@@ -48,7 +48,7 @@ internal static class SendRules
 
     // more than this in one pass means that more was waiting
     private const int FullPass = 8000;
-    private const int MostPasses = 8;
+    private const int MostPasses = 16;
 
     // one turn never takes more of a player's upload than for this long
     private const double TurnSeconds = 0.25d;

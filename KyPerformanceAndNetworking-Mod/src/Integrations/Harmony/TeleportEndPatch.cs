@@ -21,8 +21,9 @@ internal static class TeleportEndPatch
     private const float GameWait = 8f;
 
     internal static void Prefix(bool ___m_teleporting, bool ___m_distantTeleport, Vector3 ___m_teleportTargetPos,
-        ref float ___m_teleportTimer)
+        ref float ___m_teleportTimer, out bool __state)
     {
+        __state = ___m_teleporting && ___m_distantTeleport;
         try
         {
             if (___m_teleporting && ___m_distantTeleport)
@@ -47,6 +48,20 @@ internal static class TeleportEndPatch
         {
             RuleLog.Every("TeleportEndPatch", RuleLog.DetailSeconds, $"TeleportEndPatch: " +
                                                                      $"teleporting={___m_teleporting}");
+        }
+    }
+
+    internal static void Postfix(bool ___m_teleporting, bool __state)
+    {
+        if (__state && !___m_teleporting)
+        {
+            Arrival.Ended();
+        }
+
+        if (RuleLog.Due("TeleportEndPatch.Postfix", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("TeleportEndPatch.Postfix", RuleLog.DetailSeconds, $"TeleportEndPatch.Postfix: was on his " +
+                                                                             $"way={__state}");
         }
     }
 }

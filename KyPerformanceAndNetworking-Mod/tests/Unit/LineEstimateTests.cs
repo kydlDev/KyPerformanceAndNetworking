@@ -46,6 +46,21 @@ public class LineEstimateTests
     }
 
     [Test]
+    public void Window_AShortLineThatIsEmptyAgainBeforeEachTurn_GrowsFast()
+    {
+        // on the same PC the delay is 0 ms: the ten kilobytes of the game never came to the speed that allowed more
+        var line = new LineEstimate { Sending = 110000f };
+        for (int i = 0; i < 8; i++)
+        {
+            line.Reported(0);
+            line.WasFull();
+            line.Read(i * 0.25d, 0, 1f, 0d);
+        }
+
+        Assert.That(line.Window, Is.EqualTo(SendRules.GameWindow * 16));
+    }
+
+    [Test]
     public void Window_NothingWaits_StaysAsItIs()
     {
         var line = new LineEstimate();
@@ -100,6 +115,8 @@ public class LineEstimateTests
     [TestCase(60000d, 100)]
     [TestCase(400000d, 100)]
     [TestCase(1500000d, 40)]
+    [TestCase(1500000d, 10)]
+    [TestCase(300000d, 10)]
     [TestCase(400000d, 300)]
     [TestCase(1500000d, 150)]
     public void Window_FillsALineWithoutALongQueue(double carries, int ping)

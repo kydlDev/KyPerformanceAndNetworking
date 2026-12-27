@@ -21,13 +21,19 @@ internal static class ArrivalDesk
     private static readonly AccessTools.FieldRef<ZoneSystem, HashSet<Vector2s>> Generated =
         AccessTools.FieldRefAccess<ZoneSystem, HashSet<Vector2s>>("m_generatedZones");
 
-    private static readonly Dictionary<ZNetPeer, (int Question, Vector3 Place, double Until)> Waiting = new();
+    private static readonly Dictionary<ZNetPeer, Question> Waiting = new();
     private static readonly List<ZDO> Records = new();
     private static float _nextLook;
 
     internal static void Ask(ZNetPeer peer, int question, Vector3 place)
     {
-        Waiting[peer] = (question, place, Time.realtimeSinceStartupAsDouble + Longest);
+        Waiting[peer] = new Question
+        {
+            AskedAt = Time.time,
+            Number = question,
+            Place = place,
+            Until = Time.realtimeSinceStartupAsDouble + Longest
+        };
         SendTurns.GoesTo(peer, place);
         ModLog.Verbose($"ArrivalDesk.Ask: question {question} about {place}, {Waiting.Count} waiting");
     }
@@ -37,9 +43,9 @@ internal static class ArrivalDesk
         if (Waiting.Count > 0 && now >= _nextLook)
         {
             _nextLook = now + LookEvery;
-            foreach (KeyValuePair<ZNetPeer, (int Question, Vector3 Place, double Until)> one in Waiting.ToList())
+            foreach (KeyValuePair<ZNetPeer, Question> one in Waiting.ToList())
             {
-                Serve(one.Key, one.Value.Question, one.Value.Place, one.Value.Until);
+                Serve(one.Key, one.Value);
             }
         }
 
@@ -57,13 +63,13 @@ internal static class ArrivalDesk
         _nextLook = 0f;
     }
 
-    private static void Serve(ZNetPeer peer, int question, Vector3 place, double until)
+    private static void Serve(ZNetPeer peer, Question question)
     {
-        bool gone = !peer.m_socket.IsConnected() || Time.realtimeSinceStartupAsDouble > until;
-        bool complete = !gone && HasEverything(peer, place);
+        bool gone = !peer.m_socket.IsConnected() || Time.realtimeSinceStartupAsDouble > question.Until;
+        bool complete = !gone && HasEverything(peer, question);
         if (complete)
         {
-            Talk.Send(peer, Arrival.Ability, package => package.Write(question));
+            Talk.Send(peer, Arrival.Ability, package => package.Write(question.Number));
         }
 
         if (gone || complete)
@@ -74,34 +80,59 @@ internal static class ArrivalDesk
 
         if (RuleLog.Due("ArrivalDesk.Serve", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("ArrivalDesk.Serve", RuleLog.DetailSeconds, $"ArrivalDesk.Serve: question {question}, " +
-                                                                      $"gone={gone}, complete={complete}");
+            RuleLog.Every("ArrivalDesk.Serve", RuleLog.DetailSeconds, $"ArrivalDesk.Serve: question " +
+                                                                      $"{question.Number}, gone={gone}, " +
+                                                                      $"complete={complete}");
         }
     }
 
-    // all land around the place is made, and nothing about it waits to be sent to him, wherever he is now
-    private static bool HasEverything(ZNetPeer peer, Vector3 place)
+    // all land around the place is made, and all he did not have when it was looked at has gone out to him. Animals
+    // change ten times a second: while every change counted, a base full of them was never complete (2026-12-27)
+    private static bool HasEverything(ZNetPeer peer, Question question)
     {
         ZDOMan.ZDOPeer data = GamePost.PeerOf(peer.m_uid);
-        Vector2s zone = ZoneSystem.GetZone(place);
-        bool made = data != null && IsMade(zone);
-        Records.Clear();
-        if (made)
+        if (question.Owed == null && data != null && IsMade(ZoneSystem.GetZone(question.Place)))
         {
-            ZDOMan.instance.FindSectorObjects(zone,
-                new SimulationDistance(peer.m_simulationDistance.NearSimulationDistance, 0), Records);
+            question.Owed = OwedNow(peer, data, question.Place);
         }
 
-        bool complete = made && !Records.Exists(record => IsNear(record, place) &&
-                                                          data.ShouldSend(record) && !QuietInsides.Waits(record));
+        List<ZDOID> owed = question.Owed;
+        while (owed is { Count: > 0 } && data != null && HasIt(data, owed[owed.Count - 1], question.AskedAt))
+        {
+            owed.RemoveAt(owed.Count - 1);
+        }
+
+        bool complete = owed is { Count: 0 };
         if (RuleLog.Due("ArrivalDesk.HasEverything", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ArrivalDesk.HasEverything", RuleLog.DetailSeconds, $"ArrivalDesk.HasEverything: " +
-                                                                              $"made={made}, {Records.Count} " +
-                                                                              $"record(s), returns {complete}");
+                                                                              $"{owed?.Count ?? -1} record(s) to go, " +
+                                                                              $"returns {complete}");
         }
 
         return complete;
+    }
+
+    private static List<ZDOID> OwedNow(ZNetPeer peer, ZDOMan.ZDOPeer data, Vector3 place)
+    {
+        Records.Clear();
+        ZDOMan.instance.FindSectorObjects(ZoneSystem.GetZone(place),
+            new SimulationDistance(peer.m_simulationDistance.NearSimulationDistance, 0), Records);
+        var owed = Records.Where(record => IsNear(record, place) && data.ShouldSend(record) &&
+                                           !QuietInsides.Waits(record)).Select(record => record.m_uid).ToList();
+        int looked = Records.Count;
+        Records.Clear();
+        ModLog.Verbose($"ArrivalDesk.OwedNow: {owed.Count} of {looked} record(s) for {peer.m_playerName}");
+        return owed;
+    }
+
+    // it is gone from the world, or it was sent since he asked, or he has its newest state anyway
+    private static bool HasIt(ZDOMan.ZDOPeer data, ZDOID id, float askedAt)
+    {
+        ZDO record = ZDOMan.instance.GetZDO(id);
+        bool has = record == null || !data.ShouldSend(record) ||
+                   (data.m_zdos.TryGetValue(id, out ZDOMan.ZDOPeer.PeerZDOInfo info) && info.m_syncTime >= askedAt);
+        return RuleLog.Decision("ArrivalDesk.HasIt", has);
     }
 
     private static bool IsNear(ZDO record, Vector3 place)
@@ -122,5 +153,19 @@ internal static class ArrivalDesk
         }
 
         return all;
+    }
+
+    private sealed class Question
+    {
+        internal float AskedAt { get; set; }
+
+        internal int Number { get; set; }
+
+        /// <summary>What he did not have when it was looked at; null until the land is made.</summary>
+        internal List<ZDOID> Owed { get; set; }
+
+        internal Vector3 Place { get; set; }
+
+        internal double Until { get; set; }
     }
 }

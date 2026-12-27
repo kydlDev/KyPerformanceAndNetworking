@@ -25,6 +25,9 @@ internal sealed class LineEstimate
     private const float GoodQuality = 0.9f;
     private const double Grow = 1.25d;
 
+    // all of the last turn had arrived before the next one: the window was the only limit
+    private const double GrowEmpty = 2d;
+
     // the time between two turns, in which nothing new is handed to the line
     private const double TurnGapMs = 60d;
     private const double MsPerSecond = 1000d;
@@ -38,6 +41,7 @@ internal sealed class LineEstimate
     private const int Recent = 4;
     private readonly int[] _recent = new int[Recent];
     private int _direction;
+    private bool _empty;
     private bool _full;
     private int _lowestBefore = int.MaxValue;
     private int _lowestNow = int.MaxValue;
@@ -111,7 +115,9 @@ internal sealed class LineEstimate
         _full = false;
         int direction = Direction(queueMs);
         double less = Trouble ? Shrink : ShrinkGently;
-        double factor = direction > 0 ? Grow : less;
+        double more = _empty ? GrowEmpty : Grow;
+        double factor = direction > 0 ? more : less;
+        _empty = false;
         bool change = direction != 0 && direction == _direction;
         Window = change
             ? (int)Math.Min(SendRules.LargestWindow, Math.Max(SendRules.GameWindow, Window * factor))
@@ -136,6 +142,7 @@ internal sealed class LineEstimate
     /// </summary>
     internal int Reported(int real)
     {
+        _empty = _empty || real == 0;
         int reported = Math.Max(0, real - (Window - SendRules.GameWindow));
         _full = _full || reported > SendRules.GameWindow - SendRules.LeastRoom;
         if (RuleLog.Due("LineEstimate.Reported", RuleLog.DetailSeconds))
@@ -149,7 +156,7 @@ internal sealed class LineEstimate
 
     private int Direction(double queueMs)
     {
-        int up = Wanted && Carries && _rise <= UsualMs && queueMs < ShortWait ? 1 : 0;
+        int up = Wanted && (Carries || _empty) && _rise <= UsualMs && queueMs < ShortWait ? 1 : 0;
         int direction = Trouble || _rise > UsualMs ? -1 : up;
         if (RuleLog.Due("LineEstimate.Direction", RuleLog.DetailSeconds))
         {

@@ -223,6 +223,13 @@ internal static class Arrival
         _answered = false;
     }
 
+    /// <summary>The loading screen of a portal is over, by our word or by the game's own.</summary>
+    internal static void Ended()
+    {
+        ModLog.Verbose($"Arrival.Ended: question {_question}, told {_told}");
+        TellTimes();
+    }
+
     // one line for each loading screen: what did it wait for?
     private static void TellTimes()
     {
