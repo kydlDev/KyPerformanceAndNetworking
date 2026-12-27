@@ -17,7 +17,8 @@ internal static class WearStep
     /// <param name="full">The health of a new one.</param>
     internal static int Of(float health, float full)
     {
-        float share = full > 0f ? health / full : 1f;
+        // building tools make pieces with a full health of 0: a share that is no number counts as broken in the game
+        float share = health / full;
         int worn = share > BrokenFrom ? Worn : Broken;
         return RuleLog.Decision("WearStep.Of", share > WornFrom ? New : worn);
     }

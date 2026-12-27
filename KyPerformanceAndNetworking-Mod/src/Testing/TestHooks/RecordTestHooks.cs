@@ -25,6 +25,7 @@ internal static class RecordTestHooks
         float tangent = Mathf.Tan(Utils.GetMainCamera().fieldOfView * 0.5f * Mathf.Deg2Rad);
         var counts = new Dictionary<string, int>();
         var reasons = new Dictionary<string, int>();
+        int examples = 0;
         int same = 0, differ = 0, silent = 0, alone = 0;
         foreach (WearNTear piece in WearNTear.GetAllInstances().Where(PieceParts.IsPlain).ToList())
         {
@@ -33,6 +34,12 @@ internal static class RecordTestHooks
             ZDO record = piece.GetComponent<ZNetView>().GetZDO();
             string why = real == null ? "stays single anyway" : Why(real, told);
             why = why == "not told" ? $"not told, {RecordParts.WhyNot(record)}" : why;
+            if (told != null && real != null && why.Length > 0 && ++examples <= Shown)
+            {
+                ModLog.Info($"RecordParts example: {piece.name} at {record.GetPosition()}, {why}: " +
+                    $"{RecordParts.Numbers(record)}");
+            }
+
             string reason = why.Split(':')[0];
             reasons[reason] = (reasons.TryGetValue(reason, out int before) ? before : 0) + 1;
             string kind = $"{Utils.GetPrefabName(piece.gameObject)}: {why}";

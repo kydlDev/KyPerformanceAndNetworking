@@ -87,6 +87,20 @@ internal static class RecordParts
         return RuleLog.Decision("RecordParts.WhyNot", why);
     }
 
+    /// <summary>The numbers behind a look, for the comparison.</summary>
+    internal static string Numbers(ZDO record)
+    {
+        KindLook look = LookOf(record.GetPrefab());
+        string text = "no kind";
+        if (look != null)
+        {
+            float usual = OwnValues.FullHealth(record, look.Wear.m_health);
+            text = $"health {record.GetFloat(ZDOVars.s_health, usual)} of {usual}, look {StepOf(record, look)}";
+        }
+
+        return RuleLog.Decision("RecordParts.Numbers", text);
+    }
+
     private static int StepOf(ZDO record, KindLook look)
     {
         float usual = OwnValues.FullHealth(record, look.Wear.m_health);
