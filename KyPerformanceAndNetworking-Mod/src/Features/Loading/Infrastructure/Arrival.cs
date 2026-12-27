@@ -34,6 +34,7 @@ internal static class Arrival
     private static double _bedMissingSince = double.NaN;
     private static double _began = double.NegativeInfinity;
     private static double _lastNew;
+    private static double _nearAt = double.NaN;
     private static int _lookedFor;
     private static int _question;
     private static int _told;
@@ -51,6 +52,9 @@ internal static class Arrival
     /// </summary>
     internal static bool KnowsAll => ZNet.instance.IsServer() || _answered ||
                                      (!_asked && Now - _lastNew > ArrivalRules.Quiet);
+
+    /// <summary>Are far houses that will be seen still missing? Null when nobody draws them (REN-36).</summary>
+    internal static Func<bool> LacksPicture { get; set; }
 
     /// <summary>The loading screen is about to go away.</summary>
     internal static event Action Ready;
@@ -173,10 +177,18 @@ internal static class Arrival
         bool rings = SpareTime.Loading && Vector3.Distance(place, _target) < 1f && ZNet.instance != null &&
                      Vector3.Distance(place, ZNet.instance.GetReferencePosition()) < NearTarget &&
                      SceneBook.NearIsThere(Times.Objects);
-        bool there = rings && (WaitingAnimals.AllThere(Reach) || Now - _began > ArrivalRules.AnimalPatience);
+        bool animals = rings && (WaitingAnimals.AllThere(Reach) || Now - _began > ArrivalRules.AnimalPatience);
         if (rings)
         {
             Times.Reached("near objects", Now);
+            _nearAt = double.IsNaN(_nearAt) ? Now : _nearAt;
+        }
+
+        bool lacks = animals && LacksPicture != null && LacksPicture();
+        bool there = animals && (!lacks || Now - _nearAt > ArrivalRules.PicturePatience);
+        if (there)
+        {
+            Times.Reached("far models", Now);
         }
 
         return RuleLog.Decision("Arrival.NearIsThere", there);
@@ -258,6 +270,7 @@ internal static class Arrival
         _target = target;
         _lastNew = Now;
         _answered = false;
+        _nearAt = double.NaN;
         Reach = ArrivalRules.Near;
         _question++;
         ZNetPeer server = ZNet.instance.IsServer() ? null : ZNet.instance.GetServerPeer();

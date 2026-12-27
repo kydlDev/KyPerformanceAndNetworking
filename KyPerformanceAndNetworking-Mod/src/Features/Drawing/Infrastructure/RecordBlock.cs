@@ -33,6 +33,9 @@ internal sealed class RecordBlock
 
     internal bool IsShown => _model != null;
 
+    /// <summary>So many of its pieces will be seen when the loading screen goes away.</summary>
+    internal int Seen { get; private set; }
+
     internal long Bytes => (_model?.Bytes ?? 0L) + (_next?.Bytes ?? 0L);
 
     internal void Add(ZDO record, double now)
@@ -46,6 +49,16 @@ internal sealed class RecordBlock
         if (RuleLog.Due("RecordBlock.Add", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecordBlock.Add", RuleLog.DetailSeconds, $"RecordBlock.Add: {Place}, {Missing} missing");
+        }
+    }
+
+    /// <summary>One more of its pieces will be seen.</summary>
+    internal void See()
+    {
+        Seen++;
+        if (RuleLog.Due("RecordBlock.See", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("RecordBlock.See", RuleLog.DetailSeconds, $"RecordBlock.See: {Place}, {Seen} seen");
         }
     }
 

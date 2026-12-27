@@ -32,6 +32,9 @@ internal static class ArrivalRules
     /// <summary>So long the screen waits for the last animal near the player at most.</summary>
     internal const double AnimalPatience = 15d;
 
+    /// <summary>So long the screen waits for the models of the far houses at most, when all else is there.</summary>
+    internal const double PicturePatience = 1d;
+
     /// <summary>Everything within so many rings of 16 m must stand there.</summary>
     internal const int NearRings = 4;
 

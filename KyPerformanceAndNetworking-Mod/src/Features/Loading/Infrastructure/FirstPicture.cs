@@ -1,5 +1,6 @@
 // FirstPicture.cs - Behind a loading screen the large pieces he will see come first (STR-31).
 
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using KydlCore.Common;
@@ -32,6 +33,12 @@ internal static class FirstPicture
 
     /// <summary>Off only for a comparison: then only the distance counts.</summary>
     internal static bool On { get; set; } = true;
+
+    /// <summary>Is told the pieces that will be seen; null when nobody asks (REN-36).</summary>
+    internal static Action<List<ZDO>> IsSeen { get; set; }
+
+    /// <summary>Is this piece shown as a part of a far model first? Then its object can wait (REN-36).</summary>
+    internal static Func<ZDO, Vector3, bool> IsModel { get; set; }
 
     /// <summary>Another place.</summary>
     internal static void Clear()
@@ -68,13 +75,15 @@ internal static class FirstPicture
         book.Each(record => Look(record, eye));
         var first = new List<ZDO>();
         Picture.Seen(Most - _lifted).ForEach(one => first.Add(Pieces[one]));
+        _lifted += first.Count;
+        IsSeen?.Invoke(first);
+        int models = first.RemoveAll(record => IsModel != null && IsModel(record, eye));
         var chosen = new HashSet<ZDO>(first, new SameRecord());
         front.RemoveAll(chosen.Contains);
         book.Lift(chosen.Contains, new List<ZDO>());
         front.InsertRange(0, first);
-        _lifted += first.Count;
-        ModLog.Info($"First picture: {first.Count} of {Pieces.Count} large pieces will be seen and come first, found " +
-                    $"in {watch.Elapsed.TotalMilliseconds:0} ms.");
+        ModLog.Info($"First picture: {first.Count + models} of {Pieces.Count} large pieces will be seen, {models} of " +
+                    $"them as models, found in {watch.Elapsed.TotalMilliseconds:0} ms.");
         Pieces.Clear();
     }
 
