@@ -17,7 +17,9 @@ namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 internal static class BorderKeep
 {
     private static readonly Dictionary<int, bool> Still = new();
-    private static readonly Dictionary<ZNetView, (float Since, Vector3 Player, int Run)> Out = new();
+
+    // by number: a list of the things themselves kept them and their neighbours in memory (SAV-16)
+    private static readonly Dictionary<int, (float Since, Vector3 Player, int Run)> Out = new();
     private static float _cleanedAt;
     private static Vector3 _player;
     private static int _run;
@@ -34,7 +36,7 @@ internal static class BorderKeep
         if (due)
         {
             Out.Where(one => one.Value.Run < _run - 1).Select(one => one.Key).ToList()
-                .ForEach(view => Out.Remove(view));
+                .ForEach(number => Out.Remove(number));
             _cleanedAt = Time.time;
         }
 
@@ -75,9 +77,10 @@ internal static class BorderKeep
     // when, and where the player was then; what was in reach in the last run goes out now
     private static (float Since, Vector3 Player) WentOut(ZNetView view)
     {
-        bool known = Out.TryGetValue(view, out (float Since, Vector3 Player, int Run) last) && last.Run >= _run - 1;
+        int number = view.GetInstanceID();
+        bool known = Out.TryGetValue(number, out (float Since, Vector3 Player, int Run) last) && last.Run >= _run - 1;
         (float Since, Vector3 Player) result = known ? (last.Since, last.Player) : (Time.time, _player);
-        Out[view] = (result.Since, result.Player, _run);
+        Out[number] = (result.Since, result.Player, _run);
         if (RuleLog.Due("BorderKeep.WentOut", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BorderKeep.WentOut", RuleLog.DetailSeconds, $"BorderKeep.WentOut: {view.name}, out for " +

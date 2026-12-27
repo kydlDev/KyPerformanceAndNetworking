@@ -1,7 +1,7 @@
 // SlowFires.cs - A burning fire tells its fuel every half minute instead of every two seconds (NET-07).
 
 using System;
-using System.Runtime.CompilerServices;
+using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
@@ -15,7 +15,11 @@ internal static class SlowFires
     private static readonly Action<Fireplace> ShowState =
         AccessTools.MethodDelegate<Action<Fireplace>>(AccessTools.Method(typeof(Fireplace), "UpdateState"));
 
-    private static ConditionalWeakTable<Fireplace, SlowBurn> _fires = new();
+    // so many fires are far more than any base has; then it begins anew
+    private const int Most = 20000;
+
+    // by number: a list of the fires themselves kept the houses around them in memory (SAV-16)
+    private static readonly Dictionary<int, SlowBurn> Fires = new();
 
     /// <summary>The game looks at a fire. Expected outcome: true when it may store the fuel now.</summary>
     internal static bool Stores(Fireplace fire, ZNetView view)
@@ -29,7 +33,7 @@ internal static class SlowFires
             double stored = Math.Max(0d, TimeSpan.FromTicks(now - storedAt).TotalSeconds);
             bool burns = fire.IsBurning() && !fire.m_infiniteFuel && record.GetInt(ZDOVars.s_state, 1) == 1;
             float fuel = record.GetFloat(ZDOVars.s_fuel);
-            SlowBurn burn = _fires.GetOrCreateValue(fire);
+            SlowBurn burn = BurnOf(fire);
             SlowBurnStep step = burn.Look(now, burns, stored, fuel, fire.m_secPerFuel);
             if (step == SlowBurnStep.Settle)
             {
@@ -58,7 +62,29 @@ internal static class SlowFires
     internal static void Forget()
     {
         ModLog.Verbose($"SlowFires.Forget: stored every {SlowBurn.StoreSeconds:0}s");
-        _fires = new ConditionalWeakTable<Fireplace, SlowBurn>();
+        Fires.Clear();
+    }
+
+    private static SlowBurn BurnOf(Fireplace fire)
+    {
+        int number = fire.GetInstanceID();
+        if (!Fires.TryGetValue(number, out SlowBurn burn))
+        {
+            if (Fires.Count >= Most)
+            {
+                Fires.Clear();
+            }
+
+            burn = new SlowBurn();
+            Fires[number] = burn;
+        }
+
+        if (RuleLog.Due("SlowFires.BurnOf", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SlowFires.BurnOf", RuleLog.DetailSeconds, $"SlowFires.BurnOf: {Fires.Count} fire(s) known");
+        }
+
+        return burn;
     }
 
     // until the look before it burned or not as it did then; the game counts all of the time as it is now

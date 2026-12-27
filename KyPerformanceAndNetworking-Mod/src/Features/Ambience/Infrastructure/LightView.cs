@@ -20,8 +20,9 @@ internal static class LightView
     private const float Room = 6f;
     private const int CleanAt = 5000;
 
-    private static readonly Dictionary<LightFlicker, (Vector3 Place, float Until)> Places = new();
-    private static readonly Dictionary<LightFlicker, float> NextAt = new();
+    // by number: a list of the lights themselves kept them in memory (SAV-16)
+    private static readonly Dictionary<int, (Vector3 Place, float Until)> Places = new();
+    private static readonly Dictionary<int, float> NextAt = new();
     private static readonly Plane[] Sides = new Plane[6];
     private static int _frame = -1;
     private static bool _known;
@@ -79,10 +80,11 @@ internal static class LightView
     private static bool IsDue(LightFlicker flicker, Vector3 place)
     {
         float pause = FlickerPace.Pause(Vector3.Distance(place, _eye));
-        bool due = pause <= 0f || !NextAt.TryGetValue(flicker, out float next) || Time.time >= next;
+        int number = flicker.GetInstanceID();
+        bool due = pause <= 0f || !NextAt.TryGetValue(number, out float next) || Time.time >= next;
         if (due && pause > 0f)
         {
-            NextAt[flicker] = Time.time + pause;
+            NextAt[number] = Time.time + pause;
         }
 
         return RuleLog.Decision("LightView.IsDue", due);
@@ -90,7 +92,8 @@ internal static class LightView
 
     private static Vector3 PlaceOf(LightFlicker flicker)
     {
-        if (!Places.TryGetValue(flicker, out (Vector3 Place, float Until) last) || last.Until < Time.time)
+        int number = flicker.GetInstanceID();
+        if (!Places.TryGetValue(number, out (Vector3 Place, float Until) last) || last.Until < Time.time)
         {
             if (Places.Count > CleanAt)
             {
@@ -99,7 +102,7 @@ internal static class LightView
             }
 
             last = (flicker.transform.position, Time.time + ReadAgain);
-            Places[flicker] = last;
+            Places[number] = last;
         }
 
         if (RuleLog.Due("LightView.PlaceOf", RuleLog.DetailSeconds))
