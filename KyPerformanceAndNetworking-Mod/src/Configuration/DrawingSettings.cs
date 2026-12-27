@@ -144,12 +144,12 @@ internal static class DrawingSettings
                 "(0-100). 0 shows none, 100 is the weather of the game.",
                 "you choose what you see through doors and windows."),
             new AcceptableValueRange<int>(0, 100)));
-        ThinStormHaze = c.Bind("Drawing", "Fewer Clouds Of Storm Haze", false, SettingText.Of(
+        ThinStormHaze = c.Bind("Drawing", "Fewer Clouds Of Storm Haze", true, SettingText.Of(
             "The white haze of a storm is made of very large clouds that lie over each other, and each of them is " +
             "drawn over the whole screen. With this on, there are fewer of them, each a little denser. Snowflakes, " +
             "rain, wind, cold and mist stay as they are.",
             "much more FPS outside in a snowstorm, above all with a weaker graphics card or a large screen."));
-        StormHazePercent = c.Bind("Drawing", "Storm Haze In Percent", 50, new ConfigDescription(
+        StormHazePercent = c.Bind("Drawing", "Storm Haze In Percent", 30, new ConfigDescription(
             SettingText.Of(
                 "How many of the clouds are drawn with Fewer Clouds Of Storm Haze (20-100). 100 is the storm of the " +
                 "game.",
