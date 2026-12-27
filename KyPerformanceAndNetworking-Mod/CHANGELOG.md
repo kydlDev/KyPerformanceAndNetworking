@@ -97,6 +97,7 @@
 - Buildings: digging in one place no longer makes every building in sight check its support again.
 - Server: a player who leaves no longer stops the server for a tenth of a second.
 - Loading screens: pictures and models go to the graphics card at full speed while the screen is black.
+- With the mod on the server and on your PC, your PC now knows of the server's mod too; before, the parts that need both sides worked in one direction only.
 - Loading screens: the way through a portal begins as soon as the picture is black, and the world is hardly drawn behind it, so its time goes into loading.
 - Fixed: looking at a workbench extension restarted a timer in every frame.
 - Crossplay: messages are packed beside the game; the game waited for that whenever it sent something.

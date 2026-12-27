@@ -33,6 +33,30 @@ public class AgreementTests
     }
 
     [Test]
+    public void TwoSides_TheFirstWordWasTooEarly_BothKnowInTheEnd_AndThenItIsQuiet()
+    {
+        Agreement<int> server = With(Old);
+        Agreement<int> player = With(Old);
+
+        // the server's first word was lost; the player speaks when his world begins
+        bool serverAnswers = server.Heard(1, Agreement<int>.Form, new[] { Old });
+        Assert.That(serverAnswers, Is.True);
+        bool playerAnswers = player.Heard(1, Agreement<int>.Form, new[] { Old });
+        Assert.That(player.Both(1, Old) && server.Both(1, Old), Is.True);
+        Assert.That(playerAnswers, Is.True);
+        Assert.That(server.Heard(1, Agreement<int>.Form, new[] { Old }), Is.False, "no word without an end");
+    }
+
+    [Test]
+    public void Heard_AfterItWasSwitchedOffAndOnAgain_IsAnswered()
+    {
+        Agreement<int> agreement = With(Old);
+        agreement.Heard(1, Agreement<int>.Form, new[] { Old });
+        Assert.That(agreement.Heard(1, Agreement<int>.Form, new string[0]), Is.False, "it can nothing now");
+        Assert.That(agreement.Heard(1, Agreement<int>.Form, new[] { Old }), Is.True);
+    }
+
+    [Test]
     public void Both_AnotherFormOfMessagesCountsAsNoMod()
     {
         Agreement<int> agreement = With(Old);

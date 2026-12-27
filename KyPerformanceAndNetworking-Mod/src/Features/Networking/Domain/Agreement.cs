@@ -33,11 +33,17 @@ internal sealed class Agreement<TPeer>
         return changed;
     }
 
-    /// <summary>The other side told what it can do. A later message replaces the earlier one.</summary>
-    internal void Heard(TPeer peer, int form, IEnumerable<string> abilities)
+    /// <summary>
+    ///     The other side told what it can do. A later message replaces the earlier one. Expected outcome: true when
+    ///     nothing was known of it before: then our own word may have come too early for it and is said once more.
+    /// </summary>
+    internal bool Heard(TPeer peer, int form, IEnumerable<string> abilities)
     {
+        bool first = !_theirs.TryGetValue(peer, out HashSet<string> before) || before.Count == 0;
         _theirs[peer] = form == Form ? new HashSet<string>(abilities) : new HashSet<string>();
+        bool answer = first && _theirs[peer].Count > 0;
         RuleLog.Verbose($"Agreement.Heard: form {form}, {_theirs[peer].Count} abilities");
+        return RuleLog.Decision("Agreement.Heard", answer);
     }
 
     internal bool Both(TPeer peer, string ability)

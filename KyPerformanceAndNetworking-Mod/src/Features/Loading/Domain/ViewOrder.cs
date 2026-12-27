@@ -26,6 +26,9 @@ internal sealed class ViewOrder
     /// <summary>Something missing nearer than this gets the full time of a run, also in a city.</summary>
     internal const int UrgentRings = 3;
 
+    // no floor piece reaches farther than that from its middle to the feet of an animal, in metres
+    private const float FloorReach = 6f;
+
     // the insides of dungeons lie high above the same place, so they get cells of their own
     private const int InsideCells = 10000;
 
@@ -37,6 +40,7 @@ internal sealed class ViewOrder
     private const float FastestRun = 30f;
     private const double LeastSeconds = 0.05d;
 
+    private readonly HashSet<(int East, int North)> _animals = new();
     private readonly HashSet<(int East, int North)> _hurried = new();
     private readonly Dictionary<(int East, int North), int> _shown = new();
     private (float East, float North) _ahead;
@@ -86,19 +90,21 @@ internal sealed class ViewOrder
     }
 
     /// <summary>
-    ///     An animal waits in this cell: the cell and all beside it count as the innermost ring, so its floor comes
-    ///     first and then the animal itself. Only near the player.
+    ///     An animal waits here: the cells its floor can lie in count as the innermost ring, so the floor comes first
+    ///     and then the animal itself. Only near the player.
     /// </summary>
-    internal void Hurry((int East, int North) cell)
+    internal void Hurry((float East, float North) at, bool inside)
     {
         for (int east = -1; east <= 1; east++)
         {
             for (int north = -1; north <= 1; north++)
             {
-                _hurried.Add((cell.East + east, cell.North + north));
+                _hurried.Add(CellOf(at.East + east * FloorReach, at.North + north * FloorReach, inside));
             }
         }
 
+        (int East, int North) cell = CellOf(at.East, at.North, inside);
+        _animals.Add(cell);
         _shown.Clear();
         if (RuleLog.Due("ViewOrder.Hurry", RuleLog.DetailSeconds))
         {
@@ -111,6 +117,7 @@ internal sealed class ViewOrder
     internal void Calm()
     {
         RuleLog.Verbose($"ViewOrder.Calm: {_hurried.Count} cell(s)");
+        _animals.Clear();
         _hurried.Clear();
         _shown.Clear();
     }
@@ -128,7 +135,8 @@ internal sealed class ViewOrder
     {
         // what stands on a floor waits for the floors of all cells beside its own, also when those are out of sight
         int beside = Shown(cell);
-        for (int east = -1; east <= 1; east++)
+        bool animal = beside == 0 && _animals.Contains(cell);
+        for (int east = -1; east <= 1 && !animal; east++)
         {
             for (int north = -1; north <= 1; north++)
             {

@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
+using KyPerformanceAndNetworking.Features.Networking.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
@@ -20,13 +21,14 @@ internal static class WaitingAnimals
     private static readonly List<ZDO> Waiting = new();
 
     /// <summary>Is told every record that waits for its object, after its distance is known.</summary>
-    internal static void Look(ZDO record, ViewOrder order, (int East, int North) cell)
+    internal static void Look(ZDO record, ViewOrder order)
     {
         bool near = record.m_tempSortValue <= ArrivalRules.Near * ArrivalRules.Near && IsAnimal(record.GetPrefab());
         if (near)
         {
+            Vector3 at = record.GetPosition();
             Waiting.Add(record);
-            order.Hurry(cell);
+            order.Hurry((at.x, at.z), at.y > AwakeInsides.InsideFrom);
         }
 
         if (RuleLog.Due("WaitingAnimals.Look", RuleLog.DetailSeconds))

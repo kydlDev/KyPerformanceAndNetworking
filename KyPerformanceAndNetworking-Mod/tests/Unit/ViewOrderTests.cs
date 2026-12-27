@@ -41,20 +41,21 @@ public class ViewOrderTests
     }
 
     [Test]
-    public void AnAnimalNearby_ComesBeforeFartherWalls_ButAfterEveryFloorBesideIt()
+    public void AnAnimalNearby_ComesBeforeFartherWalls_ButAfterEveryFloorItCanStandOn()
     {
         Assert.That(_order.Rank(Animal, (3, 0)), Is.LessThan(_order.Rank(Solid, (0, 3))));
-        _order.Hurry((3, 0));
+        _order.Hurry((50f, 14f), false);
         Assert.That(_order.Rank(Animal, (3, 0)), Is.GreaterThan(_order.Rank(Solid, (0, 3))));
-        foreach (int east in Enumerable.Range(2, 3))
+        foreach (int east in Enumerable.Range(2, 2))
         {
-            foreach (int north in Enumerable.Range(-1, 3))
+            foreach (int north in Enumerable.Range(0, 2))
             {
                 Assert.That(_order.Rank(Solid, (east, north)), Is.GreaterThan(_order.Rank(Animal, (3, 0))));
             }
         }
 
-        _order.Hurry((0, 20));
+        Assert.That(_order.Rank(Solid, (4, 0)), Is.LessThan(_order.Rank(Animal, (3, 0))), "too far to stand on");
+        _order.Hurry((8f, 328f), false);
         Assert.That(_order.Rank(Solid, (0, 20)), Is.LessThan(_order.Rank(Solid, (0, 6))), "far away it waits");
         _order.Calm();
         Assert.That(_order.Rank(Animal, (3, 0)), Is.LessThan(_order.Rank(Solid, (0, 3))));

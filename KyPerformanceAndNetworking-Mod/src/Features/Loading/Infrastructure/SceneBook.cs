@@ -35,9 +35,9 @@ internal static class SceneBook
     private const int Full = 500;
     private const int Low = 100;
 
-    // a run behind a loading screen makes up to nine hundred of them
-    private const int FullLoading = 1500;
-    private const int LowLoading = 900;
+    // a run behind a loading screen makes up to two thousand of them
+    private const int FullLoading = 3500;
+    private const int LowLoading = 2000;
 
     // so many runs without a new object: those in front may wait for their ground, others need not
     private const int StuckRuns = 15;
@@ -281,7 +281,7 @@ internal static class SceneBook
             bool near = _zones[record.GetSectorIndex().Sector];
             (int, int) cell = ViewOrder.CellOf(at.x, at.z, at.y > AwakeInsides.InsideFrom);
             (near ? NearBook : FarBook).Put(near ? (int)record.Type : 0, cell, record);
-            WaitingAnimals.Look(record, Order, cell);
+            WaitingAnimals.Look(record, Order);
             IsWaiting?.Invoke(record);
         }
         else if (!here && record.Created && scene.FindInstance(record) is { } view && view != null)

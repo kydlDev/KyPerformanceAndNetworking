@@ -222,7 +222,13 @@ internal static class Talk
         }
 
         var abilities = Enumerable.Range(0, count).Select(_ => package.ReadString()).ToList();
-        Sides.Heard(peer.m_rpc, form, abilities);
+        if (Sides.Heard(peer.m_rpc, form, abilities))
+        {
+            // the server speaks as soon as the game accepts a player; his PC listens only when its world has begun, so
+            // it never knew that the server has the mod (found 2026-12-27)
+            SayHello(peer.m_rpc, Sides.Own);
+        }
+
         ModLog.Info($"{peer.m_playerName} has this mod too, both can: " +
                     string.Join(", ", abilities.Where(ability => Has(peer, ability)).DefaultIfEmpty("nothing " +
                         "special")));
