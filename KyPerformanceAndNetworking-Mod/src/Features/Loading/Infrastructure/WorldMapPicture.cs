@@ -35,17 +35,15 @@ internal static class WorldMapPicture
 
     private static readonly MethodBase[] Formulas =
     {
-        AccessTools.Method(typeof(Minimap), "GetPixelColor"), AccessTools.Method(typeof(Minimap), "GetMaskColor"),
-        AccessTools.Method(typeof(WorldGenerator), "GetBiome",
-            new[] { typeof(float), typeof(float), typeof(float), typeof(bool) }),
-        AccessTools.Method(typeof(WorldGenerator), "GetBiomeHeight")
+        AccessTools.Method(typeof(Minimap), "GetPixelColor"), AccessTools.Method(typeof(Minimap), "GetMaskColor")
     };
 
     /// <summary>Expected outcome: true when the picture is done; false leaves it to the game.</summary>
     internal static bool TryMake(Minimap map, Texture2D forest, Texture2D colors, Texture2D heights)
     {
         // another mod that changes the land may not expect to be asked by several cores at once
-        string rival = Formulas.Select(Rival).FirstOrDefault(name => name != null);
+        string rival = LandFormulas.Rival() ??
+                       Formulas.Select(LandFormulas.Rival).FirstOrDefault(name => name != null);
         bool made = false;
         if (rival == null)
         {
@@ -55,8 +53,7 @@ internal static class WorldMapPicture
             var points = new Color32[size * size];
             float[] height = new float[size * size];
             WorldGenerator land = WorldGenerator.instance;
-            var limit = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
-            Parallel.For(0, size, limit, row =>
+            Parallel.For(0, size, LandFormulas.Cores, row =>
             {
                 for (int i = row * size; i < (row + 1) * size; i++)
                 {
@@ -132,13 +129,5 @@ internal static class WorldMapPicture
         }
 
         ModLog.Verbose($"WorldMapPicture.Show: {picture.Points.Length} points");
-    }
-
-    private static string Rival(MethodBase formula)
-    {
-        Patches patches = Harmony.GetPatchInfo(formula);
-        string rival = patches?.Owners.FirstOrDefault();
-        ModLog.Verbose($"WorldMapPicture.Rival: {formula?.Name}, returns {rival ?? "<none>"}");
-        return rival;
     }
 }

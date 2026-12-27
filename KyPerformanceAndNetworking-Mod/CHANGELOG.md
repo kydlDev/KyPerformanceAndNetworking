@@ -130,6 +130,7 @@
 - Networking (off by default): each creature runs on the PC of the player with whom all others near it see it best. It changes hands rarely, never in the middle of a blow, and keeps its target.
 - Saving: the automatic save of a host waits for a calm moment, three minutes at most, and the map in the character file is packed quicker, only when it changed.
 - Loading: the picture of the world map is calculated on several cores.
+- Login and hosting: the lakes, rivers and streams of a world are looked for on several cores, so the game no longer stands still for several seconds. They are the same as before.
 - Creatures: a group that appears together, as in a raid, is made one after the other instead of in one frame.
 - Effects: damage numbers that have faded are removed at once, and only players near enough are sent them.
 - Gameplay changes (off by default): equal items that lie together become one stack.

@@ -15,6 +15,7 @@ namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 internal sealed class LoadingFeature : IFeature
 {
     internal const string FeatureId = "loading";
+    private const string LoginWaits = "the game stands still for several seconds when a world begins";
     private const string GroundWaits = "the game can stand still while it waits for new ground";
     private readonly FeatureGroup _group;
 
@@ -63,8 +64,13 @@ internal sealed class LoadingFeature : IFeature
         new HarmonyPatchPart("STR-14", typeof(DungeonLeavesPatch), "a dungeon is put together in one frame",
             "DungeonGenerator.OnDestroy"));
 
-    /// <summary>STR-20, map part: the picture of the world map on several cores.</summary>
-    internal static FeatureUnit WorldMap { get; } = FeatureUnits.Make("STR-20", () => { },
+    /// <summary>STR-20: lakes, rivers, streams and the picture of the world map on several cores.</summary>
+    internal static FeatureUnit WorldMap { get; } = FeatureUnits.Make("STR-20", RiverSearch.Forget,
+        new HarmonyPatchPart("STR-20", typeof(LakesPatch), LoginWaits, "WorldGenerator.MergePoints"),
+        new HarmonyPatchPart("STR-20", typeof(RiverEndsPatch), LoginWaits, "WorldGenerator.FindRandomRiverEnd"),
+        new HarmonyPatchPart("STR-20", typeof(RiverAllowedPatch), LoginWaits, "WorldGenerator.IsRiverAllowed"),
+        new HarmonyPatchPart("STR-20", typeof(StreamStartPatch), LoginWaits, "WorldGenerator.FindStreamStartPoint"),
+        new HarmonyPatchPart("STR-20", typeof(StreamEndPatch), LoginWaits, "WorldGenerator.FindStreamEndPoint"),
         new HarmonyPatchPart("STR-20", typeof(WorldMapPatch), "the first map of a world takes several seconds",
             "Minimap.GenerateWorldMap"));
 
