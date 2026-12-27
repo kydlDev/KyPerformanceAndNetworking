@@ -35,6 +35,16 @@ public class WaitBookTests
     }
 
     [Test]
+    public void Each_LooksAtEverything_AndTakesNothing()
+    {
+        _book.Put(Solid, (0, 7), 1);
+        _book.Put(Animal, (0, -4), 2);
+        _book.Each(_taken.Add);
+        Assert.That(_taken, Is.EquivalentTo(new[] { 1, 2 }));
+        Assert.That(_book.Count, Is.EqualTo(2));
+    }
+
+    [Test]
     public void Take_TheGroundFirst_ThenTheNearest()
     {
         _book.Put(Solid, (0, 4), 10);

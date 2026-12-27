@@ -146,6 +146,7 @@ internal static class SceneBook
         if (_liftDue && SpareTime.Loading && _nextZone >= _order.Count && Arrival.KnowsAll)
         {
             _liftDue = false;
+            FirstPicture.Lift(NearBook, NearFront, player);
             WaitingAnimals.Lift(NearBook, NearFront, Arrival.Reach);
         }
 
@@ -246,6 +247,7 @@ internal static class SceneBook
         Listed.Clear();
         News.Clear();
         WaitingAnimals.Clear();
+        FirstPicture.Clear();
         Order.Calm();
         _idle = 0;
     }

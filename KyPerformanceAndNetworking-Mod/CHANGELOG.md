@@ -10,6 +10,7 @@
 - Loading: the nearest land is made first, objects are created by time instead of a fixed number, and removed over several frames.
 - Networking: the server passes a message about one object (an animation, a hit) only on to players near enough to have it, 512 m at most.
 - Loading: one look at the scene tells for all zones that were left whether they are still in use.
+- Loading: behind a loading screen the walls, roofs and houses you will see are made before what is hidden inside of them.
 - Loading: ground the game waits for is built at once, and finished ground is no longer thrown away and built again.
 - Networking: the server looks who takes care of what one player after the other instead of all in one frame.
 - Saving: what other players changed is always part of the next world save.

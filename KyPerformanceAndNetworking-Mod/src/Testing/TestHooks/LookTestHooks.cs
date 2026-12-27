@@ -66,6 +66,15 @@ internal static class LookTestHooks
         return text;
     }
 
+    /// Do the large pieces he will see come first behind a loading screen, or only the nearest ones?
+    [TestHook("KyPerformanceAndNetworking.firstPicture")]
+    private static bool SeenFirst(bool on)
+    {
+        FirstPicture.On = on;
+        ModLog.Info($"LookTestHooks.SeenFirst: returns {on}");
+        return on;
+    }
+
     /// No more than so many objects are created, the nearest ones; 0 = all. Returns the number.
     [TestHook("KyPerformanceAndNetworking.mostObjects")]
     private static int MostObjects(int count)

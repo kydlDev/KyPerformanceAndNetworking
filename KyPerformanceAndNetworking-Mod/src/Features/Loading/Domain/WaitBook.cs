@@ -94,6 +94,17 @@ internal sealed class WaitBook<T>
         return RuleLog.Decision("WaitBook.Take", taken);
     }
 
+    /// <summary>Looks at everything that waits, in no order.</summary>
+    internal void Each(Action<T> look)
+    {
+        foreach (List<T> list in _lists.Values)
+        {
+            list.ForEach(look);
+        }
+
+        RuleLog.Verbose($"WaitBook.Each: {Count} wait");
+    }
+
     /// <summary>Takes out all that are wanted, wherever they are. Expected outcome: so many.</summary>
     internal int Lift(Predicate<T> wanted, List<T> into)
     {
