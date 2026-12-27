@@ -21,7 +21,7 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 internal static class RecordBlocks
 {
     private const int LooksPerFrame = 20;
-    private const double PlayMs = 3d;
+    private const double PlayMs = 2d;
     private const double LoadingMs = 8d;
     private const long Megabyte = 1024L * 1024L;
     private const long MostMegabytes = 512L;
@@ -130,7 +130,9 @@ internal static class RecordBlocks
 
     private static void Build(Camera camera, float now)
     {
-        double budget = SpareTime.Grant(WorkPriority.Medium, SpareTime.Loading ? LoadingMs : PlayMs, true);
+        // the pieces themselves come first: with 3 ms in every frame a base came up with 16 to 22 ms instead of 15
+        bool loading = SpareTime.Loading;
+        double budget = SpareTime.Grant(WorkPriority.Low, loading ? LoadingMs : PlayMs, loading);
         Clock.Restart();
         if (_building == null)
         {

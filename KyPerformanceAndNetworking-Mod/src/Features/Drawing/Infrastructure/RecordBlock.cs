@@ -52,7 +52,8 @@ internal sealed class RecordBlock
     /// <summary>Counts again. Expected outcome: true while a piece is still missing.</summary>
     internal bool Look()
     {
-        _records.RemoveWhere(record => !record.IsValid() || record.Created);
+        // he went on: the game does not make objects there any more, and takes away those it made
+        _records.RemoveWhere(record => !record.IsValid() || record.Created || !SceneBook.Reaches(record));
         Missing = _records.Count;
         return RuleLog.Decision("RecordBlock.Look", Missing > 0);
     }
