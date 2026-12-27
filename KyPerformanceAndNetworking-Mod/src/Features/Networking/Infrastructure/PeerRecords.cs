@@ -16,6 +16,8 @@ internal sealed class PeerRecords : IRecordView<ZDO>
         AccessTools.MethodDelegate<Action<ZDOMan, Vector2s, List<ZDO>, HashSet<ZoneSystem.SectorIndex>>>(
             AccessTools.Method(typeof(ZDOMan), "FindObjects"));
 
+    private const float CellMetres = 16f;
+
     private readonly ZDOMan _man;
     private readonly ZDOMan.ZDOPeer _peer;
     private readonly HashSet<ZoneSystem.SectorIndex> _visited = new();
@@ -48,6 +50,27 @@ internal sealed class PeerRecords : IRecordView<ZDO>
     public (SendClass Kind, float Value) Rank(ZDO record)
     {
         return RuleLog.Decision("PeerRecords.Rank", RecordOrder.Rank(record, _peer.m_peer.m_refPos, _peer, Time.time));
+    }
+
+    public (int East, int North) CellOf(ZDO record)
+    {
+        Vector3 place = record.GetPosition();
+        return RuleLog.Decision("PeerRecords.CellOf",
+            (Mathf.FloorToInt(place.x / CellMetres), Mathf.FloorToInt(place.z / CellMetres)));
+    }
+
+    public int Ring((int East, int North) cell)
+    {
+        Vector3 place = _peer.m_peer.m_refPos;
+        float east = (cell.East + 0.5f) - place.x / CellMetres;
+        float north = (cell.North + 0.5f) - place.z / CellMetres;
+        return RuleLog.Decision("PeerRecords.Ring", (int)Mathf.Sqrt(east * east + north * north));
+    }
+
+    public bool GoesFirst(ZDO record)
+    {
+        return RuleLog.Decision("PeerRecords.GoesFirst",
+            record.Type == ZDO.ObjectType.Terrain || Rank(record).Kind != SendClass.World);
     }
 
     // the game's own way for one zone; it knows that portals are kept apart

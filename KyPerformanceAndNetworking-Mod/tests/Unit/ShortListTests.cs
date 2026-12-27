@@ -22,6 +22,7 @@ public class ShortListTests
                                   $"{turnsFew}");
         Assert.That(turnsFew, Is.EqualTo(turnsFull));
         Assert.That(few.Looked, Is.LessThan(full.Looked / 4));
+        Assert.That(few.Longest, Is.LessThan(City.Size / 4), "looks of the longest turn after the first ones");
     }
 
     [Test]
@@ -46,7 +47,7 @@ public class ShortListTests
             city.Turn();
         }
 
-        Assert.That(city.Looked - before, Is.LessThan(20 * 4 * Packet));
+        Assert.That(city.Looked - before, Is.LessThan(20 * 8 * Packet));
     }
 
     [Test]
@@ -95,6 +96,10 @@ public class ShortListTests
 
         internal long Looked { get; private set; }
 
+        internal long Longest { get; private set; }
+
+        private int _turn;
+
         public bool Owes(Thing record)
         {
             Looked++;
@@ -116,6 +121,21 @@ public class ShortListTests
             return (SendClass.World, record.Number);
         }
 
+        public (int East, int North) CellOf(Thing record)
+        {
+            return (record.Number / 500, 0);
+        }
+
+        public int Ring((int East, int North) cell)
+        {
+            return cell.East;
+        }
+
+        public bool GoesFirst(Thing record)
+        {
+            return false;
+        }
+
         public void Walk(uint zone, List<Thing> all)
         {
             all.AddRange(_things.Where(thing => ZoneOf(thing) == zone));
@@ -130,7 +150,16 @@ public class ShortListTests
 
         internal List<int> Turn()
         {
+            long before = Looked;
             var packet = Waiting().OrderBy(number => number).Take(Packet).ToList();
+            _turn++;
+            if (_turn % 8 == 0)
+            {
+                _owed.Check(this, 1);
+            }
+
+            bool counts = _turn > 2 && _things.Count(thing => !thing.Sent) > 5000;
+            Longest = counts ? System.Math.Max(Longest, Looked - before) : Longest;
             packet.ForEach(number => _things[number].Sent = true);
             return packet;
         }

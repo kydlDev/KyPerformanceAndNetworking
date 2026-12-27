@@ -20,7 +20,7 @@ internal sealed class ShortList<T>
     internal const int Many = 3000;
 
     /// <summary>The most of one kind that are kept.</summary>
-    internal const int PerKind = 8192;
+    internal const int PerKind = 2048;
 
     /// <summary>So many of one kind for a packet; more never fit.</summary>
     internal const int PerPacket = SendOrder<T>.Sorted;
@@ -42,7 +42,10 @@ internal sealed class ShortList<T>
     internal bool Serves => _left > 0 && _changed.Count < Many && !_piles.Exists(pile => pile.IsLow);
 
     /// <summary>Everything was looked at. Expected outcome: the best of every kind are kept.</summary>
-    internal void Renew(IEnumerable<T> all, IRecordView<T> view)
+    /// <param name="all">What was looked at.</param>
+    /// <param name="view">Tells the kind and the order.</param>
+    /// <param name="farther">Are farther walls and floors waiting that were not looked at?</param>
+    internal void Renew(IEnumerable<T> all, IRecordView<T> view, bool farther)
     {
         End();
         var best = new Dictionary<SendClass, NearestFew<T>>();
@@ -57,11 +60,11 @@ internal sealed class ShortList<T>
             few.Add(record, value, out _);
         }
 
-        foreach (NearestFew<T> few in best.Values)
+        foreach (KeyValuePair<SendClass, NearestFew<T>> kind in best)
         {
-            bool more = few.Count >= PerKind;
+            bool more = kind.Value.Count >= PerKind || (farther && kind.Key == SendClass.World);
             var sorted = new Queue<T>();
-            few.MoveTo(sorted);
+            kind.Value.MoveTo(sorted);
             _piles.Add(new Pile { Records = sorted.ToArray(), HasMore = more });
         }
 

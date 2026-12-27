@@ -16,6 +16,7 @@ namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 internal sealed class OwedRecords<T>
     where T : class
 {
+    private readonly NearCells<T> _cells = new(new SameObject());
     private readonly HashSet<T> _far = new(new SameObject());
     private readonly ShortList<T> _farFew = new(new SameObject());
     private readonly List<T> _found = new();
@@ -23,6 +24,8 @@ internal sealed class OwedRecords<T>
     private readonly HashSet<T> _near = new(new SameObject());
     private readonly ShortList<T> _nearFew = new(new SameObject());
     private readonly Dictionary<uint, Zone> _zones = new();
+    private readonly List<T> _next = new();
+    private bool _byCells;
     private int _checkNext;
     private List<Zone> _order = new();
 
@@ -126,7 +129,7 @@ internal sealed class OwedRecords<T>
             Zone zone = _order[_checkNext];
             _found.Clear();
             view.Walk(zone.Id, _found);
-            missed += _found.Count(record => Take(record, zone, view));
+            missed += _found.Count(record => Take(record, zone, view, false));
         }
 
         if (RuleLog.Due("OwedRecords.Check", RuleLog.DetailSeconds))
@@ -151,19 +154,31 @@ internal sealed class OwedRecords<T>
         _order.Clear();
         _near.Clear();
         _far.Clear();
+        _cells.Clear();
+        _byCells = false;
     }
 
     private void LookAtAll(IRecordView<T> view)
     {
-        _near.RemoveWhere(record => !StillOwed(record, true, view));
-        _far.RemoveWhere(record => !StillOwed(record, false, view));
         _nearFew.End();
         _farFew.End();
-        bool city = MayShorten && _near.Count > ShortList<T>.Many;
+        bool city = MayShorten && _byCells && _cells.Count > ShortList<T>.Many;
+        if (!city)
+        {
+            _near.RemoveWhere(record => !StillOwed(record, true, view));
+            city = MayShorten && _near.Count > ShortList<T>.Many;
+            Sort(city, view);
+        }
+
+        _far.RemoveWhere(record => !StillOwed(record, false, view));
         if (city)
         {
-            _nearFew.Renew(_near, view);
-            _farFew.Renew(_far, view);
+            _next.Clear();
+            bool farther = _cells.Collect(ShortList<T>.PerKind, view.Ring, record => StillOwed(record, true, view),
+                _next);
+            _nearFew.Renew(_next, view, farther);
+            _farFew.Renew(_far, view, false);
+            _next.Clear();
         }
 
         if (RuleLog.Due("OwedRecords.LookAtAll", RuleLog.DetailSeconds))
@@ -171,6 +186,26 @@ internal sealed class OwedRecords<T>
             RuleLog.Every("OwedRecords.LookAtAll", RuleLog.DetailSeconds, $"OwedRecords.LookAtAll: {_near.Count} " +
                                                                           $"near, {_far.Count} far, a whole " +
                                                                           $"city={city}");
+        }
+    }
+
+    // a whole city: from now on by cells; the last few thousand go the simple way again
+    private void Sort(bool city, IRecordView<T> view)
+    {
+        _cells.Clear();
+        _byCells = city;
+        if (city)
+        {
+            foreach (T record in _near)
+            {
+                _cells.Add(record, view.CellOf(record), view.GoesFirst(record));
+            }
+        }
+
+        if (RuleLog.Due("OwedRecords.Sort", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("OwedRecords.Sort", RuleLog.DetailSeconds, $"OwedRecords.Sort: by cells={city}, " +
+                                                                     $"{_near.Count} near");
         }
     }
 
@@ -186,7 +221,7 @@ internal sealed class OwedRecords<T>
         zone.Seen = zone.Log.Revision;
         foreach (T record in _found)
         {
-            Take(record, zone, view);
+            Take(record, zone, view, true);
         }
 
         if (RuleLog.Due("OwedRecords.Read", RuleLog.DetailSeconds))
@@ -196,14 +231,18 @@ internal sealed class OwedRecords<T>
         }
     }
 
-    // expected outcome: true when it is owed and was not on the list yet
-    private bool Take(T record, Zone zone, IRecordView<T> view)
+    // expected outcome: true when it is owed and was not on the list yet; one that did not change waits for its turn
+    private bool Take(T record, Zone zone, IRecordView<T> view, bool changed)
     {
         bool counts = view.Owes(record) && view.ZoneOf(record) == zone.Id && (zone.Near || view.IsSeenFromFar(record));
         bool isNew = counts && (zone.Near ? _near : _far).Add(record);
-        if (counts)
+        if (counts && (isNew || changed))
         {
             (zone.Near ? _nearFew : _farFew).Add(record);
+            if (_byCells && zone.Near)
+            {
+                _cells.Add(record, view.CellOf(record), view.GoesFirst(record));
+            }
         }
 
         if (RuleLog.Due("OwedRecords.Take", RuleLog.DetailSeconds))

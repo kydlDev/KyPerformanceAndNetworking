@@ -57,6 +57,21 @@ public class SendingBenchmarks : IRecordView<SendingBenchmarks.Record>
         return (SendClass.World, record.Distance);
     }
 
+    public (int East, int North) CellOf(Record record)
+    {
+        return ((int)record.Distance / 16, 0);
+    }
+
+    public int Ring((int East, int North) cell)
+    {
+        return cell.East;
+    }
+
+    public bool GoesFirst(Record record)
+    {
+        return false;
+    }
+
     public void Walk(uint zone, List<Record> all)
     {
         all.AddRange(_records.Where(record => record.Zone == zone));

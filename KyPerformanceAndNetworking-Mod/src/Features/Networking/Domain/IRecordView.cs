@@ -20,6 +20,15 @@ internal interface IRecordView<T>
     /// <summary>Its kind, and how early it goes among its kind: the lowest value first.</summary>
     (SendClass Kind, float Value) Rank(T record);
 
+    /// <summary>The cell of 16 m it is in.</summary>
+    (int East, int North) CellOf(T record);
+
+    /// <summary>How far a cell is from the player, in cells.</summary>
+    int Ring((int East, int North) cell);
+
+    /// <summary>Must it not wait for its turn by distance? Ground, creatures, a new owner.</summary>
+    bool GoesFirst(T record);
+
     /// <summary>Adds every record of a zone.</summary>
     void Walk(uint zone, List<T> all);
 }

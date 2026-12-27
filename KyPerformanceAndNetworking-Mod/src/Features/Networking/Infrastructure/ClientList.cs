@@ -117,7 +117,7 @@ internal static class ClientList
         }
 
         Done.ForEach(id => changed.Remove(id));
-        Few.Renew(All, _view);
+        Few.Renew(All, _view, false);
         if (RuleLog.Due("ClientList.LookAtAll", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ClientList.LookAtAll", RuleLog.DetailSeconds, $"ClientList.LookAtAll: {All.Count} wait, " +
@@ -130,6 +130,8 @@ internal static class ClientList
 
     private sealed class ServerView : IRecordView<ZDO>
     {
+        private const float CellMetres = 16f;
+
         private readonly ZDOMan.ZDOPeer _server;
 
         internal ServerView(ZDOMan.ZDOPeer server)
@@ -162,6 +164,27 @@ internal static class ClientList
         {
             return RuleLog.Decision("ClientList.Rank",
                 RecordOrder.Rank(record, ZNet.instance.GetReferencePosition(), _server, Time.time));
+        }
+
+        public (int East, int North) CellOf(ZDO record)
+        {
+            Vector3 place = record.GetPosition();
+            return RuleLog.Decision("ClientList.CellOf",
+                (Mathf.FloorToInt(place.x / CellMetres), Mathf.FloorToInt(place.z / CellMetres)));
+        }
+
+        public int Ring((int East, int North) cell)
+        {
+            Vector3 place = ZNet.instance.GetReferencePosition();
+            float east = (cell.East + 0.5f) - place.x / CellMetres;
+            float north = (cell.North + 0.5f) - place.z / CellMetres;
+            return RuleLog.Decision("ClientList.Ring", (int)Mathf.Sqrt(east * east + north * north));
+        }
+
+        public bool GoesFirst(ZDO record)
+        {
+            return RuleLog.Decision("ClientList.GoesFirst",
+                record.Type == ZDO.ObjectType.Terrain || Rank(record).Kind != SendClass.World);
         }
 
         // his own changes come from the game's list, never zone by zone

@@ -191,6 +191,21 @@ public class OwedRecordsTests
             return (record.Far ? SendClass.Scenery : SendClass.World, record.Zone);
         }
 
+        public (int East, int North) CellOf(Item record)
+        {
+            return ((int)record.Zone, 0);
+        }
+
+        public int Ring((int East, int North) cell)
+        {
+            return cell.East;
+        }
+
+        public bool GoesFirst(Item record)
+        {
+            return record.Far;
+        }
+
         public void Walk(uint zone, List<Item> all)
         {
             all.AddRange(_world.Items.Where(item => item.Zone == zone));
