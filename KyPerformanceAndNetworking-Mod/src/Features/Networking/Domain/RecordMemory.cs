@@ -87,8 +87,9 @@ internal sealed class RecordMemory
             {
                 _message = Whole(small, size);
             }
-            catch (EndOfStreamException ex)
+            catch (Exception ex) when (ex is EndOfStreamException or NotSupportedException)
             {
+                // shorter than it says, or longer than the whole message was
                 RuleLog.Verbose($"RecordMemory.Expand: {ex.GetType().FullName}: {ex.Message}");
             }
         }
@@ -210,7 +211,8 @@ internal sealed class RecordMemory
     private byte[] Whole(byte[] small, int size)
     {
         using var from = new BinaryReader(new MemoryStream(small));
-        using var target = new MemoryStream(size);
+        byte[] whole = new byte[size];
+        using var target = new MemoryStream(whole);
         using var to = new BinaryWriter(target);
         int head = Head(small);
         to.Write(from.ReadBytes(head));
@@ -218,11 +220,10 @@ internal sealed class RecordMemory
         bool right = more;
         while (more)
         {
-            byte[] name = from.ReadBytes(IdBytes);
-            right = name.Length == IdBytes && target.Length <= size;
-            (long User, uint Id) id = right ? (BitConverter.ToInt64(name, 0), BitConverter.ToUInt32(name, 8)) : default;
-            more = right && (id.User != 0L || id.Id != 0u);
-            to.Write(name);
+            (long User, uint Id) id = (from.ReadInt64(), from.ReadUInt32());
+            more = id.User != 0L || id.Id != 0u;
+            to.Write(id.User);
+            to.Write(id.Id);
             if (more)
             {
                 byte[] old = _known.TryGetValue(id, out Entry entry) ? entry.Data : null;
@@ -237,14 +238,15 @@ internal sealed class RecordMemory
             }
         }
 
-        to.Write(from.ReadBytes(small.Length));
+        to.Write(from.ReadBytes(small.Length - (int)from.BaseStream.Position));
+        right = right && target.Position == size;
         if (RuleLog.Due("RecordMemory.Whole", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecordMemory.Whole", RuleLog.DetailSeconds, $"RecordMemory.Whole: {_parts.Count} " +
                                                                        $"record(s), right={right}");
         }
 
-        return right ? target.ToArray() : null;
+        return right ? whole : null;
     }
 
     private void Remember((long User, uint Id) id, int start, int length)

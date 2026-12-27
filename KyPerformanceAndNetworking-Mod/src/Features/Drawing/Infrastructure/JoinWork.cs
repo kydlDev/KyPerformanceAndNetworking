@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
@@ -26,8 +27,10 @@ internal sealed class JoinWork
     private const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds |
                                           MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
 
-    // the lists of the block before; most blocks are made one after the other
-    private static Lists _spare;
+    // the lists of blocks before. With only one, a small block could take the place of the large lists, and the next
+    // large block made new ones: 2 to 5 MB of garbage in every second of a walk through a base (2026-12-27)
+    private const int MostSpare = 3;
+    private static readonly List<Lists> Spare = new();
 
     private readonly List<JoinGroup> _groups;
     private Lists _lists;
@@ -52,8 +55,11 @@ internal sealed class JoinWork
 
     internal static void Forget()
     {
-        RuleLog.Verbose($"JoinWork.Forget: kept lists={_spare != null}");
-        _spare = null;
+        lock (Spare)
+        {
+            RuleLog.Verbose($"JoinWork.Forget: kept lists={Spare.Count}");
+            Spare.Clear();
+        }
     }
 
     internal void Begin()
@@ -70,7 +76,7 @@ internal sealed class JoinWork
             small += group.IsLarge ? 0 : group.Corners;
         }
 
-        _lists = Interlocked.Exchange(ref _spare, null) ?? new Lists();
+        _lists = Take();
         _lists.Fit(words, large, small);
         ThreadPool.QueueUserWorkItem(_ => Work());
         RuleLog.Verbose($"JoinWork.Begin: {words} word(s), {large} + {small} corner(s)");
@@ -107,12 +113,43 @@ internal sealed class JoinWork
         if (first)
         {
             _groups.ForEach(group => group.Free());
-            _spare = _lists;
+            Keep(_lists);
         }
 
         if (RuleLog.Take("JoinWork.Free", RuleLog.DetailSeconds))
         {
             ThreadNotes.Verbose($"JoinWork.Free: first={first}");
+        }
+    }
+
+    // the largest ones: they fit nearly every block
+    private static Lists Take()
+    {
+        Lists largest;
+        lock (Spare)
+        {
+            largest = Spare.OrderByDescending(one => one.Size).FirstOrDefault();
+            Spare.Remove(largest);
+        }
+
+        return RuleLog.Decision("JoinWork.Take", largest ?? new Lists());
+    }
+
+    // from both threads; when there are too many, the smallest one goes
+    private static void Keep(Lists lists)
+    {
+        lock (Spare)
+        {
+            Spare.Add(lists);
+            if (Spare.Count > MostSpare)
+            {
+                Spare.Remove(Spare.OrderBy(one => one.Size).First());
+            }
+        }
+
+        if (RuleLog.Take("JoinWork.Keep", RuleLog.DetailSeconds))
+        {
+            ThreadNotes.Verbose($"JoinWork.Keep: room for {lists.Size} number(s)");
         }
     }
 
@@ -316,6 +353,8 @@ internal sealed class JoinWork
         internal uint[] Large { get; private set; } = Array.Empty<uint>();
 
         internal ushort[] Small { get; private set; } = Array.Empty<ushort>();
+
+        internal long Size => (long)Words.Length + Large.Length + Small.Length;
 
         // a quarter more, so the next larger block needs no new ones
         internal void Fit(int words, int large, int small)
