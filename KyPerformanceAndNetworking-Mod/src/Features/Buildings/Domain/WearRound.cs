@@ -13,6 +13,10 @@ internal sealed class WearRound
     /// <summary>Seconds in which every piece should be checked once.</summary>
     internal const double RoundSeconds = 1d;
 
+    // so many pieces fit into a round of one second; more take longer, but never more than five
+    private const double PiecesPerSecond = 25000d;
+    private const double LongestSeconds = 5d;
+
     /// <summary>The most milliseconds one frame may spend.</summary>
     internal const double FrameBudgetMs = 2d;
 
@@ -28,10 +32,21 @@ internal sealed class WearRound
     /// <summary>Seconds the last full round took: the real time since a piece was checked before.</summary>
     internal double LastRoundSeconds { get; private set; } = RoundSeconds;
 
-    /// <summary>Is the round already longer than it should be? Then the checks may not wait any more.</summary>
-    internal bool IsLate(double now)
+    /// <summary>
+    ///     How long a round takes. Nearly all pieces of a huge base sleep, but only asking 117,000 of them every second
+    ///     took 2.1 ms of each frame (2026-12-27). The game itself checks at most 100 in a frame, so it needs twenty
+    ///     seconds for them.
+    /// </summary>
+    internal static double SecondsFor(int pieces)
     {
-        return RuleLog.Decision("WearRound.IsLate", now - _startedAt > RoundSeconds);
+        double seconds = Math.Min(LongestSeconds, Math.Max(RoundSeconds, pieces / PiecesPerSecond));
+        return RuleLog.Decision("WearRound.SecondsFor", seconds);
+    }
+
+    /// <summary>Is the round already longer than it should be? Then the checks may not wait any more.</summary>
+    internal bool IsLate(double now, int pieces = 0)
+    {
+        return RuleLog.Decision("WearRound.IsLate", now - _startedAt > SecondsFor(pieces));
     }
 
     /// <summary>
@@ -40,7 +55,7 @@ internal sealed class WearRound
     /// </summary>
     internal int Share(int pieces, double frameSeconds)
     {
-        _credit = Math.Min(pieces, _credit + pieces * frameSeconds / RoundSeconds);
+        _credit = Math.Min(pieces, _credit + pieces * frameSeconds / SecondsFor(pieces));
         int share = (int)_credit;
         if (RuleLog.Due("WearRound.Share", RuleLog.DetailSeconds))
         {

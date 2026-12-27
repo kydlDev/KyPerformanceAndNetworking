@@ -30,6 +30,17 @@ public class WearRoundTests
         Assert.That(most, Is.LessThanOrEqualTo(pieces / fps + 1d));
     }
 
+    [TestCase(0, 1d)]
+    [TestCase(25000, 1d)]
+    [TestCase(50000, 2d)]
+    [TestCase(117000, 4.68d)]
+    [TestCase(400000, 5d)]
+    public void SecondsFor_AHugeBaseTakesLonger_ButNeverMoreThanFive(int pieces, double seconds)
+    {
+        Assert.That(WearRound.SecondsFor(pieces), Is.EqualTo(seconds).Within(1e-9));
+        Assert.That(new WearRound().Share(pieces, 0.01d), Is.LessThanOrEqualTo(Math.Max(250, pieces / 500)));
+    }
+
     [Test]
     public void Share_AfterALongFrame_IsAtMostOneRound()
     {

@@ -39,6 +39,19 @@ public class CatchUpPaceTests
         }
     }
 
+    [TestCase(3d)]
+    [TestCase(5.5d)]
+    public void WithFewerObjects_TheFramesStayAboveNinetyASecond(double without)
+    {
+        double frame = without;
+        for (int i = 0; i < 200; i++)
+        {
+            _pace.Look(frame, true, false, CatchUpPace.Huge);
+            frame = without + (_pace.EveryFrame ? _pace.Ms : 0d);
+            Assert.That(frame, Is.LessThan(1000d / 90d), $"run {i}");
+        }
+    }
+
     [Test]
     public void ASlowPc_KeepsThePaceOfTheGame()
     {

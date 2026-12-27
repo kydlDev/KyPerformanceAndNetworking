@@ -30,7 +30,7 @@ internal static class WearSpread
         int share = Round.Share(pieces.Count, frameSeconds);
         bool roofFix = ModSettings.FeatureOn(ModSettings.QuickRoofProtection) && ServerChoice.Allows;
         double budget = share > 0
-            ? SpareTime.Grant(WorkPriority.Medium, WearRound.FrameBudgetMs, Round.IsLate(now))
+            ? SpareTime.Grant(WorkPriority.Medium, WearRound.FrameBudgetMs, Round.IsLate(now, pieces.Count))
             : 0d;
         Clock.Restart();
         SleepingPieces.Look();

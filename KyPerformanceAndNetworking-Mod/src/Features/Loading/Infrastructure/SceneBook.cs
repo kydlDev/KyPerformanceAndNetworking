@@ -138,7 +138,8 @@ internal static class SceneBook
         }
 
         CatchUp.Look(Time.unscaledDeltaTime * MsPerSecond, !SpareTime.Loading && !ZNet.instance.IsDedicated() &&
-                                                           Waiting >= CatchUpPace.Much, NearMissing);
+                                                           Waiting >= CatchUpPace.Much, NearMissing,
+            scene.NrOfInstances() + Waiting);
         LookAround(player);
         News.ForEach(record => Sort(scene, record, player));
         News.Clear();
