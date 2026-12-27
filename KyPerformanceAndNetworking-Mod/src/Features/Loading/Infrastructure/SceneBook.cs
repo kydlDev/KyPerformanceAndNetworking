@@ -215,7 +215,8 @@ internal static class SceneBook
         if (RuleLog.Due("SceneBook.LookAround", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SceneBook.LookAround", RuleLog.DetailSeconds, $"SceneBook.LookAround: " +
-                $"camera={camera != null}, something missing beside the player={NearMissing}");
+                                                                         $"camera={camera != null}, something " +
+                                                                         $"missing beside the player={NearMissing}");
         }
     }
 

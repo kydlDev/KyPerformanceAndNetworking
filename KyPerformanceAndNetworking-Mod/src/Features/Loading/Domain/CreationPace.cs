@@ -67,8 +67,9 @@ internal sealed class CreationPace
     /// <param name="waiting">So many are still to be created.</param>
     /// <param name="standing">So many are there.</param>
     /// <param name="nearest">So many of them come as fast as possible.</param>
-    /// <param name="urgent">Is something missing right beside the player? A short frame less is better than a
-    /// fall.</param>
+    /// <param name="urgent">
+    ///     Is something missing right beside the player? A short frame less is better than a fall.
+    /// </param>
     internal static double TimeFor(int waiting, int standing, int nearest, bool urgent)
     {
         double city = standing >= nearest ? 0d : Math.Min(1d, waiting / (double)City);

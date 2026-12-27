@@ -1,5 +1,6 @@
 // ShortListTests.cs - unit tests: a whole city arrives completely, with far less looking (NET-28).
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
@@ -88,6 +89,8 @@ public class ShortListTests
         private readonly OwedRecords<Thing> _owed;
         private readonly Thing[] _things = Enumerable.Range(0, Size).Select(i => new Thing { Number = i }).ToArray();
 
+        private int _turn;
+
         internal City(bool shorten)
         {
             _owed = new OwedRecords<Thing>(_logs) { MayShorten = shorten };
@@ -97,8 +100,6 @@ public class ShortListTests
         internal long Looked { get; private set; }
 
         internal long Longest { get; private set; }
-
-        private int _turn;
 
         public bool Owes(Thing record)
         {
@@ -159,7 +160,7 @@ public class ShortListTests
             }
 
             bool counts = _turn > 2 && _things.Count(thing => !thing.Sent) > 5000;
-            Longest = counts ? System.Math.Max(Longest, Looked - before) : Longest;
+            Longest = counts ? Math.Max(Longest, Looked - before) : Longest;
             packet.ForEach(number => _things[number].Sent = true);
             return packet;
         }

@@ -1,11 +1,11 @@
 // MissingTestHooks.cs - the DrakesTestLab hooks that look for walls and floors missing beside a player who runs.
 
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
-using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using UnityEngine;
 
@@ -37,7 +37,7 @@ internal static class MissingTestHooks
         Stop();
         _nearest = _nearestSeen = Reach;
         _all = 0;
-        System.Array.Clear(Looks, 0, Looks.Length);
+        Array.Clear(Looks, 0, Looks.Length);
         _watch = ZNetScene.instance.StartCoroutine(Watch());
         ModLog.Info($"MissingTestHooks.MissingBegin: every {Every} s, up to {Reach} m");
         return _watch != null;

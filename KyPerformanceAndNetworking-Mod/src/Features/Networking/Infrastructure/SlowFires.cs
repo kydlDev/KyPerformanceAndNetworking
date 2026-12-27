@@ -12,11 +12,11 @@ namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 /// <summary>A burning fire tells its fuel every half minute instead of every two seconds (NET-07).</summary>
 internal static class SlowFires
 {
-    private static readonly Action<Fireplace> ShowState =
-        AccessTools.MethodDelegate<Action<Fireplace>>(AccessTools.Method(typeof(Fireplace), "UpdateState"));
-
     // so many fires are far more than any base has; then it begins anew
     private const int Most = 20000;
+
+    private static readonly Action<Fireplace> ShowState =
+        AccessTools.MethodDelegate<Action<Fireplace>>(AccessTools.Method(typeof(Fireplace), "UpdateState"));
 
     // by number: a list of the fires themselves kept the houses around them in memory (SAV-16)
     private static readonly Dictionary<int, SlowBurn> Fires = new();

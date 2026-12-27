@@ -45,7 +45,7 @@ internal static class BlackPicture
         if (RuleLog.Due("BlackPicture.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BlackPicture.Round", RuleLog.DetailSeconds, $"BlackPicture.Round: at {now:0}s, " +
-                $"draws={draw}");
+                                                                       $"draws={draw}");
         }
     }
 

@@ -22,8 +22,10 @@ internal static class BroadcastReach
     /// <summary>Expected outcome: false only when the object cannot be in his scene.</summary>
     /// <param name="zonesX">Zones between them, west to east.</param>
     /// <param name="zonesY">Zones between them, south to north.</param>
-    /// <param name="view">How many zones far this player has such objects; a mod can make it longer than the game does,
-    /// then he gets what he sees.</param>
+    /// <param name="view">
+    ///     How many zones far this player has such objects; a mod can make it longer than the game does, then he gets
+    ///     what he sees.
+    /// </param>
     internal static bool Matters(int zonesX, int zonesY, int view)
     {
         int reach = Math.Max(view, Math.Min(Farthest, view + Spare));

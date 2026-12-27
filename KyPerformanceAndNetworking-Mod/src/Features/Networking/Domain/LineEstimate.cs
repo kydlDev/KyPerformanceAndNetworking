@@ -157,8 +157,9 @@ internal sealed class LineEstimate
     ///     waiting by our larger window.
     /// </summary>
     /// <param name="real">The bytes that wait.</param>
-    /// <param name="extra">So much larger than the game's own the next packet may be; then the answer can be below
-    /// zero.</param>
+    /// <param name="extra">
+    ///     So much larger than the game's own the next packet may be; then the answer can be below zero.
+    /// </param>
     internal int Reported(int real, int extra = 0)
     {
         _empty = _empty || real == 0;

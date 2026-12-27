@@ -45,7 +45,7 @@ internal static class OwnValues
 
     private static bool IsSet(ZDO record, int name)
     {
-        return RuleLog.Decision("OwnValues.IsSet", record.GetString(name, "").Length > 0);
+        return RuleLog.Decision("OwnValues.IsSet", record.GetString(name).Length > 0);
     }
 
     private static int Hash(string part)

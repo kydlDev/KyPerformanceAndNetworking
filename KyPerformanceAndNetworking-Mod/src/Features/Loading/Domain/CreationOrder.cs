@@ -14,12 +14,6 @@ internal static class CreationOrder
     /// <summary>So many rings are finished one after the other when only the near ones are.</summary>
     internal const int NearRings = 4;
 
-    /// <summary>
-    ///     Off only for a comparison: beyond the near rings the game's order counts. Then a far block of buildings gets
-    ///     its walls early and the rest at the very end, and its one model is made twice.
-    /// </summary>
-    internal static bool AllRings { get; set; } = true;
-
     // the game's kinds: 3 the ground, 2 solid things, 1 urgent ones, 0 all others
     private const int Ground = 3;
     private const int Solid = 2;
@@ -27,6 +21,12 @@ internal static class CreationOrder
     private const int PerRing = 10;
     private const int AfterSolids = 5;
     private const int Beside = 1;
+
+    /// <summary>
+    ///     Off only for a comparison: beyond the near rings the game's order counts. Then a far block of buildings gets
+    ///     its walls early and the rest at the very end, and its one model is made twice.
+    /// </summary>
+    internal static bool AllRings { get; set; } = true;
 
     /// <summary>The higher ones come first.</summary>
     /// <param name="kind">The game's kind of the object.</param>

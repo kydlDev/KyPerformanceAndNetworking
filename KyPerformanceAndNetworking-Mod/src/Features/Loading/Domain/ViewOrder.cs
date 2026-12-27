@@ -16,8 +16,9 @@ internal sealed class ViewOrder
     /// <summary>The side of a cell, in metres.</summary>
     internal const float CellMetres = 16f;
 
-    /// <summary>So many rings around him come first in all directions: he needs eleven seconds to run that
-    /// far.</summary>
+    /// <summary>
+    ///     So many rings around him come first in all directions: he needs eleven seconds to run that far.
+    /// </summary>
     internal const int AroundRings = 5;
 
     /// <summary>What is behind him waits as if it were so many rings farther away.</summary>
@@ -48,8 +49,8 @@ internal sealed class ViewOrder
     private readonly Dictionary<(int East, int North), int> _shown = new();
     private (float East, float North) _ahead;
     private (float East, float North) _here;
-    private bool _looks;
     private double _lookedAt = double.NegativeInfinity;
+    private bool _looks;
     private (float East, float North) _sight;
 
     /// <summary>Off only for a comparison: then all directions are equal.</summary>

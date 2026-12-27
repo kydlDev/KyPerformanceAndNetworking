@@ -1,7 +1,6 @@
 // KindPart.cs - One model of a kind of building piece, as the game would place it (REN-36).
 
 using System.Collections.Generic;
-using KydlCore.Common;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;

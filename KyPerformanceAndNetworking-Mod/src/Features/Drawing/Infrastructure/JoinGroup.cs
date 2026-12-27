@@ -39,7 +39,9 @@ internal sealed class JoinGroup
     internal bool IsShadow { get; set; }
 
     internal List<(PointSource Source, Matrix4x4 At, Vector2 Shift)> Parts { get; } =
-        Spare.TryPop(out List<(PointSource Source, Matrix4x4 At, Vector2 Shift)> spare) ? spare : new();
+        Spare.TryPop(out List<(PointSource Source, Matrix4x4 At, Vector2 Shift)> spare)
+            ? spare
+            : new List<(PointSource Source, Matrix4x4 At, Vector2 Shift)>();
 
     internal bool HasNormals { get; private set; }
 

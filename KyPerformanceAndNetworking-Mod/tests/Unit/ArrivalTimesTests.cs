@@ -17,7 +17,7 @@ public class ArrivalTimesTests
         times.Created(400, 40d);
         times.Created(200, 60d);
         Assert.That(times.Text(105.5d), Is.EqualTo("5.5 s (ground 2.5, animals 5.0); 600 objects in 2 runs took 0.1 " +
-            "s"));
+                                                   "s"));
     }
 
     [Test]

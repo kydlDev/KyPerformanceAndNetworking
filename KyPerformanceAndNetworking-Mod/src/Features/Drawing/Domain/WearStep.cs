@@ -2,8 +2,9 @@
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 
-/// <summary>Which of its three looks does a building piece show with this health (REN-36)? The game's own
-/// limits.</summary>
+/// <summary>
+///     Which of its three looks does a building piece show with this health (REN-36)? The game's own limits.
+/// </summary>
 internal static class WearStep
 {
     internal const int New = 0;

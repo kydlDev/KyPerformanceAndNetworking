@@ -6,7 +6,6 @@ using BenchmarkDotNet.Attributes;
 using KyPerformanceAndNetworking.Features.Creatures.Domain;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
-using KyPerformanceAndNetworking.Features.Loading.Domain;
 using KyPerformanceAndNetworking.Features.Motion.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using MotionSpot = KyPerformanceAndNetworking.Features.Motion.Domain.Spot;

@@ -33,9 +33,9 @@ internal sealed class JoinWork
     private static readonly List<Lists> Spare = new();
 
     private readonly List<JoinGroup> _groups;
-    private Lists _lists;
     private int _free;
     private volatile bool _givenUp;
+    private Lists _lists;
     private volatile bool _ready;
 
     internal JoinWork(List<JoinGroup> groups)

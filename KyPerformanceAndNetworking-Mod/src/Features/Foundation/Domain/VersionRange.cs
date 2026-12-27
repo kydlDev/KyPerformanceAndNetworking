@@ -1,6 +1,7 @@
 // VersionRange.cs - Which versions of this mod play together? Only the last number may differ (D-031).
 
 // the game has a class Version of its own
+
 using Numbers = System.Version;
 
 namespace KyPerformanceAndNetworking.Features.Foundation.Domain;

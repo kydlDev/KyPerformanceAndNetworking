@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
-using KyPerformanceAndNetworking.Features.Networking.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;

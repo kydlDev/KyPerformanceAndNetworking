@@ -46,7 +46,7 @@ internal static class RecordParts
                 At = part.At(root),
                 Shift = part.Moved == null
                     ? Vector2.zero
-                    : (Vector2)part.Moved.m_vectorProperties[0].GetValue(number)
+                    : part.Moved.m_vectorProperties[0].GetValue(number)
             }).ToList();
         }
 

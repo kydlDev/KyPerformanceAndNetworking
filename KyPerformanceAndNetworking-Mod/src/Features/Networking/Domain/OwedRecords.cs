@@ -23,8 +23,8 @@ internal sealed class OwedRecords<T>
     private readonly ZoneLogs<T> _logs;
     private readonly HashSet<T> _near = new(new SameObject());
     private readonly ShortList<T> _nearFew = new(new SameObject());
-    private readonly Dictionary<uint, Zone> _zones = new();
     private readonly List<T> _next = new();
+    private readonly Dictionary<uint, Zone> _zones = new();
     private bool _byCells;
     private int _checkNext;
     private List<Zone> _order = new();

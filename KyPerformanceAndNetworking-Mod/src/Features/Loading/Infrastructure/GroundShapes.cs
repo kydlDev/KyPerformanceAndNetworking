@@ -26,14 +26,14 @@ internal static class GroundShapes
     private const float LongestWait = 1f;
     private const double FrameMs = 3d;
 
+    // so many more than after the last time, then those that are gone leave the list
+    private const int CleanAfter = 100;
+
     private static readonly Action<Heightmap> Draw =
         AccessTools.MethodDelegate<Action<Heightmap>>(AccessTools.Method(typeof(Heightmap), "RebuildRenderMesh"));
 
     private static readonly Dictionary<Heightmap, float> Waiting = new();
     private static readonly Stopwatch Clock = new();
-
-    // so many more than after the last time, then those that are gone leave the list
-    private const int CleanAfter = 100;
 
     private static readonly Dictionary<Heightmap, BuiltShape> Known = new();
     private static int _cleanAt = CleanAfter;

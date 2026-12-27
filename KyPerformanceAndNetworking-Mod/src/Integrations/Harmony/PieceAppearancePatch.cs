@@ -29,7 +29,7 @@ internal static class PieceAppearancePatch
         if (RuleLog.Due("PieceAppearancePatch.Gone", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PieceAppearancePatch.Gone", RuleLog.DetailSeconds, $"PieceAppearancePatch.Gone: " +
-                $"{Shown.Count} left");
+                                                                              $"{Shown.Count} left");
         }
     }
 

@@ -19,6 +19,9 @@ internal static class SendTurns
     // a player farther away than this does not have the object, so nothing about it is urgent for him
     private const float UrgentWithin = 200f;
 
+    // until then somebody waits for more than his last turn could take; a turn comes in every second frame only
+    private const double MuchSeconds = 0.5d;
+
     private static readonly AccessTools.FieldRef<ZDOMan, List<ZDOMan.ZDOPeer>> Peers =
         AccessTools.FieldRefAccess<ZDOMan, List<ZDOMan.ZDOPeer>>("m_peers");
 
@@ -33,9 +36,6 @@ internal static class SendTurns
     // did the last pass end because no more fitted?
     private static bool _usedUp;
     private static bool _noRoom;
-
-    // until then somebody waits for more than his last turn could take; a turn comes in every second frame only
-    private const double MuchSeconds = 0.5d;
     private static double _muchUntil;
 
     // players behind a loading screen: what is sent is chosen for the place they go to

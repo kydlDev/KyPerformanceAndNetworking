@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
@@ -140,11 +141,6 @@ internal static class ClientList
             ModLog.Verbose($"ClientList.ServerView: the server knows {server.m_zdos.Count} record(s)");
         }
 
-        internal bool IsFor(ZDOMan.ZDOPeer server)
-        {
-            return RuleLog.Decision("ClientList.IsFor", ReferenceEquals(server, _server));
-        }
-
         public bool Owes(ZDO record)
         {
             return RuleLog.Decision("ClientList.Owes", record.IsValid() && _server.ShouldSend(record));
@@ -176,8 +172,8 @@ internal static class ClientList
         public int Ring((int East, int North) cell)
         {
             Vector3 place = ZNet.instance.GetReferencePosition();
-            float east = (cell.East + 0.5f) - place.x / CellMetres;
-            float north = (cell.North + 0.5f) - place.z / CellMetres;
+            float east = cell.East + 0.5f - place.x / CellMetres;
+            float north = cell.North + 0.5f - place.z / CellMetres;
             return RuleLog.Decision("ClientList.Ring", (int)Mathf.Sqrt(east * east + north * north));
         }
 
@@ -192,6 +188,11 @@ internal static class ClientList
         {
             RuleLog.Verbose($"ClientList.Walk: zone {zone} is not looked at, {all.Count} record(s)");
         }
+
+        internal bool IsFor(ZDOMan.ZDOPeer server)
+        {
+            return RuleLog.Decision("ClientList.IsFor", ReferenceEquals(server, _server));
+        }
     }
 
     // the game uses its record objects again for other records, so nothing inside them may count
@@ -205,7 +206,7 @@ internal static class ClientList
         public int GetHashCode(ZDO record)
         {
             return RuleLog.Decision("ClientList.GetHashCode",
-                System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(record));
+                RuntimeHelpers.GetHashCode(record));
         }
     }
 }

@@ -12,11 +12,11 @@ namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 /// <summary>The records of the world, as one player's send list asks about them (NET-06).</summary>
 internal sealed class PeerRecords : IRecordView<ZDO>
 {
+    private const float CellMetres = 16f;
+
     private static readonly Action<ZDOMan, Vector2s, List<ZDO>, HashSet<ZoneSystem.SectorIndex>> FindObjects =
         AccessTools.MethodDelegate<Action<ZDOMan, Vector2s, List<ZDO>, HashSet<ZoneSystem.SectorIndex>>>(
             AccessTools.Method(typeof(ZDOMan), "FindObjects"));
-
-    private const float CellMetres = 16f;
 
     private readonly ZDOMan _man;
     private readonly ZDOMan.ZDOPeer _peer;
@@ -62,8 +62,8 @@ internal sealed class PeerRecords : IRecordView<ZDO>
     public int Ring((int East, int North) cell)
     {
         Vector3 place = _peer.m_peer.m_refPos;
-        float east = (cell.East + 0.5f) - place.x / CellMetres;
-        float north = (cell.North + 0.5f) - place.z / CellMetres;
+        float east = cell.East + 0.5f - place.x / CellMetres;
+        float north = cell.North + 0.5f - place.z / CellMetres;
         return RuleLog.Decision("PeerRecords.Ring", (int)Mathf.Sqrt(east * east + north * north));
     }
 

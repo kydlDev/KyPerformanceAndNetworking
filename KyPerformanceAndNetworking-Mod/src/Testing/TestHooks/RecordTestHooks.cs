@@ -37,7 +37,7 @@ internal static class RecordTestHooks
             if (told != null && real != null && why.Length > 0 && ++examples <= Shown)
             {
                 ModLog.Info($"RecordParts example: {piece.name} at {record.GetPosition()}, {why}: " +
-                    $"{RecordParts.Numbers(record)}");
+                            $"{RecordParts.Numbers(record)}");
             }
 
             string reason = why.Split(':')[0];

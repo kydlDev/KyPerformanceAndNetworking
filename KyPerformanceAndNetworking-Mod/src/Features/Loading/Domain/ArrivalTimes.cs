@@ -11,19 +11,18 @@ internal sealed class ArrivalTimes
 {
     private readonly List<(string What, double Seconds)> _reached = new();
     private double _began;
-    private int _created;
     private double _createdMs;
     private int _runs;
 
     /// <summary>So many objects were made behind this screen.</summary>
-    internal int Objects => _created;
+    internal int Objects { get; private set; }
 
     internal void Begin(double now)
     {
         RuleLog.Verbose($"ArrivalTimes.Begin: {_reached.Count} part(s) before");
         _reached.Clear();
         _began = now;
-        _created = 0;
+        Objects = 0;
         _createdMs = 0d;
         _runs = 0;
     }
@@ -40,19 +39,19 @@ internal sealed class ArrivalTimes
         if (RuleLog.Due("ArrivalTimes.Reached", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ArrivalTimes.Reached", RuleLog.DetailSeconds, $"ArrivalTimes.Reached: {what}, " +
-                $"first={first}");
+                                                                         $"first={first}");
         }
     }
 
     /// <summary>So many objects were made in one run, and it took so long.</summary>
     internal void Created(int count, double ms)
     {
-        _created += count;
+        Objects += count;
         _createdMs += ms;
         _runs++;
         if (RuleLog.Due("ArrivalTimes.Created", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("ArrivalTimes.Created", RuleLog.DetailSeconds, $"ArrivalTimes.Created: {_created} so far");
+            RuleLog.Every("ArrivalTimes.Created", RuleLog.DetailSeconds, $"ArrivalTimes.Created: {Objects} so far");
         }
     }
 
@@ -60,7 +59,7 @@ internal sealed class ArrivalTimes
     internal string Text(double now)
     {
         string parts = string.Join(", ", _reached.Select(one => $"{one.What} {Number(one.Seconds)}"));
-        string result = $"{Number(now - _began)} s ({parts}); {_created} objects in {_runs} runs took " +
+        string result = $"{Number(now - _began)} s ({parts}); {Objects} objects in {_runs} runs took " +
                         $"{Number(_createdMs / 1000d)} s";
         return RuleLog.Decision("ArrivalTimes.Text", result);
     }

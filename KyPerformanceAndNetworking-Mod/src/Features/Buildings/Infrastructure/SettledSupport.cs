@@ -3,6 +3,7 @@
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Buildings.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 
@@ -26,7 +27,7 @@ internal static class SettledSupport
         bool waits = LifecycleRules.IsAttached(BuildingsFeature.Settled.State);
         if (waits)
         {
-            Notes.Note(record.m_uid, support, UnityEngine.Time.timeAsDouble);
+            Notes.Note(record.m_uid, support, Time.timeAsDouble);
         }
         else
         {
@@ -43,7 +44,7 @@ internal static class SettledSupport
 
     internal static void Round(float now)
     {
-        int looks = Notes.Round(LooksPerFrame, UnityEngine.Time.timeAsDouble, Put);
+        int looks = Notes.Round(LooksPerFrame, Time.timeAsDouble, Put);
         if (RuleLog.Due("SettledSupport.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SettledSupport.Round", RuleLog.DetailSeconds, $"SettledSupport.Round: at {now:0}s, " +

@@ -34,6 +34,8 @@ public class ReceivingBenchmarks : IRecordView<ReceivingBenchmarks.Record>
     private byte[] _toFirst;
     private byte[] _toSecond;
 
+    private int PlainBytes { get; set; }
+
     public bool Owes(Record record)
     {
         return true;
@@ -120,8 +122,6 @@ public class ReceivingBenchmarks : IRecordView<ReceivingBenchmarks.Record>
         _check = Packing.Check(plain);
         PlainBytes = plain.Length;
     }
-
-    private int PlainBytes { get; set; }
 
     // Runs: every frame at the most. Two messages with 60 records each, of which a byte or two changed
     [Benchmark]

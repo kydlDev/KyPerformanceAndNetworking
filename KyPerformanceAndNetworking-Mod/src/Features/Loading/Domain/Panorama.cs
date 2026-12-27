@@ -87,7 +87,7 @@ internal sealed class Panorama
             }
         }
 
-        List<int> result = seen.OrderByDescending(one => _shares[one]).ThenBy(one => one).Take(most).ToList();
+        var result = seen.OrderByDescending(one => _shares[one]).ThenBy(one => one).Take(most).ToList();
         RuleLog.Verbose($"Panorama.Seen: {seen.Count} of {Count}, returns {result.Count}");
         return result;
     }

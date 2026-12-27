@@ -30,6 +30,7 @@ internal sealed class CatchUpPace
 
     /// <summary>The same for everything else: before 90 frames a second are lost.</summary>
     internal const double GoodUsualMs = 9.5d;
+
     internal const double LateUsualMs = 10.8d;
 
     internal const double StartMs = 4d;
@@ -37,6 +38,7 @@ internal sealed class CatchUpPace
 
     /// <summary>Never less: a player who runs off at once must find his floor.</summary>
     internal const double LeastMs = 4d;
+
     internal const double LeastUsualMs = 2d;
 
     private const double Grow = 0.25d;
@@ -81,7 +83,8 @@ internal sealed class CatchUpPace
         if (RuleLog.Due("CatchUpPace.Look", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CatchUpPace.Look", RuleLog.StatusSeconds, $"CatchUpPace.Look: frame {frameMs:0.0} ms, " +
-                $"hurry={hurry}, objects={objects} -> every frame={EveryFrame}, {Ms:0.0} ms");
+                                                                     $"hurry={hurry}, objects={objects} -> every " +
+                                                                     $"frame={EveryFrame}, {Ms:0.0} ms");
         }
     }
 }

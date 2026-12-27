@@ -72,7 +72,8 @@ internal sealed class ShortList<T>
         if (RuleLog.Due("ShortList.Renew", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ShortList.Renew", RuleLog.DetailSeconds, $"ShortList.Renew: " +
-                $"{_piles.Sum(pile => pile.Records.Length)} kept, {_piles.Count} kind(s)");
+                                                                    $"{_piles.Sum(pile => pile.Records.Length)} " +
+                                                                    $"kept, {_piles.Count} kind(s)");
         }
     }
 

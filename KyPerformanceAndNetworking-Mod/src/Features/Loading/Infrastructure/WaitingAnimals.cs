@@ -1,5 +1,6 @@
 // WaitingAnimals.cs - Animals near the player come behind the loading screen, never late (D-028, STR-29).
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
@@ -83,7 +84,7 @@ internal static class WaitingAnimals
         ModLog.Verbose($"WaitingAnimals.Lift: {Now.Count} animal(s) within {reach:0} m, {lifted.Count} object(s)");
     }
 
-    private static void Move(WaitBook<ZDO> book, List<ZDO> front, System.Predicate<ZDO> wanted, List<ZDO> into)
+    private static void Move(WaitBook<ZDO> book, List<ZDO> front, Predicate<ZDO> wanted, List<ZDO> into)
     {
         into.AddRange(front.FindAll(wanted));
         front.RemoveAll(wanted);
