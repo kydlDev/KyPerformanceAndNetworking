@@ -16,14 +16,14 @@ public class CreationOrderTests
     [Test]
     public void TheGround_ComesFirst_HoweverFar()
     {
-        Assert.That(CreationOrder.Rank(Ground, 9), Is.GreaterThan(CreationOrder.Rank(Solid, 0)));
+        Assert.That(CreationOrder.Rank(Ground, 9, 9 + 1), Is.GreaterThan(CreationOrder.Rank(Solid, 0, 0 + 1)));
     }
 
     [Test]
     public void ANearAnimal_ComesBeforeFarWalls()
     {
-        Assert.That(CreationOrder.Rank(Animal, 0), Is.GreaterThan(CreationOrder.Rank(Solid, 2)));
-        Assert.That(CreationOrder.Rank(Animal, 3), Is.GreaterThan(CreationOrder.Rank(Solid, 5)));
+        Assert.That(CreationOrder.Rank(Animal, 0, 0 + 1), Is.GreaterThan(CreationOrder.Rank(Solid, 2, 2 + 1)));
+        Assert.That(CreationOrder.Rank(Animal, 3, 3 + 1), Is.GreaterThan(CreationOrder.Rank(Solid, 5, 5 + 1)));
     }
 
     [Test]
@@ -33,8 +33,10 @@ public class CreationOrderTests
         {
             foreach (int kind in new[] { Animal, Urgent })
             {
-                Assert.That(CreationOrder.Rank(kind, ring), Is.LessThan(CreationOrder.Rank(Solid, ring)));
-                Assert.That(CreationOrder.Rank(kind, ring), Is.LessThan(CreationOrder.Rank(Solid, ring + 1)));
+                Assert.That(CreationOrder.Rank(kind, ring, ring + 1),
+                    Is.LessThan(CreationOrder.Rank(Solid, ring, ring + 1)));
+                Assert.That(CreationOrder.Rank(kind, ring, ring + 1),
+                    Is.LessThan(CreationOrder.Rank(Solid, ring + 1, ring + 1 + 1)));
             }
         }
     }
@@ -46,14 +48,15 @@ public class CreationOrderTests
         CreationOrder.AllRings = false;
         try
         {
-            Assert.That(kinds.Select(kind => CreationOrder.Rank(kind, 8)), Is.EqualTo(kinds));
+            Assert.That(kinds.Select(kind => CreationOrder.Rank(kind, 8, 8 + 1)), Is.EqualTo(kinds));
         }
         finally
         {
             CreationOrder.AllRings = true;
         }
 
-        Assert.That(CreationOrder.Rank(Animal, 8), Is.GreaterThan(CreationOrder.Rank(Solid, 10)), "whole rings");
+        Assert.That(CreationOrder.Rank(Animal, 8, 8 + 1), Is.GreaterThan(CreationOrder.Rank(Solid, 10, 10 + 1)), "who" +
+            "le rings");
     }
 
     [TestCase(0, 0, true)]

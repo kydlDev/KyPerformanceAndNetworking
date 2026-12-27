@@ -15,6 +15,7 @@
 - Saving: what other players changed is always part of the next world save.
 - Stations: smelters make up for the time nobody was near in one go; chests, ships and carts are read again only when their content changed.
 - A server sends a very large base many times faster, the nearest things first.
+- Large bases: what you look at and where you run to is created first, the rest beside the game.
 - Portals and login: the loading screen ends when everything near you is there; far buildings of a very large base follow while you can already walk.
 - Arriving at a very large base: the nearest 20,000 objects come first and fast, the rest beside the game, and its blocks are joined as soon as they are complete.
 - Memory: nothing is kept any more of buildings you have left; before, every walk away from a large base and back made the cleanups longer.

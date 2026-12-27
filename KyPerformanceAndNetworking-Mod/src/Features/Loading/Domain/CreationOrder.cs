@@ -31,7 +31,8 @@ internal static class CreationOrder
     /// <summary>The higher ones come first.</summary>
     /// <param name="kind">The game's kind of the object.</param>
     /// <param name="ring">Its ring around the player, 0 is the innermost.</param>
-    internal static int Rank(int kind, int ring)
+    /// <param name="beside">The last ring of the cells beside it: a floor reaches over the border.</param>
+    internal static int Rank(int kind, int ring, int beside)
     {
         int rank = kind;
         if (kind >= Ground)
@@ -44,8 +45,8 @@ internal static class CreationOrder
         }
         else if (kind < Solid && (AllRings || ring < NearRings))
         {
-            // after the solid things of the next ring: a floor reaches over the border
-            rank = First - (ring + 1) * PerRing - AfterSolids + kind;
+            // after the solid things of all cells beside its own
+            rank = First - beside * PerRing - AfterSolids + kind;
         }
         else
         {

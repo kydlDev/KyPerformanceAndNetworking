@@ -1,48 +1,55 @@
-// WaitBook.cs - What is still to be created, by kind and distance, so nobody goes through all of it (STR-01).
+// WaitBook.cs - What is still to be created, by kind and place, so nobody goes through all of it (STR-01).
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 
 /// <summary>
-///     What is still to be created, by kind and distance (STR-01). The game sorts everything that waits in every run;
-///     in a large city that are tens of thousands of objects, for the fifty that are created then.
+///     What is still to be created, by kind and place (STR-01). The game sorts everything that waits in every run; in a
+///     large city that are tens of thousands of objects, for the fifty that are created then. Here only the cells of 16
+///     m are sorted, a few hundred, each time some are taken: so the order follows the player (STR-30).
 /// </summary>
 internal sealed class WaitBook<T>
 {
-    private readonly Dictionary<(int Rank, int Ring), List<T>> _lists = new();
+    private readonly Dictionary<(int Kind, (int East, int North) Cell), List<T>> _lists = new();
 
     /// <summary>How many wait.</summary>
     internal int Count { get; private set; }
 
-    /// <param name="rank">The higher ranks come first.</param>
-    /// <param name="ring">How far away, in rings around the player; of a rank the nearest rings come first.</param>
+    /// <summary>How near was the nearest one that was taken last? In rings around the player.</summary>
+    internal int TakenFrom { get; private set; } = int.MaxValue;
+
+    /// <param name="kind">The game's kind of the object.</param>
+    /// <param name="cell">Where it is, see <see cref="ViewOrder.CellOf" />.</param>
     /// <param name="item">What waits.</param>
-    internal void Put(int rank, int ring, T item)
+    internal void Put(int kind, (int East, int North) cell, T item)
     {
-        if (!_lists.TryGetValue((rank, ring), out List<T> list))
+        if (!_lists.TryGetValue((kind, cell), out List<T> list))
         {
-            _lists[(rank, ring)] = list = new List<T>();
+            _lists[(kind, cell)] = list = new List<T>();
         }
 
         list.Add(item);
         Count++;
         if (RuleLog.Due("WaitBook.Put", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("WaitBook.Put", RuleLog.DetailSeconds, $"WaitBook.Put: rank {rank}, ring {ring}, {Count} " +
+            RuleLog.Every("WaitBook.Put", RuleLog.DetailSeconds, $"WaitBook.Put: kind {kind}, cell {cell}, {Count} " +
                                                                  $"wait");
         }
     }
 
     /// <summary>Takes the first ones out. Expected outcome: so many, or all when there are fewer.</summary>
-    internal int Take(int most, Comparison<T> compare, List<T> into)
+    internal int Take(int most, ViewOrder order, Comparison<T> compare, List<T> into)
     {
         int taken = 0;
-        while (taken < most && Count > 0)
+        TakenFrom = int.MaxValue;
+        var keys = _lists.Keys.OrderByDescending(key => order.Rank(key.Kind, key.Cell))
+            .ThenBy(key => order.Ring(key.Cell)).ToList();
+        for (int i = 0; i < keys.Count && taken < most; i++)
         {
-            (int Rank, int Ring) first = First();
-            List<T> list = _lists[first];
+            List<T> list = _lists[keys[i]];
             int part = Math.Min(list.Count, most - taken);
             if (part < list.Count)
             {
@@ -53,9 +60,10 @@ internal sealed class WaitBook<T>
             list.RemoveRange(0, part);
             if (list.Count == 0)
             {
-                _lists.Remove(first);
+                _lists.Remove(keys[i]);
             }
 
+            TakenFrom = Math.Min(TakenFrom, order.Ring(keys[i].Cell));
             taken += part;
             Count -= part;
         }
@@ -64,12 +72,12 @@ internal sealed class WaitBook<T>
     }
 
     /// <summary>The nearest ring in which something waits; a very large number when nothing does.</summary>
-    internal int FirstRing()
+    internal int FirstRing(ViewOrder order)
     {
         int ring = int.MaxValue;
-        foreach ((int Rank, int Ring) key in _lists.Keys)
+        foreach ((int Kind, (int East, int North) Cell) key in _lists.Keys)
         {
-            ring = Math.Min(ring, key.Ring);
+            ring = Math.Min(ring, order.Ring(key.Cell));
         }
 
         return RuleLog.Decision("WaitBook.FirstRing", ring);
@@ -84,19 +92,6 @@ internal sealed class WaitBook<T>
 
         _lists.Clear();
         Count = 0;
-    }
-
-    private (int Rank, int Ring) First()
-    {
-        (int Rank, int Ring) first = (int.MinValue, int.MaxValue);
-        foreach ((int Rank, int Ring) key in _lists.Keys)
-        {
-            if (key.Rank > first.Rank || (key.Rank == first.Rank && key.Ring < first.Ring))
-            {
-                first = key;
-            }
-        }
-
-        return RuleLog.Decision("WaitBook.First", first);
+        TakenFrom = int.MaxValue;
     }
 }

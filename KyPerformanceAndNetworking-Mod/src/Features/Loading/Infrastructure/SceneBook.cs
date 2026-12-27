@@ -53,6 +53,7 @@ internal static class SceneBook
     private static readonly List<ZDO> NearFront = new();
     private static readonly List<ZDO> FarFront = new();
     private static readonly HashSet<ZDO> Listed = new(new SameRecord());
+    private static readonly ViewOrder Order = new();
     private static readonly List<ZDO> News = new();
     private static Dictionary<uint, bool> _zones = new();
     private static List<uint> _order = new();
@@ -72,10 +73,13 @@ internal static class SceneBook
     /// <summary>How many objects near the player are still to be created.</summary>
     internal static int Waiting => NearBook.Count + NearFront.Count;
 
+    /// <summary>Is something right beside the player, or where he runs to, still to be created?</summary>
+    internal static bool NearMissing => IsOpen && NearFront.Count > 0 && NearBook.TakenFrom < ViewOrder.UrgentRings;
+
     /// <summary>Does everything near the player stand there, although far things may still be missing?</summary>
     internal static bool NearIsThere()
     {
-        int ring = Math.Min(NearBook.FirstRing(), FarBook.FirstRing());
+        int ring = Math.Min(NearBook.FirstRing(Order), FarBook.FirstRing(Order));
         foreach (ZDO record in NearFront.Where(record => !record.Created && record.IsValid()))
         {
             ring = Math.Min(ring, (int)(Mathf.Sqrt(record.m_tempSortValue) / RingMetres));
@@ -107,6 +111,7 @@ internal static class SceneBook
             Enter(zone, reach);
         }
 
+        LookAround(player);
         News.ForEach(record => Sort(scene, record, player));
         News.Clear();
         Look(scene, player);
@@ -154,6 +159,20 @@ internal static class SceneBook
             _zones.Clear();
             _order.Clear();
             IsOpen = false;
+        }
+    }
+
+    // on a dedicated server nobody looks, then all directions are equal
+    private static void LookAround(Vector3 player)
+    {
+        Camera camera = Utils.GetMainCamera();
+        Vector3 sight = camera != null ? camera.transform.forward : Vector3.zero;
+        Order.Look((player.x, player.z), player.y > AwakeInsides.InsideFrom, (sight.x, sight.z),
+            Time.unscaledTimeAsDouble);
+        if (RuleLog.Due("SceneBook.LookAround", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SceneBook.LookAround", RuleLog.DetailSeconds, $"SceneBook.LookAround: " +
+                $"camera={camera != null}, something missing beside the player={NearMissing}");
         }
     }
 
@@ -241,11 +260,11 @@ internal static class SceneBook
                      !IsQuiet(record);
         if (waits && Listed.Add(record))
         {
-            float away = Utils.DistanceSqr(player, record.GetPosition());
-            int ring = (int)(Mathf.Sqrt(away) / RingMetres);
-            record.m_tempSortValue = away;
+            Vector3 at = record.GetPosition();
+            record.m_tempSortValue = Utils.DistanceSqr(player, at);
             bool near = _zones[record.GetSectorIndex().Sector];
-            (near ? NearBook : FarBook).Put(near ? CreationOrder.Rank((int)record.Type, ring) : 0, ring, record);
+            (near ? NearBook : FarBook).Put(near ? (int)record.Type : 0,
+                ViewOrder.CellOf(at.x, at.z, at.y > AwakeInsides.InsideFrom), record);
         }
         else if (!here && record.Created && scene.FindInstance(record) is { } view && view != null)
         {
@@ -284,7 +303,7 @@ internal static class SceneBook
         _idle = front.Count < before || before == 0 ? 0 : _idle + 1;
         if (book.Count > 0 && (front.Count < Low || _idle >= StuckRuns))
         {
-            book.Take(Full, (one, other) => one.m_tempSortValue.CompareTo(other.m_tempSortValue), front);
+            book.Take(Full, Order, (one, other) => one.m_tempSortValue.CompareTo(other.m_tempSortValue), front);
             _idle = 0;
         }
 
