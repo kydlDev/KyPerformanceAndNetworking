@@ -29,6 +29,7 @@ internal static class Arrival
         AccessTools.MethodDelegate<Func<Game, Vector3, float, Bed>>(AccessTools.Method(typeof(Game), "FindBedNearby"));
 
     private static bool _answered;
+    private static bool _asked;
     private static double _bedMissingSince = double.NaN;
     private static double _began = double.NegativeInfinity;
     private static double _lastNew;
@@ -133,6 +134,18 @@ internal static class Arrival
     }
 
     /// <summary>
+    ///     Everything that is known stands there. Expected outcome: true while the server has not said yet that it has
+    ///     sent what is near the place: the game ended the screen after eight seconds, and there was grass where the
+    ///     floor of the base should have been (user, 2026-12-27).
+    /// </summary>
+    internal static bool WaitsForServer(Vector3 place)
+    {
+        bool waits = SpareTime.Loading && _asked && !_answered && Vector3.Distance(place, _target) < 1f &&
+                     Now - _began < ArrivalRules.ServerPatience;
+        return RuleLog.Decision("Arrival.WaitsForServer", waits);
+    }
+
+    /// <summary>
     ///     The area is not complete. Expected outcome: true when only far things are missing (STR-29).
     /// </summary>
     internal static bool NearIsThere(Vector3 place)
@@ -193,8 +206,8 @@ internal static class Arrival
         _answered = false;
         _question++;
         ZNetPeer server = ZNet.instance.IsServer() ? null : ZNet.instance.GetServerPeer();
-        bool asks = Talk.Has(server, Ability);
-        if (asks)
+        _asked = Talk.Has(server, Ability);
+        if (_asked)
         {
             Talk.Send(server, Ability, package =>
             {
@@ -203,7 +216,7 @@ internal static class Arrival
             });
         }
 
-        ModLog.Verbose($"Arrival.Begin: {target}, question {_question}, asks the server={asks}");
+        ModLog.Verbose($"Arrival.Begin: {target}, question {_question}, asks the server={_asked}");
     }
 
     // another mod or an error took the object away without telling: the game waits for it for ever (STR-27)

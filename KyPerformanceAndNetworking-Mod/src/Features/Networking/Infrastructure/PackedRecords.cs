@@ -28,9 +28,13 @@ internal static class PackedRecords
 
     private static ConditionalWeakTable<ZRpc, PackingPays> _pays = new();
 
+    /// <summary>The size of the last records before they were packed, in bytes.</summary>
+    internal static int LastSize { get; set; }
+
     /// <summary>Expected outcome: true when the records are on their way as a pack.</summary>
     internal static bool TrySend(ZRpc side, ZPackage records)
     {
+        LastSize = records.Size();
         ZNetPeer peer = ZNet.instance.GetPeers().FirstOrDefault(one => one.m_rpc == side);
         PackingPays pays = _pays.GetOrCreateValue(side);
         double now = Time.realtimeSinceStartupAsDouble;

@@ -14,6 +14,9 @@ internal static class ArrivalDesk
 {
     private const float LookEvery = 0.2f;
 
+    // so far around him nothing may be missing when the screen goes away
+    private const float Near = 64f;
+
     // the player's own patience is shorter than that
     private const double Longest = 40d;
 
@@ -91,7 +94,8 @@ internal static class ArrivalDesk
                 new SimulationDistance(peer.m_simulationDistance.NearSimulationDistance, 0), Records);
         }
 
-        bool complete = made && !Records.Exists(data.ShouldSend);
+        bool complete = made && !Records.Exists(record => Utils.DistanceXZ(record.GetPosition(), place) <= Near &&
+                                                          data.ShouldSend(record) && !QuietInsides.Waits(record));
         if (RuleLog.Due("ArrivalDesk.HasEverything", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ArrivalDesk.HasEverything", RuleLog.DetailSeconds, $"ArrivalDesk.HasEverything: " +

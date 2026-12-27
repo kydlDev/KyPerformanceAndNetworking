@@ -26,6 +26,9 @@ internal static class ArrivalRules
     /// <summary>So long a bed may be missing before the game believes that it is gone (STR-19).</summary>
     internal const double BedWait = 10d;
 
+    /// <summary>So long a player waits for the word of the server that everything near him was sent.</summary>
+    internal const double ServerPatience = 20d;
+
     /// <summary>Everything within so many rings of 16 m must stand there.</summary>
     internal const int NearRings = 4;
 

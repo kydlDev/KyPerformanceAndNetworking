@@ -19,6 +19,11 @@ internal static class SendRules
     /// <summary>Milliseconds the frames of the server may spend on sending.</summary>
     internal const double FrameBudgetMs = 3d;
 
+    /// <summary>
+    ///     And while somebody is behind a loading screen: a server has more than 20 of its 33 ms to spare.
+    /// </summary>
+    internal const double ArrivalBudgetMs = 10d;
+
     /// <summary>The fixed speed the game gives every Steam connection, in bytes per second.</summary>
     internal const int GameRate = 153600;
 
@@ -72,6 +77,8 @@ internal static class SendRules
     /// <summary>
     ///     May the same player be sent another pass in this frame? One pass is never larger than the game's own packet,
     ///     so a fast line needs several. Expected outcome: no when the last pass was not full, or his share is used up.
+    ///     Full is told by the size before packing: packed ones were always small, so a base of 100,000 pieces took a
+    ///     minute on a line that could carry many times as much (2026-12-27).
     /// </summary>
     internal static bool MaySendMore(int passes, int lastPass, int turnBytes, double uploadShare)
     {

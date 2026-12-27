@@ -48,9 +48,9 @@ internal static class SendTurns
         }
 
         double now = Time.realtimeSinceStartupAsDouble;
-        double budget = peers.Count == 0
-            ? 0d
-            : SpareTime.Grant(WorkPriority.High, SendRules.FrameBudgetMs, false);
+        bool arriving = Goals.Count > 0;
+        double wanted = arriving ? SendRules.ArrivalBudgetMs : SendRules.FrameBudgetMs;
+        double budget = peers.Count == 0 ? 0d : SpareTime.Grant(WorkPriority.High, wanted, arriving);
         Clock.Restart();
         int turns = 0;
         int next = Schedule.Next(peers, now);
@@ -158,7 +158,8 @@ internal static class SendTurns
             int last = Pass(man, peer);
             bytes = last;
             passes++;
-            while (Clock.Elapsed.TotalMilliseconds < budget && SendRules.MaySendMore(passes, last, bytes, share))
+            while (Clock.Elapsed.TotalMilliseconds < budget &&
+                   SendRules.MaySendMore(passes, Math.Max(last, PackedRecords.LastSize), bytes, share))
             {
                 last = Pass(man, peer);
                 bytes += last;
@@ -205,6 +206,7 @@ internal static class SendTurns
     private static int Pass(ZDOMan man, ZDOMan.ZDOPeer peer)
     {
         int before = SendWindow.RealQueue(peer.m_peer.m_socket);
+        PackedRecords.LastSize = 0;
         bool sent = SendZdos(man, peer, false);
         int bytes = sent ? Math.Max(1, SendWindow.RealQueue(peer.m_peer.m_socket) - before) : 0;
         if (RuleLog.Due("SendTurns.Pass", RuleLog.DetailSeconds))

@@ -82,13 +82,21 @@ internal static class RecordOrder
         return RuleLog.Decision("RecordOrder.IsUrgent", result);
     }
 
-    // what this player does not know yet waits in line with its kind, or a new town would push everything aside
+    // what this player does not know yet waits in one line, the nearest first, or a new town would push everything
+    // aside; before, far chests and trees took turns with the floor he was about to stand on
     private static SendClass InTime(ZDO record, SendClass kind, ZDOMan.ZDOPeer peer, float now)
     {
         SendClass result = peer.m_zdos.TryGetValue(record.m_uid, out ZDOMan.ZDOPeer.PeerZDOInfo info)
             ? SendLimits.Of(kind, true, now - info.m_syncTime)
-            : kind;
+            : NewOne(kind);
         return RuleLog.Decision("RecordOrder.InTime", result);
+    }
+
+    private static SendClass NewOne(SendClass kind)
+    {
+        return RuleLog.Decision("RecordOrder.NewOne", kind is SendClass.Interactive or SendClass.Scenery
+            ? SendClass.World
+            : kind);
     }
 
     private static float Value(ZDO record, Vector3 place, ZDOMan.ZDOPeer peer, float now)

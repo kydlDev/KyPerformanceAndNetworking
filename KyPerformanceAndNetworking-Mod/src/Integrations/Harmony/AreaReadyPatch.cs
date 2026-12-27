@@ -16,7 +16,8 @@ internal static class AreaReadyPatch
 {
     internal static void Postfix(Vector3 point, ref bool __result)
     {
-        __result = __result || Arrival.NearIsThere(point) || Arrival.GivesUp(point);
+        bool stands = __result || Arrival.NearIsThere(point);
+        __result = (stands && !Arrival.WaitsForServer(point)) || Arrival.GivesUp(point);
         if (RuleLog.Due("AreaReadyPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("AreaReadyPatch", RuleLog.DetailSeconds, $"AreaReadyPatch: {point}, returns {__result}");
