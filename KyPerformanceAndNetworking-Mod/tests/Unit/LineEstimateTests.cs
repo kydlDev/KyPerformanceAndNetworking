@@ -61,6 +61,31 @@ public class LineEstimateTests
     }
 
     [Test]
+    public void Hurry_BeginsLarge_ButNotOnALineInTrouble()
+    {
+        var line = new LineEstimate();
+        line.Hurry();
+        Assert.That(line.Window, Is.EqualTo(SendRules.ArrivalWindow));
+        Assert.That(Grown(100).Window, Is.EqualTo(SendRules.LargestWindow));
+        var bad = new LineEstimate();
+        bad.Read(0d, 100, 0.5f, 0d);
+        bad.Hurry();
+        Assert.That(bad.Window, Is.EqualTo(SendRules.GameWindow));
+    }
+
+    [Test]
+    public void Reported_ALargerPacket_OnlyWhileTheWindowHasRoomForIt()
+    {
+        const int Extra = SendRules.ArrivalPacket - SendRules.GameWindow;
+        var line = new LineEstimate();
+        Assert.That(line.Reported(0, Extra), Is.Zero, "the game's own window has room for its own packet");
+        line.Hurry();
+        Assert.That(line.Reported(0, Extra), Is.EqualTo(-Extra));
+        Assert.That(line.Reported(SendRules.ArrivalWindow, Extra), Is.EqualTo(SendRules.GameWindow));
+        Assert.That(line.Reported(0), Is.Zero, "for everybody else nothing is below zero");
+    }
+
+    [Test]
     public void Window_NothingWaits_StaysAsItIs()
     {
         var line = new LineEstimate();

@@ -25,6 +25,14 @@ public class SendRulesTests
         Assert.That(SendRules.Interval(10, 10000, 0d, 0, false), Is.GreaterThan(1d));
     }
 
+    [TestCase(9000, true)]
+    [TestCase(8000, false)]
+    [TestCase(-14336, false, Description = "a larger packet is allowed")]
+    public void HasNoRoom(int waiting, bool expected)
+    {
+        Assert.That(SendRules.HasNoRoom(waiting), Is.EqualTo(expected));
+    }
+
     [TestCase(1, 10000, 10000, 1e6d, true)]
     [TestCase(1, 3000, 3000, 1e6d, false, TestName = "MaySendMore_NothingMoreWaits")]
     [TestCase(16, 10000, 160000, 1e6d, false, TestName = "MaySendMore_EnoughPasses")]

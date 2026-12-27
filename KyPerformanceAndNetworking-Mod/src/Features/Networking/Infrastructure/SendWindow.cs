@@ -15,6 +15,9 @@ internal static class SendWindow
     private static ZSteamSocket _lastSocket;
     private static int _lastReal;
 
+    /// <summary>So much larger than the game's own the packet may be that is made now; 0 for all others.</summary>
+    internal static int Extra { get; set; }
+
     /// <summary>What the connection says about its waiting bytes, see <see cref="LineEstimate.Reported" />.</summary>
     internal static int Reported(ZSteamSocket socket, int real)
     {
@@ -33,7 +36,7 @@ internal static class SendWindow
 
         _lastSocket = socket;
         _lastReal = real;
-        int reported = line.Reported(real);
+        int reported = line.Reported(real, Extra);
         if (RuleLog.Due("SendWindow.Reported", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SendWindow.Reported", RuleLog.DetailSeconds,
@@ -41,6 +44,16 @@ internal static class SendWindow
         }
 
         return reported;
+    }
+
+    /// <summary>He is behind a loading screen, see <see cref="LineEstimate.Hurry" />.</summary>
+    internal static void Hurry(ISocket socket)
+    {
+        // the first question makes the notes about a new connection
+        int queue = socket.GetSendQueueSize();
+        LineEstimate line = LineOf(socket);
+        line?.Hurry();
+        ModLog.Verbose($"SendWindow.Hurry: {queue} B on their way, window {line?.Window} B");
     }
 
     /// <summary>What is known about a player's connection. Expected outcome: null for one without readings.</summary>

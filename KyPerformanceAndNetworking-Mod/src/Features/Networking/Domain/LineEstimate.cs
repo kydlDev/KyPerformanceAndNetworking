@@ -86,6 +86,16 @@ internal sealed class LineEstimate
         }
     }
 
+    /// <summary>
+    ///     He is behind a loading screen: the window begins large. A line in trouble keeps its own, and a line that
+    ///     cannot carry it shrinks by the next readings as always.
+    /// </summary>
+    internal void Hurry()
+    {
+        Window = Trouble ? Window : Math.Max(Window, SendRules.ArrivalWindow);
+        RuleLog.Verbose($"LineEstimate.Hurry: window {Window} B, trouble={Trouble}");
+    }
+
     internal bool IsDue(double now)
     {
         return RuleLog.Decision("LineEstimate.IsDue", now >= _readAt);
@@ -140,10 +150,13 @@ internal sealed class LineEstimate
     ///     on by its own rule, and other mods that wait for an empty queue before they send their settings are not kept
     ///     waiting by our larger window.
     /// </summary>
-    internal int Reported(int real)
+    /// <param name="real">The bytes that wait.</param>
+    /// <param name="extra">So much larger than the game's own the next packet may be; then the answer can be below
+    /// zero.</param>
+    internal int Reported(int real, int extra = 0)
     {
         _empty = _empty || real == 0;
-        int reported = Math.Max(0, real - (Window - SendRules.GameWindow));
+        int reported = Math.Max(-extra, real - (Window - SendRules.GameWindow));
         _full = _full || reported > SendRules.GameWindow - SendRules.LeastRoom;
         if (RuleLog.Due("LineEstimate.Reported", RuleLog.DetailSeconds))
         {

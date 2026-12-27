@@ -16,6 +16,16 @@ internal static class SendRules
     /// <summary>The most this mod allows, in bytes.</summary>
     internal const int LargestWindow = 524288;
 
+    /// <summary>
+    ///     What may be on its way to somebody behind a loading screen from the first moment, in bytes: he waits for it,
+    ///     and nobody sees a delay there. From the game's ten kilobytes the window took 30 seconds to its full size
+    ///     (2026-12-27).
+    /// </summary>
+    internal const int ArrivalWindow = 102400;
+
+    /// <summary>One packet for him, in bytes: every packet costs a look at all that waits.</summary>
+    internal const int ArrivalPacket = 24576;
+
     /// <summary>Milliseconds the frames of the server may spend on sending.</summary>
     internal const double FrameBudgetMs = 3d;
 
@@ -114,8 +124,18 @@ internal static class SendRules
     /// <param name="records">The size of the records of the pass before packing.</param>
     internal static bool UsedItsRoom(int waiting, int records)
     {
+        // below zero: a larger packet than the game's own is allowed
         int room = GameWindow - waiting;
         return RuleLog.Decision("SendRules.UsedItsRoom", room < LeastRoom || records >= room);
+    }
+
+    /// <summary>
+    ///     Is so much on its way already that the game sends nothing? Then another pass in this turn would only look at
+    ///     everything again for nothing.
+    /// </summary>
+    internal static bool HasNoRoom(int waiting)
+    {
+        return RuleLog.Decision("SendRules.HasNoRoom", GameWindow - waiting < LeastRoom);
     }
 
     /// <summary>

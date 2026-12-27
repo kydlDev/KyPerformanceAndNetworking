@@ -32,6 +32,7 @@ internal static class SendTurns
 
     // did the last pass end because no more fitted?
     private static bool _usedUp;
+    private static bool _noRoom;
 
     // until then somebody waits for more than his last turn could take; a turn comes in every second frame only
     private const double MuchSeconds = 0.5d;
@@ -94,6 +95,7 @@ internal static class SendTurns
         if (place != null)
         {
             Goals[peer] = place.Value;
+            SendWindow.Hurry(peer.m_socket);
         }
 
         ModLog.Verbose($"SendTurns.GoesTo: {place}, {Goals.Count} player(s) on their way");
@@ -172,7 +174,7 @@ internal static class SendTurns
             int last = Pass(man, peer);
             bytes = last;
             passes++;
-            while (Clock.Elapsed.TotalMilliseconds < budget &&
+            while (Clock.Elapsed.TotalMilliseconds < budget && !_noRoom &&
                    SendRules.MaySendMore(passes, _usedUp ? SendRules.GameWindow : last, bytes, share))
             {
                 last = Pass(man, peer);
@@ -222,10 +224,23 @@ internal static class SendTurns
     // one packet, as large as the game allows
     private static int Pass(ZDOMan man, ZDOMan.ZDOPeer peer)
     {
-        int told = peer.m_peer.m_socket.GetSendQueueSize();
-        int before = SendWindow.RealQueue(peer.m_peer.m_socket);
-        PackedRecords.LastSize = 0;
-        bool sent = SendZdos(man, peer, false);
+        SendWindow.Extra = Goals.ContainsKey(peer.m_peer) ? SendRules.ArrivalPacket - SendRules.GameWindow : 0;
+        int told;
+        int before;
+        bool sent;
+        try
+        {
+            told = peer.m_peer.m_socket.GetSendQueueSize();
+            before = SendWindow.RealQueue(peer.m_peer.m_socket);
+            PackedRecords.LastSize = 0;
+            sent = SendZdos(man, peer, false);
+        }
+        finally
+        {
+            SendWindow.Extra = 0;
+        }
+
+        _noRoom = SendRules.HasNoRoom(told);
         int bytes = sent ? Math.Max(1, SendWindow.RealQueue(peer.m_peer.m_socket) - before) : 0;
         _usedUp = SendRules.UsedItsRoom(told, PackedRecords.LastSize);
         SendTally.Pass(PackedRecords.LastSize, bytes);
