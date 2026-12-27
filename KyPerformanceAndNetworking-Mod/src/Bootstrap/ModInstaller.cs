@@ -81,6 +81,7 @@ internal sealed class ModInstaller : KyModInstaller
             new HouseRainFeature(),
             new HouseHazeFeature(),
             new StormHazeFeature(),
+            new FogEdgeFeature(),
             new DryHousesFeature(),
             new PlantGlowFeature(),
             new FastLaneFeature(),

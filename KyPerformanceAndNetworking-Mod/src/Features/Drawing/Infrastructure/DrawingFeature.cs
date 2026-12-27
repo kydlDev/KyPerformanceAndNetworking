@@ -102,6 +102,11 @@ internal sealed class DrawingFeature : IFeature
         new ListenerPart("StormHaze", () => FeatureBook.Ticked += StormHaze.Round,
             () => FeatureBook.Ticked -= StormHaze.Round));
 
+    /// <summary>REN-37: nothing is drawn that the fog hides; has a switch of its own.</summary>
+    internal static FeatureUnit BehindFog { get; } = FeatureUnits.Make("REN-37", FogEdge.Forget,
+        new ListenerPart("FogEdge", () => FeatureBook.Ticked += FogEdge.Round,
+            () => FeatureBook.Ticked -= FogEdge.Round));
+
     /// <summary>REN-29: less haze while the player is in a house; has a switch of its own.</summary>
     internal static FeatureUnit HazeInHouses { get; } = FeatureUnits.Make("REN-29", HouseHaze.Forget,
         new HarmonyPatchPart("REN-29", typeof(HouseHazePatch), "the haze of a storm fills rooms", "EnvMan.SetEnv"));

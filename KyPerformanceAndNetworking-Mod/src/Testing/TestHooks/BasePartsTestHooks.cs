@@ -151,7 +151,10 @@ internal static class BasePartsTestHooks
                         $"{string.Join(" ", material?.shaderKeywords ?? new string[0])}");
         }
 
-        return $"{layers.Count} layers of {EnvMan.instance.GetCurrentEnvironment().m_name}";
+        string text = $"{layers.Count} layers of {EnvMan.instance.GetCurrentEnvironment().m_name}, fog " +
+                      $"{RenderSettings.fogDensity:0.0000} {RenderSettings.fogMode}, on={RenderSettings.fog}";
+        ModLog.Info($"WeatherLayers: {text}");
+        return text;
     }
 
     private static List<T> All<T>() where T : Behaviour

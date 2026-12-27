@@ -57,6 +57,7 @@
 - Drawing: furniture, lamps and fires behind walls are not drawn ("Skip Things Behind Walls").
 - Drawing: the white haze of a storm no longer fills your rooms ("Less Haze In Houses").
 - Drawing: a storm draws fewer clouds of white haze, each a little denser ("Fewer Clouds Of Storm Haze", 30 %; set it up to 100 % for the storm of the game).
+- Drawing: in thick fog and storms, buildings, trees and things on the ground are only drawn as far as something of them can be seen ("Skip What Fog Hides", off by default).
 - Drawing: in a house only 20 % of the falling rain and snow is drawn ("Less Rain And Snow In Houses"; 0 to 100 % as you like).
 - When another performance mod changes the same part of the game, its part is out of the way while this mod works; saving and everything that could damage a world is left to the other mod. Optional: "Step Aside For Other Mods" leaves all such parts to it.
 - A server or host no longer looks at every object of a city for each packet while a player is still receiving it.

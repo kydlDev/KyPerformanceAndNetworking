@@ -50,6 +50,8 @@ internal static class DrawingSettings
 
     internal static ConfigEntry<int> StormHazePercent { get; private set; }
 
+    internal static ConfigEntry<bool> SkipBehindFog { get; private set; }
+
     internal static ConfigEntry<bool> StartFramesEarly { get; private set; }
 
     internal static ConfigEntry<bool> KeepsFrameRate { get; private set; }
@@ -155,6 +157,11 @@ internal static class DrawingSettings
                 "game.",
                 "you choose between more FPS and the exact look of the game."),
             new AcceptableValueRange<int>(20, 100)));
+        SkipBehindFog = c.Bind("Drawing", "Skip What Fog Hides", false, SettingText.Of(
+            "In thick fog and in storms the game draws every wall and tree that is far behind the white. With this " +
+            "on, buildings, trees, rocks and things on the ground are only drawn as far as something of them can be " +
+            "seen. Ground, water, sky and creatures stay as they are.",
+            "more FPS in storms and thick fog, above all near large bases."));
         StartFramesEarly = c.Bind("Drawing", "Start The Next Frame Earlier", false, SettingText.Of(
             "The game already works on the next frame while the last picture is still being drawn, instead of " +
             "waiting for it. Every minute both ways are tried for a moment, and the faster one is used. Your mouse " +
