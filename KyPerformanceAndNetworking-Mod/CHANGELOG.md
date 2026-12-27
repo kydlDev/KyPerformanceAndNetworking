@@ -99,6 +99,7 @@
 - Loading screens: pictures and models go to the graphics card at full speed while the screen is black.
 - With the mod on the server and on your PC, your PC now knows of the server's mod too; before, the parts that need both sides worked in one direction only.
 - Networking: up to 2 MB can be on their way to one player (the game: 10 KB), and a server uploads up to 4096 KB per second instead of 1024 unless you set it lower.
+- After a loading screen the rest of a large base appears about twice as fast on a PC with time to spare, what you look at first.
 - Loading screens: animals near you wait only for the floors under them, not for all walls around them.
 - Loading screens: in a very large base the screen waits for the nearest 20,000 objects at most; the rest appears afterwards, nearest first.
 - Loading screens: a server with the mod sends to a player behind a loading screen with 100 KB at once from the first moment, ten times as much as the game.

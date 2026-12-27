@@ -29,6 +29,10 @@ internal static class SceneBook
     // after one whole round only what nobody told about is missing: 1.6 ms of every frame were spent on that
     private const int LooksAfterwards = 1000;
     private const double RestSeconds = 2d;
+
+    // the game's own pause between two runs, in seconds
+    private const float GamePause = 1f / 30f;
+    private const double MsPerSecond = 1000d;
     private const float RingMetres = 16f;
 
     // the game sorts the ones it gets, so it gets a few hundred
@@ -52,6 +56,10 @@ internal static class SceneBook
         AccessTools.MethodDelegate<Action<ZNetScene, List<ZDO>, List<ZDO>>>(
             AccessTools.Method(typeof(ZNetScene), "CreateObjects"));
 
+    private static readonly AccessTools.FieldRef<ZNetScene, float> Timer =
+        AccessTools.FieldRefAccess<ZNetScene, float>("m_createDestroyTimer");
+
+    private static readonly CatchUpPace CatchUp = new();
     private static readonly WaitBook<ZDO> NearBook = new();
     private static readonly WaitBook<ZDO> FarBook = new();
     private static readonly List<ZDO> NearFront = new();
@@ -80,6 +88,9 @@ internal static class SceneBook
 
     /// <summary>Is the book kept now? Then it wants to hear of every record that is new or moved.</summary>
     internal static bool IsOpen { get; private set; }
+
+    /// <summary>So long a run may take while the rest of a base comes in every frame; 0 = the usual way.</summary>
+    internal static double CatchUpMs => CatchUp.EveryFrame ? CatchUp.Ms : 0d;
 
     /// <summary>How many objects near the player are still to be created.</summary>
     internal static int Waiting => NearBook.Count + NearFront.Count;
@@ -123,6 +134,8 @@ internal static class SceneBook
             Enter(zone, reach);
         }
 
+        CatchUp.Look(Time.unscaledDeltaTime * MsPerSecond, !SpareTime.Loading && !ZNet.instance.IsDedicated() &&
+                                                           Waiting >= CatchUpPace.Much, NearMissing);
         LookAround(player);
         News.ForEach(record => Sort(scene, record, player));
         News.Clear();
@@ -146,6 +159,9 @@ internal static class SceneBook
         }
 
         ObjectRemoval.RunByPlace(scene, fresh);
+
+        // the game's clock is full again at once, so the next frame brings the next run
+        Timer(scene) = CatchUp.EveryFrame ? GamePause : 0f;
         if (RuleLog.Due("SceneBook.Run", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SceneBook.Run", RuleLog.DetailSeconds, $"SceneBook.Run: {before} in front, {Waiting} near " +
@@ -190,6 +206,8 @@ internal static class SceneBook
         Camera camera = Utils.GetMainCamera();
         Vector3 sight = camera != null ? camera.transform.forward : Vector3.zero;
         Order.Arriving = SpareTime.Loading;
+        bool rest = !SpareTime.Loading && Waiting >= CatchUpPace.Much;
+        Order.EqualRings = rest ? ViewOrder.AroundRingsAfterArrival : ViewOrder.AroundRings;
         Order.Look((player.x, player.z), player.y > AwakeInsides.InsideFrom, (sight.x, sight.z),
             Time.unscaledTimeAsDouble);
         if (RuleLog.Due("SceneBook.LookAround", RuleLog.DetailSeconds))

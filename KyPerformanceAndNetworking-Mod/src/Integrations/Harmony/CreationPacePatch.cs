@@ -111,8 +111,11 @@ internal static class CreationPacePatch
     // the game's number, or as many as there are already when the time of this run is over
     internal static int MostNow(int number, int created)
     {
-        bool more = SpareTime.Loading || CreationPace.MayGoOn(created, _smallest, Clock.Elapsed.TotalMilliseconds,
-            CreationPace.TimeFor(_waiting, _standing, Nearest, SceneBook.NearMissing));
+        double time = SceneBook.CatchUpMs > 0d
+            ? SceneBook.CatchUpMs
+            : CreationPace.TimeFor(_waiting, _standing, Nearest, SceneBook.NearMissing);
+        bool more = SpareTime.Loading ||
+                    CreationPace.MayGoOn(created, _smallest, Clock.Elapsed.TotalMilliseconds, time);
         int room = Math.Max(0, SceneBook.Most - _standing);
         int result = Math.Min(room, more ? number : Math.Min(number, created));
         if (RuleLog.Due("CreationPacePatch.MostNow", RuleLog.DetailSeconds))
