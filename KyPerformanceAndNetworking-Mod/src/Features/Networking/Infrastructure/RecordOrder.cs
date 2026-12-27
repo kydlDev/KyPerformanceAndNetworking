@@ -101,10 +101,12 @@ internal static class RecordOrder
 
     private static float Value(ZDO record, Vector3 place, ZDOMan.ZDOPeer peer, float now)
     {
-        float waited = peer.m_zdos.TryGetValue(record.m_uid, out ZDOMan.ZDOPeer.PeerZDOInfo info)
+        bool known = peer.m_zdos.TryGetValue(record.m_uid, out ZDOMan.ZDOPeer.PeerZDOInfo info);
+        float waited = known
             ? Mathf.Clamp(now - info.m_syncTime, 0f, LongestWait)
             : LongestWait;
-        float value = Vector3.Distance(record.GetPosition(), place) - waited * MetresPerSecond;
+        float value = Vector3.Distance(record.GetPosition(), place) - waited * MetresPerSecond -
+                      SendRules.Lead(record.Type == ZDO.ObjectType.Terrain, known);
         if (RuleLog.Due("RecordOrder.Value", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecordOrder.Value", RuleLog.DetailSeconds, $"RecordOrder.Value: waited={waited:0.0}s -> " +

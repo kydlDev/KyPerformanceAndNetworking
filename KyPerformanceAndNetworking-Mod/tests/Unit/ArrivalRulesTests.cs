@@ -9,11 +9,20 @@ public class ArrivalRulesTests
     [TestCase(false, 9, 0, false)]
     [TestCase(true, 4, 5000, false)]
     [TestCase(true, 5, 5000, true)]
-    [TestCase(true, 2, 30000, false)]
-    [TestCase(true, 3, 30000, true)]
+    [TestCase(true, 1, 30000, false)]
+    [TestCase(true, 2, 30000, true)]
     public void NearIsThere_FarThingsMayStillBeMissing(bool knowsAll, int firstRing, int standing, bool there)
     {
         Assert.That(ArrivalRules.NearIsThere(knowsAll, firstRing, standing), Is.EqualTo(there));
+    }
+
+    [TestCase(false, 60f, true)]
+    [TestCase(false, 70f, false)]
+    [TestCase(true, 109f, true, Description = "a wall 64 m away stands on the ground of a zone whose middle is here")]
+    [TestCase(true, 140f, false)]
+    public void MustBeSent_TheGroundFromFartherAway(bool ground, float metres, bool expected)
+    {
+        Assert.That(ArrivalRules.MustBeSent(ground, metres), Is.EqualTo(expected));
     }
 
     [TestCase(3d, true, true, 0d, true)]

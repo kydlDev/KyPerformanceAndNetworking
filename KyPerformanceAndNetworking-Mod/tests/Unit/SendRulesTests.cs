@@ -34,6 +34,14 @@ public class SendRulesTests
         Assert.That(SendRules.MaySendMore(passes, last, turn, share), Is.EqualTo(expected));
     }
 
+    [Test]
+    public void Lead_TheGroundComesBeforeEveryWall_ButAChangeOfItDoesNot()
+    {
+        Assert.That(SendRules.Lead(true, false), Is.GreaterThan(500f));
+        Assert.That(SendRules.Lead(true, true), Is.Zero);
+        Assert.That(SendRules.Lead(false, false), Is.Zero);
+    }
+
     [TestCase(0, 10300, true, Description = "ten kilobytes of records, packed to three")]
     [TestCase(4000, 6300, true, Description = "the second pass has less room, and used it up")]
     [TestCase(0, 6300, false, Description = "that was all there is")]

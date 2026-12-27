@@ -36,6 +36,9 @@ internal static class SendRules
 
     private const double MsPerSecond = 1000d;
 
+    // farther than anything a player gets
+    private const float GroundLead = 1000f;
+
     private const int FewPlayers = 10;
     private const double FastInterval = 1d / 20d;
     private const double CrowdInterval = 1d / 15d;
@@ -90,6 +93,18 @@ internal static class SendRules
         }
 
         return more;
+    }
+
+    /// <summary>
+    ///     So many metres earlier a record goes. What a player did to the ground is one record in the middle of its
+    ///     zone: it went out after thousands of walls that were nearer, and until then the old hill with its grass
+    ///     stood over the floors of the base (user, 2026-12-27).
+    /// </summary>
+    /// <param name="ground">Is it the changed ground of a zone?</param>
+    /// <param name="known">Does the player have it already, so that it is only a change?</param>
+    internal static float Lead(bool ground, bool known)
+    {
+        return RuleLog.Decision("SendRules.Lead", ground && !known ? GroundLead : 0f);
     }
 
     /// <summary>

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Loading.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using UnityEngine;
 
@@ -13,9 +14,6 @@ namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 internal static class ArrivalDesk
 {
     private const float LookEvery = 0.2f;
-
-    // so far around him nothing may be missing when the screen goes away
-    private const float Near = 64f;
 
     // the player's own patience is shorter than that
     private const double Longest = 40d;
@@ -94,7 +92,7 @@ internal static class ArrivalDesk
                 new SimulationDistance(peer.m_simulationDistance.NearSimulationDistance, 0), Records);
         }
 
-        bool complete = made && !Records.Exists(record => Utils.DistanceXZ(record.GetPosition(), place) <= Near &&
+        bool complete = made && !Records.Exists(record => IsNear(record, place) &&
                                                           data.ShouldSend(record) && !QuietInsides.Waits(record));
         if (RuleLog.Due("ArrivalDesk.HasEverything", RuleLog.DetailSeconds))
         {
@@ -104,6 +102,12 @@ internal static class ArrivalDesk
         }
 
         return complete;
+    }
+
+    private static bool IsNear(ZDO record, Vector3 place)
+    {
+        return RuleLog.Decision("ArrivalDesk.IsNear", ArrivalRules.MustBeSent(
+            record.Type == ZDO.ObjectType.Terrain, Utils.DistanceXZ(record.GetPosition(), place)));
     }
 
     private static bool IsMade(Vector2s zone)

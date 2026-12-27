@@ -35,7 +35,23 @@ internal static class ArrivalRules
     /// <summary>In a very dense place it is enough when so many objects and the nearest rings are there.</summary>
     internal const int Many = 20000;
 
-    internal const int DenseRings = 2;
+    // a ring counts from the nearest edge of a cell: with two of them 56,000 objects had to stand and the screen took
+    // twelve seconds instead of seven (2026-12-27)
+    internal const int DenseRings = 1;
+
+    /// <summary>So far around him nothing may be missing when the screen goes away, in metres.</summary>
+    internal const float Near = 64f;
+
+    // the ground of a zone lies in its middle, up to 45 m away from its corner
+    private const float NearGround = 112f;
+
+    /// <summary>Must the server have sent this before the screen goes away?</summary>
+    /// <param name="ground">Is it the changed ground of a zone?</param>
+    /// <param name="metres">How far is it from the place he goes to?</param>
+    internal static bool MustBeSent(bool ground, float metres)
+    {
+        return RuleLog.Decision("ArrivalRules.MustBeSent", metres <= (ground ? NearGround : Near));
+    }
 
     /// <summary>
     ///     Is enough there to end the loading screen, although far things are still missing (STR-29)? Coming back to a
