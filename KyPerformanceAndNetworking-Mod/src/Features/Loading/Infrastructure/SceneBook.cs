@@ -67,6 +67,9 @@ internal static class SceneBook
     /// <summary>Off only for a comparison: behind a loading screen the game goes through all itself.</summary>
     internal static bool WhileLoading { get; set; } = true;
 
+    /// <summary>No more objects than this are created; less only for a comparison with equal numbers.</summary>
+    internal static int Most { get; set; } = int.MaxValue;
+
     /// <summary>Is the book kept now? Then it wants to hear of every record that is new or moved.</summary>
     internal static bool IsOpen { get; private set; }
 
@@ -116,13 +119,17 @@ internal static class SceneBook
         News.Clear();
         Look(scene, player);
         int before = NearFront.Count + FarFront.Count;
-        if (before > 0)
+        if (scene.NrOfInstances() < Most)
         {
-            Create(scene, NearFront, FarFront);
+            if (before > 0)
+            {
+                Create(scene, NearFront, FarFront);
+            }
+
+            Fill(NearFront, NearBook);
+            Fill(FarFront, FarBook);
         }
 
-        Fill(NearFront, NearBook);
-        Fill(FarFront, FarBook);
         ObjectRemoval.RunByPlace(scene, fresh);
         if (RuleLog.Due("SceneBook.Run", RuleLog.DetailSeconds))
         {

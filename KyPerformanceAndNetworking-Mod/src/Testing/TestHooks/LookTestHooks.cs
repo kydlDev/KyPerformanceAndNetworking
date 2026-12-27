@@ -56,6 +56,15 @@ internal static class LookTestHooks
         return before;
     }
 
+    /// No more than so many objects are created, the nearest ones; 0 = all. Returns the number.
+    [TestHook("KyPerformanceAndNetworking.mostObjects")]
+    private static int MostObjects(int count)
+    {
+        SceneBook.Most = count > 0 ? count : int.MaxValue;
+        ModLog.Info($"LookTestHooks.MostObjects: {SceneBook.Most}, now {ZNetScene.instance.NrOfInstances()}");
+        return count;
+    }
+
     /// What the player looks at first, or all directions equal. Returns what is on now.
     [TestHook("KyPerformanceAndNetworking.viewFirst")]
     private static bool ViewFirst(bool on)

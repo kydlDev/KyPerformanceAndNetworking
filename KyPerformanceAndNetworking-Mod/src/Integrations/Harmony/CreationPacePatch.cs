@@ -105,7 +105,8 @@ internal static class CreationPacePatch
     {
         bool more = SpareTime.Loading || CreationPace.MayGoOn(created, _smallest, Clock.Elapsed.TotalMilliseconds,
             CreationPace.TimeFor(_waiting, _standing, Nearest, SceneBook.NearMissing));
-        int result = more ? number : Math.Min(number, created);
+        int room = Math.Max(0, SceneBook.Most - _standing);
+        int result = Math.Min(room, more ? number : Math.Min(number, created));
         if (RuleLog.Due("CreationPacePatch.MostNow", RuleLog.DetailSeconds))
         {
             RuleLog.Every("CreationPacePatch.MostNow", RuleLog.DetailSeconds, $"CreationPacePatch.MostNow: {created} " +
