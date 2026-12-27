@@ -56,6 +56,17 @@ internal static class LookTestHooks
         return before;
     }
 
+    /// How the rest of a base comes after a loading screen: in every frame, and first what he looks at?
+    [TestHook("KyPerformanceAndNetworking.restComes")]
+    private static string RestComes(bool everyFrame, bool pictureFirst)
+    {
+        CatchUpPace.On = everyFrame;
+        SceneBook.PictureFirst = pictureFirst;
+        string text = $"every frame={everyFrame}, picture first={pictureFirst}";
+        ModLog.Info($"LookTestHooks.RestComes: {text}");
+        return text;
+    }
+
     /// No more than so many objects are created, the nearest ones; 0 = all. Returns the number.
     [TestHook("KyPerformanceAndNetworking.mostObjects")]
     private static int MostObjects(int count)

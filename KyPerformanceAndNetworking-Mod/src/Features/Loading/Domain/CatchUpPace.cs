@@ -29,6 +29,9 @@ internal sealed class CatchUpPace
     private const double Grow = 0.25d;
     private const double Shrink = 0.8d;
 
+    /// <summary>Off only for a comparison: then the game's thirty runs a second.</summary>
+    internal static bool On { get; set; } = true;
+
     /// <summary>Does every frame create something?</summary>
     internal bool EveryFrame { get; private set; }
 
@@ -41,7 +44,7 @@ internal sealed class CatchUpPace
     /// <param name="urgent">Is something missing right beside him?</param>
     internal void Look(double frameMs, bool much, bool urgent)
     {
-        if (!much)
+        if (!much || !On)
         {
             EveryFrame = false;
             Ms = StartMs;

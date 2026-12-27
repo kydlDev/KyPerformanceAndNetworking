@@ -80,6 +80,9 @@ internal static class SceneBook
     /// <summary>Off only for a comparison: behind a loading screen the game goes through all itself.</summary>
     internal static bool WhileLoading { get; set; } = true;
 
+    /// <summary>Off only for a comparison: after a loading screen all directions are equal.</summary>
+    internal static bool PictureFirst { get; set; } = true;
+
     /// <summary>No more objects than this are created; less only for a comparison with equal numbers.</summary>
     internal static int Most { get; set; } = int.MaxValue;
 
@@ -206,7 +209,7 @@ internal static class SceneBook
         Camera camera = Utils.GetMainCamera();
         Vector3 sight = camera != null ? camera.transform.forward : Vector3.zero;
         Order.Arriving = SpareTime.Loading;
-        bool rest = !SpareTime.Loading && Waiting >= CatchUpPace.Much;
+        bool rest = PictureFirst && !SpareTime.Loading && Waiting >= CatchUpPace.Much;
         Order.EqualRings = rest ? ViewOrder.AroundRingsAfterArrival : ViewOrder.AroundRings;
         Order.Look((player.x, player.z), player.y > AwakeInsides.InsideFrom, (sight.x, sight.z),
             Time.unscaledTimeAsDouble);
