@@ -18,9 +18,10 @@ internal static class Garbage
     private const long LeastMegabytes = 128;
     private const long MostMegabytes = 1024;
 
-    // in play a smaller share of the free memory, and no more waiting when little is left
-    private const long PlayMegabytes = 768;
-    private const long PlayShare = 8;
+    // in play a share of the free memory, and no more waiting when little is left; in a base of 100,000 pieces the end
+    // of a collection stops the game for 50 to 240 ms, with 768 MB that was every half minute (2026-12-27)
+    private const long PlayMegabytes = 3072;
+    private const long PlayShare = 5;
     private const long ShortMegabytes = 1024;
     private const float AskSeconds = 10f;
 
