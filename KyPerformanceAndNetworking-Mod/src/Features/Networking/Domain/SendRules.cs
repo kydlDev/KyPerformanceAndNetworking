@@ -13,8 +13,16 @@ internal static class SendRules
     /// <summary>The game sends nothing when less than this is free, in bytes.</summary>
     internal const int LeastRoom = 2048;
 
-    /// <summary>The most this mod allows, in bytes.</summary>
-    internal const int LargestWindow = 524288;
+    /// <summary>
+    ///     The most this mod allows, in bytes: enough for four megabytes per second over a line of 400 ms.
+    /// </summary>
+    internal const int LargestWindow = 2097152;
+
+    /// <summary>What Steam itself lets wait on one connection, in bytes, unless it is told otherwise.</summary>
+    internal const int SteamWindow = 524288;
+
+    /// <summary>What Steam is told to let wait on one connection, in bytes: the largest window twice.</summary>
+    internal const int SteamBuffer = 4194304;
 
     /// <summary>
     ///     What may be on its way to somebody behind a loading screen from the first moment, in bytes: he waits for it,
@@ -24,7 +32,7 @@ internal static class SendRules
     internal const int ArrivalWindow = 102400;
 
     /// <summary>One packet for him, in bytes: every packet costs a look at all that waits.</summary>
-    internal const int ArrivalPacket = 24576;
+    internal const int ArrivalPacket = 49152;
 
     /// <summary>Milliseconds the frames of the server may spend on sending.</summary>
     internal const double FrameBudgetMs = 3d;

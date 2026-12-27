@@ -30,6 +30,12 @@ internal static class SendWindow
         double now = Time.realtimeSinceStartupAsDouble;
         if (line.IsDue(now) && socket.IsConnected())
         {
+            if (!line.RoomAsked)
+            {
+                line.RoomAsked = true;
+                line.Largest = SteamCalls.GiveRoom(socket) ? SendRules.LargestWindow : SendRules.SteamWindow;
+            }
+
             SteamCalls.Read(socket, line, now);
             NetworkingFeature.Window.Counter.Count(line.Window > SendRules.GameWindow);
         }

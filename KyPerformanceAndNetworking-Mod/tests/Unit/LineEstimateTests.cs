@@ -14,7 +14,7 @@ public class LineEstimateTests
 
     private static LineEstimate Grown(int readings)
     {
-        var line = new LineEstimate { Sending = 1e9f };
+        var line = new LineEstimate { Sending = 1e9f, Largest = SendRules.LargestWindow };
         for (int i = 0; i < readings; i++)
         {
             line.Reported(int.MaxValue / 2);
@@ -30,6 +30,20 @@ public class LineEstimateTests
         Assert.That(Grown(1).Window, Is.EqualTo(SendRules.GameWindow));
         Assert.That(Grown(2).Window, Is.EqualTo(SendRules.GameWindow * 5 / 4));
         Assert.That(Grown(100).Window, Is.EqualTo(SendRules.LargestWindow));
+    }
+
+    [Test]
+    public void Window_WithoutALargerBufferOfSteam_StaysBelowWhatSteamTakes()
+    {
+        var line = new LineEstimate { Sending = 1e9f };
+        for (int i = 0; i < 100; i++)
+        {
+            line.Reported(int.MaxValue / 2);
+            line.Read(i, 150, 1f, 0d);
+        }
+
+        Assert.That(line.Window, Is.EqualTo(SendRules.SteamWindow));
+        Assert.That(SendRules.SteamBuffer, Is.GreaterThan(SendRules.LargestWindow));
     }
 
     [Test]

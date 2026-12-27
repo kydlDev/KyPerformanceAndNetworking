@@ -258,10 +258,10 @@ internal static class ModSettings
     /// Expected outcome: all of [Multiplayer] is bound.
     private static void BindMultiplayer(ConfigFile c)
     {
-        UploadLimit = c.Bind("Multiplayer", "Upload Limit In KB Per Second", 1024, new ConfigDescription(SettingText.Of(
+        UploadLimit = c.Bind("Multiplayer", "Upload Limit In KB Per Second", 4096, new ConfigDescription(SettingText.Of(
                 "The most this PC uploads to all other players together, in kilobytes per second (128-20480). Only " +
-                "important when you host: set it a little below your real upload speed. 1024 KB per second is about " +
-                "8 Mbit per second. Needs Enable Smoother Multiplayer.",
+                "important when you host: set it a little below your real upload speed. 4096 KB per second is about " +
+                "32 Mbit per second. Needs Enable Smoother Multiplayer.",
                 "a value that fits your line keeps it from filling up, which would delay everything for everybody."),
             new AcceptableValueRange<int>(128, 20480)));
         BestPlayerRunsCreatures = c.Bind("Multiplayer", "Best Player Runs Each Creature", false, SettingText.Of(

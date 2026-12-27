@@ -74,7 +74,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Glowing Plants Give No Light", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Fewer Bees Around Beehives", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Gameplay changes", "key": "Fair Magic Shields", "value": "false" },
-    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Multiplayer", "key": "Upload Limit In KB Per Second", "value": "1024" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Multiplayer", "key": "Upload Limit In KB Per Second", "value": "4096" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "DebugLog", "key": "Enable", "value": "true" }
   ],
   "setup": { "timeOfDay": 0.5, "freezeTime": 1, "god": 1, "hideUnlockPopups": 1 },

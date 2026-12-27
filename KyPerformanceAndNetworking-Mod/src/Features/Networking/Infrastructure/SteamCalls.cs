@@ -3,6 +3,7 @@
 using System;
 using System.Runtime.InteropServices;
 using HarmonyLib;
+using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using Steamworks;
 
@@ -16,6 +17,16 @@ namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 internal static class SteamCalls
 {
     private const double UsPerMs = 1000d;
+
+    // Steam knows them, the library of the game has no names for them yet (steamnetworkingtypes.h); a Steam that does
+    // not know them says no, and nothing changes
+    private const ESteamNetworkingConfigValue ReceiveBytes = (ESteamNetworkingConfigValue)47;
+    private const ESteamNetworkingConfigValue ReceiveMessages = (ESteamNetworkingConfigValue)48;
+    private const int MostMessages = 8000;
+
+    // a line in trouble is named this often
+    private const double TroubleSeconds = 15d;
+    private static double _troubleNext;
 
     private static readonly AccessTools.FieldRef<ZSteamSocket, HSteamNetConnection> Handle =
         AccessTools.FieldRefAccess<ZSteamSocket, HSteamNetConnection>("m_con");
@@ -38,6 +49,13 @@ internal static class SteamCalls
             line.Read(now, status.m_nPing,
                 Math.Min(Known(status.m_flConnectionQualityLocal), Known(status.m_flConnectionQualityRemote)),
                 (long)status.m_usecQueueTime / UsPerMs);
+            if (line.Trouble && now >= _troubleNext)
+            {
+                _troubleNext = now + TroubleSeconds;
+                ModLog.Info($"A line gets less: delay {status.m_nPing} ms (lowest {line.LowestPing}), arrives " +
+                            $"{status.m_flConnectionQualityLocal:0.00} / {status.m_flConnectionQualityRemote:0.00}, " +
+                            $"waits {(long)status.m_usecQueueTime / UsPerMs:0} ms, window {line.Window} B");
+            }
         }
 
         if (RuleLog.Due("SteamCalls.Read", RuleLog.DetailSeconds))
@@ -48,6 +66,20 @@ internal static class SteamCalls
         }
 
         return known;
+    }
+
+    /// <summary>
+    ///     Steam may let more wait on this connection than its own half a megabyte, and may keep more until the game
+    ///     has read it: what does not fit there is lost and has to be sent again (NET-03). Expected outcome: true when
+    ///     more can be sent at once.
+    /// </summary>
+    internal static bool GiveRoom(ZSteamSocket socket)
+    {
+        const ESteamNetworkingConfigValue Send = ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_SendBufferSize;
+        bool sends = Set(socket, Send, SendRules.SteamBuffer);
+        bool keeps = Set(socket, ReceiveBytes, SendRules.SteamBuffer) && Set(socket, ReceiveMessages, MostMessages);
+        ModLog.Info($"Steam's buffer is {SendRules.SteamBuffer} B: to send {sends}, to receive {keeps}");
+        return RuleLog.Decision("SteamCalls.GiveRoom", sends);
     }
 
     /// <summary>Floor and ceiling of one connection's speed. Expected outcome: true when Steam took both.</summary>

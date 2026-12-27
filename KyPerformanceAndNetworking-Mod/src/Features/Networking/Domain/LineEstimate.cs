@@ -53,6 +53,12 @@ internal sealed class LineEstimate
     /// <summary>Bytes that may be on their way to the player.</summary>
     internal int Window { get; private set; } = SendRules.GameWindow;
 
+    /// <summary>The window never gets larger than this: more than Steam lets wait would be refused by it.</summary>
+    internal int Largest { get; set; } = SendRules.SteamWindow;
+
+    /// <summary>Was Steam asked for a larger buffer?</summary>
+    internal bool RoomAsked { get; set; }
+
     internal int LowestPing => Math.Min(_lowestBefore, _lowestNow);
 
     /// <summary>Did the last reading show a queue, more delay or lost data?</summary>
@@ -130,7 +136,7 @@ internal sealed class LineEstimate
         _empty = false;
         bool change = direction != 0 && direction == _direction;
         Window = change
-            ? (int)Math.Min(SendRules.LargestWindow, Math.Max(SendRules.GameWindow, Window * factor))
+            ? (int)Math.Min(Largest, Math.Max(SendRules.GameWindow, Window * factor))
             : Window;
 
         // the effect of a change has to show before the next one
