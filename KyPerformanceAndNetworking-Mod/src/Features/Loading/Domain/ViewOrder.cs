@@ -20,11 +20,6 @@ internal sealed class ViewOrder
     /// far.</summary>
     internal const int AroundRings = 5;
 
-    /// <summary>
-    ///     And while the rest of a base comes after a loading screen: then the picture is complete sooner.
-    /// </summary>
-    internal const int AroundRingsAfterArrival = 2;
-
     /// <summary>What is behind him waits as if it were so many rings farther away.</summary>
     internal const int BehindRings = 6;
 
@@ -59,9 +54,6 @@ internal sealed class ViewOrder
 
     /// <summary>Off only for a comparison: then all directions are equal.</summary>
     internal static bool On { get; set; } = true;
-
-    /// <summary>So many rings around him are the same in all directions now.</summary>
-    internal int EqualRings { get; set; } = AroundRings;
 
     /// <summary>
     ///     Is a loading screen up? Then what stands near the player waits only for the floors that can reach under it:
@@ -192,7 +184,7 @@ internal sealed class ViewOrder
         if (!_shown.TryGetValue(cell, out int ring))
         {
             int real = Ring(cell);
-            bool later = On && real >= EqualRings && !IsInPicture(cell);
+            bool later = On && real >= AroundRings && !IsInPicture(cell);
             ring = later ? real + BehindRings : real;
             ring = real < AroundRings && _hurried.Contains(cell) ? 0 : ring;
             _shown[cell] = ring;

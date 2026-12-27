@@ -62,15 +62,6 @@ public class ViewOrderTests
     }
 
     [Test]
-    public void AfterALoadingScreen_ThePictureComesFirst_ButNeverBeforeWhatIsRightAroundHim()
-    {
-        _order.EqualRings = ViewOrder.AroundRingsAfterArrival;
-        Assert.That(_order.Rank(Solid, (0, 6)), Is.GreaterThan(_order.Rank(Solid, (0, -4))));
-        Assert.That(_order.Rank(Solid, (0, -2)), Is.GreaterThan(_order.Rank(Solid, (0, 4))));
-        Assert.That(_order.Rank(Solid, (0, -4)), Is.GreaterThan(_order.Rank(Solid, (0, 12))), "not forgotten");
-    }
-
-    [Test]
     public void WithoutAPicture_AllDirectionsAreEqual()
     {
         _order.Look((8f, 8f), false, (0f, 0f), 2d);

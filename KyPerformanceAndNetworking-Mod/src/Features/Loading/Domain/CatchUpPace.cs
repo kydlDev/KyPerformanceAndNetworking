@@ -1,13 +1,15 @@
-// CatchUpPace.cs - After a loading screen the rest comes in every frame that has time for it (STR-28).
+// CatchUpPace.cs - What is missing beside the player comes in small parts in every frame (STR-28).
 
 using System;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 
 /// <summary>
-///     After a loading screen the rest comes in every frame that has time for it (STR-28). The game creates thirty
-///     times a second, so with 95 frames a second two of three did nothing, and walls 64 m away came 14 seconds after
-///     the screen (2026-12-27). A PC without time to spare keeps the thirty.
+///     What is missing beside the player comes in small parts in every frame (STR-28). The game creates thirty times a
+///     second; to be as fast as needed each of these runs took 12 ms, and the first seconds after a loading screen had
+///     34 to 50 frames a second (2026-12-27). The same time spread over all frames is not seen. For the rest of a base
+///     the game's thirty short runs stay: in a comparison of four ways every frame brought 1 s and cost 9 frames a
+///     second, and what he looks at first was complete after 35 s instead of 15.
 /// </summary>
 internal sealed class CatchUpPace
 {
@@ -33,9 +35,10 @@ internal sealed class CatchUpPace
     internal const double StartMs = 4d;
     internal const double MostMs = 8d;
 
-    // below this thirty longer runs a second bring more
-    private const double LeastMs = 2.5d;
-    private const double LeastUrgentMs = 5d;
+    /// <summary>Never less: a player who runs off at once must find his floor.</summary>
+    internal const double LeastMs = 4d;
+    internal const double LeastUsualMs = 2d;
+
     private const double Grow = 0.25d;
     private const double Shrink = 0.8d;
 
@@ -50,21 +53,16 @@ internal sealed class CatchUpPace
 
     /// <summary>One look before each run.</summary>
     /// <param name="frameMs">How long the last frame took.</param>
-    /// <param name="much">Is much waiting, and is it a player who sees it?</param>
-    /// <param name="urgent">Is something missing right beside him?</param>
+    /// <param name="hurry">Is something missing beside a player who sees it, or is nearly nothing there yet?</param>
     /// <param name="objects">So many are there or still to come.</param>
-    internal void Look(double frameMs, bool much, bool urgent, int objects = int.MaxValue)
+    internal void Look(double frameMs, bool hurry, int objects)
     {
-        double good = objects > Huge ? GoodMs : GoodUsualMs;
-        double late = objects > Huge ? LateMs : LateUsualMs;
-        if (!much || !On)
+        bool huge = objects > Huge;
+        double good = huge ? GoodMs : GoodUsualMs;
+        double late = huge ? LateMs : LateUsualMs;
+        EveryFrame = hurry && On;
+        if (!EveryFrame)
         {
-            EveryFrame = false;
-            Ms = StartMs;
-        }
-        else if (!EveryFrame)
-        {
-            EveryFrame = frameMs <= good - StartMs;
             Ms = StartMs;
         }
         else if (frameMs <= good)
@@ -73,8 +71,7 @@ internal sealed class CatchUpPace
         }
         else if (frameMs > late)
         {
-            Ms *= Shrink;
-            EveryFrame = Ms >= (urgent ? LeastUrgentMs : LeastMs);
+            Ms = Math.Max(huge ? LeastMs : LeastUsualMs, Ms * Shrink);
         }
         else
         {
@@ -84,7 +81,7 @@ internal sealed class CatchUpPace
         if (RuleLog.Due("CatchUpPace.Look", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CatchUpPace.Look", RuleLog.StatusSeconds, $"CatchUpPace.Look: frame {frameMs:0.0} ms, " +
-                $"much={much}, urgent={urgent} -> every frame={EveryFrame}, {Ms:0.0} ms");
+                $"hurry={hurry}, objects={objects} -> every frame={EveryFrame}, {Ms:0.0} ms");
         }
     }
 }

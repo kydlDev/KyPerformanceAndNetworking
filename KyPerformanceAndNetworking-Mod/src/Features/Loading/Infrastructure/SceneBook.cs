@@ -80,9 +80,6 @@ internal static class SceneBook
     /// <summary>Off only for a comparison: behind a loading screen the game goes through all itself.</summary>
     internal static bool WhileLoading { get; set; } = true;
 
-    /// <summary>Off only for a comparison: after a loading screen all directions are equal.</summary>
-    internal static bool PictureFirst { get; set; } = true;
-
     /// <summary>No more objects than this are created; less only for a comparison with equal numbers.</summary>
     internal static int Most { get; set; } = int.MaxValue;
 
@@ -92,7 +89,7 @@ internal static class SceneBook
     /// <summary>Is the book kept now? Then it wants to hear of every record that is new or moved.</summary>
     internal static bool IsOpen { get; private set; }
 
-    /// <summary>So long a run may take while the rest of a base comes in every frame; 0 = the usual way.</summary>
+    /// <summary>So long a run may take while every frame creates something; 0 = the usual way.</summary>
     internal static double CatchUpMs => CatchUp.EveryFrame ? CatchUp.Ms : 0d;
 
     /// <summary>How many objects near the player are still to be created.</summary>
@@ -137,9 +134,11 @@ internal static class SceneBook
             Enter(zone, reach);
         }
 
-        CatchUp.Look(Time.unscaledDeltaTime * MsPerSecond, !SpareTime.Loading && !ZNet.instance.IsDedicated() &&
-                                                           Waiting >= CatchUpPace.Much, NearMissing,
-            scene.NrOfInstances() + Waiting);
+        // walking up to a base: nearly nothing stands there yet, and much is waiting
+        int standing = scene.NrOfInstances();
+        bool hurry = NearMissing || (standing < CreationPace.Nearest && Waiting >= CatchUpPace.Much);
+        CatchUp.Look(Time.unscaledDeltaTime * MsPerSecond,
+            hurry && !SpareTime.Loading && !ZNet.instance.IsDedicated(), standing + Waiting);
         LookAround(player);
         News.ForEach(record => Sort(scene, record, player));
         News.Clear();
@@ -210,8 +209,6 @@ internal static class SceneBook
         Camera camera = Utils.GetMainCamera();
         Vector3 sight = camera != null ? camera.transform.forward : Vector3.zero;
         Order.Arriving = SpareTime.Loading;
-        bool rest = PictureFirst && !SpareTime.Loading && Waiting >= CatchUpPace.Much;
-        Order.EqualRings = rest ? ViewOrder.AroundRingsAfterArrival : ViewOrder.AroundRings;
         Order.Look((player.x, player.z), player.y > AwakeInsides.InsideFrom, (sight.x, sight.z),
             Time.unscaledTimeAsDouble);
         if (RuleLog.Due("SceneBook.LookAround", RuleLog.DetailSeconds))

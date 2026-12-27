@@ -1,4 +1,4 @@
-// CatchUpPaceTests.cs - unit tests: the rest of a base comes in every frame that has time for it (STR-28).
+// CatchUpPaceTests.cs - unit tests: what is missing beside the player comes in small parts in every frame (STR-28).
 
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 
@@ -6,6 +6,8 @@ namespace KyPerformanceAndNetworking.Tests.Unit;
 
 public class CatchUpPaceTests
 {
+    private const int City = CatchUpPace.Huge + 1;
+
     private CatchUpPace _pace;
 
     [SetUp]
@@ -15,66 +17,51 @@ public class CatchUpPaceTests
     }
 
     [Test]
-    public void AFastPc_UsesEveryFrame_AndNeverMoreThanTheMost()
+    public void AFastPc_TakesMoreAndMore_ButNeverMoreThanTheMost()
     {
         for (int i = 0; i < 100; i++)
         {
-            _pace.Look(9d, true, false);
+            _pace.Look(4d, true, City);
         }
 
         Assert.That(_pace.EveryFrame, Is.True);
         Assert.That(_pace.Ms, Is.EqualTo(CatchUpPace.MostMs));
     }
 
-    [TestCase(8d)]
-    [TestCase(9.5d)]
-    public void TheFrames_StayAboveSixtyASecond(double without)
+    [TestCase(8d, City, 60d)]
+    [TestCase(12d, City, 60d)]
+    [TestCase(3d, CatchUpPace.Huge, 90d)]
+    [TestCase(8.5d, CatchUpPace.Huge, 90d)]
+    public void TheFrames_StayAboveTheLeastOfThisBase(double without, int objects, double least)
     {
         double frame = without;
         for (int i = 0; i < 200; i++)
         {
-            _pace.Look(frame, true, false);
-            frame = without + (_pace.EveryFrame ? _pace.Ms : 0d);
-            Assert.That(frame, Is.LessThan(1000d / 60d), $"run {i}");
+            _pace.Look(frame, true, objects);
+            frame = without + _pace.Ms;
+            Assert.That(i < 10 || frame < 1000d / least, Is.True, $"run {i}: {frame} ms");
         }
     }
 
-    [TestCase(3d)]
-    [TestCase(5.5d)]
-    public void WithFewerObjects_TheFramesStayAboveNinetyASecond(double without)
+    [TestCase(City, CatchUpPace.LeastMs)]
+    [TestCase(CatchUpPace.Huge, CatchUpPace.LeastUsualMs)]
+    public void ASlowPc_StillGetsTheLeast_SoNobodyRunsOutOfHisFloor(int objects, double least)
     {
-        double frame = without;
-        for (int i = 0; i < 200; i++)
+        for (int i = 0; i < 50; i++)
         {
-            _pace.Look(frame, true, false, CatchUpPace.Huge);
-            frame = without + (_pace.EveryFrame ? _pace.Ms : 0d);
-            Assert.That(frame, Is.LessThan(1000d / 90d), $"run {i}");
+            _pace.Look(40d, true, objects);
         }
-    }
 
-    [Test]
-    public void ASlowPc_KeepsThePaceOfTheGame()
-    {
-        _pace.Look(15d, true, false);
-        Assert.That(_pace.EveryFrame, Is.False);
-    }
-
-    [Test]
-    public void LateFrames_LessAndLess_ThenThePaceOfTheGame()
-    {
-        _pace.Look(9d, true, false);
-        _pace.Look(20d, true, false);
         Assert.That(_pace.EveryFrame, Is.True);
-        Assert.That(_pace.Ms, Is.LessThan(CatchUpPace.StartMs));
-        _pace.Look(20d, true, true);
-        Assert.That(_pace.EveryFrame, Is.False, "beside the player the longer runs bring more");
+        Assert.That(_pace.Ms, Is.EqualTo(least));
     }
 
     [Test]
-    public void NothingMuchWaits_ThePaceOfTheGame()
+    public void NothingIsMissingBesideHim_ThePaceOfTheGame()
     {
-        _pace.Look(9d, true, false);
-        _pace.Look(9d, false, false);
+        _pace.Look(9d, true, City);
+        _pace.Look(9d, false, City);
         Assert.That(_pace.EveryFrame, Is.False);
+        Assert.That(_pace.Ms, Is.EqualTo(CatchUpPace.StartMs));
     }
 }

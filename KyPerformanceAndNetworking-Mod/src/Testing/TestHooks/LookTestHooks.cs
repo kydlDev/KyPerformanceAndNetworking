@@ -56,13 +56,12 @@ internal static class LookTestHooks
         return before;
     }
 
-    /// How the rest of a base comes after a loading screen: in every frame, and first what he looks at?
+    /// How what is missing beside the player comes: small parts in every frame, or 12 ms thirty times a second?
     [TestHook("KyPerformanceAndNetworking.restComes")]
-    private static string RestComes(bool everyFrame, bool pictureFirst)
+    private static string RestComes(bool everyFrame)
     {
         CatchUpPace.On = everyFrame;
-        SceneBook.PictureFirst = pictureFirst;
-        string text = $"every frame={everyFrame}, picture first={pictureFirst}";
+        string text = $"every frame={everyFrame}";
         ModLog.Info($"LookTestHooks.RestComes: {text}");
         return text;
     }
