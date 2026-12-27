@@ -29,7 +29,7 @@ internal static class RecordParts
         KindLook look = LookOf(record.GetPrefab());
         int number = record.GetInt(TextureNumber, -1);
         int step = look == null ? WearStep.New : StepOf(record, look);
-        bool told = look != null && look.Told[step] && !record.GetBool(ZNetView.CustomFieldsStr) &&
+        bool told = look != null && look.Told[step] && OwnValues.KeepLook(record) &&
                     (look.Wear.m_snow == null || record.GetFloat(ZDOVars.s_snow) <= SnowIsSeen) &&
                     (number >= 0 || look.Parts.TrueForAll(part => part.Moved == null));
         List<PieceParts.Part> parts = null;
@@ -71,7 +71,7 @@ internal static class RecordParts
         {
             why = $"look {StepOf(record, look)}: {look.Open}";
         }
-        else if (record.GetBool(ZNetView.CustomFieldsStr))
+        else if (!OwnValues.KeepLook(record))
         {
             why = "values of its own";
         }
@@ -89,10 +89,11 @@ internal static class RecordParts
 
     private static int StepOf(ZDO record, KindLook look)
     {
-        float full = look.Wear.m_health;
+        float usual = OwnValues.FullHealth(record, look.Wear.m_health);
+        float full = usual;
         full += Game.m_worldLevel > 0 ? Game.m_worldLevel * Game.instance.m_worldLevelPieceHPMultiplier * full : 0f;
         return RuleLog.Decision("RecordParts.StepOf",
-            WearStep.Of(record.GetFloat(ZDOVars.s_health, look.Wear.m_health), full));
+            WearStep.Of(record.GetFloat(ZDOVars.s_health, usual), full));
     }
 
     internal static KindLook LookOf(int kind)
