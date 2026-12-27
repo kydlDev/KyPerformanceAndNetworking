@@ -157,7 +157,7 @@ internal static class DrawingSettings
                 "game.",
                 "you choose between more FPS and the exact look of the game."),
             new AcceptableValueRange<int>(20, 100)));
-        SkipBehindFog = c.Bind("Drawing", "Skip What Fog Hides", false, SettingText.Of(
+        SkipBehindFog = c.Bind("Drawing", "Skip What Fog Hides", true, SettingText.Of(
             "In thick fog and in storms the game draws every wall and tree that is far behind the white. With this " +
             "on, buildings, trees, rocks and things on the ground are only drawn as far as something of them can be " +
             "seen. Ground, water, sky and creatures stay as they are.",
