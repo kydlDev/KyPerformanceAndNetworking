@@ -17,7 +17,8 @@ internal static class SettledSupport
 {
     private const int LooksPerFrame = 1000;
 
-    private static readonly SettleNotes<(ZDO Record, ZDOID Id)> Notes = new();
+    // by number: the game uses the object of a record again for another one, and then it is found no more
+    private static readonly SettleNotes<ZDOID> Notes = new();
 
     /// <summary>Stands in the game's method where it stores the support.</summary>
     internal static void Store(ZDO record, int name, float support)
@@ -25,7 +26,7 @@ internal static class SettledSupport
         bool waits = LifecycleRules.IsAttached(BuildingsFeature.Settled.State);
         if (waits)
         {
-            Notes.Note((record, record.m_uid), support, UnityEngine.Time.timeAsDouble);
+            Notes.Note(record.m_uid, support, UnityEngine.Time.timeAsDouble);
         }
         else
         {
@@ -58,13 +59,13 @@ internal static class SettledSupport
     }
 
     // the game itself does nothing when the value is the same as before
-    private static void Put((ZDO Record, ZDOID Id) piece, float support)
+    private static void Put(ZDOID piece, float support)
     {
-        bool still = ZDOMan.instance != null && piece.Record.IsValid() && piece.Record.m_uid == piece.Id &&
-                     piece.Record.IsOwner();
+        ZDO record = ZDOMan.instance?.GetZDO(piece);
+        bool still = record != null && record.IsValid() && record.IsOwner();
         if (still)
         {
-            piece.Record.Set(ZDOVars.s_support, support);
+            record.Set(ZDOVars.s_support, support);
         }
 
         if (RuleLog.Due("SettledSupport.Put", RuleLog.DetailSeconds))
