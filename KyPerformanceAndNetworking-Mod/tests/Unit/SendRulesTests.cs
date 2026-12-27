@@ -25,6 +25,24 @@ public class SendRulesTests
         Assert.That(SendRules.Interval(10, 10000, 0d, 0, false), Is.GreaterThan(1d));
     }
 
+    [TestCase(-38912, 25000, true, TestName = "UsedItsRoom_ALargePacketWasNotFull_StillMoreMayWait")]
+    [TestCase(-38912, 5000, false, TestName = "UsedItsRoom_ALargePacketWithLittle_NothingMoreWaits")]
+    [TestCase(0, 10240, true, TestName = "UsedItsRoom_AFullPacketOfTheGame")]
+    [TestCase(9000, 0, true, TestName = "UsedItsRoom_TheLineIsFull")]
+    public void UsedItsRoom_OfALargePacket(int waiting, int records, bool expected)
+    {
+        Assert.That(SendRules.UsedItsRoom(waiting, records), Is.EqualTo(expected));
+    }
+
+    [TestCase(false, false, true, SendRules.FrameBudgetMs)]
+    [TestCase(false, true, true, SendRules.ArrivalBudgetMs)]
+    [TestCase(true, false, false, SendRules.ArrivalBudgetMs)]
+    [TestCase(true, true, true, SendRules.RoomyBudgetMs)]
+    public void Budget(bool arriving, bool much, bool roomy, double expected)
+    {
+        Assert.That(SendRules.Budget(arriving, much, roomy), Is.EqualTo(expected));
+    }
+
     [TestCase(9000, true)]
     [TestCase(8000, false)]
     [TestCase(-14336, false, Description = "a larger packet is allowed")]

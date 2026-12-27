@@ -6,6 +6,15 @@ namespace KyPerformanceAndNetworking.Tests.Unit;
 
 public class ArrivalRulesTests
 {
+    [TestCase(0, CreationPace.Nearest, false, TestName = "Nearest20000_ButSomethingIsMissingRightAroundHim")]
+    [TestCase(1, CreationPace.Nearest, true, TestName = "Nearest20000_AreEnough")]
+    [TestCase(1, CreationPace.Nearest - 1, false, TestName = "FewerThan20000_TheNextRingComesToo")]
+    public void NearIsThere_WithTheNearestTwentyThousand(int firstRing, int made, bool there)
+    {
+        Assert.That(ArrivalRules.NearIsThere(true, firstRing, ArrivalRules.Many, made), Is.EqualTo(there));
+        Assert.That(ArrivalRules.NearIsThere(false, firstRing, ArrivalRules.Many, made), Is.False);
+    }
+
     [TestCase(false, 9, 0, false)]
     [TestCase(true, 4, 5000, false)]
     [TestCase(true, 5, 5000, true)]

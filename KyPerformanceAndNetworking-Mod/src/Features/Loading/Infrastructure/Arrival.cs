@@ -161,7 +161,7 @@ internal static class Arrival
     {
         bool rings = SpareTime.Loading && Vector3.Distance(place, _target) < 1f && ZNet.instance != null &&
                      Vector3.Distance(place, ZNet.instance.GetReferencePosition()) < NearTarget &&
-                     SceneBook.NearIsThere();
+                     SceneBook.NearIsThere(Times.Objects);
         bool there = rings && (WaitingAnimals.AllThere() || Now - _began > ArrivalRules.AnimalPatience);
         if (rings)
         {

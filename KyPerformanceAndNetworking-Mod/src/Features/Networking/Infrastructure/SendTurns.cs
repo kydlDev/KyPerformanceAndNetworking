@@ -60,8 +60,8 @@ internal static class SendTurns
 
         // the rest of a base comes after the loading screen: with 3 ms one packet fitted into a turn (2026-12-27) never
         // on a player's PC, where each of these frames would come late
-        bool much = arriving || (ZNet.instance.IsDedicated() && now < _muchUntil);
-        double wanted = much ? SendRules.ArrivalBudgetMs : SendRules.FrameBudgetMs;
+        bool dedicated = ZNet.instance.IsDedicated();
+        double wanted = SendRules.Budget(arriving, dedicated && now < _muchUntil, dedicated && !SpareTime.Tight);
         double budget = peers.Count == 0 ? 0d : SpareTime.Grant(WorkPriority.High, wanted, arriving);
         Clock.Restart();
         int turns = 0;

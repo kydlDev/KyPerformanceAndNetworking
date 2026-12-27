@@ -118,8 +118,14 @@ internal static class ArrivalDesk
         Records.Clear();
         ZDOMan.instance.FindSectorObjects(ZoneSystem.GetZone(place),
             new SimulationDistance(peer.m_simulationDistance.NearSimulationDistance, 0), Records);
-        var owed = Records.Where(record => IsNear(record, place) && data.ShouldSend(record) &&
-                                           !QuietInsides.Waits(record)).Select(record => record.m_uid).ToList();
+        var near = Records.Where(record => IsNear(record, place) && data.ShouldSend(record) &&
+                                           !QuietInsides.Waits(record)).ToList();
+
+        // his screen does not wait for more than that either; the rest follows at once
+        IEnumerable<ZDO> first = near.Count > CreationPace.Nearest
+            ? near.OrderBy(record => Metres(record, place)).Take(CreationPace.Nearest)
+            : near;
+        var owed = first.Select(record => record.m_uid).ToList();
         int looked = Records.Count;
         Records.Clear();
         ModLog.Verbose($"ArrivalDesk.OwedNow: {owed.Count} of {looked} record(s) for {peer.m_playerName}");
@@ -139,6 +145,13 @@ internal static class ArrivalDesk
     {
         return RuleLog.Decision("ArrivalDesk.IsNear", ArrivalRules.MustBeSent(
             record.Type == ZDO.ObjectType.Terrain, Utils.DistanceXZ(record.GetPosition(), place)));
+    }
+
+    // the ground counts as right beside him
+    private static float Metres(ZDO record, Vector3 place)
+    {
+        bool ground = record.Type == ZDO.ObjectType.Terrain;
+        return RuleLog.Decision("ArrivalDesk.Metres", ground ? 0f : Utils.DistanceXZ(record.GetPosition(), place));
     }
 
     private static bool IsMade(Vector2s zone)

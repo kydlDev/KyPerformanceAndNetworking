@@ -15,6 +15,9 @@ internal sealed class ArrivalTimes
     private double _createdMs;
     private int _runs;
 
+    /// <summary>So many objects were made behind this screen.</summary>
+    internal int Objects => _created;
+
     internal void Begin(double now)
     {
         RuleLog.Verbose($"ArrivalTimes.Begin: {_reached.Count} part(s) before");

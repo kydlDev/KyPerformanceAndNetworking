@@ -42,6 +42,11 @@ internal static class SendRules
     /// </summary>
     internal const double ArrivalBudgetMs = 10d;
 
+    /// <summary>
+    ///     On a dedicated server that is not short of time: its own work takes about ten of the 33 ms of a frame.
+    /// </summary>
+    internal const double RoomyBudgetMs = 20d;
+
     /// <summary>The fixed speed the game gives every Steam connection, in bytes per second.</summary>
     internal const int GameRate = 153600;
 
@@ -73,6 +78,16 @@ internal static class SendRules
 
     // farther than this from the reported position the player is being teleported, in metres
     private const float TeleportDistance = 200f;
+
+    /// <summary>Milliseconds a frame may spend on sending.</summary>
+    /// <param name="arriving">Is somebody behind a loading screen?</param>
+    /// <param name="much">Or does somebody wait for much more than one turn can take?</param>
+    /// <param name="roomy">Is it a dedicated server whose frames are not late?</param>
+    internal static double Budget(bool arriving, bool much, bool roomy)
+    {
+        double more = arriving && roomy ? RoomyBudgetMs : ArrivalBudgetMs;
+        return RuleLog.Decision("SendRules.Budget", arriving || much ? more : FrameBudgetMs);
+    }
 
     /// <summary>Seconds until a player's next turn.</summary>
     /// <param name="players">Connected players.</param>
@@ -132,9 +147,11 @@ internal static class SendRules
     /// <param name="records">The size of the records of the pass before packing.</param>
     internal static bool UsedItsRoom(int waiting, int records)
     {
-        // below zero: a larger packet than the game's own is allowed
+        // below zero: a larger packet than the game's own is allowed. The list for one packet can end before it is
+        // full, so as much as the game sends means that more may wait: one turn sent one packet only (2026-12-27)
         int room = GameWindow - waiting;
-        return RuleLog.Decision("SendRules.UsedItsRoom", room < LeastRoom || records >= room);
+        return RuleLog.Decision("SendRules.UsedItsRoom",
+            room < LeastRoom || records >= Math.Min(room, GameWindow));
     }
 
     /// <summary>

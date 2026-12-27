@@ -87,7 +87,8 @@ internal static class SceneBook
     internal static bool NearMissing => IsOpen && NearFront.Count > 0 && NearBook.TakenFrom < ViewOrder.UrgentRings;
 
     /// <summary>Does everything near the player stand there, although far things may still be missing?</summary>
-    internal static bool NearIsThere()
+    /// <param name="made">So many objects were made behind this loading screen.</param>
+    internal static bool NearIsThere(int made)
     {
         int ring = Math.Min(NearBook.FirstRing(Order), FarBook.FirstRing(Order));
         foreach (ZDO record in NearFront.Where(record => !record.Created && record.IsValid()))
@@ -96,7 +97,7 @@ internal static class SceneBook
         }
 
         return RuleLog.Decision("SceneBook.NearIsThere", ArrivalRules.NearIsThere(
-            IsOpen && _nextZone >= _order.Count, ring, ZNetScene.instance.NrOfInstances()));
+            IsOpen && _nextZone >= _order.Count, ring, ZNetScene.instance.NrOfInstances(), made));
     }
 
     /// <summary>Expected outcome: false when one of the parts it needs is off.</summary>

@@ -63,9 +63,12 @@ internal static class ArrivalRules
     /// <param name="knowsAll">Were all records around the place looked at?</param>
     /// <param name="firstRing">The nearest ring in which something is still missing.</param>
     /// <param name="standing">So many objects are there.</param>
-    internal static bool NearIsThere(bool knowsAll, int firstRing, int standing)
+    /// <param name="made">So many were made behind this screen: the nearest twenty thousand are enough (user,
+    /// 2026-12-27), as long as nothing is missing right around him.</param>
+    internal static bool NearIsThere(bool knowsAll, int firstRing, int standing, int made = 0)
     {
-        int rings = standing >= Many ? DenseRings : NearRings;
+        int usual = standing >= Many ? DenseRings : NearRings;
+        int rings = made >= CreationPace.Nearest ? 0 : usual;
         return RuleLog.Decision("ArrivalRules.NearIsThere", knowsAll && firstRing > rings);
     }
 
