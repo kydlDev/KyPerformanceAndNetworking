@@ -103,7 +103,7 @@ public class SendingBenchmarks : IRecordView<SendingBenchmarks.Record>
         _rest.Note(1u, 1u, (1f, 2f, 3f), (0f, 0f, 0f, 1f), 1, true);
     }
 
-    // Runs: 20 times a second and player. 100 of 10,000 records changed
+    // Runs: every frame at the most, 20 times a second and player. 100 of 10,000 records changed
     [Benchmark]
     public int SendList_OneTurn()
     {
@@ -126,7 +126,7 @@ public class SendingBenchmarks : IRecordView<SendingBenchmarks.Record>
         return found;
     }
 
-    // Runs: when somebody arrives and is owed everything around him
+    // Runs: key press (its budget; when somebody arrives and is owed everything around him)
     [Benchmark]
     public int NearestFirst_AllRecords()
     {
@@ -140,7 +140,7 @@ public class SendingBenchmarks : IRecordView<SendingBenchmarks.Record>
         return _queue.Count;
     }
 
-    // Runs: for every record that is sent
+    // Runs: every frame, for every record that is sent
     [Benchmark]
     public long OneRecord_OnlyItsChanges()
     {
@@ -149,14 +149,14 @@ public class SendingBenchmarks : IRecordView<SendingBenchmarks.Record>
         return _stream.Position;
     }
 
-    // Runs: for every large message
+    // Runs: every frame at the most, for every large message
     [Benchmark]
     public int OneMessage_Packed()
     {
         return Packing.Pack(_message)?.Length ?? 0;
     }
 
-    // Runs: 50 times a second for every thing of others that rests
+    // Runs: loaded object, 50 times a second for every thing of others that rests
     [Benchmark]
     public bool OneRestingThing()
     {

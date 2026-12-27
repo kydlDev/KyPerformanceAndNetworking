@@ -71,7 +71,7 @@ public class BigBaseBenchmarks
         }
     }
 
-    // Runs: thousands of times in every frame. A thousand answers of a rule with the debug log off
+    // Runs: every frame, thousands of times. A thousand answers of a rule with the debug log off
     [Benchmark]
     public int Log_ThousandAnswers()
     {
@@ -84,7 +84,7 @@ public class BigBaseBenchmarks
         return sum;
     }
 
-    // Runs: on a thread of its own, up to ten times a second. What of 3,000 things is behind walls?
+    // Runs: key press (its budget; it has a thread of its own, up to ten times a second). What is behind walls?
     [Benchmark]
     public int Walls_OneRound()
     {
@@ -99,7 +99,7 @@ public class BigBaseBenchmarks
         return changed;
     }
 
-    // Runs: while a base loads. 100 walls come and go
+    // Runs: every frame while a base loads. 100 walls come and go
     [Benchmark]
     public int Walls_HundredNew()
     {
@@ -116,7 +116,7 @@ public class BigBaseBenchmarks
         return _map.Pieces;
     }
 
-    // Runs: when a base comes into reach. The nearest 2,000 of all come first
+    // Runs: key press (its budget; once when a base comes into reach). The nearest 2,000 of all come first
     [Benchmark]
     public float Loading_NearestFirst()
     {
@@ -126,7 +126,7 @@ public class BigBaseBenchmarks
         return _order[0].Distance;
     }
 
-    // Runs: in every frame, for the pieces whose wear is looked at
+    // Runs: every frame, for the pieces whose wear is looked at
     [Benchmark]
     public int Wear_OneFrame()
     {
