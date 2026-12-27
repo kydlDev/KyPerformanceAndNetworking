@@ -36,6 +36,31 @@ public class ShortListTests
     }
 
     [Test]
+    public void Packet_LooksAtAFewHundredOnly()
+    {
+        var city = new City(true);
+        city.Turn();
+        long before = city.Looked;
+        for (int turn = 0; turn < 20; turn++)
+        {
+            city.Turn();
+        }
+
+        Assert.That(city.Looked - before, Is.LessThan(20 * 4 * Packet));
+    }
+
+    [Test]
+    public void Change_OfOneThatWasSent_GoesAgain()
+    {
+        var city = new City(true);
+        int first = city.Turn()[0];
+        city.Turn();
+        Assert.That(city.Waiting(), Does.Not.Contain(first));
+        city.Again(first);
+        Assert.That(city.Waiting().Count(number => number == first), Is.EqualTo(1));
+    }
+
+    [Test]
     public void Change_IsThereInTheNextTurn()
     {
         var city = new City(true);
@@ -120,6 +145,12 @@ public class ShortListTests
 
             Assert.That(_things.All(thing => thing.Sent), Is.True);
             return turns;
+        }
+
+        internal void Again(int number)
+        {
+            _things[number].Sent = false;
+            Change(number);
         }
 
         internal void Change(int number)

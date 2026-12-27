@@ -19,6 +19,9 @@ internal static class SendList
     // one round of the check over all zones of a player takes about 15 seconds at 20 turns a second
     private const int TurnsPerRound = 300;
 
+    // a turn has many packets while a whole city goes out, and a zone of a city takes long to look at
+    private const int PacketsPerLook = 8;
+
     private static readonly AccessTools.FieldRef<ZDOMan, List<ZDOMan.ZDOPeer>> Peers =
         AccessTools.FieldRefAccess<ZDOMan, List<ZDOMan.ZDOPeer>>("m_peers");
 
@@ -126,7 +129,9 @@ internal static class SendList
 
         player.Owed.MayShorten = !CheckMode.On;
         player.Owed.Collect(player.View, Near, Far);
-        int missed = player.Owed.Check(player.View, 1 + player.Owed.Zones / TurnsPerRound);
+        player.Packets++;
+        bool looks = !player.Owed.IsShort || player.Packets % PacketsPerLook == 0;
+        int missed = looks ? player.Owed.Check(player.View, 1 + player.Owed.Zones / TurnsPerRound) : 0;
         if (missed > 0)
         {
             Repair(player, missed);
@@ -186,6 +191,8 @@ internal static class SendList
         internal OwedRecords<ZDO> Owed { get; }
 
         internal PeerRecords View { get; }
+
+        internal int Packets { get; set; }
 
         /// <summary>Is he still where he was? Remembers the place in any case.</summary>
         internal bool IsAt(Vector2s zone, SimulationDistance distance)

@@ -43,6 +43,9 @@ internal sealed class OwedRecords<T>
 
     internal int Zones => _zones.Count;
 
+    /// <summary>Is a whole city on its way to him?</summary>
+    internal bool IsShort => MayShorten && _nearFew.Serves && _farFew.Serves;
+
     /// <summary>
     ///     The zones around the player now; true = near, all of it counts; false = far, only what is seen from far
     ///     away. A zone that is new to him is looked at completely once.
@@ -85,14 +88,23 @@ internal sealed class OwedRecords<T>
             }
         }
 
-        bool isShort = MayShorten && _nearFew.Serves;
+        bool isShort = IsShort;
         if (!isShort)
         {
             LookAtAll(view);
         }
 
-        near.AddRange(_nearFew.Serves ? _nearFew.Take().Where(record => StillOwed(record, true, view)) : _near);
-        far.AddRange(_farFew.Serves ? _farFew.Take().Where(record => StillOwed(record, false, view)) : _far);
+        if (IsShort)
+        {
+            _nearFew.Take(record => StillOwed(record, true, view), near);
+            _farFew.Take(record => StillOwed(record, false, view), far);
+        }
+        else
+        {
+            near.AddRange(_near);
+            far.AddRange(_far);
+        }
+
         if (RuleLog.Due("OwedRecords.Collect", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwedRecords.Collect", RuleLog.DetailSeconds,
