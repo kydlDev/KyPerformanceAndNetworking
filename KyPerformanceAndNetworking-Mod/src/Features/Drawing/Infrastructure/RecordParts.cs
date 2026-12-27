@@ -28,15 +28,13 @@ internal static class RecordParts
     {
         KindLook look = LookOf(record.GetPrefab());
         int number = record.GetInt(TextureNumber, -1);
-        bool told = look != null && !record.GetBool(ZNetView.CustomFieldsStr) &&
+        int step = look == null ? WearStep.New : StepOf(record, look);
+        bool told = look != null && look.Told[step] && !record.GetBool(ZNetView.CustomFieldsStr) &&
                     (look.Wear.m_snow == null || record.GetFloat(ZDOVars.s_snow) <= SnowIsSeen) &&
                     (number >= 0 || look.Parts.TrueForAll(part => part.Moved == null));
         List<PieceParts.Part> parts = null;
         if (told)
         {
-            float full = look.Wear.m_health;
-            full += Game.m_worldLevel > 0 ? Game.m_worldLevel * Game.instance.m_worldLevelPieceHPMultiplier * full : 0f;
-            int step = WearStep.Of(record.GetFloat(ZDOVars.s_health, look.Wear.m_health), full);
             Vector3 size = SizeOf(record, look);
             var root = Matrix4x4.TRS(record.GetPosition(), record.GetRotation(), size);
             parts = look.Parts.Where(part => part.Looks[step]).Select(part => new PieceParts.Part
@@ -58,6 +56,43 @@ internal static class RecordParts
         }
 
         return parts;
+    }
+
+    /// <summary>Why is this piece not told? Only for the comparison.</summary>
+    internal static string WhyNot(ZDO record)
+    {
+        KindLook look = LookOf(record.GetPrefab());
+        string why = "the texture has no number yet";
+        if (look == null)
+        {
+            why = "nothing of the kind can be told";
+        }
+        else if (!look.Told[StepOf(record, look)])
+        {
+            why = $"look {StepOf(record, look)}: {look.Open}";
+        }
+        else if (record.GetBool(ZNetView.CustomFieldsStr))
+        {
+            why = "values of its own";
+        }
+        else if (look.Wear.m_snow != null && record.GetFloat(ZDOVars.s_snow) > SnowIsSeen)
+        {
+            why = "snow";
+        }
+        else
+        {
+            // the number is what is left
+        }
+
+        return RuleLog.Decision("RecordParts.WhyNot", why);
+    }
+
+    private static int StepOf(ZDO record, KindLook look)
+    {
+        float full = look.Wear.m_health;
+        full += Game.m_worldLevel > 0 ? Game.m_worldLevel * Game.instance.m_worldLevelPieceHPMultiplier * full : 0f;
+        return RuleLog.Decision("RecordParts.StepOf",
+            WearStep.Of(record.GetFloat(ZDOVars.s_health, look.Wear.m_health), full));
     }
 
     internal static KindLook LookOf(int kind)

@@ -24,12 +24,17 @@ internal static class RecordTestHooks
     {
         float tangent = Mathf.Tan(Utils.GetMainCamera().fieldOfView * 0.5f * Mathf.Deg2Rad);
         var counts = new Dictionary<string, int>();
+        var reasons = new Dictionary<string, int>();
         int same = 0, differ = 0, silent = 0, alone = 0;
         foreach (WearNTear piece in WearNTear.GetAllInstances().Where(PieceParts.IsPlain).ToList())
         {
             List<PieceParts.Part> real = PieceParts.Of(piece, tangent, distance, null);
             List<PieceParts.Part> told = RecordParts.Of(piece.GetComponent<ZNetView>().GetZDO(), tangent, distance);
+            ZDO record = piece.GetComponent<ZNetView>().GetZDO();
             string why = real == null ? "stays single anyway" : Why(real, told);
+            why = why == "not told" ? $"not told, {RecordParts.WhyNot(record)}" : why;
+            string reason = why.Split(':')[0];
+            reasons[reason] = (reasons.TryGetValue(reason, out int before) ? before : 0) + 1;
             string kind = $"{Utils.GetPrefabName(piece.gameObject)}: {why}";
             alone += real == null ? 1 : 0;
             silent += real != null && told == null ? 1 : 0;
@@ -42,6 +47,11 @@ internal static class RecordTestHooks
                      .OrderByDescending(one => one.Value).Take(Shown))
         {
             ModLog.Info($"RecordParts: {one.Value} x {one.Key}");
+        }
+
+        foreach (KeyValuePair<string, int> one in reasons.OrderByDescending(one => one.Value))
+        {
+            ModLog.Info($"RecordParts: {one.Value} in all: {(one.Key.Length == 0 ? "same" : one.Key)}");
         }
 
         string text = $"same {same}, differ {differ}, not told {silent}, single anyway {alone}, at {distance:0} m";

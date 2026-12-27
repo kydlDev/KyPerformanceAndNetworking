@@ -21,6 +21,12 @@ internal sealed class KindLook
 
     internal List<KindPart> Parts { get; } = new();
 
+    /// <summary>Which of the three looks can be told from the record: new, worn, broken?</summary>
+    internal bool[] Told { get; } = { true, true, true };
+
+    /// <summary>What cannot be told, for the comparison.</summary>
+    internal string Open { get; private set; } = "";
+
     internal WearNTear Wear { get; private set; }
 
     internal ZNetView View { get; private set; }
@@ -34,12 +40,29 @@ internal sealed class KindLook
         foreach (MeshRenderer model in models.Where(one => told && one.enabled && !look.IsWeather(one.transform)))
         {
             bool[] looks = AllLooks.Select(step => look.IsSeen(model.transform, step)).ToArray();
-            told = !looks.Contains(true) || look.Add(model, looks);
+            if (looks.Contains(true) && !look.Add(model, looks))
+            {
+                look.Refuse(model, looks);
+            }
         }
 
-        told = told && look.Parts.Count > 0;
+        told = told && look.Parts.Count > 0 && look.Told.Contains(true);
         ModLog.Verbose($"KindLook.Of: {template.name}, {look.Parts.Count} model(s), told={told}");
         return told ? look : null;
+    }
+
+    // one model that nobody can tell makes only those looks unknown in which it is seen
+    private void Refuse(MeshRenderer model, bool[] looks)
+    {
+        for (int step = 0; step < looks.Length; step++)
+        {
+            Told[step] = Told[step] && !looks[step];
+        }
+
+        string materials = string.Join("+", model.sharedMaterials.Select(one =>
+            one == null ? "none" : $"{one.name}/{one.shader.name}/{one.renderQueue}"));
+        Open += $"{model.name} ({materials}) in {string.Join("", looks.Select(one => one ? "x" : "-"))}; ";
+        ModLog.Verbose($"KindLook.Refuse: {Wear.name}, {Open}");
     }
 
     // what rain and snow add is not there in dry weather
