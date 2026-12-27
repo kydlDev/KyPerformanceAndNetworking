@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
@@ -32,7 +31,12 @@ internal static class GroundShapes
 
     private static readonly Dictionary<Heightmap, float> Waiting = new();
     private static readonly Stopwatch Clock = new();
-    private static ConditionalWeakTable<Heightmap, BuiltShape> _known = new();
+
+    // so many more than after the last time, then those that are gone leave the list
+    private const int CleanAfter = 100;
+
+    private static readonly Dictionary<Heightmap, BuiltShape> Known = new();
+    private static int _cleanAt = CleanAfter;
     private static bool _drawing;
 
     private static bool NoScreen { get; } = SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null;
@@ -41,7 +45,7 @@ internal static class GroundShapes
     internal static bool MustShape(Heightmap ground, List<float> heights, Mesh mesh)
     {
         Vector3 place = ground.transform.position;
-        BuiltShape shape = _known.GetOrCreateValue(ground);
+        BuiltShape shape = ShapeOf(ground);
         bool must = mesh == null || mesh.vertexCount != heights.Count ||
                     !shape.Matches(heights, place.x, place.y, place.z);
         if (must)
@@ -62,7 +66,7 @@ internal static class GroundShapes
     /// <summary>Must the picture of the ground be made now?</summary>
     internal static bool MustDraw(Heightmap ground, Mesh picture)
     {
-        BuiltShape shape = _known.GetOrCreateValue(ground);
+        BuiltShape shape = ShapeOf(ground);
         bool old = picture != null && picture.vertexCount > 0;
         bool done = NoScreen || (shape.Drawn && old);
         bool later = !done && !_drawing && old && !ground.IsDistantLod && !SpareTime.Loading && IsFar(ground);
@@ -114,11 +118,34 @@ internal static class GroundShapes
         ModLog.Verbose($"GroundShapes.Finish: {Waiting.Count} wait");
 
         // while this is off the game builds ground that is not noted here
-        _known = new ConditionalWeakTable<Heightmap, BuiltShape>();
+        Known.Clear();
+        _cleanAt = CleanAfter;
         while (Waiting.Count > 0)
         {
             DrawNearest();
         }
+    }
+
+    private static BuiltShape ShapeOf(Heightmap ground)
+    {
+        if (!Known.TryGetValue(ground, out BuiltShape shape))
+        {
+            if (Known.Count >= _cleanAt)
+            {
+                Known.Keys.Where(one => one == null).ToList().ForEach(gone => Known.Remove(gone));
+                _cleanAt = Known.Count + CleanAfter;
+            }
+
+            shape = new BuiltShape();
+            Known[ground] = shape;
+        }
+
+        if (RuleLog.Due("GroundShapes.ShapeOf", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("GroundShapes.ShapeOf", RuleLog.DetailSeconds, $"GroundShapes.ShapeOf: {Known.Count} known");
+        }
+
+        return shape;
     }
 
     private static void DrawNearest()

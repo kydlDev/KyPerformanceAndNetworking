@@ -76,7 +76,11 @@ internal sealed class FarWalk
 
                 if (_next < _things.Count && _things[_next] == null)
                 {
+                    // the last one has its place now and is looked at next: after leaving a base of 100,000 pieces half
+                    // of them stayed in memory for each round (SAV-16)
                     Drop(_next);
+                    _next--;
+                    _stands = false;
                 }
                 else if (_next < _things.Count)
                 {

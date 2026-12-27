@@ -33,6 +33,10 @@ internal static class SendTurns
     // did the last pass end because no more fitted?
     private static bool _usedUp;
 
+    // until then somebody waits for more than his last turn could take; a turn comes in every second frame only
+    private const double MuchSeconds = 0.5d;
+    private static double _muchUntil;
+
     // players behind a loading screen: what is sent is chosen for the place they go to
     private static readonly Dictionary<ZNetPeer, Vector3> Goals = new();
 
@@ -52,7 +56,9 @@ internal static class SendTurns
 
         double now = Time.realtimeSinceStartupAsDouble;
         bool arriving = Goals.Count > 0;
-        double wanted = arriving ? SendRules.ArrivalBudgetMs : SendRules.FrameBudgetMs;
+
+        // the rest of a base comes after the loading screen: with 3 ms one packet fitted into a turn (2026-12-27)
+        double wanted = arriving || now < _muchUntil ? SendRules.ArrivalBudgetMs : SendRules.FrameBudgetMs;
         double budget = peers.Count == 0 ? 0d : SpareTime.Grant(WorkPriority.High, wanted, arriving);
         Clock.Restart();
         int turns = 0;
@@ -137,6 +143,8 @@ internal static class SendTurns
         ModLog.Verbose($"SendTurns.Forget: {Schedule.Count} player(s)");
         Schedule.Clear();
         Goals.Clear();
+        SendTally.Forget();
+        _muchUntil = 0d;
         _paths = new ConditionalWeakTable<ZNetPeer, PathAhead>();
     }
 
@@ -154,6 +162,7 @@ internal static class SendTurns
                 : place + Ahead(peer.m_peer, place);
         }
 
+        double began = Clock.Elapsed.TotalMilliseconds;
         int bytes = 0;
         try
         {
@@ -169,6 +178,9 @@ internal static class SendTurns
                 passes++;
             }
 
+            _muchUntil = _usedUp ? Time.realtimeSinceStartupAsDouble + MuchSeconds : _muchUntil;
+            SendTally.Turn(Clock.Elapsed.TotalMilliseconds - began, _usedUp,
+                Clock.Elapsed.TotalMilliseconds >= budget, SendWindow.LineOf(peer.m_peer.m_socket)?.Window ?? 0);
             bytes = bytes > 0 ? bytes : Prepare(man, peer);
         }
         finally
@@ -214,6 +226,7 @@ internal static class SendTurns
         bool sent = SendZdos(man, peer, false);
         int bytes = sent ? Math.Max(1, SendWindow.RealQueue(peer.m_peer.m_socket) - before) : 0;
         _usedUp = SendRules.UsedItsRoom(told, PackedRecords.LastSize);
+        SendTally.Pass(PackedRecords.LastSize, bytes);
         if (_usedUp)
         {
             SendWindow.LineOf(peer.m_peer.m_socket)?.WasFull();
