@@ -80,6 +80,22 @@ public class WaitBookTests
     }
 
     [Test]
+    public void Lift_TakesTheWantedOnesOfAllCells_AndNothingElse()
+    {
+        _book.Put(Solid, (0, 0), 1);
+        _book.Put(Solid, (0, 5), 2);
+        _book.Put(Solid, (0, 5), 3);
+
+        Assert.That(_book.Lift(item => item != 3, _taken), Is.EqualTo(2));
+        Assert.That(_taken, Is.EquivalentTo(new[] { 1, 2 }));
+        Assert.That(_book.Count, Is.EqualTo(1));
+        Assert.That(_book.FirstRing(_order), Is.EqualTo(4), "the empty cell beside the player counts no more");
+        _taken.Clear();
+        Assert.That(Take(10), Is.EqualTo(1));
+        Assert.That(_taken, Is.EqualTo(new[] { 3 }));
+    }
+
+    [Test]
     public void Clear_NothingWaits()
     {
         _book.Put(1, (1, 1), 1);

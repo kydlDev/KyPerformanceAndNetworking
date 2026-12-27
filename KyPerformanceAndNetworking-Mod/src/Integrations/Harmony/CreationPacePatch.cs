@@ -92,7 +92,15 @@ internal static class CreationPacePatch
     internal static void SortFirst(List<ZDO> waiting, Comparison<ZDO> compare)
     {
         _waiting = Math.Max(waiting.Count, SceneBook.Waiting);
-        FirstOnes.Sort(waiting, FirstOnes.Few, compare);
+
+        // behind a loading screen the book gives them in their order, the nearest first; by kind the chest beside the
+        // player came after all walls of the base
+        bool ordered = SpareTime.Loading && SceneBook.IsOpen;
+        if (!ordered)
+        {
+            FirstOnes.Sort(waiting, FirstOnes.Few, compare);
+        }
+
         if (RuleLog.Due("CreationPacePatch.SortFirst", RuleLog.DetailSeconds))
         {
             RuleLog.Every("CreationPacePatch.SortFirst", RuleLog.DetailSeconds, $"CreationPacePatch.SortFirst: " +

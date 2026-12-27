@@ -63,6 +63,7 @@ internal static class SceneBook
     private static List<uint> _order = new();
     private static (int East, int North, int Near, int Far) _place;
     private static int _idle;
+    private static bool _liftDue;
     private static int _looks = LooksPerRun;
     private static int _nextPlace;
     private static int _nextZone;
@@ -126,6 +127,12 @@ internal static class SceneBook
         News.ForEach(record => Sort(scene, record, player));
         News.Clear();
         Look(scene, player);
+        if (_liftDue && SpareTime.Loading && _nextZone >= _order.Count && Arrival.KnowsAll)
+        {
+            _liftDue = false;
+            WaitingAnimals.Lift(NearBook, NearFront, Arrival.Reach);
+        }
+
         int before = NearFront.Count + FarFront.Count;
         if (scene.NrOfInstances() < Most)
         {
@@ -288,6 +295,7 @@ internal static class SceneBook
                 : ViewOrder.CellOf(at.x, at.z, inside);
             (near ? NearBook : FarBook).Put(near ? (int)record.Type : 0, cell, record);
             WaitingAnimals.Look(record, Order);
+            _liftDue = _liftDue || near;
             IsWaiting?.Invoke(record);
         }
         else if (!here && record.Created && scene.FindInstance(record) is { } view && view != null)

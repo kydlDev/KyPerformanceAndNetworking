@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 
@@ -91,6 +92,28 @@ internal sealed class WaitBook<T>
         }
 
         return RuleLog.Decision("WaitBook.Take", taken);
+    }
+
+    /// <summary>Takes out all that are wanted, wherever they are. Expected outcome: so many.</summary>
+    internal int Lift(Predicate<T> wanted, List<T> into)
+    {
+        int before = into.Count;
+        foreach (List<T> list in _lists.Values)
+        {
+            into.AddRange(list.FindAll(wanted));
+            list.RemoveAll(wanted);
+        }
+
+        // an empty cell would still count as one in which something waits
+        foreach ((int, (int, int)) key in _lists.Keys.Where(key => _lists[key].Count == 0).ToList())
+        {
+            Keep(_lists[key]);
+            _lists.Remove(key);
+        }
+
+        int lifted = into.Count - before;
+        Count -= lifted;
+        return RuleLog.Decision("WaitBook.Lift", lifted);
     }
 
     /// <summary>The nearest ring in which something waits; a very large number when nothing does.</summary>

@@ -43,6 +43,15 @@ internal static class Arrival
 
     private static double Now => Time.realtimeSinceStartupAsDouble;
 
+    /// <summary>So far around the place everything has come from the server, in metres.</summary>
+    internal static float Reach { get; private set; } = ArrivalRules.Near;
+
+    /// <summary>
+    ///     Is everything near the place known, as far as <see cref="Reach" />? A server without the mod says nothing.
+    /// </summary>
+    internal static bool KnowsAll => ZNet.instance.IsServer() || _answered ||
+                                     (!_asked && Now - _lastNew > ArrivalRules.Quiet);
+
     /// <summary>The loading screen is about to go away.</summary>
     internal static event Action Ready;
 
@@ -99,7 +108,9 @@ internal static class Arrival
         else
         {
             // an answer to an earlier question is about another place
+            float reach = package.ReadSingle();
             _answered = question == _question;
+            Reach = _answered ? reach : Reach;
             Times.Reached("everything sent", Now);
         }
 
@@ -162,7 +173,7 @@ internal static class Arrival
         bool rings = SpareTime.Loading && Vector3.Distance(place, _target) < 1f && ZNet.instance != null &&
                      Vector3.Distance(place, ZNet.instance.GetReferencePosition()) < NearTarget &&
                      SceneBook.NearIsThere(Times.Objects);
-        bool there = rings && (WaitingAnimals.AllThere() || Now - _began > ArrivalRules.AnimalPatience);
+        bool there = rings && (WaitingAnimals.AllThere(Reach) || Now - _began > ArrivalRules.AnimalPatience);
         if (rings)
         {
             Times.Reached("near objects", Now);
@@ -247,6 +258,7 @@ internal static class Arrival
         _target = target;
         _lastNew = Now;
         _answered = false;
+        Reach = ArrivalRules.Near;
         _question++;
         ZNetPeer server = ZNet.instance.IsServer() ? null : ZNet.instance.GetServerPeer();
         _asked = Talk.Has(server, Ability);
