@@ -28,6 +28,7 @@ internal static class Arrival
     private static readonly Func<Game, Vector3, float, Bed> BedNear =
         AccessTools.MethodDelegate<Func<Game, Vector3, float, Bed>>(AccessTools.Method(typeof(Game), "FindBedNearby"));
 
+    private static readonly ArrivalTimes Times = new();
     private static bool _answered;
     private static bool _asked;
     private static double _bedMissingSince = double.NaN;
@@ -35,6 +36,7 @@ internal static class Arrival
     private static double _lastNew;
     private static int _lookedFor;
     private static int _question;
+    private static int _told;
     private static Vector3 _target;
     private static double _toldAt = double.NegativeInfinity;
     private static double _waited = double.PositiveInfinity;
@@ -56,8 +58,13 @@ internal static class Arrival
         _waited = waited;
 
         bool known = ZNet.instance.IsServer() || _answered;
-        bool ground = waited > ArrivalRules.Shortest && ZoneSystem.instance.IsActiveAreaLoaded() &&
-                      ZNetScene.instance.IsAreaReady(target);
+        bool land = waited > ArrivalRules.Shortest && ZoneSystem.instance.IsActiveAreaLoaded();
+        if (land)
+        {
+            Times.Reached("ground", Now);
+        }
+
+        bool ground = land && ZNetScene.instance.IsAreaReady(target);
         if (!ground && waited > ArrivalRules.LookForVanished && _lookedFor != _question)
         {
             _lookedFor = _question;
@@ -68,6 +75,7 @@ internal static class Arrival
         LoadingFeature.Arriving.Counter.Count(ready);
         if (ready)
         {
+            TellTimes();
             Ready?.Invoke();
         }
 
@@ -92,6 +100,7 @@ internal static class Arrival
         {
             // an answer to an earlier question is about another place
             _answered = question == _question;
+            Times.Reached("everything sent", Now);
         }
 
         ModLog.Verbose($"Arrival.Take: question {question} of {_question}, answered={_answered}");
@@ -150,10 +159,15 @@ internal static class Arrival
     /// </summary>
     internal static bool NearIsThere(Vector3 place)
     {
-        bool there = SpareTime.Loading && Vector3.Distance(place, _target) < 1f && ZNet.instance != null &&
+        bool rings = SpareTime.Loading && Vector3.Distance(place, _target) < 1f && ZNet.instance != null &&
                      Vector3.Distance(place, ZNet.instance.GetReferencePosition()) < NearTarget &&
-                     SceneBook.NearIsThere() &&
-                     (WaitingAnimals.AllThere() || Now - _began > ArrivalRules.AnimalPatience);
+                     SceneBook.NearIsThere();
+        bool there = rings && (WaitingAnimals.AllThere() || Now - _began > ArrivalRules.AnimalPatience);
+        if (rings)
+        {
+            Times.Reached("near objects", Now);
+        }
+
         return RuleLog.Decision("Arrival.NearIsThere", there);
     }
 
@@ -189,6 +203,16 @@ internal static class Arrival
         return waits;
     }
 
+    /// <summary>Objects were made behind the screen.</summary>
+    internal static void Created(int count, double ms)
+    {
+        Times.Created(count, ms);
+        if (RuleLog.Due("Arrival.Created", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Arrival.Created", RuleLog.DetailSeconds, $"Arrival.Created: {count} in {ms:0.0} ms");
+        }
+    }
+
     internal static void Forget()
     {
         ModLog.Verbose($"Arrival.Forget: question {_question}");
@@ -199,9 +223,20 @@ internal static class Arrival
         _answered = false;
     }
 
+    // one line for each loading screen: what did it wait for?
+    private static void TellTimes()
+    {
+        if (_told != _question)
+        {
+            _told = _question;
+            ModLog.Info($"Loading screen: {Times.Text(Now)}; {ZNetScene.instance.NrOfInstances()} stand there.");
+        }
+    }
+
     private static void Begin(Vector3 target, double waited)
     {
         _began = Now - waited;
+        Times.Begin(_began);
         _target = target;
         _lastNew = Now;
         _answered = false;

@@ -35,6 +35,10 @@ internal static class SceneBook
     private const int Full = 500;
     private const int Low = 100;
 
+    // a run behind a loading screen makes up to nine hundred of them
+    private const int FullLoading = 1500;
+    private const int LowLoading = 900;
+
     // so many runs without a new object: those in front may wait for their ground, others need not
     private const int StuckRuns = 15;
 
@@ -315,9 +319,11 @@ internal static class SceneBook
         int before = front.Count;
         front.RemoveAll(IsDone);
         _idle = front.Count < before || before == 0 ? 0 : _idle + 1;
-        if (book.Count > 0 && (front.Count < Low || _idle >= StuckRuns))
+        bool loading = SpareTime.Loading;
+        if (book.Count > 0 && (front.Count < (loading ? LowLoading : Low) || _idle >= StuckRuns))
         {
-            book.Take(Full, Order, (one, other) => one.m_tempSortValue.CompareTo(other.m_tempSortValue), front);
+            book.Take(loading ? FullLoading : Full, Order,
+                (one, other) => one.m_tempSortValue.CompareTo(other.m_tempSortValue), front);
             _idle = 0;
         }
 

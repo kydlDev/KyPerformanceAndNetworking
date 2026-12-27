@@ -131,6 +131,11 @@ internal static class CreationPacePatch
     internal static void Postfix(ref int created, int __state)
     {
         Pace.Learn(created, Clock.Elapsed.TotalMilliseconds);
+        if (SpareTime.Loading)
+        {
+            Arrival.Created(created, Clock.Elapsed.TotalMilliseconds);
+        }
+
         if (created > 0)
         {
             SpareTime.Spend(Clock.Elapsed.TotalMilliseconds);

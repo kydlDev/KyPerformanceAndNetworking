@@ -4,6 +4,7 @@ using System;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+using KyPerformanceAndNetworking.Features.Loading.Domain;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 using UnityEngine;
 
@@ -24,6 +25,11 @@ internal static class TeleportEndPatch
     {
         try
         {
+            if (___m_teleporting && ___m_distantTeleport)
+            {
+                ___m_teleportTimer = BlackRules.Clock(___m_teleportTimer, BlackPicture.IsBlack);
+            }
+
             if (___m_teleporting && ___m_distantTeleport && ___m_teleportTimer <= GameWait &&
                 Arrival.IsReady(___m_teleportTargetPos, ___m_teleportTimer))
             {

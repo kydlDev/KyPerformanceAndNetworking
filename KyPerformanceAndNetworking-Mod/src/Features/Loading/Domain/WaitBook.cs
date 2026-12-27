@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 
@@ -13,7 +12,20 @@ namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 /// </summary>
 internal sealed class WaitBook<T>
 {
+    // so many empty lists are kept for the next cells
+    private const int MostSpare = 512;
+
+    // the highest rank first, then the nearest; the place only decides between equal ones
+    private static readonly Comparison<(int Rank, int Ring, (int, (int, int)) Key)> First = (one, other) =>
+    {
+        int order = other.Rank.CompareTo(one.Rank);
+        order = order == 0 ? one.Ring.CompareTo(other.Ring) : order;
+        return order == 0 ? one.Key.CompareTo(other.Key) : order;
+    };
+
     private readonly Dictionary<(int Kind, (int East, int North) Cell), List<T>> _lists = new();
+    private readonly List<(int Rank, int Ring, (int, (int, int)) Key)> _order = new();
+    private readonly Stack<List<T>> _spare = new();
 
     /// <summary>How many wait.</summary>
     internal int Count { get; private set; }
@@ -28,7 +40,7 @@ internal sealed class WaitBook<T>
     {
         if (!_lists.TryGetValue((kind, cell), out List<T> list))
         {
-            _lists[(kind, cell)] = list = new List<T>();
+            _lists[(kind, cell)] = list = _spare.Count > 0 ? _spare.Pop() : new List<T>();
         }
 
         list.Add(item);
@@ -45,25 +57,35 @@ internal sealed class WaitBook<T>
     {
         int taken = 0;
         TakenFrom = int.MaxValue;
-        var keys = _lists.Keys.OrderByDescending(key => order.Rank(key.Kind, key.Cell))
-            .ThenBy(key => order.Ring(key.Cell)).ToList();
-        for (int i = 0; i < keys.Count && taken < most; i++)
+        _order.Clear();
+        foreach ((int Kind, (int East, int North) Cell) key in _lists.Keys)
         {
-            List<T> list = _lists[keys[i]];
+            _order.Add((order.Rank(key.Kind, key.Cell), order.Ring(key.Cell), key));
+        }
+
+        _order.Sort(First);
+        for (int i = 0; i < _order.Count && taken < most; i++)
+        {
+            List<T> list = _lists[_order[i].Key];
             int part = Math.Min(list.Count, most - taken);
             if (part < list.Count)
             {
                 FirstOnes.Sort(list, part, compare);
             }
 
-            into.AddRange(list.GetRange(0, part));
+            for (int j = 0; j < part; j++)
+            {
+                into.Add(list[j]);
+            }
+
             list.RemoveRange(0, part);
             if (list.Count == 0)
             {
-                _lists.Remove(keys[i]);
+                _lists.Remove(_order[i].Key);
+                Keep(list);
             }
 
-            TakenFrom = Math.Min(TakenFrom, order.Ring(keys[i].Cell));
+            TakenFrom = Math.Min(TakenFrom, _order[i].Ring);
             taken += part;
             Count -= part;
         }
@@ -93,5 +115,18 @@ internal sealed class WaitBook<T>
         _lists.Clear();
         Count = 0;
         TakenFrom = int.MaxValue;
+    }
+
+    private void Keep(List<T> list)
+    {
+        if (_spare.Count < MostSpare)
+        {
+            _spare.Push(list);
+        }
+
+        if (RuleLog.Due("WaitBook.Keep", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("WaitBook.Keep", RuleLog.DetailSeconds, $"WaitBook.Keep: {_spare.Count} spare");
+        }
     }
 }

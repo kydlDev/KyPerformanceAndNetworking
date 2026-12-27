@@ -105,9 +105,20 @@ internal sealed class LoadingFeature : IFeature
             "TerrainLod.RebuildAllHeightmaps"));
 
     /// <summary>STR-23: uploads to the graphics card behind a loading screen.</summary>
-    internal static FeatureUnit Power { get; } = FeatureUnits.Make("STR-23", FullPower.Forget,
-        new ListenerPart("FullPower", () => FeatureBook.Ticked += FullPower.Round,
-            () => FeatureBook.Ticked -= FullPower.Round));
+    internal static FeatureUnit Power { get; } = FeatureUnits.Make("STR-23", () =>
+        {
+            FullPower.Forget();
+            BlackPicture.Forget();
+        },
+        new ListenerPart("FullPower", () =>
+        {
+            FeatureBook.Ticked += FullPower.Round;
+            FeatureBook.Ticked += BlackPicture.Round;
+        }, () =>
+        {
+            FeatureBook.Ticked -= FullPower.Round;
+            FeatureBook.Ticked -= BlackPicture.Round;
+        }));
 
     /// <summary>STR-12: two records with changes of the same ground.</summary>
     internal static FeatureUnit Edits { get; } = FeatureUnits.Make("STR-12", () => { },
