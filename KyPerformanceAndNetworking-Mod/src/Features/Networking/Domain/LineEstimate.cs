@@ -69,6 +69,19 @@ internal sealed class LineEstimate
     // a line that carries no more than before gets no larger window: the data would only wait
     private bool Carries => Window <= Sending * (LowestPing + TurnGapMs) / MsPerSecond * SpareWindow;
 
+    /// <summary>
+    ///     More was waiting than the window let through, so it was the limit. Packed records never fill it by their own
+    ///     size: the window stayed at the game's ten kilobytes while a city waited (2026-12-27).
+    /// </summary>
+    internal void WasFull()
+    {
+        _full = true;
+        if (RuleLog.Due("LineEstimate.WasFull", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("LineEstimate.WasFull", RuleLog.DetailSeconds, $"LineEstimate.WasFull: window {Window} B");
+        }
+    }
+
     internal bool IsDue(double now)
     {
         return RuleLog.Decision("LineEstimate.IsDue", now >= _readAt);

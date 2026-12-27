@@ -30,6 +30,9 @@ internal static class SendTurns
     private static readonly Stopwatch Clock = new();
     private static ConditionalWeakTable<ZNetPeer, PathAhead> _paths = new();
 
+    // did the last pass end because no more fitted?
+    private static bool _usedUp;
+
     // players behind a loading screen: what is sent is chosen for the place they go to
     private static readonly Dictionary<ZNetPeer, Vector3> Goals = new();
 
@@ -159,7 +162,7 @@ internal static class SendTurns
             bytes = last;
             passes++;
             while (Clock.Elapsed.TotalMilliseconds < budget &&
-                   SendRules.MaySendMore(passes, Math.Max(last, PackedRecords.LastSize), bytes, share))
+                   SendRules.MaySendMore(passes, _usedUp ? SendRules.GameWindow : last, bytes, share))
             {
                 last = Pass(man, peer);
                 bytes += last;
@@ -205,10 +208,17 @@ internal static class SendTurns
     // one packet, as large as the game allows
     private static int Pass(ZDOMan man, ZDOMan.ZDOPeer peer)
     {
+        int told = peer.m_peer.m_socket.GetSendQueueSize();
         int before = SendWindow.RealQueue(peer.m_peer.m_socket);
         PackedRecords.LastSize = 0;
         bool sent = SendZdos(man, peer, false);
         int bytes = sent ? Math.Max(1, SendWindow.RealQueue(peer.m_peer.m_socket) - before) : 0;
+        _usedUp = SendRules.UsedItsRoom(told, PackedRecords.LastSize);
+        if (_usedUp)
+        {
+            SendWindow.LineOf(peer.m_peer.m_socket)?.WasFull();
+        }
+
         if (RuleLog.Due("SendTurns.Pass", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SendTurns.Pass", RuleLog.DetailSeconds,

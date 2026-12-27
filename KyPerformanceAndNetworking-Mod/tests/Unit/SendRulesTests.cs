@@ -34,6 +34,15 @@ public class SendRulesTests
         Assert.That(SendRules.MaySendMore(passes, last, turn, share), Is.EqualTo(expected));
     }
 
+    [TestCase(0, 10300, true, Description = "ten kilobytes of records, packed to three")]
+    [TestCase(4000, 6300, true, Description = "the second pass has less room, and used it up")]
+    [TestCase(0, 6300, false, Description = "that was all there is")]
+    [TestCase(9000, 0, true, Description = "the line itself is full")]
+    public void UsedItsRoom_ByTheRecordsBeforePacking(int waiting, int records, bool expected)
+    {
+        Assert.That(SendRules.UsedItsRoom(waiting, records), Is.EqualTo(expected));
+    }
+
     [TestCase(10240, 40, 5000d, false, 1e6d, SendRules.GameRate, TestName = "Rate_NeverBelowTheGamesOwn")]
     [TestCase(10240, 40, 200000d, false, 1e6d, 250000, TestName = "Rate_AlwaysTriesAQuarterMore")]
     [TestCase(200000, 140, 0d, false, 5e6d, 1250000, TestName = "Rate_IsEnoughForTheWindow")]

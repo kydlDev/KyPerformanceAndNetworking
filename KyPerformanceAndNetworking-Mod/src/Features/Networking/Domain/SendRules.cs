@@ -93,6 +93,17 @@ internal static class SendRules
     }
 
     /// <summary>
+    ///     Did a pass end because the room was used up, so that more is waiting? One record more may have fitted.
+    /// </summary>
+    /// <param name="waiting">Bytes on their way before the pass, as the game was told.</param>
+    /// <param name="records">The size of the records of the pass before packing.</param>
+    internal static bool UsedItsRoom(int waiting, int records)
+    {
+        int room = GameWindow - waiting;
+        return RuleLog.Decision("SendRules.UsedItsRoom", room < LeastRoom || records >= room);
+    }
+
+    /// <summary>
     ///     How fast the line may send, in bytes per second. A healthy line may always go a quarter faster than it does,
     ///     so it finds its own limit. Expected outcome: never less than the game's fixed speed, except on a line in
     ///     trouble, and never much more than the player's share of the upload.
