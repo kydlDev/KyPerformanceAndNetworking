@@ -18,7 +18,7 @@ internal sealed class BuildingsFeature : IFeature
     internal BuildingsFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.LighterBuildingChecks, Added, Support, Hold, Roofs,
-            Round, Appearance, Tenants, Snow, Border, Sleep, Looks);
+            Round, Appearance, Tenants, Snow, Border, Settled, Sleep, Looks);
         ModLog.Verbose($"BuildingsFeature: made, id={Id}");
     }
 
@@ -39,6 +39,14 @@ internal sealed class BuildingsFeature : IFeature
     /// <summary>NET-33: support of pieces that are left behind; works inside the patch of BIO-01.</summary>
     internal static FeatureUnit Border { get; } = FeatureUnits.Make("NET-33", () => { },
         new ListenerPart("BorderSupport", () => { }, () => { }));
+
+    /// <summary>NET-42: support is stored when it has settled; works inside a patch of SIM-01.</summary>
+    internal static FeatureUnit Settled { get; } = FeatureUnits.Make("NET-42", SettledSupport.Finish,
+        new ListenerPart("SettledSupport", () => FeatureBook.Ticked += SettledSupport.Round, () =>
+        {
+            FeatureBook.Ticked -= SettledSupport.Round;
+            SettledSupport.Finish();
+        }));
 
     /// <summary>SIM-27: pieces where nothing happens are left out for a while; works inside SIM-02.</summary>
     internal static FeatureUnit Sleep { get; } = FeatureUnits.Make("SIM-27", SleepingPieces.Forget,
@@ -73,6 +81,8 @@ internal sealed class BuildingsFeature : IFeature
         new HarmonyPatchPart("SIM-01", typeof(SupportClearedPatch), "support is checked the game's way",
             "WearNTear.ClearCachedSupport"),
         new HarmonyPatchPart("SIM-01", typeof(GroundSupportPatch), "support is checked the game's way",
+            "WearNTear.UpdateSupport"),
+        new HarmonyPatchPart("SIM-01", typeof(SettledSupportPatch), "support is stored at every step",
             "WearNTear.UpdateSupport"),
         new HarmonyPatchPart("SIM-01", typeof(GroundChangedPatch), "support is checked the game's way",
             "Heightmap.Regenerate"));
