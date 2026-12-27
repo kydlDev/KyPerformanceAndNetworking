@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using HarmonyLib;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -41,10 +42,27 @@ internal static class PieceParts
 
     private static readonly HashSet<Transform> None = new();
 
+    private static readonly AccessTools.FieldRef<WearNTear, ZNetView> ViewOf =
+        AccessTools.FieldRefAccess<WearNTear, ZNetView>("m_nview");
+
+    // made once: thousands of pieces are looked at every second while a base comes up
+    private static readonly Predicate<Material> Fits = IsPieceMaterial;
+    private static readonly Predicate<Material> StaysPlain = TextureShift.IsPlain;
+    private static readonly Predicate<LOD> OnlyOfThese = IsOnlyOfThese;
+    private static readonly Predicate<Renderer> OneOfThese = IsOneOfThese;
+
     private static readonly Dictionary<int, bool> Plain = new();
     private static readonly Dictionary<int, bool> Still = new();
     private static readonly List<Component> Found = new();
     private static readonly List<Material> Now = new();
+    private static readonly Dictionary<Material, bool> Joined = new();
+    private static readonly Dictionary<Material, bool> Solid = new();
+
+    // of the piece that was looked at last
+    private static readonly List<MeshRenderer> Models = new();
+    private static readonly List<LODGroup> Choosers = new();
+    private static readonly List<LOD[]> Steps = new();
+    private static readonly HashSet<Renderer> Seen = new();
 
     /// <summary>
     ///     Furniture too? Off: it took much memory and gained nothing (2026-12-25); tests can ask for it.
@@ -66,10 +84,8 @@ internal static class PieceParts
         if (plain || (FurnitureToo && IsStill(piece)))
         {
             HashSet<Transform> living = plain ? None : LivingParts.Of(piece.gameObject);
-            MeshRenderer[] all = piece.GetComponentsInChildren<MeshRenderer>(false)
-                .Where(one => one.enabled || (before != null && before.Hides(one)))
-                .Where(one => !LivingParts.Has(living, one.transform) && MayBeJoined(one)).ToArray();
-            parts = all.Length > 0 ? Shown(piece, all, tangent, distance) : null;
+            FindModels(piece, living, before);
+            parts = Models.Count > 0 ? Shown(piece, tangent, distance) : null;
         }
 
         if (RuleLog.Due("PieceParts.Of", RuleLog.DetailSeconds))
@@ -81,6 +97,27 @@ internal static class PieceParts
         return parts;
     }
 
+    /// <summary>
+    ///     What chooses between the models of the piece that was looked at last. One that still chooses for a part of
+    ///     its own goes on.
+    /// </summary>
+    internal static void AddChoosers(HashSet<LODGroup> to)
+    {
+        for (int i = 0; i < Choosers.Count; i++)
+        {
+            if (Array.TrueForAll(Steps[i], OnlyOfThese))
+            {
+                to.Add(Choosers[i]);
+            }
+        }
+
+        if (RuleLog.Due("PieceParts.AddChoosers", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("PieceParts.AddChoosers", RuleLog.DetailSeconds, $"PieceParts.AddChoosers: " +
+                                                                           $"{Choosers.Count} here, {to.Count} now");
+        }
+    }
+
     internal static void Forget()
     {
         RuleLog.Verbose($"PieceParts.Forget: {Plain.Count} kind(s)");
@@ -89,12 +126,27 @@ internal static class PieceParts
         LivingParts.Forget();
         Found.Clear();
         Now.Clear();
+        Joined.Clear();
+        Solid.Clear();
+        Models.Clear();
+        Choosers.Clear();
+        Steps.Clear();
+        Seen.Clear();
+    }
+
+    // the record knows the kind as a number; a name would be a new text each time
+    private static int KindOf(WearNTear piece)
+    {
+        ZNetView view = ViewOf(piece);
+        ZDO record = view != null ? view.GetZDO() : null;
+        return RuleLog.Decision("PieceParts.KindOf",
+            record?.GetPrefab() ?? Utils.GetPrefabName(piece.gameObject).GetStableHashCode());
     }
 
     /// <summary>Is it a wall, floor, beam or roof that never changes?</summary>
     internal static bool IsPlain(WearNTear piece)
     {
-        int kind = Utils.GetPrefabName(piece.gameObject).GetStableHashCode();
+        int kind = KindOf(piece);
         if (!Plain.TryGetValue(kind, out bool plain))
         {
             Found.Clear();
@@ -115,7 +167,7 @@ internal static class PieceParts
 
     private static bool IsStill(WearNTear piece)
     {
-        int kind = Utils.GetPrefabName(piece.gameObject).GetStableHashCode();
+        int kind = KindOf(piece);
         if (!Still.TryGetValue(kind, out bool still))
         {
             Still[kind] = still = LivingParts.StandsStill(piece.gameObject);
@@ -131,16 +183,39 @@ internal static class PieceParts
         return RuleLog.Decision("PieceParts.IsKnown", result);
     }
 
+    private static void FindModels(WearNTear piece, HashSet<Transform> living, BlockModel before)
+    {
+        piece.GetComponentsInChildren(false, Models);
+        int kept = 0;
+        for (int i = 0; i < Models.Count; i++)
+        {
+            MeshRenderer one = Models[i];
+            bool shown = one.enabled || (before != null && before.Hides(one));
+            if (shown && !LivingParts.Has(living, one.transform) && MayBeJoined(one))
+            {
+                Models[kept++] = one;
+            }
+        }
+
+        Models.RemoveRange(kept, Models.Count - kept);
+        if (RuleLog.Due("PieceParts.FindModels", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("PieceParts.FindModels", RuleLog.DetailSeconds, $"PieceParts.FindModels: {piece.name}, " +
+                                                                          $"{kept} model(s)");
+        }
+    }
+
     private static bool MayBeJoined(MeshRenderer part)
     {
+        part.GetSharedMaterials(Now);
         Matrix4x4 at = part.transform.localToWorldMatrix;
         Vector3 scale = part.transform.lossyScale;
         bool joined = TextureShift.IsAll(part, out Vector2 shift) &&
-                      (shift == Vector2.zero || Array.TrueForAll(part.sharedMaterials, TextureShift.IsPlain)) &&
+                      (shift == Vector2.zero || Now.TrueForAll(StaysPlain)) &&
                       part.additionalVertexStreams == null && at.determinant > 0f &&
                       Mathf.Min(scale.x, scale.y, scale.z) > LeastScale &&
                       part.TryGetComponent(out MeshFilter filter) && filter.sharedMesh != null &&
-                      Array.TrueForAll(part.sharedMaterials, IsPieceMaterial);
+                      Now.TrueForAll(Fits);
         if (RuleLog.Due("PieceParts.MayBeJoined", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PieceParts.MayBeJoined", RuleLog.DetailSeconds, $"PieceParts.MayBeJoined: {part.name}, " +
@@ -153,9 +228,15 @@ internal static class PieceParts
     // a pattern that starts at the piece's own corner would start at the block's corner
     internal static bool IsPieceMaterial(Material material)
     {
-        bool result = material != null && Shaders.Contains(material.shader.name) &&
-                      material.renderQueue <= (int)RenderQueue.GeometryLast &&
-                      (!material.HasProperty(OwnPlace) || material.GetFloat(OwnPlace) <= 0f);
+        bool result = false;
+        if (material != null && !Joined.TryGetValue(material, out result))
+        {
+            result = Shaders.Contains(material.shader.name) &&
+                     material.renderQueue <= (int)RenderQueue.GeometryLast &&
+                     (!material.HasProperty(OwnPlace) || material.GetFloat(OwnPlace) <= 0f);
+            Joined[material] = result;
+        }
+
         return RuleLog.Decision("PieceParts.IsPieceMaterial", result);
     }
 
@@ -165,42 +246,91 @@ internal static class PieceParts
     /// </summary>
     internal static bool IsSolid(Material material)
     {
-        bool result = !material.IsKeywordEnabled(Holes) && !material.IsKeywordEnabled(Moves) &&
-                      (material.HasProperty(Sides)
-                          ? Mathf.Approximately(material.GetFloat(Sides), BackHidden)
-                          : material.shader.name == PlainShader);
+        if (!Solid.TryGetValue(material, out bool result))
+        {
+            result = !material.IsKeywordEnabled(Holes) && !material.IsKeywordEnabled(Moves) &&
+                     (material.HasProperty(Sides)
+                         ? Mathf.Approximately(material.GetFloat(Sides), BackHidden)
+                         : material.shader.name == PlainShader);
+            Solid[material] = result;
+        }
+
         return RuleLog.Decision("PieceParts.IsSolid", result);
     }
 
-    private static List<Part> Shown(WearNTear piece, MeshRenderer[] all, float tangent, float distance)
+    private static List<Part> Shown(WearNTear piece, float tangent, float distance)
     {
-        var drawn = new HashSet<Renderer>(all);
-        foreach (LODGroup group in piece.GetComponentsInChildren<LODGroup>(false))
+        Seen.Clear();
+        Steps.Clear();
+        foreach (MeshRenderer one in Models)
         {
-            LOD[] steps = group.GetLODs();
-            float size = group.size * group.transform.lossyScale.y;
-            int step = CellRules.DetailStep(size, distance, tangent, QualitySettings.lodBias,
-                steps.Select(one => one.screenRelativeTransitionHeight).ToArray());
-            var kept = new HashSet<Renderer>(steps.Length == 0 ? Array.Empty<Renderer>() : steps[step].renderers);
-            drawn.RemoveWhere(one => !kept.Contains(one) && steps.Any(other => other.renderers.Contains(one)));
+            Seen.Add(one);
         }
 
-        var parts = all.Select(one => new Part
+        piece.GetComponentsInChildren(false, Choosers);
+        foreach (LODGroup group in Choosers)
         {
-            Renderer = one,
-            Drawn = drawn.Contains(one),
-            Mesh = one.GetComponent<MeshFilter>().sharedMesh,
-            Materials = one.sharedMaterials,
-            At = one.transform.localToWorldMatrix,
-            Shift = TextureShift.IsAll(one, out Vector2 shift) ? shift : Vector2.zero
-        }).ToList();
+            LOD[] steps = group.GetLODs();
+            Steps.Add(steps);
+            float size = group.size * group.transform.lossyScale.y;
+            int step = CellRules.DetailStep(size, distance, tangent, QualitySettings.lodBias,
+                Array.ConvertAll(steps, one => one.screenRelativeTransitionHeight));
+            foreach (MeshRenderer one in Models)
+            {
+                if (IsOfAnotherStep(steps, step, one))
+                {
+                    Seen.Remove(one);
+                }
+            }
+        }
+
+        var parts = new List<Part>(Models.Count);
+        foreach (MeshRenderer one in Models)
+        {
+            parts.Add(new Part
+            {
+                Renderer = one,
+                Drawn = Seen.Contains(one),
+                Mesh = one.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null,
+                Materials = one.sharedMaterials,
+                At = one.transform.localToWorldMatrix,
+                Shift = TextureShift.IsAll(one, out Vector2 shift) ? shift : Vector2.zero
+            });
+        }
+
         if (RuleLog.Due("PieceParts.Shown", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("PieceParts.Shown", RuleLog.DetailSeconds, $"PieceParts.Shown: {piece.name}, {drawn.Count} " +
-                                                                     $"of {all.Length} drawn");
+            RuleLog.Every("PieceParts.Shown", RuleLog.DetailSeconds, $"PieceParts.Shown: {piece.name}, {Seen.Count} " +
+                                                                     $"of {Models.Count} drawn");
         }
 
         return parts;
+    }
+
+    // a model that belongs to no step at all is always drawn
+    private static bool IsOfAnotherStep(LOD[] steps, int step, Renderer one)
+    {
+        bool here = false;
+        bool other = false;
+        for (int i = 0; i < steps.Length; i++)
+        {
+            bool has = Array.IndexOf(steps[i].renderers, one) >= 0;
+            here |= has && i == step;
+            other |= has;
+        }
+
+        return RuleLog.Decision("PieceParts.IsOfAnotherStep", other && !here);
+    }
+
+    private static bool IsOnlyOfThese(LOD step)
+    {
+        return RuleLog.Decision("PieceParts.IsOnlyOfThese", Array.TrueForAll(step.renderers, OneOfThese));
+    }
+
+    private static bool IsOneOfThese(Renderer one)
+    {
+        return RuleLog.Decision("PieceParts.IsOneOfThese",
+            one == null || (one is MeshRenderer model && Models.Contains(model)));
     }
 
     /// <summary>One model of a piece.</summary>

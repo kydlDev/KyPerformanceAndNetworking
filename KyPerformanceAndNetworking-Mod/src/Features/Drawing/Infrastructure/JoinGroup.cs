@@ -1,6 +1,8 @@
 // JoinGroup.cs - One material of a block of buildings: what is joined, and where the result lies (REN-02).
 
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -20,6 +22,10 @@ internal sealed class JoinGroup
     private const int PlaceWords = 3;
     private const int NormalWords = 2;
     private const int LookWords = 2;
+    private const int MostSpare = 64;
+
+    // the lists of blocks that are done
+    private static readonly ConcurrentStack<List<(PointSource Source, Matrix4x4 At, Vector2 Shift)>> Spare = new();
 
     internal Material Material { get; set; }
 
@@ -32,7 +38,8 @@ internal sealed class JoinGroup
     /// <summary>Only for the shadow, of all solid materials.</summary>
     internal bool IsShadow { get; set; }
 
-    internal List<(PointSource Source, Matrix4x4 At, Vector2 Shift)> Parts { get; } = new();
+    internal List<(PointSource Source, Matrix4x4 At, Vector2 Shift)> Parts { get; } =
+        Spare.TryPop(out List<(PointSource Source, Matrix4x4 At, Vector2 Shift)> spare) ? spare : new();
 
     internal bool HasNormals { get; private set; }
 
@@ -77,6 +84,22 @@ internal sealed class JoinGroup
         {
             RuleLog.Every("JoinGroup.Add", RuleLog.DetailSeconds, $"JoinGroup.Add: {Parts.Count} part(s), {Points} " +
                                                                   $"point(s) of {Words} words, shift {shift}");
+        }
+    }
+
+    /// <summary>The block is done, and its list is free for another one; called from any thread.</summary>
+    internal void Free()
+    {
+        int before = Parts.Count;
+        Parts.Clear();
+        if (Spare.Count < MostSpare)
+        {
+            Spare.Push(Parts);
+        }
+
+        if (RuleLog.Take("JoinGroup.Free", RuleLog.DetailSeconds))
+        {
+            ThreadNotes.Verbose($"JoinGroup.Free: {before} part(s), {Spare.Count} spare list(s)");
         }
     }
 

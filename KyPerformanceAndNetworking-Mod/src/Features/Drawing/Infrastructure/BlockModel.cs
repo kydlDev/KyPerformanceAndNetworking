@@ -28,6 +28,7 @@ internal sealed class BlockModel
     private int _compared;
     private GameObject _one;
     private JoinGroup _shadow;
+    private JoinWork _work;
 
     /// <param name="place">The block.</param>
     /// <param name="detail">Which models of the pieces it is made of.</param>
@@ -131,6 +132,8 @@ internal sealed class BlockModel
     internal void Destroy()
     {
         Show(false);
+        _work?.GiveUp();
+        _work = null;
         Object.Destroy(_one);
         _one = null;
         _meshes.ForEach(Object.Destroy);
@@ -159,10 +162,7 @@ internal sealed class BlockModel
             Collect(PieceParts.Of(piece, tangent, CellRules.DetailDistance(Detail), before), toCell, groups);
             if (_parts.Count > count)
             {
-                // one that still chooses for a part of its own goes on
-                var mine = new HashSet<Renderer>(_parts.Skip(count).Select(part => part.Renderer));
-                _details.UnionWith(piece.GetComponentsInChildren<LODGroup>(false).Where(group =>
-                    group.GetLODs().SelectMany(step => step.renderers).All(one => one == null || mine.Contains(one))));
+                PieceParts.AddChoosers(_details);
             }
 
             yield return _parts.Count;
@@ -207,6 +207,7 @@ internal sealed class BlockModel
         _one.transform.position = center;
         var all = groups.Values.Concat(_shadow == null ? Array.Empty<JoinGroup>() : new[] { _shadow }).ToList();
         var work = new JoinWork(all);
+        _work = work;
         work.Begin();
         while (!work.IsReady)
         {
@@ -221,6 +222,7 @@ internal sealed class BlockModel
         }
 
         work.End();
+        _work = null;
         ModLog.Verbose($"BlockModel.Join: {Place}, {Detail}, {_parts.Count} part(s) in {_meshes.Count} model(s), " +
                        $"{Bytes / 1024} KB");
     }
@@ -228,13 +230,20 @@ internal sealed class BlockModel
     private void Collect(List<PieceParts.Part> parts, Matrix4x4 toCell,
         Dictionary<(Material, int, ShadowCastingMode, bool), JoinGroup> groups)
     {
-        var drawn = parts?.Where(part => part.Drawn).ToList();
-        if (drawn != null && drawn.TrueForAll(HasPoints))
+        // thousands of pieces in a second, so no lists of its own
+        bool joins = parts != null;
+        for (int i = 0; joins && i < parts.Count; i++)
+        {
+            joins = !parts[i].Drawn || HasPoints(parts[i]);
+        }
+
+        if (joins)
         {
             _parts.AddRange(parts);
-            foreach (PieceParts.Part part in drawn)
+            foreach (PieceParts.Part part in parts)
             {
-                for (int i = 0; i < Mathf.Min(part.Mesh.subMeshCount, part.Materials.Length); i++)
+                int count = part.Drawn ? Mathf.Min(part.Mesh.subMeshCount, part.Materials.Length) : 0;
+                for (int i = 0; i < count; i++)
                 {
                     Collect(part, i, toCell * part.At, groups);
                 }
@@ -243,8 +252,9 @@ internal sealed class BlockModel
 
         if (RuleLog.Due("BlockModel.Collect", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("BlockModel.Collect", RuleLog.DetailSeconds, $"BlockModel.Collect: {Place}, {drawn?.Count} " +
-                                                                       $"drawn, {groups.Count} material(s)");
+            RuleLog.Every("BlockModel.Collect", RuleLog.DetailSeconds, $"BlockModel.Collect: {Place}, {parts?.Count} " +
+                                                                       $"model(s), joins={joins}, {groups.Count} " +
+                                                                       $"material(s)");
         }
     }
 
@@ -287,8 +297,12 @@ internal sealed class BlockModel
 
     private static bool HasPoints(PieceParts.Part part)
     {
-        bool result = Enumerable.Range(0, Mathf.Min(part.Mesh.subMeshCount, part.Materials.Length))
-            .All(i => ModelPoints.Of(part.Mesh, i) != null);
+        bool result = true;
+        for (int i = 0; result && i < Mathf.Min(part.Mesh.subMeshCount, part.Materials.Length); i++)
+        {
+            result = ModelPoints.Of(part.Mesh, i) != null;
+        }
+
         return RuleLog.Decision("BlockModel.HasPoints", result);
     }
 

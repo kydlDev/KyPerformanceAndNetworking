@@ -31,6 +31,8 @@ internal sealed class JoinWork
 
     private readonly List<JoinGroup> _groups;
     private Lists _lists;
+    private int _free;
+    private volatile bool _givenUp;
     private volatile bool _ready;
 
     internal JoinWork(List<JoinGroup> groups)
@@ -74,15 +76,43 @@ internal sealed class JoinWork
         RuleLog.Verbose($"JoinWork.Begin: {words} word(s), {large} + {small} corner(s)");
     }
 
-    /// <summary>
-    ///     The lists are free for the next block. Not for a block that is given up while the thread works.
-    /// </summary>
+    /// <summary>The lists are free for the next block.</summary>
     internal void End()
     {
         RuleLog.Verbose($"JoinWork.End: ready={_ready}");
         if (_ready)
         {
+            Free();
+        }
+    }
+
+    /// <summary>
+    ///     Nobody needs the result any more, because something changed in the block. The lists are free when the other
+    ///     thread is done; thrown away they would be many megabytes of garbage.
+    /// </summary>
+    internal void GiveUp()
+    {
+        _givenUp = true;
+        RuleLog.Verbose($"JoinWork.GiveUp: ready={_ready}");
+        if (_ready)
+        {
+            Free();
+        }
+    }
+
+    // from both threads, but only once
+    private void Free()
+    {
+        bool first = Interlocked.Exchange(ref _free, 1) == 0;
+        if (first)
+        {
+            _groups.ForEach(group => group.Free());
             _spare = _lists;
+        }
+
+        if (RuleLog.Take("JoinWork.Free", RuleLog.DetailSeconds))
+        {
+            ThreadNotes.Verbose($"JoinWork.Free: first={first}");
         }
     }
 
@@ -132,6 +162,11 @@ internal sealed class JoinWork
         }
 
         _ready = true;
+        if (_givenUp)
+        {
+            Free();
+        }
+
         if (RuleLog.Take("JoinWork.Work", RuleLog.DetailSeconds))
         {
             ThreadNotes.Verbose($"JoinWork.Work: {_groups.Count} material(s), failed={HasFailed}");
