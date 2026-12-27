@@ -139,6 +139,7 @@ internal static class FarBuildings
         ModelPoints.Forget();
         JoinWork.Forget();
         PieceParts.Forget();
+        RecordParts.Forget();
     }
 
     internal static string Text()
