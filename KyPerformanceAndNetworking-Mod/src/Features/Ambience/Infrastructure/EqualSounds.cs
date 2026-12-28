@@ -24,6 +24,9 @@ internal static class EqualSounds
 
     private static float _next;
 
+    /// <summary>Only the nearest of many equal ones play, unless a test wants the old way.</summary>
+    internal static bool On { get; set; } = true;
+
     internal static int Count => TooMany.Count;
 
     internal static bool Has(ZSFX sound)
@@ -43,7 +46,15 @@ internal static class EqualSounds
     /// <param name="ear">Where the player hears from.</param>
     internal static void Round(IEnumerable<ZSFX> all, Vector3 ear)
     {
-        Sort(all, ear);
+        if (On)
+        {
+            Sort(all, ear);
+        }
+        else
+        {
+            TooMany.Clear();
+        }
+
         foreach (List<(float Distance, ZSFX Sound)> kind in Kinds.Values)
         {
             Choose(kind);

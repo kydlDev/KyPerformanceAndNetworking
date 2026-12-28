@@ -71,6 +71,20 @@
       "label": "but these do"
     },
     {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.nearestPlay",
+        "args": {
+          "prefab": "piece_groundtorch_mist",
+          "count": 8
+        },
+        "expect": true
+      },
+      "timeout": 10,
+      "label": "the nearest are never the silent ones"
+    },
+    {
       "do": "setConfig",
       "values": {
         "General/Enable Lighter Lights And Sounds": false

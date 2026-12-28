@@ -35,6 +35,9 @@ internal static class FarSounds
     private static readonly List<ZSFX> Waking = new();
     private static int _next;
 
+    /// <summary>What the game has turned down to nothing rests, unless a test wants the old way.</summary>
+    internal static bool SilentRest { get; set; } = true;
+
     /// <summary>Once a frame: a part of all sounds.</summary>
     internal static void Look(float now)
     {
@@ -113,7 +116,7 @@ internal static class FarSounds
     {
         (AudioSource source, bool loops, bool fits) = Known(sound);
         bool paused = Paused.Contains(sound) && !source.isPlaying;
-        bool silenced = loops && HearingRules.IsSilenced(TurnedDown(sound), LeftVolume(sound));
+        bool silenced = loops && SilentRest && HearingRules.IsSilenced(TurnedDown(sound), LeftVolume(sound));
         bool far = fits && HearingRules.Pauses(Vector3.Distance(sound.transform.position, ear), source.maxDistance,
             paused);
         bool pauses = loops && (paused || source.isPlaying) && (silenced || far || EqualSounds.Has(sound));

@@ -1,0 +1,191 @@
+{
+  "name": "simple-shadows",
+  "description": "The shadow of simple models: every kind of piece keeps its shadow and its outline, with fewer triangles (REN-02)",
+  "timeout": 180,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.village",
+      "args": {
+        "distance": 45
+      },
+      "contains": "kinds",
+      "label": "fields of every kind of piece",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.shadowsCompared",
+      "args": {
+        "distance": 1
+      },
+      "contains": "throw a shadow",
+      "label": "both ways at 1 m",
+      "stop": true
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.shadowNumber",
+      "args": {
+        "what": "lost"
+      },
+      "max": 0,
+      "label": "no piece loses its shadow at 1 m"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.shadowNumber",
+      "args": {
+        "what": "outline"
+      },
+      "max": 0.25,
+      "label": "the shadow keeps its outline at 1 m"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.shadowsCompared",
+      "args": {
+        "distance": 30
+      },
+      "contains": "throw a shadow",
+      "label": "both ways at 30 m",
+      "stop": true
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.shadowNumber",
+      "args": {
+        "what": "lost"
+      },
+      "max": 0,
+      "label": "no piece loses its shadow at 30 m"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.shadowNumber",
+      "args": {
+        "what": "outline"
+      },
+      "max": 0.25,
+      "label": "the shadow keeps its outline at 30 m"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.shadowsCompared",
+      "args": {
+        "distance": 60
+      },
+      "contains": "throw a shadow",
+      "label": "both ways at 60 m",
+      "stop": true
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.shadowNumber",
+      "args": {
+        "what": "lost"
+      },
+      "max": 0,
+      "label": "no piece loses its shadow at 60 m"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.shadowNumber",
+      "args": {
+        "what": "outline"
+      },
+      "max": 0.25,
+      "label": "the shadow keeps its outline at 60 m"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.shadowsCompared",
+      "args": {
+        "distance": 1
+      },
+      "contains": "throw a shadow"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.shadowNumber",
+      "args": {
+        "what": "saved"
+      },
+      "min": 1,
+      "label": "near blocks have fewer triangles for it"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.part",
+      "args": {
+        "name": "shadows",
+        "on": false
+      },
+      "contains": "shadows=off",
+      "label": "the way of before"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.part",
+      "args": {
+        "name": "shadows",
+        "on": true
+      },
+      "contains": "shadows=on"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

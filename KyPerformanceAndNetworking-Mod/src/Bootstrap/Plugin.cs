@@ -1,5 +1,6 @@
 // Plugin.cs - the BepInEx entry point of KyPerformanceAndNetworking (log, config, texts, features).
 
+using System;
 using System.IO;
 using System.Reflection;
 using BepInEx;
@@ -8,6 +9,7 @@ using KyPerformanceAndNetworking.Bootstrap;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Core;
 using KyPerformanceAndNetworking.Presentation.Console;
+using KyPerformanceAndNetworking.Testing;
 using KyPerformanceAndNetworking.Ui;
 using UnityEngine;
 
@@ -71,6 +73,8 @@ public sealed class Plugin : BaseUnityPlugin
         _installer = new ModInstaller(Config);
         bool installed =
             _installer.Install(); // features + the mod's KY hub page (F6), started per their Enable switches
+        // a comparison can start the game without single parts; a usual start names none
+        NewParts.Begin(Environment.GetCommandLineArgs());
         // after the LAST Bind: the F6 / F1 texts of every setting come from English.json (KydlCore 1.3.0); the .cfg is
         // never edited
         KyConfigText.Register(Config);

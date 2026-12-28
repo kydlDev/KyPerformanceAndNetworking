@@ -1,0 +1,251 @@
+{
+  "name": "new-parts-together",
+  "description": "Shadows, smoke, sounds and log lines at once: each goes off and on beside the others, no fire goes out, nothing fails",
+  "timeout": 240,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.parts",
+      "contains": "shadows=on, smoke=on, sounds=on, silence=on",
+      "label": "the parts of a new player",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.village",
+      "args": {
+        "distance": 45
+      },
+      "contains": "kinds",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.fires",
+      "args": {
+        "prefab": "fire_pit",
+        "count": 60
+      },
+      "expect": 60,
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.firesBurning",
+        "expect": 60
+      },
+      "timeout": 30,
+      "label": "they burn"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.part",
+      "args": {
+        "name": "shadows",
+        "on": false
+      },
+      "contains": "shadows=off",
+      "label": "without shadows"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.part",
+      "args": {
+        "name": "shadows",
+        "on": true
+      },
+      "contains": "shadows=on"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.part",
+      "args": {
+        "name": "smoke",
+        "on": false
+      },
+      "contains": "smoke=off",
+      "label": "without smoke"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.part",
+      "args": {
+        "name": "smoke",
+        "on": true
+      },
+      "contains": "smoke=on"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.part",
+      "args": {
+        "name": "sounds",
+        "on": false
+      },
+      "contains": "sounds=off",
+      "label": "without sounds"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.part",
+      "args": {
+        "name": "sounds",
+        "on": true
+      },
+      "contains": "sounds=on"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.part",
+      "args": {
+        "name": "silence",
+        "on": false
+      },
+      "contains": "silence=off",
+      "label": "without silence"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.part",
+      "args": {
+        "name": "silence",
+        "on": true
+      },
+      "contains": "silence=on"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.part",
+      "args": {
+        "name": "all",
+        "on": false
+      },
+      "contains": "shadows=off, smoke=off, sounds=off, silence=off",
+      "label": "without all"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.part",
+      "args": {
+        "name": "all",
+        "on": true
+      },
+      "contains": "meshes=on",
+      "label": "all of them"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.part",
+      "args": {
+        "name": "meshes",
+        "on": false
+      },
+      "contains": "meshes=off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.repeatWarning",
+      "args": {
+        "text": "a fault beside all parts",
+        "count": 500
+      },
+      "expect": 499
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.firesBurning",
+      "expect": 60,
+      "label": "none went out"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.part",
+      "args": {
+        "name": "nothing",
+        "on": true
+      },
+      "expect": "no part nothing"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

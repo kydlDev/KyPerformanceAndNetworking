@@ -1,0 +1,147 @@
+{
+  "name": "far-particles-return",
+  "description": "Far particles are left out, all come back when the setting goes off, and after it goes on again they are left out as before within seconds (BIO-03)",
+  "timeout": 180,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.fires",
+      "args": {
+        "prefab": "piece_groundtorch_wood",
+        "count": 300
+      },
+      "expect": 300,
+      "label": "300 torches",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.farPartsGone",
+        "args": {
+          "what": "now"
+        },
+        "min": 50
+      },
+      "timeout": 40,
+      "label": "far ones are left out"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.farPartsGone",
+      "args": {
+        "what": "remember"
+      },
+      "min": 50,
+      "label": "so many"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Fewer Particles Far Away": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.farPartsGone",
+        "args": {
+          "what": "now"
+        },
+        "expect": 0
+      },
+      "timeout": 10,
+      "label": "all are there again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Fewer Particles Far Away": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.farPartsGone",
+        "args": {
+          "what": "percent"
+        },
+        "min": 95
+      },
+      "timeout": 15,
+      "label": "left out as before"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Fewer Particles Far Away": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Fewer Particles Far Away": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.farPartsGone",
+        "args": {
+          "what": "percent"
+        },
+        "min": 95
+      },
+      "timeout": 15,
+      "label": "and once more"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

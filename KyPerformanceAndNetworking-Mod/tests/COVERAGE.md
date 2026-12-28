@@ -16,8 +16,10 @@ Update this file with every feature and every new test.
 | A repeated warning or error is written once and counted (FND-18) | RepeatedLinesTests | PatchTargetsTests | repeated-errors | - | Lab test not run yet |
 | Of many equal loops only the 16 nearest play (SIM-20) | HearingRulesTests | - | equal-sounds | listen beside 100 torches | Lab test not run yet |
 | Crowded smoke in the open fades from the start, no fire goes out (SIM-28) | SmokeLimitTests | - | smoke-crowd | look at the pictures | Lab test not run yet |
-| Shadows of blocks from simple models (REN-02) | ShadowStepRulesTests | - | - | look at the pictures | Gap: benchmark scene shadow-ways only |
-| Far blocks only as a mesh, off (REN-36) | RecordRulesTests | - | - | - | Gap: benchmark scene blue-hills-far-meshes only |
+| Shadows of blocks from simple models (REN-02) | ShadowStepRulesTests | - | simple-shadows | look at the pictures | Lab test not run yet |
+| Far particles are left out again after the switch (BIO-03) | PictureShareTests, TurnPaceTests | - | far-particles-return | - | Lab test not run yet |
+| New parts beside each other; the command line leaves single ones out (FND-19) | PartChoiceTests | - | new-parts-together | - | Lab test not run yet |
+| Far blocks only as a mesh, off (REN-36) | RecordRulesTests | - | far-meshes | look at the pictures | Lab test not run yet |
 | Every setting names its benefits, every gameplay change its side effects | - | SettingSwitchTests | - | - | Automated |
 | Persistence (relog) | | | | | Gap |
 | Multiplayer (virtual player `peerJoin`) | | | | real 2-player smoke test | Gap |
