@@ -45,7 +45,8 @@
       "seconds": 20
     },
     {
-      "do": "hook",
+      "do": "check",
+      "check": "hook",
       "name": "KyPerformanceAndNetworking.mistClouds",
       "min": 100,
       "label": "it stays"
