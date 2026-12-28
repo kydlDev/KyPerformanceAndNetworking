@@ -146,6 +146,7 @@ internal static class FarBuildings
         PieceParts.Forget();
         RecordBlocks.Forget();
         RecordParts.Forget();
+        RecordKinds.Forget();
     }
 
     internal static string Text()

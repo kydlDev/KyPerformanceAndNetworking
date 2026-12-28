@@ -29,9 +29,7 @@ internal static class RecordParts
         KindLook look = LookOf(record.GetPrefab());
         int number = record.GetInt(TextureNumber, -1);
         int step = look == null ? WearStep.New : StepOf(record, look);
-        bool told = look != null && look.Told[step] && OwnValues.KeepLook(record) &&
-                    (look.Wear.m_snow == null || record.GetFloat(ZDOVars.s_snow) <= SnowIsSeen) &&
-                    (number >= 0 || look.Parts.TrueForAll(part => part.Moved == null));
+        bool told = IsTold(record);
         List<PieceParts.Part> parts = null;
         if (told)
         {
@@ -59,6 +57,16 @@ internal static class RecordParts
         }
 
         return parts;
+    }
+
+    /// <summary>Does the record say everything about how this piece looks now?</summary>
+    internal static bool IsTold(ZDO record)
+    {
+        KindLook look = LookOf(record.GetPrefab());
+        bool told = look != null && look.Told[StepOf(record, look)] && OwnValues.KeepLook(record);
+        told = told && (look.Wear.m_snow == null || record.GetFloat(ZDOVars.s_snow) <= SnowIsSeen);
+        told = told && (record.GetInt(TextureNumber, -1) >= 0 || look.Parts.TrueForAll(part => part.Moved == null));
+        return RuleLog.Decision("RecordParts.IsTold", told);
     }
 
     /// <summary>Why is this piece not told? Only for the comparison.</summary>

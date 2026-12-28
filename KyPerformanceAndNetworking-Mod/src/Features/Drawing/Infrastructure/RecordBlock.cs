@@ -5,15 +5,21 @@ using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
 /// <summary>One far block of buildings that is drawn before its pieces exist (REN-36).</summary>
 internal sealed class RecordBlock
 {
+    private readonly List<ZDO> _later = new();
     private readonly HashSet<ZDO> _records = new(new SameRecord());
+    private readonly HashSet<ZDO> _singles = new(new SameRecord());
+    private BlockDetail _detail;
     private BlockModel _model;
     private BlockModel _next;
+    private long _stamp;
+    private long _stampShown;
 
     internal RecordBlock((int X, int Y, int Z) place)
     {
@@ -32,6 +38,18 @@ internal sealed class RecordBlock
     internal int Shown { get; private set; }
 
     internal bool IsShown => _model != null;
+
+    /// <summary>Mesh, objects, or on the way?</summary>
+    internal BlockState State { get; private set; } = BlockState.Coming;
+
+    /// <summary>Was it only a mesh before? Then what lies on it waits until all of it stands there.</summary>
+    internal bool WasHeld { get; private set; }
+
+    /// <summary>Was a piece added, taken away, damaged or repaired since the mesh was made?</summary>
+    internal bool IsChanged => _stamp != _stampShown;
+
+    /// <summary>The records that wait for their objects.</summary>
+    internal IEnumerable<ZDO> Records => _records;
 
     /// <summary>So many of its pieces will be seen when the loading screen goes away.</summary>
     internal int Seen { get; private set; }
@@ -52,6 +70,54 @@ internal sealed class RecordBlock
         }
     }
 
+    /// <summary>Something that lies on it: it becomes an object after the pieces, or it would fall.</summary>
+    internal void AddLater(ZDO record)
+    {
+        _later.Add(record);
+        if (RuleLog.Due("RecordBlock.AddLater", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("RecordBlock.AddLater", RuleLog.DetailSeconds, $"RecordBlock.AddLater: {_later.Count}");
+        }
+    }
+
+    /// <summary>What waited for its pieces; nothing waits any more then.</summary>
+    internal List<ZDO> TakeLater()
+    {
+        var later = new List<ZDO>(_later);
+        _later.Clear();
+        ModLog.Verbose($"RecordBlock.TakeLater: {Place}, returns {later.Count}");
+        return later;
+    }
+
+    /// <summary>Can only the real piece show how it looks?</summary>
+    internal bool IsSingle(ZDO record)
+    {
+        return RuleLog.Decision("RecordBlock.IsSingle", _singles.Contains(record));
+    }
+
+    /// <summary>The pieces whose look the record does not tell; they become objects although the rest is a
+    /// mesh.</summary>
+    internal List<ZDO> FindSingles()
+    {
+        var found = _records.Where(record => !_singles.Contains(record) && !RecordParts.IsTold(record)).ToList();
+        _singles.UnionWith(found);
+        ModLog.Verbose($"RecordBlock.FindSingles: {Place}, returns {found.Count} of {_records.Count}");
+        return found;
+    }
+
+    /// <summary>Is the mesh too coarse for this distance?</summary>
+    internal bool IsCoarse(float metres)
+    {
+        return RuleLog.Decision("RecordBlock.IsCoarse", IsShown && CellRules.NeedsFiner(_detail, metres));
+    }
+
+    internal void Become(BlockState state)
+    {
+        WasHeld = WasHeld || state == BlockState.Held;
+        State = state;
+        ModLog.Verbose($"RecordBlock.Become: {Place}, {state}, {Missing} missing");
+    }
+
     /// <summary>One more of its pieces will be seen.</summary>
     internal void See()
     {
@@ -68,6 +134,10 @@ internal sealed class RecordBlock
         // he went on: the game does not make objects there any more, and takes away those it made
         _records.RemoveWhere(record => !record.IsValid() || record.Created || !SceneBook.Reaches(record));
         Missing = _records.Count;
+        long stamp = _records.Where(record => !_singles.Contains(record))
+            .Aggregate(0L, (sum, record) => sum + 1L + record.DataRevision);
+        ChangedAt = stamp == _stamp ? ChangedAt : Time.time;
+        _stamp = stamp;
         return RuleLog.Decision("RecordBlock.Look", Missing > 0);
     }
 
@@ -76,6 +146,8 @@ internal sealed class RecordBlock
     {
         Look();
         Shown = Missing;
+        _stampShown = _stamp;
+        _detail = detail;
         _next = new BlockModel(Place, detail);
         ModLog.Verbose($"RecordBlock.Build: {Place}, {detail}, returns the steps for {Missing} record(s)");
         return _next.Build(_records.ToList(), tangent);

@@ -93,6 +93,16 @@ internal static class LookTestHooks
         return RecordBlocks.On;
     }
 
+    /// Far buildings are only a mesh until somebody needs their pieces (REN-36). Returns what is on now.
+    [TestHook("KyPerformanceAndNetworking.farMeshes")]
+    private static bool FarMeshesOn(bool on)
+    {
+        HeldBlocks.On = on;
+        RecordBlocks.Switch(on);
+        ModLog.Info($"LookTestHooks.FarMeshesOn: returns {HeldBlocks.On && RecordBlocks.On}");
+        return HeldBlocks.On && RecordBlocks.On;
+    }
+
     /// How many far blocks are drawn from records now. Returns the text.
     [TestHook("KyPerformanceAndNetworking.recordBlocksNow")]
     private static string RecordBlocksNow()

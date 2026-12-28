@@ -5,6 +5,7 @@ using System.Diagnostics;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Buildings.Domain;
+using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using UnityEngine;
@@ -69,6 +70,13 @@ internal static class WearSpread
     // a sleeping piece is only asked whether it still sleeps; the others get the same three calls as in the game
     private static void Check(WearNTear piece, float roofSeconds, float now)
     {
+        if (HeldBlocks.IsBeside(piece.transform.position))
+        {
+            // half of what holds it is only a mesh now
+            RuleLog.Every("WearSpread.Check.Beside", RuleLog.DetailSeconds, $"WearSpread.Check: {piece.name} waits");
+            return;
+        }
+
         float slept = 0f;
         bool sleeps = _maySleep && SleepingPieces.Sleeps(piece, now, out slept);
         BuildingsFeature.Sleep.Counter.Count(!sleeps);

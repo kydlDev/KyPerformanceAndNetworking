@@ -52,7 +52,7 @@ internal static class SceneBook
     private static readonly AccessTools.FieldRef<ZDOMan, Dictionary<ZoneSystem.SectorIndex, List<ZDO>>> Portals =
         AccessTools.FieldRefAccess<ZDOMan, Dictionary<ZoneSystem.SectorIndex, List<ZDO>>>("m_portalObjects");
 
-    private static readonly Action<ZNetScene, List<ZDO>, List<ZDO>> Create =
+    private static readonly Action<ZNetScene, List<ZDO>, List<ZDO>> CreateAll =
         AccessTools.MethodDelegate<Action<ZNetScene, List<ZDO>, List<ZDO>>>(
             AccessTools.Method(typeof(ZNetScene), "CreateObjects"));
 
@@ -83,8 +83,11 @@ internal static class SceneBook
     /// <summary>No more objects than this are created; less only for a comparison with equal numbers.</summary>
     internal static int Most { get; set; } = int.MaxValue;
 
-    /// <summary>Is told every record that waits for its object from now on; null when nobody asks (REN-36).</summary>
-    internal static Action<ZDO> IsWaiting { get; set; }
+    /// <summary>
+    ///     Is asked for every record around the player: does it wait, because a mesh shows it (REN-36)? Null when
+    ///     nobody asks.
+    /// </summary>
+    internal static Func<ZDO, bool> Waits { get; set; }
 
     /// <summary>Is the book kept now? Then it wants to hear of every record that is new or moved.</summary>
     internal static bool IsOpen { get; private set; }
@@ -155,7 +158,7 @@ internal static class SceneBook
         {
             if (before > 0)
             {
-                Create(scene, NearFront, FarFront);
+                CreateAll(scene, NearFront, FarFront);
             }
 
             Fill(NearFront, NearBook);
@@ -182,6 +185,34 @@ internal static class SceneBook
         {
             RuleLog.Every("SceneBook.Tell", RuleLog.DetailSeconds, $"SceneBook.Tell: {News.Count} new");
         }
+    }
+
+    /// <summary>A record that waited is looked at again.</summary>
+    internal static void Again(ZDO record)
+    {
+        Listed.Remove(record);
+        News.Add(record);
+        if (RuleLog.Due("SceneBook.Again", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SceneBook.Again", RuleLog.DetailSeconds, $"SceneBook.Again: {News.Count} new");
+        }
+    }
+
+    /// <summary>A record that waited becomes an object now.</summary>
+    internal static void Create(ZDO record)
+    {
+        bool can = IsOpen && record.IsValid() && !record.Created && Reaches(record);
+        if (can)
+        {
+            Listed.Add(record);
+            Write(record, ZNet.instance.GetReferencePosition());
+        }
+        else
+        {
+            Listed.Remove(record);
+        }
+
+        ModLog.Verbose($"SceneBook.Create: {record.m_uid}, can={can}");
     }
 
     /// <summary>Is the record in one of the zones around the player? Far away only what is seen from afar.</summary>
@@ -315,8 +346,11 @@ internal static class SceneBook
                      !IsQuiet(record);
         if (waits && Listed.Add(record))
         {
-            Write(record, player);
-            IsWaiting?.Invoke(record);
+            _liftDue = _liftDue || _zones[record.GetSectorIndex().Sector];
+            if (Waits == null || !Waits(record))
+            {
+                Write(record, player);
+            }
         }
         else if (!here && record.Created && scene.FindInstance(record) is { } view && view != null)
         {

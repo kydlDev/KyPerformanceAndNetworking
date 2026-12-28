@@ -17,7 +17,7 @@ internal sealed class DrawingFeature : IFeature
 
     internal DrawingFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => DrawingSettings.FarBuildingsAsBlocks, Far);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.FarBuildingsAsBlocks, Far, FarMeshes);
         ModLog.Verbose($"DrawingFeature: made, id={Id}");
     }
 
@@ -31,6 +31,10 @@ internal sealed class DrawingFeature : IFeature
             "WearNTear.Highlight"),
         new HarmonyPatchPart("REN-02", typeof(PieceWornPatch), "buildings are drawn piece by piece",
             "WearNTear.SetHealthVisual"));
+
+    /// <summary>REN-36: far blocks are only a mesh; a part of the blocks of buildings.</summary>
+    internal static FeatureUnit FarMeshes { get; } = FeatureUnits.Make("REN-36", HeldBlocks.Forget,
+        new HarmonyPatchPart("REN-36", typeof(FireShelterPatch), "rain puts out far fires", "Fireplace.CheckWet"));
 
     /// <summary>REN-03: equal trees and rocks in one go; has a switch of its own.</summary>
     internal static FeatureUnit Equal { get; } = FeatureUnits.Make("REN-03", EqualThings.Forget);

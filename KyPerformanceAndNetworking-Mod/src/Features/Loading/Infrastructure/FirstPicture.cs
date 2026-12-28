@@ -40,6 +40,9 @@ internal static class FirstPicture
     /// <summary>Is this piece shown as a part of a far model first? Then its object can wait (REN-36).</summary>
     internal static Func<ZDO, Vector3, bool> IsModel { get; set; }
 
+    /// <summary>Records that are only a mesh; null when there are none (REN-36).</summary>
+    internal static Func<IEnumerable<ZDO>> Held { get; set; }
+
     /// <summary>Another place.</summary>
     internal static void Clear()
     {
@@ -59,7 +62,8 @@ internal static class FirstPicture
     /// <param name="player">Where he will stand.</param>
     internal static void Lift(WaitBook<ZDO> book, List<ZDO> front, Vector3 player)
     {
-        int waiting = book.Count + front.Count;
+        List<ZDO> held = Held == null ? new List<ZDO>() : new List<ZDO>(Held());
+        int waiting = book.Count + front.Count + held.Count;
         if (!On || _lifted >= Most || waiting < _looked + WorthIt)
         {
             RuleLog.Verbose($"FirstPicture.Lift: on={On}, {_lifted} came first, {waiting} wait: nothing to do");
@@ -73,6 +77,7 @@ internal static class FirstPicture
         Vector3 eye = player + Vector3.up * EyeHeight;
         front.ForEach(record => Look(record, eye));
         book.Each(record => Look(record, eye));
+        held.ForEach(record => Look(record, eye));
         var first = new List<ZDO>();
         Picture.Seen(Most - _lifted).ForEach(one => first.Add(Pieces[one]));
         _lifted += first.Count;

@@ -27,7 +27,7 @@ internal static class RecordBlocks
     // the other threads join them, and behind a loading screen there are only about fifteen frames
     private const int MostLoading = 12;
     private const long Megabyte = 1024L * 1024L;
-    private const long MostMegabytes = 512L;
+    private const long MostMegabytes = 1536L;
 
     private static readonly Dictionary<(int, int, int), RecordBlock> Blocks = new();
     private static readonly List<RecordBlock> InTurn = new();
@@ -38,12 +38,38 @@ internal static class RecordBlocks
     /// <summary>Off by default: only a test switches it on.</summary>
     internal static bool On { get; private set; }
 
+    internal static IEnumerable<RecordBlock> All => InTurn;
+
+    internal static bool Has((int X, int Y, int Z) cell)
+    {
+        return RuleLog.Decision("RecordBlocks.Has", Blocks.ContainsKey(cell));
+    }
+
+    internal static bool TryFind((int X, int Y, int Z) cell, out RecordBlock block)
+    {
+        return RuleLog.Decision("RecordBlocks.TryFind", Blocks.TryGetValue(cell, out block));
+    }
+
+    internal static RecordBlock Make((int X, int Y, int Z) cell)
+    {
+        var block = new RecordBlock(cell);
+        Blocks[cell] = block;
+        InTurn.Add(block);
+        if (RuleLog.Due("RecordBlocks.Make", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("RecordBlocks.Make", RuleLog.DetailSeconds, $"RecordBlocks.Make: {cell}, {InTurn.Count}");
+        }
+
+        return block;
+    }
+
     internal static void Switch(bool on)
     {
         On = on;
-        SceneBook.IsWaiting = on ? Tell : null;
+        SceneBook.Waits = on ? HeldBlocks.Takes : null;
         FirstPicture.IsSeen = on ? See : null;
         FirstPicture.IsModel = on ? IsModel : null;
+        FirstPicture.Held = on ? HeldRecords : null;
         Arrival.LacksPicture = on ? Lacks : null;
         if (!on)
         {
@@ -58,7 +84,8 @@ internal static class RecordBlocks
         Camera camera = Utils.GetMainCamera();
         if (camera != null)
         {
-            Look();
+            HeldBlocks.Round(now);
+            Look(now);
             Build(camera, now);
         }
 
@@ -75,14 +102,25 @@ internal static class RecordBlocks
         InTurn.Clear();
         Blocks.Clear();
         Building.Clear();
+        HeldBlocks.Forget();
         _next = 0;
+    }
+
+    private static IEnumerable<ZDO> HeldRecords()
+    {
+        ModLog.Verbose($"RecordBlocks.HeldRecords: of {InTurn.Count} block(s)");
+        return InTurn.Where(block => block.State == BlockState.Held).SelectMany(block => block.Records);
     }
 
     internal static string Text()
     {
         string text = $"{InTurn.Count(block => block.IsShown)} of {InTurn.Count} far blocks drawn from records, " +
                       $"{InTurn.Sum(block => block.Missing)} piece(s) missing, " +
-                      $"{InTurn.Sum(block => block.Bytes) / Megabyte} MB";
+                      $"{InTurn.Sum(block => block.Bytes) / Megabyte} MB; only a mesh: " +
+                      $"{InTurn.Count(block => block.State == BlockState.Held)} block(s) with " +
+                      $"{InTurn.Where(block => block.State == BlockState.Held).Sum(block => block.Missing)} " +
+                      $"piece(s), {InTurn.Count(block => block.State == BlockState.Held && !block.IsShown)} of them " +
+                      $"not seen yet; {HeldBlocks.Animals} animal(s) wait for a floor";
         ModLog.Verbose($"RecordBlocks.Text: {text}");
         return text;
     }
@@ -133,38 +171,16 @@ internal static class RecordBlocks
             InTurn.Sum(block => block.Bytes) < MostMegabytes * Megabyte);
     }
 
-    // a record around the player waits for its object
-    private static void Tell(ZDO record)
-    {
-        bool told = RecordParts.LookOf(record.GetPrefab()) != null;
-        if (told)
-        {
-            Vector3 at = record.GetPosition();
-            (int, int, int) place = CellRules.CellOf(at.x, at.y, at.z);
-            if (!Blocks.TryGetValue(place, out RecordBlock block))
-            {
-                Blocks[place] = block = new RecordBlock(place);
-                InTurn.Add(block);
-            }
-
-            block.Add(record, Time.time);
-        }
-
-        if (RuleLog.Due("RecordBlocks.Tell", RuleLog.DetailSeconds))
-        {
-            RuleLog.Every("RecordBlocks.Tell", RuleLog.DetailSeconds, $"RecordBlocks.Tell: told={told}");
-        }
-    }
-
     // some blocks in each frame: one whose pieces all stand there has done its work
-    private static void Look()
+    private static void Look(float now)
     {
         for (int i = 0; i < LooksPerFrame && InTurn.Count > 0; i++)
         {
             _next = _next + 1 < InTurn.Count ? _next + 1 : 0;
             RecordBlock block = InTurn[_next];
-            if (!Building.Exists(one => one.Block == block) && !block.Look())
+            if (!Building.Exists(one => one.Block == block) && IsDone(block, now))
             {
+                HeldBlocks.Stands(block);
                 block.Destroy();
                 Blocks.Remove(block.Place);
                 InTurn[_next] = InTurn[InTurn.Count - 1];
@@ -176,6 +192,22 @@ internal static class RecordBlocks
         {
             RuleLog.Every("RecordBlocks.Look", RuleLog.DetailSeconds, $"RecordBlocks.Look: {_next} of {InTurn.Count}");
         }
+    }
+
+    // all of its pieces stand there; one that is not worth a mesh is made of pieces
+    private static bool IsDone(RecordBlock block, float now)
+    {
+        block.Look();
+        double quietFor = now - block.ChangedAt;
+        if (block.State == BlockState.Held &&
+            (RecordRules.IsTooSmall(block.Missing, quietFor) || (!block.IsShown && !HasRoom())))
+        {
+            HeldBlocks.Release(block);
+        }
+
+        bool empty = block.State == BlockState.Held && block.Missing == 0;
+        bool done = empty || RecordRules.Next(block.State, false, block.Missing, quietFor) == BlockState.Real;
+        return RuleLog.Decision("RecordBlocks.IsDone", done);
     }
 
     private static void Build(Camera camera, float now)
@@ -213,6 +245,11 @@ internal static class RecordBlocks
         RecordBlock block = room ? Next(eye, now, loading) : null;
         if (block != null)
         {
+            if (block.State == BlockState.Held)
+            {
+                block.FindSingles().ForEach(SceneBook.Again);
+            }
+
             Building.Add((block, block.Build(CellRules.DetailFor(Metres(block, eye)), tangent)));
         }
 
@@ -234,6 +271,11 @@ internal static class RecordBlocks
             {
                 block.Built();
                 Building.RemoveAt(i);
+                if (!block.IsShown && block.State == BlockState.Held)
+                {
+                    // no mesh came out of it: nobody would see it
+                    HeldBlocks.Release(block);
+                }
             }
         }
 
@@ -245,12 +287,20 @@ internal static class RecordBlocks
     private static RecordBlock Next(Vector3 eye, float now, bool loading)
     {
         RecordBlock next = InTurn
-            .Where(block => block.Seen > 0 && !Building.Exists(one => one.Block == block) &&
-                            RecordRules.IsDue(block.Missing, block.Shown,
-                                loading ? double.MaxValue : now - block.ChangedAt, Metres(block, eye)))
+            .Where(block => (block.Seen > 0 || block.State == BlockState.Held) &&
+                            !Building.Exists(one => one.Block == block) &&
+                            IsDue(block, loading ? double.MaxValue : now - block.ChangedAt, Metres(block, eye)))
             .OrderByDescending(block => block.Seen).ThenBy(block => Metres(block, eye))
             .FirstOrDefault();
         return RuleLog.Decision("RecordBlocks.Next", next);
+    }
+
+    private static bool IsDue(RecordBlock block, double quietFor, float metres)
+    {
+        bool old = block.State == BlockState.Held && block.IsShown && metres >= RecordRules.Nearest &&
+                   RecordRules.IsOld(block.IsChanged, block.IsCoarse(metres), quietFor);
+        return RuleLog.Decision("RecordBlocks.IsDue",
+            old || RecordRules.IsDue(block.Missing, block.Shown, quietFor, metres));
     }
 
     private static float Metres(RecordBlock block, Vector3 eye)
