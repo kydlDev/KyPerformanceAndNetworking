@@ -24,10 +24,12 @@ internal sealed class GameStartFeature : IFeature
     /// <summary>FND-15: errors of other mods, see <see cref="ForeignStepsFeature" />.</summary>
     internal static FeatureUnit Foreign { get; } = FeatureUnits.Make("FND-15", () => { }, new ForeignStepsPart());
 
-    /// <summary>STR-21: settings files. Off by default until it was tried with a large pack.</summary>
+    /// <summary>STR-21: settings files. EarlyPlugin starts it before the other mods.</summary>
     internal static FeatureUnit Settings { get; } = FeatureUnits.Make("STR-21", SettingsFiles.Finish,
         new HarmonyPatchPart("STR-21", typeof(SettingsOpenedPatch), "settings files are written once per setting",
             "ConfigFile..ctor"),
+        new HarmonyPatchPart("STR-21", typeof(SettingsWishPatch), "some settings files are written once per setting",
+            "ConfigFile.SaveOnConfigSet"),
         new HarmonyPatchPart("STR-21", typeof(MainMenuPatch), "settings files are written once per setting",
             "FejdStartup.Awake"));
 

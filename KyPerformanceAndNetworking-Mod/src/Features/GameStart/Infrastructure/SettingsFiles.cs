@@ -13,12 +13,13 @@ namespace KyPerformanceAndNetworking.Features.GameStart.Infrastructure;
 
 /// <summary>
 ///     The settings files of all mods are written once at the start instead of once per setting (STR-21), and only when
-///     something is new. A mod with 300 settings writes its file 300 times otherwise. A file that a mod writes itself
-///     is not touched, and from the main menu on everything is as usual, so values of a server are never held.
+///     something is new. A mod with 300 settings writes its file 300 times otherwise. When a mod writes its file itself
+///     that happens at once; when it switches the writing per setting on or off, that counts from the main menu on.
+///     From there everything is as usual, so values of a server are never held.
 /// </summary>
 internal static class SettingsFiles
 {
-    private static readonly List<(ConfigFile File, string Version)> Held = new();
+    private static readonly Dictionary<ConfigFile, (string Version, bool Writes)> Held = new();
     private static bool _started;
 
     /// <summary>A mod that is starting opened its file.</summary>
@@ -28,31 +29,47 @@ internal static class SettingsFiles
         if (holds)
         {
             file.SaveOnConfigSet = false;
-            Held.Add((file, owner?.Version?.ToString() ?? string.Empty));
+            Held[file] = (owner?.Version?.ToString() ?? string.Empty, true);
         }
 
         GameStartFeature.Settings.Counter.Count(holds);
         ModLog.Verbose($"SettingsFiles.Opened: {Path.GetFileName(file.ConfigFilePath)}, holds={holds}");
     }
 
+    /// <summary>
+    ///     A mod switches the writing per setting on or off. Expected outcome: what the file gets now; while the mods
+    ///     start its wish is kept for later.
+    /// </summary>
+    internal static bool Wished(ConfigFile file, bool writes)
+    {
+        bool holds = !_started && Held.ContainsKey(file);
+        if (holds)
+        {
+            Held[file] = (Held[file].Version, writes);
+        }
+
+        ModLog.Verbose($"SettingsFiles.Wished: {Path.GetFileName(file.ConfigFilePath)}, {writes}, holds={holds}");
+        return writes && !holds;
+    }
+
     /// <summary>The main menu is there, or the feature is switched off.</summary>
     internal static void Finish()
     {
         _started = true;
-        int written = Held.Count(one => Write(one.File, one.Version));
+        int written = Held.Count(one => Write(one.Key, one.Value.Version, one.Value.Writes));
         ModLog.Verbose($"SettingsFiles.Finish: {Held.Count} file(s), {written} written");
         Held.Clear();
     }
 
-    private static bool Write(ConfigFile file, string version)
+    private static bool Write(ConfigFile file, string version, bool writes)
     {
         bool written = false;
         try
         {
-            // a mod that switched it on itself has written its file
-            if (!file.SaveOnConfigSet)
+            // a mod that switched it off writes its file itself
+            file.SaveOnConfigSet = writes;
+            if (writes)
             {
-                file.SaveOnConfigSet = true;
                 List<(string, string, string)> settings = file.Select(one =>
                     (one.Key.Section, one.Key.Key, one.Value.GetSerializedValue())).ToList();
                 string[] lines = File.Exists(file.ConfigFilePath)

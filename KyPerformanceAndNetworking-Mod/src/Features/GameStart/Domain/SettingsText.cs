@@ -8,6 +8,36 @@ namespace KyPerformanceAndNetworking.Features.GameStart.Domain;
 /// <summary>Must a settings file be written, or does it already say all of it (STR-21)?</summary>
 internal static class SettingsText
 {
+    /// <summary>A switch in a settings file, before its mod has started.</summary>
+    /// <param name="lines">The file as it is on the disk.</param>
+    /// <param name="section">The section without its brackets.</param>
+    /// <param name="key">The name of the switch.</param>
+    /// <param name="usual">What a new player has; also the answer when the file does not name it.</param>
+    internal static bool Choice(IEnumerable<string> lines, string section, string key, bool usual)
+    {
+        bool inside = false;
+        bool choice = usual;
+        foreach (string line in lines.Select(line => line.Trim()).Where(line => !line.StartsWith("#")))
+        {
+            int equals = line.IndexOf('=');
+            if (line.StartsWith("["))
+            {
+                inside = line == $"[{section}]";
+            }
+            else if (inside && equals > 0 && line.Substring(0, equals).Trim() == key &&
+                     bool.TryParse(line.Substring(equals + 1).Trim(), out bool written))
+            {
+                choice = written;
+            }
+            else
+            {
+                // another setting
+            }
+        }
+
+        return RuleLog.Decision("SettingsText.Choice", choice);
+    }
+
     /// <param name="lines">The file as it is on the disk.</param>
     /// <param name="version">The version of the mod, as the first line tells it; empty when nobody knows.</param>
     /// <param name="settings">Every setting of the mod with its value as text.</param>

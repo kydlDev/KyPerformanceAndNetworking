@@ -237,9 +237,9 @@ internal static class ModSettings
             "more FPS in bases with many fires and torches."));
         CalmerMemoryCleanup = c.Bind("General", "Enable Calmer Memory Cleanup", true, SettingText.Of(
             "The game's hourly cleanup waits for a loading screen, the menu or an empty server, and memory is tidied " +
-            "up behind the loading screen instead of in play or in a fight. What a world you left still used is " +
-            "given back.",
-            "fewer short freezes, and memory that grows less in long sessions."));
+            "up behind the loading screen instead of in play or in a fight. While the mods start it waits until the " +
+            "main menu is there. What a world you left still used is given back.",
+            "fewer short freezes, a faster game start with many mods, and memory that grows less in long sessions."));
         GameBugFixes = c.Bind("General", "Enable Game Bug Fixes", true, SettingText.Of(
             "Repairs small bugs of the game: things in cellars that are lifted through the floor, staying wet until " +
             "you log out, creatures that cannot die, crops that stop growing, areas that are filled twice after an " +
@@ -292,10 +292,10 @@ internal static class ModSettings
     /// Expected outcome: all of [Game start] and [Memory] is bound.
     private static void BindStart(ConfigFile c)
     {
-        SettingsFilesOnce = c.Bind("Game start", "Write Settings Files Once", false, SettingText.Of(
+        SettingsFilesOnce = c.Bind("Game start", "Write Settings Files Once", true, SettingText.Of(
             "While the game starts, most mods write their whole settings file again for every single setting. With " +
-            "this on each file is written once when the main menu appears, and only if something in it is new. Works " +
-            "for mods that start after this one. Takes effect at the next start.",
+            "this on each file is written once when the main menu appears, and only if something in it is new. Takes " +
+            "effect at the next start.",
             "a faster game start with large mod packs, and less writing on your disk."));
         GoOnAfterModErrors = c.Bind("Game start", "Keep Loading When A Mod Fails", false, SettingText.Of(
             "When another mod has an error while the world starts, while objects appear or in the camera, everything " +

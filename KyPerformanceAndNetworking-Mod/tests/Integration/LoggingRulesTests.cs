@@ -84,7 +84,8 @@ public class LoggingRulesTests
         "CrossplayPacking.cs: PutBack",
         "CrossplayPacking.cs: Change",
         "CrossplayPackingPatch.cs: Prefix",
-        "CloudBlock.cs: Size"
+        "CloudBlock.cs: Size",
+        "StartGarbage.cs: Watch"
     };
 
     private sealed class Method

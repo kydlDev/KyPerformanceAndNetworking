@@ -11,6 +11,7 @@
 - Networking: the server passes a message about one object (an animation, a hit) only on to players near enough to have it, 512 m at most.
 - Loading: one look at the scene tells for all zones that were left whether they are still in use.
 - Memory: the cleanup of a loading screen is done while the game waits in the dark, so the screen goes away up to half a second earlier.
+- Game start: while the mods start, the game no longer stops again and again to clean up memory; that waits for the main menu. The settings file of every mod is written once instead of once per setting ("Write Settings Files Once", on).
 - Loading: behind a loading screen the walls, roofs and houses you will see are made before what is hidden inside of them.
 - Loading: ground the game waits for is built at once, and finished ground is no longer thrown away and built again.
 - Networking: the server looks who takes care of what one player after the other instead of all in one frame.
