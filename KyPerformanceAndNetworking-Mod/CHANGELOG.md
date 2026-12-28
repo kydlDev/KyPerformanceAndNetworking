@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.0.0
-- First version, in development. Not tested in game.
+- First version, in development, not released. What was measured and what still waits for its test stands in the readme.
 - Networking: every player is sent data at a steady pace, his live position is used, and fast connections with a longer delay are filled better. Total upload has a limit.
 - Buildings: pieces on unchanged ground need no new support check, checks are spread evenly over a second, and a look is only set when it changed.
 - Figures: equipment, hair and animation work is left out for players, creatures and armor stands that did not change.
@@ -22,15 +22,15 @@
 - Portals and login: the loading screen ends when everything near you is there; far buildings of a very large base follow while you can already walk.
 - Arriving at a very large base: the nearest 20,000 objects come first and fast, the rest beside the game, and its blocks are joined as soon as they are complete.
 - Memory: nothing is kept any more of buildings you have left; before, every walk away from a large base and back made the cleanups longer.
-- Saving: a world save copies only what it writes, so everybody on a server waits much shorter, and its copy can no longer change while it is written. The first save after every start is made by the game alone and compared with ours.
+- Saving: a world save copies only what it writes, so everybody on a server waits much shorter, and its copy can no longer change while it is written. The first save is made by the game alone and compared with ours; that is remembered until the game, this mod or your list of mods changes.
 - Loading: the loading screen of a portal or a login ends when the place is ready, not after a fixed eight seconds. It gives up on an object that cannot be created, and it does not forget your bed when it appears a moment late.
-- Optional: equal trees, rocks and bushes are drawn in one go ("Draw Equal Trees And Rocks Together").
+- Equal trees, rocks and bushes are drawn in one go ("Draw Equal Trees And Rocks Together").
 - Loading: undamaged ore deposits of the same kind share one shape instead of building the same one again each time.
 - Optional: corrects saved objects that are wrongly marked as visible from afar and load much too early (off, the server
   decides, "Correct Objects Loaded From Too Far Away"). **Warning:** it changes the saved world and cannot be undone by
   switching it off; such objects then appear only when you come closer.
 - Deep North: snow that settles on buildings is stored and sent in steps of 2 % instead of every second for every piece.
-- Optional: far things of a point or two on the screen are not drawn, and particles that are only a small spot far away
+- Far things of a point or two on the screen are not drawn, and particles that are only a small spot far away
   rest (both "Skip Things Too Small To See" and "Fewer Particles Far Away"); made for large view distances, the
   Ashlands and the Deep North.
 - Loading: on PCs with more than four cores, up to three more of them help to build the ground while you travel.
@@ -78,16 +78,16 @@
 - The looks at far things and at blocks of buildings go by time and no longer by frame, so they cost less where the game runs fast.
 - Farms: every plant is checked every ten seconds, as the game means to do, and not in every round.
 - Fix: boats no longer take damage on calm water when the frame rate is low or the server corrects the clock.
-- Optional: mist is made by time, so it looks the same at every frame rate ("Even Mist At Any Frame Rate").
+- Mist is made by time, so it looks the same at every frame rate ("Even Mist At Any Frame Rate").
 - Optional: magic shields lose only what would hurt you, and the caster gets the skill when a shield on a friend breaks
   (off, the server decides, "Fair Magic Shields").
 - Creatures: tight herds make far less garbage, because touching bodies no longer need a new list in every physics step.
-- Optional: far creatures and players of a crowd are animated less often ("Animate Far Creatures Less Often").
+- Far creatures and players of a crowd are animated less often ("Animate Far Creatures Less Often").
   Made for weaker PCs: on a powerful one it is hardly noticeable.
 - Mistlands: making mist asks for the places of all mist sources and wisp lights once and not for every single cloud.
 - Reflections in water and metal are drawn again only when you moved, the weather changed or nine seconds passed, and
   spread over several frames.
-- Optional: signs more than 45 meters away show no text ("No Text On Far Signs").
+- Signs more than 45 meters away show no text ("No Text On Far Signs").
 - Glowing plants glow much less and light up only what is near them and you ("Dim Glowing Plants", "Glow Of Plants In Percent").
 - Optional: where players and creatures are is also sent on a fast lane that never waits for lost data (off, "Fast Lane
   For Movement"); made for bad connections.
@@ -115,9 +115,9 @@
 - Fixed: looking at a workbench extension restarted a timer in every frame.
 - Crossplay: messages are packed beside the game; the game waited for that whenever it sent something.
 - Ships: the cloth of a sail is set up again when the sail moves, not 50 times a second for every ship in the harbour.
-- Optional: small things far away cast no shadow, and a frame rate of your choice is kept by taking a little of the far
+- Small things far away cast no shadow, and a frame rate of your choice is kept by taking a little of the far
   picture away step by step (both in the category Drawing).
-- Optional: far buildings are drawn as blocks instead of single pieces ("Draw Buildings As Blocks").
+- Buildings are drawn as blocks instead of single pieces ("Draw Buildings As Blocks").
 - Optional: other players and the creatures they run move evenly in every frame (off, "Even Movement Of Other Players").
 - Networking: between two sides with the mod only the changed bytes of an object go over the line, not the whole object.
   The other side puts the message together again byte for byte and checks it.
@@ -141,7 +141,6 @@
 - Gameplay changes (off by default): equal items that lie together become one stack.
 - Mining: a large deposit that falls apart does so over several frames, and its shape is built once instead of once per part. The same parts break and give the same ore.
 - Memory: shapes and materials that were made for one object go away together with it.
-- Game start (off by default): the settings files of all mods are written once instead of once per setting.
 - Loading: a dungeon you come back to is put together over several frames instead of one.
 - Movement: things of other players that stand still, trees and rocks on unchanged ground, the ground below creatures and the waves between two physics steps are no longer calculated again and again.
 - Memory: the hourly cleanup waits for a loading screen, the menu or an empty server, memory is tidied up behind the loading screen, and a world that was left gives its memory back. Off by default: a reserve that makes cleanups rarer.

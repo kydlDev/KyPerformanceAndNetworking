@@ -7,6 +7,7 @@
 | `Benchmarks/` | BenchmarkDotNet: every player action at the biggest size the mod allows, against a time budget; before / after numbers in `_quality/benchmarks.md` | read `Claude\lessons\BENCHMARK_GUIDE.md`, then `dotnet run -c Release -- --filter *Name* --job Dry` in the folder; before the lab runs |
 | `TestLab/suites/KyPerformanceAndNetworking/` | DrakesTestLab suite: the real game (hooks in `src/Testing/TestHooks`) | `-t:TestLab` (= `Claude\lessons\scripts\lab-guarded.ps1 -Mod KyPerformanceAndNetworking`; the lab mod is switched on for the run and ALWAYS off afterwards) |
 | `TestLab/suites/KyPerformanceAndNetworking-Manual/` | checkpoints a person answers (looks, real keys) | F9 > Tests in game |
+| (not here) FPS, stutter and load | KyModBenchmark (`kmb scenes`, `kmb batch`), its own project beside the mods | its `AGENTS.md`; results in `_testruns` |
 | `COVERAGE.md` | requirement -> Unit / Integration / TestLab / Manual / Gap | update with every change |
 
 **Before writing, changing or running a TestLab test: read and follow `%APPDATA%\com.kesomannen.gale\valheim\profiles\test\BepInEx\config\DrakesTestLab\docs\TESTLAB-AUTHORING.md`** (PROJECT_RULES 21): repeated steps go into `TestLab/suites/KyPerformanceAndNetworking/_functions/`, `do: hook` steps never use `min` / `max` (ignored), `lab-suite-lint.py` before every run, single-test runs for fixes.
