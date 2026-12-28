@@ -172,8 +172,17 @@ internal static class ModSettings
                                                           (EnableMod.Value
                                                               ? ", the mod is on"
                                                               : ", the mod is inert (no effects)"));
+        FollowDebugLog();
+        DebugLog.SettingChanged += (_, _) => FollowDebugLog();
         ModLog.Verbose("Config: bound (Enable Mod " + EnableMod.Value + ", debug log " + DebugLog.Value + ")");
         return EnableMod != null && DebugLog != null;
+    }
+
+    // thousands of lines ask in every frame whether they are written: without a switch the answer is there at once
+    private static void FollowDebugLog()
+    {
+        RuleLog.DebugOn = DebugLog.Value ? () => true : null;
+        ModLog.Verbose($"ModSettings.FollowDebugLog: debug log={DebugLog.Value}");
     }
 
     /// One switch for every category.

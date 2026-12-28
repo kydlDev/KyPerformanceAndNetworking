@@ -47,8 +47,9 @@ public sealed class Plugin : BaseUnityPlugin
     {
         Instance = this;
         ModLog.Init(Logger, ModName, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
-        // the pure code logs through ModLog (PROJECT_RULES 8)
-        RuleLog.Connect(ModLog.Verbose, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
+        // the pure code logs through ModLog (PROJECT_RULES 8) ModSettings connects the switch: while the debug log is
+        // off there is none, because it is asked so often
+        RuleLog.Connect(ModLog.Verbose, RuleLog.DebugOn);
         ModLog.Info(ModName + " " + ModVersion + " loaded (dll built " +
                     File.GetLastWriteTime(typeof(Plugin).Assembly.Location).ToString("yyyy-MM-dd HH:mm:ss") +
                     ")");

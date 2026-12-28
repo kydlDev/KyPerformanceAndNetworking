@@ -30,9 +30,9 @@ public sealed class EarlyPlugin : BaseUnityPlugin
     private void Awake()
     {
         ModLog.Init(Logger, Plugin.ModName, () => _debug);
-        RuleLog.Connect(ModLog.Verbose, () => _debug);
         string[] lines = ReadSettings();
         _debug = SettingsText.Choice(lines, "DebugLog", "Enable", false);
+        RuleLog.Connect(ModLog.Verbose, _debug ? () => true : null);
         bool on = SettingsText.Choice(lines, "General", "Enable Mod", true);
         bool memory = on && SettingsText.Choice(lines, "General", "Enable Calmer Memory Cleanup", true);
         bool files = on && SettingsText.Choice(lines, "Game start", "Write Settings Files Once", true);
