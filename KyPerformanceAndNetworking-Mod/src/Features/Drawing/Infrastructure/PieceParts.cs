@@ -65,6 +65,7 @@ internal static class PieceParts
     private static readonly List<LODGroup> Choosers = new();
     private static readonly List<LOD[]> Steps = new();
     private static readonly HashSet<Renderer> Seen = new();
+    private static readonly HashSet<Renderer> Shading = new();
 
     // of blocks that are gone
     private static readonly Stack<Part> Spare = new();
@@ -163,6 +164,7 @@ internal static class PieceParts
         Choosers.Clear();
         Steps.Clear();
         Seen.Clear();
+        Shading.Clear();
         Spare.Clear();
     }
 
@@ -293,10 +295,12 @@ internal static class PieceParts
     private static List<Part> Shown(WearNTear piece, float tangent, float distance)
     {
         Seen.Clear();
+        Shading.Clear();
         Steps.Clear();
         foreach (MeshRenderer one in Models)
         {
             Seen.Add(one);
+            Shading.Add(one);
         }
 
         piece.GetComponentsInChildren(false, Choosers);
@@ -307,11 +311,17 @@ internal static class PieceParts
             float size = group.size * group.transform.lossyScale.y;
             int step = CellRules.DetailStep(size, distance, tangent, QualitySettings.lodBias,
                 Array.ConvertAll(steps, one => one.screenRelativeTransitionHeight));
+            int shade = ShadowSteps.Of(steps, step, Models);
             foreach (MeshRenderer one in Models)
             {
                 if (IsOfAnotherStep(steps, step, one))
                 {
                     Seen.Remove(one);
+                }
+
+                if (IsOfAnotherStep(steps, shade, one))
+                {
+                    Shading.Remove(one);
                 }
             }
         }
@@ -322,6 +332,7 @@ internal static class PieceParts
             Part part = Spare.Count > 0 ? Spare.Pop() : new Part();
             part.Renderer = one;
             part.Drawn = Seen.Contains(one);
+            part.Shades = Shading.Contains(one);
             part.Mesh = one.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null;
             part.Materials = MaterialsOf(one, part.Materials);
             part.At = one.transform.localToWorldMatrix;
@@ -383,6 +394,9 @@ internal static class PieceParts
 
         /// <summary>False for a model the game shows only at another distance.</summary>
         internal bool Drawn { get; set; }
+
+        /// <summary>Is the shadow made of this one? Mostly it is a simpler model than the drawn one.</summary>
+        internal bool Shades { get; set; }
 
         internal Mesh Mesh { get; set; }
 

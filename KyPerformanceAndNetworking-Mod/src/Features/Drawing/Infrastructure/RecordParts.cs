@@ -35,11 +35,13 @@ internal static class RecordParts
         List<PieceParts.Part> parts = null;
         if (told)
         {
+            List<MeshRenderer> models = look.Parts.Where(part => part.Looks[step]).Select(part => part.Model).ToList();
             Vector3 size = SizeOf(record, look);
             var root = Matrix4x4.TRS(record.GetPosition(), record.GetRotation(), size);
             parts = look.Parts.Where(part => part.Looks[step]).Select(part => new PieceParts.Part
             {
-                Drawn = IsDrawn(part, look, size.y, tangent, distance),
+                Drawn = IsDrawn(part, look, size.y, tangent, distance, null),
+                Shades = IsDrawn(part, look, size.y, tangent, distance, models),
                 Mesh = part.Mesh,
                 Kind = part.Model,
                 Materials = part.Materials,
@@ -149,16 +151,18 @@ internal static class RecordParts
         return RuleLog.Decision("RecordParts.SizeOf", size);
     }
 
-    private static bool IsDrawn(KindPart part, KindLook look, float height, float tangent, float distance)
+    // with the models of the piece: is the shadow made of this part?
+    private static bool IsDrawn(KindPart part, KindLook look, float height, float tangent, float distance,
+        List<MeshRenderer> shadowOf)
     {
         bool drawn = true;
         if (part.Group != null)
         {
             float inside = part.Group.transform.lossyScale.y / look.Wear.transform.lossyScale.y;
+            LOD[] steps = part.Group.GetLODs();
             int step = CellRules.DetailStep(part.Group.size * inside * height, distance, tangent,
-                QualitySettings.lodBias,
-                part.Group.GetLODs().Select(one => one.screenRelativeTransitionHeight).ToArray());
-            drawn = part.Steps.Contains(step);
+                QualitySettings.lodBias, steps.Select(one => one.screenRelativeTransitionHeight).ToArray());
+            drawn = part.Steps.Contains(shadowOf == null ? step : ShadowSteps.Of(steps, step, shadowOf));
         }
 
         return RuleLog.Decision("RecordParts.IsDrawn", drawn);

@@ -241,7 +241,7 @@ internal sealed class BlockModel
         bool joins = parts != null;
         for (int i = 0; joins && i < parts.Count; i++)
         {
-            joins = !parts[i].Drawn || HasPoints(parts[i]);
+            joins = (!parts[i].Drawn && !parts[i].Shades) || HasPoints(parts[i]);
         }
 
         if (joins)
@@ -249,7 +249,8 @@ internal sealed class BlockModel
             _parts.AddRange(parts);
             foreach (PieceParts.Part part in parts)
             {
-                int count = part.Drawn ? Mathf.Min(part.Mesh.subMeshCount, part.Materials.Length) : 0;
+                bool wanted = part.Drawn || part.Shades;
+                int count = wanted ? Mathf.Min(part.Mesh.subMeshCount, part.Materials.Length) : 0;
                 for (int i = 0; i < count; i++)
                 {
                     Collect(part, i, toCell * part.At, groups);
@@ -274,20 +275,24 @@ internal sealed class BlockModel
         ShadowCastingMode shadows = like.shadowCastingMode;
         int layer = like.gameObject.layer;
         bool castsWithOthers = CastsWithOthers(shadows, material);
-        (Material, int, ShadowCastingMode, bool) key = (material, layer, shadows, like.receiveShadows);
-        if (!groups.TryGetValue(key, out JoinGroup group))
+        if (part.Drawn)
         {
-            groups[key] = group = new JoinGroup
+            (Material, int, ShadowCastingMode, bool) key = (material, layer, shadows, like.receiveShadows);
+            if (!groups.TryGetValue(key, out JoinGroup group))
             {
-                Material = material,
-                Layer = layer,
-                Receives = like.receiveShadows,
-                Shadows = castsWithOthers ? ShadowCastingMode.Off : shadows
-            };
+                groups[key] = group = new JoinGroup
+                {
+                    Material = material,
+                    Layer = layer,
+                    Receives = like.receiveShadows,
+                    Shadows = castsWithOthers ? ShadowCastingMode.Off : shadows
+                };
+            }
+
+            group.Add(points, at, part.Shift);
         }
 
-        group.Add(points, at, part.Shift);
-        if (castsWithOthers)
+        if (castsWithOthers && part.Shades)
         {
             _shadow ??= new JoinGroup
             {
@@ -302,7 +307,8 @@ internal sealed class BlockModel
         if (RuleLog.Due("BlockModel.Collect.Part", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BlockModel.Collect.Part", RuleLog.DetailSeconds, $"BlockModel.Collect: {material.name}, " +
-                                                                            $"{group.Points} point(s), with " +
+                                                                            $"drawn={part.Drawn}, " +
+                                                                            $"shades={part.Shades}, with " +
                                                                             $"others={castsWithOthers}");
         }
     }

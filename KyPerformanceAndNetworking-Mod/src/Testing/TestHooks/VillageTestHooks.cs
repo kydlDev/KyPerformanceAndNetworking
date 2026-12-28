@@ -137,6 +137,16 @@ internal static class VillageTestHooks
         return result;
     }
 
+    /// Shadows of the blocks from the simplest models of their pieces, or from the drawn ones as before. Returns which.
+    [TestHook("KyPerformanceAndNetworking.simpleShadows")]
+    private static bool SimpleShadows(bool simple)
+    {
+        ShadowSteps.Simple = simple;
+        FarBuildings.Forget();
+        ModLog.Info($"VillageTestHooks.SimpleShadows: {simple}");
+        return simple;
+    }
+
     /// The blocks begin at another distance; 0 is the usual one. Returns the distance.
     [TestHook("KyPerformanceAndNetworking.blocksFrom")]
     private static float BlocksFrom(float metres)
