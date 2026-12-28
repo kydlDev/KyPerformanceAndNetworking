@@ -125,6 +125,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> CheckResults { get; private set; }
 
+    internal static ConfigEntry<bool> RepeatedLinesOnce { get; private set; }
+
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: no effects; nothing built is removed.
     internal static bool On => EnableMod == null || EnableMod.Value;
 
@@ -466,6 +468,11 @@ internal static class ModSettings
             "Writes detailed lines about everything the mod does to the BepInEx log. Costs FPS, so leave it off " +
             "while playing normally.",
             "with such a log a bug report can be solved much sooner."));
+        RepeatedLinesOnce = c.Bind("DebugLog", "Write Repeated Errors Once", true, SettingText.Of(
+            "A warning or error of the game or of a mod that comes again and again is written in full the first " +
+            "time. After that it is only counted, and once a minute the log says how often it came. A line with " +
+            "another text or from another place in the code is a new one.",
+            "a log you can read, and no stutter when a fault comes thousands of times."));
         CheckResults = c.Bind("DebugLog", "Compare Results With The Game", false, SettingText.Of(
             "For testing: several parts of the mod calculate a result and let the game calculate it too. A part that " +
             "gets another result than the game switches itself off and writes a warning. Costs FPS, so leave it off " +

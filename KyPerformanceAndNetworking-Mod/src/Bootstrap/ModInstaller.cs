@@ -17,6 +17,7 @@ using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
 using KyPerformanceAndNetworking.Features.GameStart.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
+using KyPerformanceAndNetworking.Features.LogLines.Infrastructure;
 using KyPerformanceAndNetworking.Features.MassActions.Infrastructure;
 using KyPerformanceAndNetworking.Features.Memory.Infrastructure;
 using KyPerformanceAndNetworking.Features.Mining.Infrastructure;
@@ -56,6 +57,7 @@ internal sealed class ModInstaller : KyModInstaller
         IFeature[] features =
         {
             new FoundationFeature(),
+            new LogLinesFeature(),
             new GameStartFeature(),
             new ForeignStepsFeature(),
             new NetworkingFeature(),
