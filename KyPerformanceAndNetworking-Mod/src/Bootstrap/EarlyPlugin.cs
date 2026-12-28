@@ -14,7 +14,7 @@ namespace KyPerformanceAndNetworking.Bootstrap;
 
 /// <summary>
 ///     The part of this mod that starts before the other mods, for a faster game start (SAV-16, STR-21). BepInEx starts
-///     mods in the order of their IDs, so this one begins with zeros. The mod itself keeps its ID: the name of its
+///     mods in the order of their IDs, so this one begins with two lines. The mod itself keeps its ID: the name of its
 ///     settings file and its page in the F6 menu depend on it. Here only KydlCore is there, and no setting of ours is
 ///     bound yet, so the file is read as text.
 /// </summary>
@@ -22,7 +22,7 @@ namespace KyPerformanceAndNetworking.Bootstrap;
 [BepInDependency("com.kydldev.KydlCore", "1.3.0")]
 public sealed class EarlyPlugin : BaseUnityPlugin
 {
-    internal const string EarlyGuid = "000.kydldev." + Plugin.ModName;
+    internal const string EarlyGuid = "__kydldev." + Plugin.ModName;
     internal const string EarlyName = Plugin.ModName + " Early Start";
 
     private static bool _debug;
