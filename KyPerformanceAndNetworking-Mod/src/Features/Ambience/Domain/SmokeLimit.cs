@@ -14,6 +14,9 @@ internal static class SmokeLimit
     /// </summary>
     internal const int Most = 200;
 
+    // every fire asks twice a second, so with too many of them one is refused all the time
+    private const float CrowdSeconds = 2f;
+
     /// <summary>The puffs the game itself keeps; with fewer nothing is changed.</summary>
     internal const int Usual = 100;
 
@@ -25,6 +28,17 @@ internal static class SmokeLimit
     internal static bool StaysSolid(int alive)
     {
         return RuleLog.Decision("SmokeLimit.StaysSolid", alive <= Usual);
+    }
+
+    /// <summary>
+    ///     Is there more smoke than room for it? In the game each new puff then pushes the oldest one out at once, so
+    ///     all of it stays low, as a haze over the fires. With few puffs that live long, single bright balls rise.
+    /// </summary>
+    /// <param name="now">Seconds since the start of the game.</param>
+    /// <param name="refusedAt">When a fire last got no room for a puff.</param>
+    internal static bool IsCrowded(float now, float refusedAt)
+    {
+        return RuleLog.Decision("SmokeLimit.IsCrowded", now - refusedAt < CrowdSeconds);
     }
 
     /// <param name="alive">All puffs, also the fading ones.</param>

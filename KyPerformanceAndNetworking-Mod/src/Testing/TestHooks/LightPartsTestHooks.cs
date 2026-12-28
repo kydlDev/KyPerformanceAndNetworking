@@ -6,6 +6,8 @@ using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Ambience.Infrastructure;
+using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
+using KyPerformanceAndNetworking.Integrations.Harmony;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -44,6 +46,24 @@ internal static class LightPartsTestHooks
         string text = FarSounds.Text();
         ModLog.Info($"LightPartsTestHooks.SoundsHere: {text}");
         return text;
+    }
+
+    /// How many far particles and tiny things are left out now. Returns the text.
+    [TestHook("KyPerformanceAndNetworking.farPartsHere")]
+    private static string FarPartsHere()
+    {
+        string text = $"{FarPictures.Particles.Text()}; {FarPictures.Tiny.Text()}";
+        ModLog.Info($"LightPartsTestHooks.FarPartsHere: {text}");
+        return text;
+    }
+
+    /// With more smoke than room: new puffs fade from the start, or live long as before. Returns which.
+    [TestHook("KyPerformanceAndNetworking.smokeFadesAtOnce")]
+    private static bool SmokeFadesAtOnce(bool on)
+    {
+        SmokeLimitPatch.FadesAtOnce = on;
+        ModLog.Info($"LightPartsTestHooks.SmokeFadesAtOnce: {on}");
+        return SmokeLimitPatch.FadesAtOnce;
     }
 
     /// Stops the day at a time: 0 is midnight, 0.5 is noon, less than 0 lets it go on. Returns the time.

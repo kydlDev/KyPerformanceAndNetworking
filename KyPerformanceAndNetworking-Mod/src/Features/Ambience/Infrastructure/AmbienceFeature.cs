@@ -59,7 +59,7 @@ internal sealed class AmbienceFeature : IFeature
             "ParticleMist.IsInsideOtherDemister"));
 
     /// <summary>SIM-28: the smoke of very many fires.</summary>
-    internal static FeatureUnit SmokeBodies { get; } = FeatureUnits.Make("SIM-28", () => { },
+    internal static FeatureUnit SmokeBodies { get; } = FeatureUnits.Make("SIM-28", SmokeLimitPatch.Forget,
         new HarmonyPatchPart("SIM-28", typeof(SmokeLimitPatch), "hundreds of fires freeze the game",
             "SmokeSpawner.CustomUpdate"),
         new HarmonyPatchPart("SIM-28", typeof(FadingSmokePatch), "hundreds of fires freeze the game",

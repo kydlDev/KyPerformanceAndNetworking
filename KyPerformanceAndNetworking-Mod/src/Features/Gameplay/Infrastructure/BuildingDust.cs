@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Ambience.Infrastructure;
 using KyPerformanceAndNetworking.Features.Gameplay.Domain;
 using UnityEngine;
 
@@ -14,11 +15,9 @@ namespace KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
 /// </summary>
 internal static class BuildingDust
 {
-    private const float CoverSeconds = 10f;
-    private const int MostFires = 1000;
-    private const float SmokeReach = 10f;
+    private const int MostFires = 5000;
     private static readonly ParticleShare Particles = new(Fewer.SmokeShare);
-    private static readonly Dictionary<int, (bool Open, float Until, long Puffs)> Fires = new();
+    private static readonly Dictionary<int, long> Fires = new();
 
     /// <summary>The dust of every building piece the game knows, once per world.</summary>
     internal static void Thin()
@@ -44,6 +43,7 @@ internal static class BuildingDust
     {
         ModLog.Verbose($"BuildingDust.Forget: {Fires.Count} fire(s)");
         Fires.Clear();
+        OpenFires.Forget();
         Particles.Restore();
     }
 
@@ -54,36 +54,22 @@ internal static class BuildingDust
     internal static bool MayLeaveOut(SmokeSpawner fire, float now)
     {
         int id = fire.GetInstanceID();
-        if (!Fires.TryGetValue(id, out (bool Open, float Until, long Puffs) state) || now >= state.Until)
-        {
-            Cover.GetCoverForPoint(fire.transform.position, out float cover, out bool underRoof);
-            state = (Fewer.IsOpen(underRoof, cover), now + CoverSeconds, state.Puffs);
-        }
-
+        Fires.TryGetValue(id, out long puffs);
         if (Fires.Count >= MostFires)
         {
             Fires.Clear();
         }
 
-        Fires[id] = (state.Open, state.Until, state.Puffs + 1L);
-        bool leaveOut = state.Open && !Fewer.IsKept(state.Puffs) && !IsBlocked(fire) && !Spreads(fire);
+        Fires[id] = puffs + 1L;
+        bool leaveOut = !Fewer.IsKept(puffs) && OpenFires.IsHarmless(fire, now) && !IsBlocked(fire);
         GameplayFeature.Dust.Counter.Count(!leaveOut);
         if (RuleLog.Due("BuildingDust.MayLeaveOut", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BuildingDust.MayLeaveOut", RuleLog.DetailSeconds,
-                $"BuildingDust.MayLeaveOut: {fire.name}, open={state.Open}, returns {leaveOut}");
+                $"BuildingDust.MayLeaveOut: {fire.name}, puff {puffs}, returns {leaveOut}");
         }
 
         return leaveOut;
-    }
-
-    // spreading fires look for smoke right around them, whoever it is from
-    private static bool Spreads(SmokeSpawner fire)
-    {
-        bool result = Fire.s_fires.Exists(one => one != null &&
-                                                 Vector3.Distance(one.transform.position, fire.transform.position) <
-                                                 SmokeReach);
-        return RuleLog.Decision("BuildingDust.Spreads", result);
     }
 
     // the same test the game makes before every puff

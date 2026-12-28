@@ -124,7 +124,18 @@ internal sealed class FarWalk
         _things.Clear();
         _search.Forget();
         _next = 0;
+        _stands = false;
+        _seenFrom = Vector3.zero;
         Gone = 0;
+    }
+
+    /// <summary>What it knows and leaves out now; for the tests.</summary>
+    internal string Text()
+    {
+        string text = $"{_name}: {_things.Count} object(s), {_known.Count} looked at, " +
+                      $"{_known.Values.Sum(parts => parts.Count)} part(s), {Gone} left out, stands={_stands}";
+        ModLog.Verbose($"FarWalk.Text: returns {text}");
+        return text;
     }
 
     // an object that is gone gives its place to the last one
