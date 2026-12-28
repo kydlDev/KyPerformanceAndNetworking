@@ -55,21 +55,18 @@ internal static class Packing
     internal static bool TryUnpack(byte[] packed, int size, uint check, out byte[] data)
     {
         data = null;
+        bool right = false;
         bool possible = size is >= Least and <= Most && packed.Length <= MostPacked &&
                         size <= (long)packed.Length * MostGrowth;
         try
         {
-            if (possible)
-            {
-                data = Read(packed, size);
-            }
+            right = possible && TryRead(packed, size, out data) && Check(data) == check;
         }
         catch (InvalidDataException ex)
         {
             RuleLog.Verbose($"Packing.TryUnpack: {ex.GetType().FullName}: {ex.Message}");
         }
 
-        bool right = data != null && Check(data) == check;
         data = right ? data : null;
         if (RuleLog.Due("Packing.TryUnpack", RuleLog.DetailSeconds))
         {
@@ -101,9 +98,9 @@ internal static class Packing
     }
 
     // never reads more than was said, so a small message cannot fill the memory
-    private static byte[] Read(byte[] packed, int size)
+    private static bool TryRead(byte[] packed, int size, out byte[] data)
     {
-        byte[] data = new byte[size];
+        data = new byte[size];
         using var stream = new DeflateStream(new MemoryStream(packed), CompressionMode.Decompress);
         int all = 0;
         int read = stream.Read(data, 0, Math.Min(Block, size));
@@ -116,9 +113,10 @@ internal static class Packing
         bool whole = all == size && stream.ReadByte() < 0;
         if (RuleLog.Due("Packing.Read", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("Packing.Read", RuleLog.DetailSeconds, $"Packing.Read: {all} of {size} bytes, whole={whole}");
+            RuleLog.Every("Packing.Read", RuleLog.DetailSeconds, $"Packing.TryRead: {all} of {size} bytes, " +
+                $"whole={whole}");
         }
 
-        return whole ? data : null;
+        return whole;
     }
 }

@@ -5,6 +5,7 @@ using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Memory.Domain;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Memory.Infrastructure;
 
@@ -16,7 +17,8 @@ internal static class UnusedThings
     private static readonly AccessTools.FieldRef<Game, DateTime> LastCleanup =
         AccessTools.FieldRefAccess<Game, DateTime>("m_lastCollectResources");
 
-    private static DateTime? _due;
+    private static DateTime _cleanedBefore;
+    private static float? _due;
     private static float _emptySince;
     private static float _menuSince;
     private static float _nextLook;
@@ -24,9 +26,14 @@ internal static class UnusedThings
     /// <summary>The game's hour is over.</summary>
     internal static void Wait()
     {
-        _due ??= DateTime.Now;
-        ModLog.Info($"The hourly cleanup of unused things is due since {_due:HH:mm}. It runs at the next loading " +
-                    $"screen, in the menu, or when nobody is on the server.");
+        if (_due == null)
+        {
+            _due = Time.realtimeSinceStartup;
+            _cleanedBefore = LastCleanup(Game.instance);
+        }
+
+        ModLog.Info($"The hourly cleanup of unused things is due since {Time.realtimeSinceStartup - _due:0} s. It " +
+                    $"runs at the next loading screen, in the menu, or when nobody is on the server.");
     }
 
     internal static void Round(float now)
@@ -56,12 +63,12 @@ internal static class UnusedThings
     private static void Look(float now)
     {
         // sleeping, dying or the pause menu may have done it in the meantime
-        if (_due != null && LastCleanup(Game.instance) > _due)
+        if (_due != null && LastCleanup(Game.instance) != _cleanedBefore)
         {
             _due = null;
         }
 
-        bool runs = _due != null && UnloadRules.Runs((DateTime.Now - _due.Value).TotalSeconds, SpareTime.Loading,
+        bool runs = _due != null && UnloadRules.Runs(Time.realtimeSinceStartup - _due.Value, SpareTime.Loading,
             now - _menuSince, now - _emptySince, FreeMemory.Megabytes(),
             ZNet.instance.IsDedicated());
         if (runs)

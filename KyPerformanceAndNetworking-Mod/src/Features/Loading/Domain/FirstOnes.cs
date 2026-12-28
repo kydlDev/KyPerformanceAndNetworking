@@ -38,6 +38,36 @@ internal static class FirstOnes
         }
     }
 
+    // the smaller ones go to the left, the larger ones to the right; returns where the right side begins and the left
+    // ends
+    private static (int Right, int Left) Split<T>(List<T> all, (int Low, int High) part, Comparison<T> compare)
+    {
+        T middle = all[part.Low + (part.High - part.Low) / 2];
+        int i = part.Low;
+        int j = part.High;
+        while (i <= j)
+        {
+            while (compare(all[i], middle) < 0)
+            {
+                i++;
+            }
+
+            while (compare(all[j], middle) > 0)
+            {
+                j--;
+            }
+
+            if (i <= j)
+            {
+                (all[i], all[j]) = (all[j], all[i]);
+                i++;
+                j--;
+            }
+        }
+
+        return RuleLog.Decision("FirstOnes.Split", (i, j));
+    }
+
     // quickselect: after it, everything before the place belongs before it
     private static void Part<T>(List<T> all, int place, Comparison<T> compare)
     {
@@ -45,28 +75,7 @@ internal static class FirstOnes
         int high = all.Count - 1;
         while (low < high)
         {
-            T middle = all[low + (high - low) / 2];
-            int i = low;
-            int j = high;
-            while (i <= j)
-            {
-                while (compare(all[i], middle) < 0)
-                {
-                    i++;
-                }
-
-                while (compare(all[j], middle) > 0)
-                {
-                    j--;
-                }
-
-                if (i <= j)
-                {
-                    (all[i], all[j]) = (all[j], all[i]);
-                    i++;
-                    j--;
-                }
-            }
+            (int i, int j) = Split(all, (low, high), compare);
 
             // the place lies left of both, right of both, or between them, where all are equal
             if (place <= j)

@@ -20,7 +20,8 @@ internal sealed class FrameTimes
     /// <summary>Only a store into an array: this runs in every frame.</summary>
     internal void Add(float milliseconds)
     {
-        _times[_count++ % Most] = milliseconds;
+        _times[_count % Most] = milliseconds;
+        _count++;
 
         if (RuleLog.Due("FrameTimes.Add", RuleLog.DetailSeconds))
         {

@@ -19,11 +19,13 @@ internal static class MapBits
             uint number = (uint)bits[i];
 
             // most of a map is not explored
-            for (int k = i * BitsPerNumber + from; number != 0u; k++)
+            int k = i * BitsPerNumber + from;
+            while (number != 0u)
             {
                 target[k] = (byte)(number & 1u);
                 set += target[k];
                 number >>= 1;
+                k++;
             }
         }
 

@@ -70,13 +70,15 @@ internal static class ChangedBytes
     internal static byte[] Read(byte[] old, BinaryReader from, int most)
     {
         byte kind = from.ReadByte();
-        byte[] data = kind switch
+        byte[] data = null;
+        bool right = kind switch
         {
-            Whole => ReadWhole(from, most),
-            SameLength when old != null => ReadRuns(old, from),
-            OtherLength when old != null => ReadMiddle(old, from, most),
-            _ => null
+            Whole => TryReadWhole(from, most, out data),
+            SameLength when old != null => TryReadRuns(old, from, out data),
+            OtherLength when old != null => TryReadMiddle(old, from, most, out data),
+            _ => false
         };
+        data = right ? data : null;
         if (RuleLog.Due("ChangedBytes.Read", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ChangedBytes.Read", RuleLog.DetailSeconds, $"ChangedBytes.Read: kind {kind}, returns " +
@@ -196,23 +198,23 @@ internal static class ChangedBytes
         }
     }
 
-    private static byte[] ReadWhole(BinaryReader from, int most)
+    private static bool TryReadWhole(BinaryReader from, int most, out byte[] data)
     {
         int length = ReadNumber(from);
-        byte[] data = length >= 0 && length <= most ? from.ReadBytes(length) : null;
-        byte[] result = data != null && data.Length == length ? data : null;
+        data = length >= 0 && length <= most ? from.ReadBytes(length) : null;
+        bool result = data != null && data.Length == length;
         if (RuleLog.Due("ChangedBytes.ReadWhole", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ChangedBytes.ReadWhole", RuleLog.DetailSeconds, $"ChangedBytes.ReadWhole: {length} bytes, " +
-                                                                           $"returns {result?.Length}");
+                                                                           $"returns {result}");
         }
 
         return result;
     }
 
-    private static byte[] ReadRuns(byte[] old, BinaryReader from)
+    private static bool TryReadRuns(byte[] old, BinaryReader from, out byte[] data)
     {
-        byte[] data = (byte[])old.Clone();
+        data = (byte[])old.Clone();
         int place = 0;
         bool right = true;
         while (right && place < data.Length)
@@ -235,17 +237,17 @@ internal static class ChangedBytes
                                                                           $"bytes, right={right}");
         }
 
-        return right ? data : null;
+        return right;
     }
 
-    private static byte[] ReadMiddle(byte[] old, BinaryReader from, int most)
+    private static bool TryReadMiddle(byte[] old, BinaryReader from, int most, out byte[] data)
     {
         int front = ReadNumber(from);
         int back = ReadNumber(from);
         int middle = ReadNumber(from);
         bool right = front >= 0 && back >= 0 && middle >= 0 && front + (long)back <= old.Length &&
                      front + (long)back + middle <= most;
-        byte[] data = null;
+        data = null;
         if (right)
         {
             data = new byte[front + middle + back];
@@ -261,6 +263,6 @@ internal static class ChangedBytes
                                                                             $"right={right}");
         }
 
-        return right ? data : null;
+        return right;
     }
 }

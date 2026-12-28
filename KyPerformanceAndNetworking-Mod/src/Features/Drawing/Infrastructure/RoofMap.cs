@@ -68,9 +68,15 @@ internal static class RoofMap
         Asked.Clear();
         while (Asked.Count < PerLook)
         {
-            Asked.Add(Again.Count > 0
-                ? Again.Dequeue()
-                : (RoofGrid.Square(_next++ % RoofGrid.Squares, player.x, player.z), player.y + Above, 0));
+            if (Again.Count > 0)
+            {
+                Asked.Add(Again.Dequeue());
+            }
+            else
+            {
+                Asked.Add((RoofGrid.Square(_next % RoofGrid.Squares, player.x, player.z), player.y + Above, 0));
+                _next++;
+            }
         }
 
         _next %= RoofGrid.Squares;

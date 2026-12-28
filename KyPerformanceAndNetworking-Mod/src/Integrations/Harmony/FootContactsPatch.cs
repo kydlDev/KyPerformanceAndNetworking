@@ -56,7 +56,7 @@ internal static class FootContactsPatch
         if (compare)
         {
             CreaturesFeature.Contacts.Compare(__state.Same(FootContacts.Now(__instance)), $"{__instance.name} stands " +
-                $"on something else, slope ours={__state.Normal.y:0.000}");
+                $"on something else, slope ours={__state.Slope.y:0.000}");
         }
 
         if (RuleLog.Due("FootContactsPatch.Postfix", RuleLog.DetailSeconds))

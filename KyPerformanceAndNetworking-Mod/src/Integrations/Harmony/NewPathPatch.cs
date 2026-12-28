@@ -16,15 +16,19 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(BaseAI), "FindPath")]
 internal static class NewPathPatch
 {
+    private static readonly AccessTools.FieldRef<BaseAI, Character> Body =
+        AccessTools.FieldRefAccess<BaseAI, Character>("m_character");
+
     private static readonly PathTurns Turns = new();
 
-    internal static bool Prefix(BaseAI __instance, Vector3 target, Character ___m_character, List<Vector3> ___m_path,
+    internal static bool Prefix(BaseAI __instance, Vector3 target, List<Vector3> ___m_path,
         Vector3 ___m_lastFindPathTarget, float ___m_lastFindPathTime, bool ___m_lastFindPathResult, ref bool __result)
     {
         bool run = true;
         try
         {
-            run = !Turns.Waits(Time.frameCount, ___m_character.IsBoss(), ___m_lastFindPathResult && ___m_path.Count > 0,
+            bool hasWay = ___m_lastFindPathResult && ___m_path.Count > 0;
+            run = !Turns.Waits(Time.frameCount, Body(__instance).IsBoss(), hasWay,
                 Time.time - ___m_lastFindPathTime, Vector3.Distance(target, ___m_lastFindPathTarget));
             __result = run ? __result : ___m_lastFindPathResult;
         }

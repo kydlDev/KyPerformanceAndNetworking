@@ -16,21 +16,16 @@ internal sealed class SendOrder<T>
     /// <summary>More records than one packet can hold; the rest need not be in order.</summary>
     internal const int Sorted = 256;
 
-    // shares of a packet for Urgent, Fight, Actor, Interactive, World, Scenery, Late
-    private static readonly int[] InPlay = { 10, 8, 6, 3, 2, 1, 5 };
-
-    // somebody who is still loading needs the ground and the pieces he will stand on
-    private static readonly int[] WhileLoading = { 3, 1, 1, 3, 12, 3, 3 };
     private readonly NearestFew<T>[] _best;
-    private readonly int[] _credit = new int[InPlay.Length];
+    private readonly int[] _credit = new int[SendShares.InPlay.Length];
     private readonly Queue<T>[] _queues;
     private readonly List<T> _rest = new();
 
     internal SendOrder()
     {
-        _best = InPlay.Select(_ => new NearestFew<T>(Sorted)).ToArray();
-        _queues = InPlay.Select(_ => new Queue<T>()).ToArray();
-        RuleLog.Verbose($"SendOrder: {InPlay.Length} kinds, sorts {Sorted}");
+        _best = SendShares.InPlay.Select(_ => new NearestFew<T>(Sorted)).ToArray();
+        _queues = SendShares.InPlay.Select(_ => new Queue<T>()).ToArray();
+        RuleLog.Verbose($"SendOrder: {SendShares.InPlay.Length} kinds, sorts {Sorted}");
     }
 
     internal void Add(T item, SendClass kind, float value)
@@ -59,7 +54,7 @@ internal sealed class SendOrder<T>
         }
 
         result.Clear();
-        int[] shares = loading ? WhileLoading : InPlay;
+        int[] shares = loading ? SendShares.WhileLoading : SendShares.InPlay;
         int next = Next(shares);
         while (next >= 0 && result.Count < Sorted)
         {

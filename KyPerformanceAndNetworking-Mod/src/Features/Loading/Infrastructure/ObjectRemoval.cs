@@ -195,33 +195,12 @@ internal static class ObjectRemoval
         bool keep = LifecycleRules.IsAttached(LoadingFeature.Borders.State) && KeepRules.MayKeep(_outBefore);
         for (; _looked < until; _looked++)
         {
-            ZNetView view = _all[_looked];
-            ZDO record = view.GetZDO();
-            if (record != null && IsOut(record))
-            {
-                keep = keep && KeepRules.MayKeep(BorderKeep.Kept);
-                if (!keep || !BorderKeep.Keeps(view, loading))
-                {
-                    Sort(view, record);
-                }
-            }
+            keep = Weigh(_all[_looked], loading, keep);
         }
 
         if (goesOn && _looked >= _count)
         {
-            _restUntil = _byPlace ? Time.unscaledTimeAsDouble + RestSeconds : 0d;
-
-            // what the last look left over is found again by this one
-            OutOfReach.Clear();
-            OutOfReach.AddRange(Moving);
-            OutOfReach.AddRange(Loose);
-            OutOfReach.AddRange(Later);
-            _next = 0;
-            _movingLeft = Moving.Count;
-            _outBefore = OutOfReach.Count + BorderKeep.Kept;
-            Moving.Clear();
-            Loose.Clear();
-            Later.Clear();
+            Finish();
         }
 
         if (RuleLog.Due("ObjectRemoval.Look", RuleLog.DetailSeconds))
@@ -229,6 +208,41 @@ internal static class ObjectRemoval
             RuleLog.Every("ObjectRemoval.Look", RuleLog.DetailSeconds, $"ObjectRemoval.Look: {_looked} of {_count}, " +
                                                                        $"{OutOfReach.Count} out of reach, keep={keep}");
         }
+    }
+
+    // returns whether more may be kept
+    private static bool Weigh(ZNetView view, bool loading, bool keep)
+    {
+        bool result = keep;
+        ZDO record = view.GetZDO();
+        if (record != null && IsOut(record))
+        {
+            result = keep && KeepRules.MayKeep(BorderKeep.Kept);
+            if (!result || !BorderKeep.Keeps(view, loading))
+            {
+                Sort(view, record);
+            }
+        }
+
+        return RuleLog.Decision("ObjectRemoval.Weigh", result);
+    }
+
+    private static void Finish()
+    {
+        _restUntil = _byPlace ? Time.unscaledTimeAsDouble + RestSeconds : 0d;
+
+        // what the last look left over is found again by this one
+        OutOfReach.Clear();
+        OutOfReach.AddRange(Moving);
+        OutOfReach.AddRange(Loose);
+        OutOfReach.AddRange(Later);
+        _next = 0;
+        _movingLeft = Moving.Count;
+        _outBefore = OutOfReach.Count + BorderKeep.Kept;
+        Moving.Clear();
+        Loose.Clear();
+        Later.Clear();
+        ModLog.Verbose($"ObjectRemoval.Finish: {_outBefore} out of reach, {_movingLeft} of them move");
     }
 
     private static void Begin(Dictionary<ZDO, ZNetView> instances)

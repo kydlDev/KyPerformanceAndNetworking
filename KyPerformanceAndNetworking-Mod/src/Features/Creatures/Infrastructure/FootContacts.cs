@@ -51,16 +51,16 @@ internal static class FootContacts
     {
         var now = new Footing
         {
-            Touches = Touches(creature),
-            Normal = Normal(creature),
-            Point = Point(creature),
-            Lowest = Lowest(creature),
-            StandUp = StandUp(creature),
-            HitWorld = HitWorld(creature)
+            OnGround = Touches(creature),
+            Slope = Normal(creature),
+            Place = Point(creature),
+            Under = Lowest(creature),
+            GetsUp = StandUp(creature),
+            SinceWorld = HitWorld(creature)
         };
         if (RuleLog.Due("FootContacts.Now", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("FootContacts.Now", RuleLog.DetailSeconds, $"FootContacts.Now: touches={now.Touches}");
+            RuleLog.Every("FootContacts.Now", RuleLog.DetailSeconds, $"FootContacts.Now: touches={now.OnGround}");
         }
 
         return now;
@@ -68,15 +68,15 @@ internal static class FootContacts
 
     internal static void Set(Character creature, Footing footing)
     {
-        Touches(creature) = footing.Touches;
-        Normal(creature) = footing.Normal;
-        Point(creature) = footing.Point;
-        Lowest(creature) = footing.Lowest;
-        StandUp(creature) = footing.StandUp;
-        HitWorld(creature) = footing.HitWorld;
+        Touches(creature) = footing.OnGround;
+        Normal(creature) = footing.Slope;
+        Point(creature) = footing.Place;
+        Lowest(creature) = footing.Under;
+        StandUp(creature) = footing.GetsUp;
+        HitWorld(creature) = footing.SinceWorld;
         if (RuleLog.Due("FootContacts.Set", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("FootContacts.Set", RuleLog.DetailSeconds, $"FootContacts.Set: touches={footing.Touches}");
+            RuleLog.Every("FootContacts.Set", RuleLog.DetailSeconds, $"FootContacts.Set: touches={footing.OnGround}");
         }
     }
 
@@ -87,7 +87,7 @@ internal static class FootContacts
         Collider other = touch.collider;
         if (other != null && (GroundLayers() & (1 << other.gameObject.layer)) != 0)
         {
-            footing.HitWorld = 0f;
+            footing.SinceWorld = 0f;
         }
 
         int count = touch.GetContacts(Contacts);
@@ -135,42 +135,42 @@ internal static class FootContacts
     /// <summary>What a creature stands on, as the game notes it.</summary>
     internal struct Footing
     {
-        internal bool Touches;
-        internal Vector3 Normal, Point;
-        internal Collider Lowest;
-        internal float StandUp, HitWorld;
+        internal bool OnGround;
+        internal Vector3 Slope, Place;
+        internal Collider Under;
+        internal float GetsUp, SinceWorld;
 
         internal void Add(Vector3 normal, Vector3 point, Collider other)
         {
-            if (normal.y > Normal.y || !Touches)
+            if (normal.y > Slope.y || !OnGround)
             {
-                StandUp = Exactly.Same(StandUp, NoStandUp) ? StandUpTime : StandUp;
-                Touches = true;
-                Normal = normal;
-                Point = point;
-                Lowest = other;
+                GetsUp = Exactly.Same(GetsUp, NoStandUp) ? StandUpTime : GetsUp;
+                OnGround = true;
+                Slope = normal;
+                Place = point;
+                Under = other;
             }
             else
             {
-                var both = Vector3.Normalize(Normal + normal);
-                if (both.y > Normal.y)
+                var both = Vector3.Normalize(Slope + normal);
+                if (both.y > Slope.y)
                 {
-                    Normal = both;
-                    Point = (Point + point) * Units.Half;
+                    Slope = both;
+                    Place = (Place + point) * Units.Half;
                 }
             }
 
             if (RuleLog.Due("Footing.Add", RuleLog.DetailSeconds))
             {
-                RuleLog.Every("Footing.Add", RuleLog.DetailSeconds, $"Footing.Add: slope {Normal.y:0.00}");
+                RuleLog.Every("Footing.Add", RuleLog.DetailSeconds, $"Footing.Add: slope {Slope.y:0.00}");
             }
         }
 
         internal readonly bool Same(Footing other)
         {
-            bool same = Touches == other.Touches && Normal.Equals(other.Normal) && Point.Equals(other.Point) &&
-                        ReferenceEquals(Lowest, other.Lowest) && Exactly.Same(StandUp, other.StandUp) &&
-                        Exactly.Same(HitWorld, other.HitWorld);
+            bool same = OnGround == other.OnGround && Slope.Equals(other.Slope) && Place.Equals(other.Place) &&
+                        ReferenceEquals(Under, other.Under) && Exactly.Same(GetsUp, other.GetsUp) &&
+                        Exactly.Same(SinceWorld, other.SinceWorld);
             return RuleLog.Decision("Footing.Same", same);
         }
     }

@@ -108,7 +108,8 @@ internal sealed class Postman<T, TKey>
     internal void Round(double now)
     {
         _stuck.Clear();
-        for (int i = 0; i < _waiting.Count; i++)
+        int i = 0;
+        while (i < _waiting.Count)
         {
             Letter<T, TKey> letter = _waiting[i];
 
@@ -123,10 +124,10 @@ internal sealed class Postman<T, TKey>
             if (gone)
             {
                 _waiting.RemoveAt(i);
-                i--;
             }
             else
             {
+                i++;
                 _stuck.Add(letter.About);
             }
         }

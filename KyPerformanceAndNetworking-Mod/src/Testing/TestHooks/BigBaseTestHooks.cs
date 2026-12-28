@@ -60,8 +60,8 @@ internal static class BigBaseTestHooks
     {
         List<(string Prefab, Vector3 At, int Storey)> plan = Plan(SceneTestHooks.PlaceHere(), side, storeys)
             .Select((one, i) => (Mixed(one.Prefab, i / 14 + one.Storey), one.At, one.Storey)).ToList();
-        plan.AddRange(plan.Where(one => one.Prefab.Contains("floor")).ToList()
-            .Where((_, i) => i % CellsPerThing == 0)
+        List<(string Prefab, Vector3 At, int Storey)> floors = plan.FindAll(one => one.Prefab.Contains("floor"));
+        plan.AddRange(floors.Where((_, i) => i % CellsPerThing == 0)
             .Select((one, i) => (Things[i % Things.Length].Prefab, one.At + new Vector3(1f, 0f, 1f), one.Storey)));
         _wanted = plan.Count;
         var kinds = plan.GroupBy(one => one.Prefab).Select(kind => $"{kind.Key} {kind.Count()}").ToList();

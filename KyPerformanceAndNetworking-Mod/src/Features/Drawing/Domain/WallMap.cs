@@ -105,9 +105,9 @@ internal sealed class WallMap
         var way = new Spot(to.X - from.X, to.Y - from.Y, to.Z - from.Z);
         float length = (float)Math.Sqrt(way.Dot(way));
         float last = length > Close ? 1f - Close / length : 0f;
-        (int x, float nextX, float stepX) = Begin(from.X, way.X);
-        (int y, float nextY, float stepY) = Begin(from.Y, way.Y);
-        (int z, float nextZ, float stepZ) = Begin(from.Z, way.Z);
+        (int x, int turnX, float nextX, float stepX) = Begin(from.X, way.X);
+        (int y, int turnY, float nextY, float stepY) = Begin(from.Y, way.Y);
+        (int z, int turnZ, float nextZ, float stepZ) = Begin(from.Z, way.Z);
         bool blocked = false;
         float at = 0f;
         for (int i = 0; i < MostSteps && at < last && !blocked; i++)
@@ -116,17 +116,17 @@ internal sealed class WallMap
             at = Math.Min(nextX, Math.Min(nextY, nextZ));
             if (at >= nextX)
             {
-                x += way.X > 0f ? 1 : -1;
+                x += turnX;
                 nextX += stepX;
             }
             else if (at >= nextY)
             {
-                y += way.Y > 0f ? 1 : -1;
+                y += turnY;
                 nextY += stepY;
             }
             else
             {
-                z += way.Z > 0f ? 1 : -1;
+                z += turnZ;
                 nextZ += stepZ;
             }
         }
@@ -157,15 +157,16 @@ internal sealed class WallMap
         return blocked;
     }
 
-    // the first square, the share of the way until the next one, and the share for each further one
-    private static (int Square, float Next, float Step) Begin(float from, float way)
+    // the first square, on which side the next one lies, the share of the way until it, and for each further one
+    private static (int Square, int Turn, float Next, float Step) Begin(float from, float way)
     {
         int square = (int)Math.Floor(from / Side);
+        int turn = way > 0f ? 1 : -1;
         float edge = (way > 0f ? square + 1 : square) * Side;
         bool moves = Math.Abs(way) > 0f;
-        (int, float, float) result = moves
-            ? (square, (edge - from) / way, Side / Math.Abs(way))
-            : (square, float.MaxValue, 0f);
+        (int, int, float, float) result = moves
+            ? (square, turn, (edge - from) / way, Side / Math.Abs(way))
+            : (square, turn, float.MaxValue, 0f);
         if (RuleLog.Take("WallMap.Begin", RuleLog.DetailSeconds))
         {
             ThreadNotes.Verbose($"WallMap.Begin: returns {result}");

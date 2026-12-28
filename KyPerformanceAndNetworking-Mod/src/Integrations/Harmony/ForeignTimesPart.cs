@@ -37,12 +37,18 @@ internal sealed class ForeignTimesPart : IPatchPart
 
     public bool Attach()
     {
-        _mainThread = Environment.CurrentManagedThreadId;
+        NoteThread();
         int found = Chainloader.PluginInfos.Values
             .Where(mod => mod.Instance != null && WatchedMods.Watches(mod.Metadata.GUID, Plugin.ModGuid)).Sum(Watch);
         bool attached = Owners.Count >= found;
         ModLog.Info($"Slow frames: {found} step(s) of other mods are watched, all of them={attached}.");
         return attached;
+    }
+
+    private static void NoteThread()
+    {
+        _mainThread = Environment.CurrentManagedThreadId;
+        ModLog.Verbose($"ForeignTimesPart.NoteThread: {_mainThread}");
     }
 
     public bool Detach()

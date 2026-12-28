@@ -66,30 +66,7 @@ internal sealed class FarWalk
             int turns = _pace.Turns(_things.Count, Time.unscaledDeltaTime * (_stands ? WhileStanding : 1f));
             for (int i = 0; i < turns; i++)
             {
-                _next = _next + 1 < _things.Count ? _next + 1 : 0;
-                if (_next == 0)
-                {
-                    // one whole round without a step: all were looked at from here
-                    _stands = Vector3.Distance(eye, _seenFrom) < StandsWithin;
-                    _seenFrom = eye;
-                }
-
-                if (_next < _things.Count && _things[_next] == null)
-                {
-                    // the last one has its place now and is looked at next: after leaving a base of 100,000 pieces half
-                    // of them stayed in memory for each round (SAV-16)
-                    Drop(_next);
-                    _next--;
-                    _stands = false;
-                }
-                else if (_next < _things.Count)
-                {
-                    Look(_things[_next], eye, tangent);
-                }
-                else
-                {
-                    // the last ones are gone
-                }
+                TakeNext(eye, tangent);
             }
         }
 
@@ -97,6 +74,39 @@ internal sealed class FarWalk
         {
             RuleLog.Every("FarWalk.Round", RuleLog.DetailSeconds, $"FarWalk.Round: {_name}, {_things.Count} " +
                                                                   $"object(s), {Gone} part(s) left out");
+        }
+    }
+
+    private void TakeNext(Vector3 eye, float tangent)
+    {
+        _next = _next + 1 < _things.Count ? _next + 1 : 0;
+        if (_next == 0)
+        {
+            // one whole round without a step: all were looked at from here
+            _stands = Vector3.Distance(eye, _seenFrom) < StandsWithin;
+            _seenFrom = eye;
+        }
+
+        if (_next < _things.Count && _things[_next] == null)
+        {
+            // the last one has its place now and is looked at next: after leaving a base of 100,000 pieces half of them
+            // stayed in memory for each round (SAV-16)
+            Drop(_next);
+            _next--;
+            _stands = false;
+        }
+        else if (_next < _things.Count)
+        {
+            Look(_things[_next], eye, tangent);
+        }
+        else
+        {
+            // the last ones are gone
+        }
+
+        if (RuleLog.Due("FarWalk.TakeNext", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarWalk.TakeNext", RuleLog.DetailSeconds, $"FarWalk.TakeNext: {_next} of {_things.Count}");
         }
     }
 

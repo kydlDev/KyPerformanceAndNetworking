@@ -102,9 +102,9 @@ internal static class SteamCalls
     /// <summary>One packet that may get lost and that Steam throws away rather than letting it wait (NET-12).</summary>
     internal static bool SendFast(ZSteamSocket socket, byte[] data)
     {
-        // not sent again + not collected + dropped when the line is full
-        const int Unreliable = 0, NoNagle = 1, NoDelay = 4;
-        const int Fast = Unreliable | NoNagle | NoDelay;
+        // not collected, and dropped when the line is full; without the bit for reliable it is not sent again
+        const int NoNagle = 1, NoDelay = 4;
+        const int Fast = NoNagle | NoDelay;
         var pinned = GCHandle.Alloc(data, GCHandleType.Pinned);
         EResult result;
         try

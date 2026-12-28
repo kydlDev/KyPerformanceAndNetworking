@@ -16,14 +16,6 @@ internal sealed class WaitBook<T>
     // so many empty lists are kept for the next cells
     private const int MostSpare = 512;
 
-    // the highest rank first, then the nearest; the place only decides between equal ones
-    private static readonly Comparison<(int Rank, int Ring, (int, (int, int)) Key)> First = (one, other) =>
-    {
-        int order = other.Rank.CompareTo(one.Rank);
-        order = order == 0 ? one.Ring.CompareTo(other.Ring) : order;
-        return order == 0 ? one.Key.CompareTo(other.Key) : order;
-    };
-
     private readonly Dictionary<(int Kind, (int East, int North) Cell), List<T>> _lists = new();
     private readonly List<(int Rank, int Ring, (int, (int, int)) Key)> _order = new();
     private readonly Stack<List<T>> _spare = new();
@@ -64,7 +56,7 @@ internal sealed class WaitBook<T>
             _order.Add((order.Rank(key.Kind, key.Cell), order.Ring(key.Cell), key));
         }
 
-        _order.Sort(First);
+        _order.Sort(WaitOrder.First);
         for (int i = 0; i < _order.Count && taken < most; i++)
         {
             List<T> list = _lists[_order[i].Key];

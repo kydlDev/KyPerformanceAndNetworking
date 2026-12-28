@@ -17,7 +17,7 @@ internal static class DoubleGroundPatch
         List<TerrainComp> ___s_instances)
     {
         // after an error the game must not delete anything either: both records stay until the next start
-        bool run = false;
+        const bool GameRuns = false;
         try
         {
             if (___s_duplicateInstances.Count > 0)
@@ -31,7 +31,7 @@ internal static class DoubleGroundPatch
             FeatureBook.Fail(LoadingFeature.Edits, ex);
         }
 
-        ModLog.Verbose($"DoubleGroundPatch: {___s_duplicateInstances.Count} left, returns {run}");
-        return run;
+        ModLog.Verbose($"DoubleGroundPatch: {___s_duplicateInstances.Count} left, returns {GameRuns}");
+        return GameRuns;
     }
 }

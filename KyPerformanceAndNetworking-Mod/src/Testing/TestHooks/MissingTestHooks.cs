@@ -3,6 +3,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
@@ -65,35 +66,25 @@ internal static class MissingTestHooks
 
     private static IEnumerator Watch()
     {
-        while (true)
+        do
         {
             yield return new WaitForSecondsRealtime(Every);
             if (Player.m_localPlayer != null && !SpareTime.Loading)
             {
                 LookOnce(Player.m_localPlayer.transform.position);
             }
-        }
+        } while (_watch != null);
     }
 
     private static void LookOnce(Vector3 here)
     {
-        Transform eye = Utils.GetMainCamera().transform;
         float nearest = Reach;
         SimulationDistance reach = ZNet.instance.GetSyncedSimulationDistance();
         foreach (KeyValuePair<uint, bool> zone in ZonesAroundPlayer.Of(ZoneSystem.GetZone(here), reach))
         {
             List<ZDO> all = zone.Value ? Sectors(ZDOMan.instance)[zone.Key] : null;
-            foreach (ZDO record in all ?? new List<ZDO>())
-            {
-                bool missing = !record.Created && record.Type == ZDO.ObjectType.Solid;
-                float away = missing ? Vector3.Distance(record.GetPosition(), here) : Reach;
-                if (away < Reach && record.IsValid() && ZNetScene.instance.IsPrefabZDOValid(record))
-                {
-                    nearest = Mathf.Min(nearest, away);
-                    bool seen = Vector3.Dot(eye.forward, (record.GetPosition() - eye.position).normalized) > 0.55f;
-                    _nearestSeen = seen ? Mathf.Min(_nearestSeen, away) : _nearestSeen;
-                }
-            }
+            nearest = Mathf.Min(nearest, (all ?? new List<ZDO>()).Select(record => Away(record, here))
+                .DefaultIfEmpty(Reach).Min());
         }
 
         _all++;
@@ -102,5 +93,20 @@ internal static class MissingTestHooks
         {
             Looks[i] += nearest < Limits[i] ? 1 : 0;
         }
+    }
+
+    // how far away is this one, when it should stand there and does not?
+    private static float Away(ZDO record, Vector3 here)
+    {
+        bool missing = !record.Created && record.Type == ZDO.ObjectType.Solid;
+        float away = missing ? Vector3.Distance(record.GetPosition(), here) : Reach;
+        bool counts = away < Reach && record.IsValid() && ZNetScene.instance.IsPrefabZDOValid(record);
+        Transform eye = Utils.GetMainCamera().transform;
+        if (counts && Vector3.Dot(eye.forward, (record.GetPosition() - eye.position).normalized) > 0.55f)
+        {
+            _nearestSeen = Mathf.Min(_nearestSeen, away);
+        }
+
+        return counts ? away : Reach;
     }
 }

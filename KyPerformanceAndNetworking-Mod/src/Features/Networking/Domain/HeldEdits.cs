@@ -32,7 +32,11 @@ internal sealed class HeldEdits<TRecord>
 
     internal int Count => _held.Count;
 
-    internal IReadOnlyList<TRecord> Records => _held.Keys.ToList();
+    /// <summary>All records with held changes; a copy, so they can be dropped while it is gone through.</summary>
+    internal IReadOnlyList<TRecord> All()
+    {
+        return RuleLog.Decision("HeldEdits.All", _held.Keys.ToList());
+    }
 
     internal bool Holds(TRecord record)
     {
@@ -46,7 +50,12 @@ internal sealed class HeldEdits<TRecord>
         bool taken = known || _held.Count < Most;
         if (taken)
         {
-            held ??= _held[record] = new Held();
+            if (held == null)
+            {
+                held = new Held();
+                _held[record] = held;
+            }
+
             held.Until = now + Seconds;
             held.Ticket = null;
             held.SentTwice = false;
@@ -90,6 +99,10 @@ internal sealed class HeldEdits<TRecord>
             else if (!Same(theirs, one.Value.Value))
             {
                 held.Fields.Remove(one.Key);
+            }
+            else
+            {
+                // it arrived: the note stays until it is safe
             }
         }
 

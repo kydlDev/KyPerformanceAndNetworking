@@ -118,7 +118,7 @@ internal static class SmelterCatchUp
     private static float Behind(ZDO record)
     {
         DateTime now = ZNet.instance.GetTime();
-        double since = (now - new DateTime(record.GetLong(ZDOVars.s_startTime, now.Ticks))).TotalSeconds;
+        double since = (now - new DateTime(record.GetLong(ZDOVars.s_startTime, now.Ticks), now.Kind)).TotalSeconds;
         float behind = record.GetFloat(ZDOVars.s_accTime) + (float)since;
         if (RuleLog.Due("SmelterCatchUp.Behind", RuleLog.DetailSeconds))
         {

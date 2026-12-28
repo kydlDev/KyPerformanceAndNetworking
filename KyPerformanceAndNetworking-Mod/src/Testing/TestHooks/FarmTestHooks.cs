@@ -48,7 +48,7 @@ internal static class FarmTestHooks
             float away = Mathf.Lerp(36f, 60f, (float)i / (loxes + wolves));
             Vector3 at = middle + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * away;
             at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.5f;
-            FarHerdTestHooks.AddTame(i % 3 == 2 && i / 3 < wolves ? "Wolf" : "Lox", at);
+            FarHerdTestHooks.AddTame(i % 3 > 1 && i / 3 < wolves ? "Wolf" : "Lox", at);
         }
 
         return Feed();
@@ -148,7 +148,7 @@ internal static class FarmTestHooks
 
         internal ZDOMan.ZDOPeer Is { get; set; }
 
-        private void Update()
+        internal void Update()
         {
             if (Time.time >= _nextLook)
             {
@@ -190,10 +190,11 @@ internal static class FarmTestHooks
             Vector3 at = start + side * Circle;
             at.y = ZoneSystem.instance.GetGroundHeight(at);
             record.SetPosition(at);
-            record.SetRotation(Quaternion.LookRotation(new Vector3(-side.z, 0f, side.x)));
+            var ahead = Vector3.Cross(side, Vector3.up);
+            record.SetRotation(Quaternion.LookRotation(ahead));
 
             // not record.Set: that is a change of the server, and a message from her is none
-            ZDOExtraData.Set(record.m_uid, ZDOVars.s_velHash, new Vector3(-side.z, 0f, side.x));
+            ZDOExtraData.Set(record.m_uid, ZDOVars.s_velHash, ahead);
             record.DataRevision++;
 
             // she knows her own animals, nothing goes back to her

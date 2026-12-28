@@ -81,7 +81,7 @@ internal static class SleepingPieces
         if (Sleepers.TryGetValue(piece.GetInstanceID(), out Rest rest))
         {
             slept = now - rest.Since;
-            sleeps = now < rest.Until && rest.Weather == _weather && rest.Stirred == StirAt(rest.Place) &&
+            sleeps = now < rest.Until && rest.Weather == _weather && rest.Stir == StirAt(rest.Place) &&
                      rest.Ground == GroundSupport.RevisionAt(rest.Place);
         }
 
@@ -123,7 +123,7 @@ internal static class SleepingPieces
                 Until = now + PieceRest.Longest(WearNTear.GetAllInstances().Count, id),
                 Place = place,
                 Weather = _weather,
-                Stirred = StirAt(place),
+                Stir = StirAt(place),
                 Ground = GroundSupport.RevisionAt(place)
             };
         }
@@ -176,7 +176,7 @@ internal static class SleepingPieces
         {
             why = "the weather changed";
         }
-        else if (rest.Stirred != StirAt(rest.Place))
+        else if (rest.Stir != StirAt(rest.Place))
         {
             why = "something near it changed";
         }
@@ -233,7 +233,7 @@ internal static class SleepingPieces
         internal int Ground;
         internal Vector3 Place;
         internal float Since;
-        internal int Stirred;
+        internal int Stir;
         internal float Until;
         internal int Weather;
     }

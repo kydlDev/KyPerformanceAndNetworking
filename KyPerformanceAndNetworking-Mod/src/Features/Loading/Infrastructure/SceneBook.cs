@@ -267,36 +267,44 @@ internal static class SceneBook
         int left = SpareTime.Loading ? int.MaxValue : _looks;
         while (left > 0 && _nextZone < _order.Count)
         {
-            var zone = new ZoneSystem.SectorIndex(_order[_nextZone]);
-            List<ZDO> all = Sectors(ZDOMan.instance)[zone.Sector];
-            if (_nextPlace == 0 && Portals(ZDOMan.instance).TryGetValue(zone, out List<ZDO> portals))
-            {
-                portals.ForEach(record => Sort(scene, record, player));
-            }
-
-            int count = all?.Count ?? 0;
-            int end = Math.Min(count, _nextPlace + left);
-            left -= Math.Max(0, end - _nextPlace) + 1;
-            for (; _nextPlace < end; _nextPlace++)
-            {
-                if (!all[_nextPlace].Created)
-                {
-                    Sort(scene, all[_nextPlace], player);
-                }
-            }
-
-            if (_nextPlace >= count)
-            {
-                _nextPlace = 0;
-                _nextZone++;
-                _restUntil = Time.unscaledTimeAsDouble + RestSeconds;
-            }
+            left -= LookAtZone(scene, player, left);
         }
 
         if (RuleLog.Due("SceneBook.Look", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SceneBook.Look", RuleLog.DetailSeconds, $"SceneBook.Look: at zone {_nextZone}, {left} left");
         }
+    }
+
+    // at so many records of the next zone at most; returns how many looks it took
+    private static int LookAtZone(ZNetScene scene, Vector3 player, int most)
+    {
+        var zone = new ZoneSystem.SectorIndex(_order[_nextZone]);
+        List<ZDO> all = Sectors(ZDOMan.instance)[zone.Sector];
+        if (_nextPlace == 0 && Portals(ZDOMan.instance).TryGetValue(zone, out List<ZDO> portals))
+        {
+            portals.ForEach(record => Sort(scene, record, player));
+        }
+
+        int count = all?.Count ?? 0;
+        int end = (int)Math.Min(count, (long)_nextPlace + most);
+        int took = Math.Max(0, end - _nextPlace) + 1;
+        for (; _nextPlace < end; _nextPlace++)
+        {
+            if (!all[_nextPlace].Created)
+            {
+                Sort(scene, all[_nextPlace], player);
+            }
+        }
+
+        if (_nextPlace >= count)
+        {
+            _nextPlace = 0;
+            _nextZone++;
+            _restUntil = Time.unscaledTimeAsDouble + RestSeconds;
+        }
+
+        return RuleLog.Decision("SceneBook.LookAtZone", took);
     }
 
     // a server deletes objects that nobody knows any more, so it gets them too; elsewhere they would wait for ever
@@ -307,17 +315,7 @@ internal static class SceneBook
                      !IsQuiet(record);
         if (waits && Listed.Add(record))
         {
-            Vector3 at = record.GetPosition();
-            record.m_tempSortValue = Utils.DistanceSqr(player, at);
-            bool near = _zones[record.GetSectorIndex().Sector];
-            bool inside = at.y > AwakeInsides.InsideFrom;
-            bool floor = near && SpareTime.Loading && record.Type == ZDO.ObjectType.Solid;
-            (int, int) cell = floor
-                ? ViewOrder.FloorCell((at.x, at.z), inside, (player.x, player.z))
-                : ViewOrder.CellOf(at.x, at.z, inside);
-            (near ? NearBook : FarBook).Put(near ? (int)record.Type : 0, cell, record);
-            WaitingAnimals.Look(record, Order);
-            _liftDue = _liftDue || near;
+            Write(record, player);
             IsWaiting?.Invoke(record);
         }
         else if (!here && record.Created && scene.FindInstance(record) is { } view && view != null)
@@ -332,6 +330,25 @@ internal static class SceneBook
         if (RuleLog.Due("SceneBook.Sort", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SceneBook.Sort", RuleLog.DetailSeconds, $"SceneBook.Sort: here={here}, waits={waits}");
+        }
+    }
+
+    private static void Write(ZDO record, Vector3 player)
+    {
+        Vector3 at = record.GetPosition();
+        record.m_tempSortValue = Utils.DistanceSqr(player, at);
+        bool near = _zones[record.GetSectorIndex().Sector];
+        bool inside = at.y > AwakeInsides.InsideFrom;
+        bool floor = near && SpareTime.Loading && record.Type == ZDO.ObjectType.Solid;
+        (int, int) cell = floor
+            ? ViewOrder.FloorCell((at.x, at.z), inside, (player.x, player.z))
+            : ViewOrder.CellOf(at.x, at.z, inside);
+        (near ? NearBook : FarBook).Put(near ? (int)record.Type : 0, cell, record);
+        WaitingAnimals.Look(record, Order);
+        _liftDue = _liftDue || near;
+        if (RuleLog.Due("SceneBook.Write", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SceneBook.Write", RuleLog.DetailSeconds, $"SceneBook.Write: near={near}, floor={floor}");
         }
     }
 

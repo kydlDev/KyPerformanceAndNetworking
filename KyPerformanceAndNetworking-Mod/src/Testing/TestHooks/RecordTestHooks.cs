@@ -23,47 +23,64 @@ internal static class RecordTestHooks
     private static string RecordPartsHere(float distance)
     {
         float tangent = Mathf.Tan(Utils.GetMainCamera().fieldOfView * 0.5f * Mathf.Deg2Rad);
-        var counts = new Dictionary<string, int>();
-        var reasons = new Dictionary<string, int>();
-        int examples = 0;
-        int same = 0, differ = 0, silent = 0, alone = 0;
-        foreach (WearNTear piece in WearNTear.GetAllInstances().Where(PieceParts.IsPlain).ToList())
+        var all = WearNTear.GetAllInstances().Where(PieceParts.IsPlain).ToList()
+            .Select(piece => Compare(piece, tangent, distance)).ToList();
+        foreach (IGrouping<string, (Answer What, string Kind, string Why)> kind in all.Where(one => one.Why.Length > 0)
+                     .GroupBy(one => $"{one.Kind}: {one.Why}").OrderByDescending(kind => kind.Count()).Take(Shown))
         {
-            List<PieceParts.Part> real = PieceParts.Of(piece, tangent, distance, null);
-            List<PieceParts.Part> told = RecordParts.Of(piece.GetComponent<ZNetView>().GetZDO(), tangent, distance);
-            ZDO record = piece.GetComponent<ZNetView>().GetZDO();
-            string why = real == null ? "stays single anyway" : Why(real, told);
-            why = why == "not told" ? $"not told, {RecordParts.WhyNot(record)}" : why;
-            if (told != null && real != null && why.Length > 0 && ++examples <= Shown)
-            {
-                ModLog.Info($"RecordParts example: {piece.name} at {record.GetPosition()}, {why}: " +
-                            $"{RecordParts.Numbers(record)}");
-            }
-
-            string reason = why.Split(':')[0];
-            reasons[reason] = (reasons.TryGetValue(reason, out int before) ? before : 0) + 1;
-            string kind = $"{Utils.GetPrefabName(piece.gameObject)}: {why}";
-            alone += real == null ? 1 : 0;
-            silent += real != null && told == null ? 1 : 0;
-            same += real != null && why.Length == 0 ? 1 : 0;
-            differ += real != null && told != null && why.Length > 0 ? 1 : 0;
-            counts[kind] = (counts.TryGetValue(kind, out int count) ? count : 0) + 1;
+            ModLog.Info($"RecordParts: {kind.Count()} x {kind.Key}");
         }
 
-        foreach (KeyValuePair<string, int> one in counts.Where(one => !one.Key.EndsWith(": "))
-                     .OrderByDescending(one => one.Value).Take(Shown))
+        foreach (IGrouping<string, (Answer What, string Kind, string Why)> reason in all
+                     .GroupBy(one => one.Why.Split(':')[0]).OrderByDescending(reason => reason.Count()))
         {
-            ModLog.Info($"RecordParts: {one.Value} x {one.Key}");
+            ModLog.Info($"RecordParts: {reason.Count()} in all: {(reason.Key.Length == 0 ? "same" : reason.Key)}");
         }
 
-        foreach (KeyValuePair<string, int> one in reasons.OrderByDescending(one => one.Value))
-        {
-            ModLog.Info($"RecordParts: {one.Value} in all: {(one.Key.Length == 0 ? "same" : one.Key)}");
-        }
-
-        string text = $"same {same}, differ {differ}, not told {silent}, single anyway {alone}, at {distance:0} m";
+        string text = $"same {all.Count(one => one.What == Answer.Same)}, differ " +
+                      $"{all.Count(one => one.What == Answer.Differs)}, not told " +
+                      $"{all.Count(one => one.What == Answer.Silent)}, single anyway " +
+                      $"{all.Count(one => one.What == Answer.Alone)}, at {distance:0} m";
         ModLog.Info($"RecordParts: {text}");
         return text;
+    }
+
+    private static (Answer What, string Kind, string Why) Compare(WearNTear piece, float tangent, float distance)
+    {
+        ZDO record = piece.GetComponent<ZNetView>().GetZDO();
+        string kind = Utils.GetPrefabName(piece.gameObject);
+        List<PieceParts.Part> real = PieceParts.Of(piece, tangent, distance, null);
+        List<PieceParts.Part> told = RecordParts.Of(record, tangent, distance);
+        (Answer What, string Kind, string Why) result = (Answer.Alone, kind, "stays single anyway");
+        if (real != null && told == null)
+        {
+            result = (Answer.Silent, kind, $"not told, {RecordParts.WhyNot(record)}");
+        }
+        else if (real != null)
+        {
+            string why = Why(real, told);
+            result = (why.Length == 0 ? Answer.Same : Answer.Differs, kind, why);
+        }
+        else
+        {
+            // it is never drawn together with others
+        }
+
+        if (result.What == Answer.Differs)
+        {
+            ModLog.Info($"RecordParts example: {piece.name} at {record.GetPosition()}, {result.Why}: " +
+                        $"{RecordParts.Numbers(record)}");
+        }
+
+        return result;
+    }
+
+    private enum Answer
+    {
+        Alone,
+        Silent,
+        Same,
+        Differs
     }
 
     private static string Why(List<PieceParts.Part> real, List<PieceParts.Part> told)

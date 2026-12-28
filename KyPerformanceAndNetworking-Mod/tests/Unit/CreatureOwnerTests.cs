@@ -128,7 +128,7 @@ public class CreatureOwnerTests
 
     private static bool Look(CalmMoves<int> calm, long to, double gain, double from)
     {
-        return Enumerable.Range(0, 3).Select(i => calm.Moves(7, to, gain, from + 2d * i)).ToList().Last();
+        return Enumerable.Range(0, 3).Select(i => calm.Moves(7, to, gain, from + 2d * i)).Last();
     }
 
     private static int Take(MoveLimits limits, long owner, int runs)

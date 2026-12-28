@@ -88,7 +88,7 @@ internal static class ServerEdits
         {
             _nextRound = now + RoundSeconds;
             Edits.Expire(Now);
-            Edits.Records.Do(Serve);
+            Edits.All().Do(Serve);
         }
 
         if (RuleLog.Due("ServerEdits.Round", RuleLog.DetailSeconds))
@@ -211,6 +211,10 @@ internal static class ServerEdits
         else if (ticket != null && Signs.IsBack(owner.m_rpc, ticket.Value))
         {
             Finish(record, owner);
+        }
+        else
+        {
+            // the sign is still on its way
         }
 
         if (RuleLog.Due("ServerEdits.Wait", RuleLog.DetailSeconds))

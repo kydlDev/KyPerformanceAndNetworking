@@ -45,7 +45,7 @@ internal static class MeasureTestHooks
 
     /// Begins to measure. The side is "on" or "off".
     [TestHook("KyPerformanceAndNetworking.measureStart")]
-    private static string Start(string scene, string side)
+    private static string Begin(string scene, string side)
     {
         if (_clock != null)
         {
@@ -103,13 +103,13 @@ internal static class MeasureTestHooks
         private float _since;
         private string _text = "";
 
-        private void Start()
+        internal void Start()
         {
             _since = Time.realtimeSinceStartup;
             _collected = GC.CollectionCount(0);
         }
 
-        private void Update()
+        internal void Update()
         {
             float ms = Time.unscaledDeltaTime * 1000f;
             Times.Add(ms);
@@ -124,7 +124,7 @@ internal static class MeasureTestHooks
             _collected = collected;
         }
 
-        private void OnDestroy()
+        internal void OnDestroy()
         {
             ModLog.Info($"MeasureTestHooks: longest frame of {_scene} {_side}: {_text}");
         }

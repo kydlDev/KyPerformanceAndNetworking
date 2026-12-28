@@ -70,9 +70,11 @@ internal sealed class HarmonyPatchPart : IPatchPart
             _rivals.PutBack();
         }
 
+        // a copy: a patch of the other mod can be taken out on the way
+        var mine = new List<MethodBase>(_harmony.GetPatchedMethods());
         string rival = WorksBesideOthers
             ? null
-            : _harmony.GetPatchedMethods().ToList().Select(RivalInTheWay).FirstOrDefault(found => found != null);
+            : mine.Select(RivalInTheWay).FirstOrDefault(found => found != null);
         ModLog.Verbose($"HarmonyPatchPart.FindRival: {_harmony.Id} returns {rival ?? "<none>"}");
         return rival;
     }

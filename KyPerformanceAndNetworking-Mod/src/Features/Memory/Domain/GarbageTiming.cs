@@ -159,25 +159,7 @@ internal sealed class GarbageTiming
                 _restUntil = now + (_playBytes > 0L && !moreParts ? Breath : RestSeconds);
                 break;
             default:
-                if (_playBytes > 0L && now >= _restUntil)
-                {
-                    Enter(Phase.Play, used, now);
-                    step = GarbageStep.Hold;
-                }
-                else if (fight && now >= _restUntil)
-                {
-                    Enter(Phase.Fight, used, now);
-                    step = GarbageStep.Hold;
-                }
-                else if (_phase == Phase.Loaded)
-                {
-                    Enter(Phase.Usual, used, now);
-                }
-                else
-                {
-                    // nothing to do
-                }
-
+                step = AfterRest(fight, used, now);
                 break;
         }
 
@@ -188,6 +170,31 @@ internal sealed class GarbageTiming
         }
 
         return step;
+    }
+
+    private GarbageStep AfterRest(bool fight, long used, double now)
+    {
+        GarbageStep step = GarbageStep.Usual;
+        if (_playBytes > 0L && now >= _restUntil)
+        {
+            Enter(Phase.Play, used, now);
+            step = GarbageStep.Hold;
+        }
+        else if (fight && now >= _restUntil)
+        {
+            Enter(Phase.Fight, used, now);
+            step = GarbageStep.Hold;
+        }
+        else if (_phase == Phase.Loaded)
+        {
+            Enter(Phase.Usual, used, now);
+        }
+        else
+        {
+            // nothing to do
+        }
+
+        return RuleLog.Decision("GarbageTiming.AfterRest", step);
     }
 
     private void Enter(Phase phase, long used, double now)

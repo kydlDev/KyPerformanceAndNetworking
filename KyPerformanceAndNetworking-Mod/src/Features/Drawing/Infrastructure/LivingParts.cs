@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using HarmonyLib;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
@@ -102,8 +103,8 @@ internal static class LivingParts
             var all = new List<FieldInfo>();
             for (Type type = script; type != null && type != typeof(MonoBehaviour); type = type.BaseType)
             {
-                all.AddRange(type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic |
-                                            BindingFlags.DeclaredOnly).Where(field => IsLink(field.FieldType)));
+                all.AddRange(AccessTools.GetDeclaredFields(type)
+                    .Where(field => !field.IsStatic && IsLink(field.FieldType)));
             }
 
             Links[script] = links = all.ToArray();

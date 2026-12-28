@@ -202,6 +202,10 @@ internal static class Talk
         {
             Offers[Names[kind]].Take(peer, package);
         }
+        else
+        {
+            // somebody with a newer version talks about something this one does not know
+        }
 
         if (RuleLog.Due("Talk.Read", RuleLog.DetailSeconds))
         {

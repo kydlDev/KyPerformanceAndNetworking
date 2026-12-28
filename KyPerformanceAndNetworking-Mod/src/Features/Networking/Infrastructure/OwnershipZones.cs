@@ -87,7 +87,7 @@ internal static class OwnershipZones
             records.Clear();
             Visited.Clear();
             FindObjects(man, ZoneSystem.IndexToSector(step.Zone), records, Visited);
-            if (!step.Near)
+            if (!step.IsNear)
             {
                 records.RemoveAll(record => !record.Distant);
             }
@@ -156,7 +156,7 @@ internal static class OwnershipZones
         internal Step(uint zone, bool near, Vector3 place, long player)
         {
             Zone = zone;
-            Near = near;
+            IsNear = near;
             Place = place;
             Player = player;
             if (RuleLog.Due("OwnershipZones.Step", RuleLog.DetailSeconds))
@@ -168,7 +168,7 @@ internal static class OwnershipZones
 
         internal uint Zone { get; }
 
-        internal bool Near { get; }
+        internal bool IsNear { get; }
 
         internal Vector3 Place { get; }
 

@@ -38,14 +38,18 @@ internal sealed class LateActions<T>
     /// <summary>Does everything whose time has come, in order.</summary>
     internal void Do(double now, Action<T, string> act)
     {
-        for (int i = 0; i < _waiting.Count; i++)
+        int i = 0;
+        while (i < _waiting.Count)
         {
             (double at, T who, string name) = _waiting[i];
             if (at <= now)
             {
                 _waiting.RemoveAt(i);
-                i--;
                 act(who, name);
+            }
+            else
+            {
+                i++;
             }
         }
 

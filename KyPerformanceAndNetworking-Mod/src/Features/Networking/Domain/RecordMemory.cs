@@ -85,7 +85,7 @@ internal sealed class RecordMemory
         {
             try
             {
-                _message = Whole(small, size);
+                _message = TryWhole(small, size, out byte[] whole) ? whole : null;
             }
             catch (Exception ex) when (ex is EndOfStreamException or NotSupportedException)
             {
@@ -208,10 +208,10 @@ internal sealed class RecordMemory
         return length;
     }
 
-    private byte[] Whole(byte[] small, int size)
+    private bool TryWhole(byte[] small, int size, out byte[] whole)
     {
         using var from = new BinaryReader(new MemoryStream(small));
-        byte[] whole = new byte[size];
+        whole = new byte[size];
         using var target = new MemoryStream(whole);
         using var to = new BinaryWriter(target);
         int head = Head(small);
@@ -246,7 +246,7 @@ internal sealed class RecordMemory
                                                                        $"record(s), right={right}");
         }
 
-        return right ? whole : null;
+        return right;
     }
 
     private void Remember((long User, uint Id) id, int start, int length)

@@ -43,8 +43,17 @@ internal sealed class KindWalk
         _name = name;
         _wanted = wanted;
         _isNew = isNew;
-        _rest = RestSeconds + Apart * _walks++;
+        _rest = NextRest();
         ModLog.Verbose($"KindWalk: {name}, rests {_rest:0.00}s after a round");
+    }
+
+    // the walks do not all begin in the same frame
+    private static float NextRest()
+    {
+        float rest = RestSeconds + Apart * _walks;
+        _walks++;
+        ModLog.Verbose($"KindWalk.NextRest: walk {_walks}, returns {rest:0.00}");
+        return rest;
     }
 
     internal void Round(float now)

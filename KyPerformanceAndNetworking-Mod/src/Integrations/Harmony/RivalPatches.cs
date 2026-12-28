@@ -113,7 +113,7 @@ internal sealed class RivalPatches
     private static Dictionary<Assembly, int> CountAll()
     {
         var counts = new Dictionary<Assembly, int>();
-        foreach (MethodBase method in HarmonyLib.Harmony.GetAllPatchedMethods().ToList().Where(IsOurs))
+        foreach (MethodBase method in new List<MethodBase>(HarmonyLib.Harmony.GetAllPatchedMethods()).Where(IsOurs))
         {
             foreach (Assembly mod in On(method).Select(patch => patch.PatchMethod.DeclaringType?.Assembly)
                          .Where(mod => mod != null).Distinct())

@@ -8,7 +8,6 @@ using System.Threading.Tasks;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
-using Random = System.Random;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
@@ -107,8 +106,9 @@ internal static class WorldMapPicture
     // the same points again, by this thread alone
     private static bool Proves(Minimap map, WorldGenerator land, Color32[] mask, Color32[] points, float[] height)
     {
-        var random = new Random(points.Length);
-        bool proves = Enumerable.Range(0, Samples).Select(_ => random.Next(points.Length))
+        // all over the picture: the step is no multiple of a row
+        int step = Math.Max(1, points.Length / Samples - 1);
+        bool proves = Enumerable.Range(0, Samples).Select(i => i * step).Where(i => i < points.Length)
             .All(i => Point(map, land, i).Equals((mask[i], points[i], height[i])));
         ModLog.Verbose($"WorldMapPicture.Proves: {Samples} points, returns {proves}");
         return proves;
