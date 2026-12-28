@@ -102,8 +102,8 @@ internal static class DrawingSettings
             "Thistles, yellow mushrooms and other glowing plants glow much less, near and far. Their light on the " +
             "ground fades from 6 meters on and is off from 10 meters on.",
             "much more FPS in farms and gardens with hundreds of glowing plants, and no blinding fields."));
-        PlantGlowPercent = c.Bind("Drawing", "Glow Of Plants In " +
-            "Percent", UsualPlantGlow, new ConfigDescription(SettingText.Of(
+        PlantGlowPercent = c.Bind(
+            "Drawing", "Glow Of Plants In Percent", UsualPlantGlow, new ConfigDescription(SettingText.Of(
                 "How much of their glow the plants keep with Dim Glowing Plants (0-100). 100 is the glow of the game.",
                 "you choose how your garden looks."),
             new AcceptableValueRange<int>(0, 100)));
@@ -146,8 +146,8 @@ internal static class DrawingSettings
             "While you are in a house, only a part of the falling rain and snow is drawn. Outside you see all of it. " +
             "What gets wet stays the same, and mist is never changed.",
             "more FPS at home in bad weather, above all with a weaker graphics card."));
-        HouseRainPercent = c.Bind("Drawing", "Rain And Snow In Houses In " +
-            "Percent", UsualHouseRain, new ConfigDescription(
+        HouseRainPercent = c.Bind(
+            "Drawing", "Rain And Snow In Houses In Percent", UsualHouseRain, new ConfigDescription(
             SettingText.Of(
                 "How much of the rain and snow you see from inside a house with Less Rain And Snow In Houses " +
                 "(0-100). 0 shows none, 100 is the weather of the game.",

@@ -8,6 +8,7 @@ namespace KyPerformanceAndNetworking.Features.Gameplay.Domain;
 internal static class Fewer
 {
     private const long OneOf = 3L;
+
     /// <summary>The share of smoke and dust that stays.</summary>
     internal const float SmokeShare = 1f / 3f;
 

@@ -1,8 +1,8 @@
 // MemoryReserve.cs - A large empty block makes the program collect garbage less often (SAV-12). Off by default.
 
 using KydlCore.Common;
-using UnityEngine;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Memory.Infrastructure;
 

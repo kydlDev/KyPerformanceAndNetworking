@@ -10,6 +10,7 @@ namespace KyPerformanceAndNetworking.Features.Gameplay.Domain;
 internal static class LureRules
 {
     private const float NoChange = 0.001f;
+
     // what the game uses for a creature without a chance of its own
     private const float UsualLevelUpChance = 10f;
 

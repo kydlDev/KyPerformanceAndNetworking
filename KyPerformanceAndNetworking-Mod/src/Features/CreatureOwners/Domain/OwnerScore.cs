@@ -69,7 +69,7 @@ internal static class OwnerScore
     private static double Way(PlayerPc owner, PlayerPc viewer)
     {
         return RuleLog.Decision("OwnerScore.Wa" +
-            "y", owner.Id == viewer.Id ? 0d : (owner.Delay + viewer.Delay) / Units.Twice);
+                                "y", owner.Id == viewer.Id ? 0d : (owner.Delay + viewer.Delay) / Units.Twice);
     }
 
     private static double Weight(PlayerPc player, double nearest)

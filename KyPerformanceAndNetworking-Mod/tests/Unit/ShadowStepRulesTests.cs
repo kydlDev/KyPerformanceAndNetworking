@@ -1,7 +1,6 @@
 // ShadowStepRulesTests.cs - Which detail step throws the shadow?
 
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
-using NUnit.Framework;
 
 namespace KyPerformanceAndNetworking.Tests.Unit;
 

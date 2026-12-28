@@ -14,7 +14,7 @@ internal sealed class NearestFew<T>
 {
     // a heap in a list: below every place are two others
     private const int Below = 2;
-    
+
     // the worst of the kept ones is always at place 0
     private readonly List<Entry> _heap = new();
     private readonly int _most;

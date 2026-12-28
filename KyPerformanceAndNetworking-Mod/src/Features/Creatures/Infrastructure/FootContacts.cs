@@ -5,8 +5,8 @@
 using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
-using UnityEngine;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
 

@@ -12,6 +12,7 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 internal static class CellRules
 {
     private const double JoinShare = 0.25d;
+
     /// <summary>The side of a block, in metres.</summary>
     internal const float Side = 16f;
 
@@ -133,7 +134,7 @@ internal static class CellRules
     internal static double JoinMs(double usualFrameMs)
     {
         return RuleLog.Decision("CellRules.JoinM" +
-            "s", Math.Max(LeastJoinMs, Math.Min(MostJoinMs, usualFrameMs * JoinShare)));
+                                "s", Math.Max(LeastJoinMs, Math.Min(MostJoinMs, usualFrameMs * JoinShare)));
     }
 
     internal static bool MayBuild(int pieces, double quietFor, float distance)

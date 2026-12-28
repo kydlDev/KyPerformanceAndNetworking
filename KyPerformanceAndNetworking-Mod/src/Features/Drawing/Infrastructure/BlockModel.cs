@@ -5,10 +5,10 @@ using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
@@ -21,7 +21,7 @@ internal sealed class BlockModel
 {
     // a block is not larger than so many cells
     private const float MostCells = 4f;
-    
+
     /// <summary>A step that has nothing to do before another thread is done.</summary>
     internal const int Waits = -1;
 

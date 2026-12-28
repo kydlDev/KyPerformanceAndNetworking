@@ -20,7 +20,7 @@ internal static class PassengerSpeedPatch
 {
     // the second instruction after the wrong one
     private const int Later = 2;
-    
+
     private const int Expected = 1;
 
     internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)

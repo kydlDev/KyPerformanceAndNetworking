@@ -9,11 +9,11 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 internal sealed class KindPart
 {
     private const int PlaceColumn = 3;
-    
+
     // how the game makes the dice of a piece from its place
     private const float DiceY = 10f;
     private const float DiceZ = 100f;
-    
+
     internal Mesh Mesh { get; set; }
 
     internal Material[] Materials { get; set; }

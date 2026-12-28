@@ -14,7 +14,7 @@ internal sealed class Track<T>
 {
     // after a gap of so many usual ones it begins again
     private const double LongGap = 3d;
-    
+
     /// <summary>So long it goes on without news.</summary>
     internal const double GuessSeconds = 0.15d;
 

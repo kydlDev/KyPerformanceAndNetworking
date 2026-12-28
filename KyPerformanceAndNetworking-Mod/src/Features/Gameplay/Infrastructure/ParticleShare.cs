@@ -2,9 +2,9 @@
 
 using System.Collections.Generic;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Gameplay.Domain;
 using UnityEngine;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
 

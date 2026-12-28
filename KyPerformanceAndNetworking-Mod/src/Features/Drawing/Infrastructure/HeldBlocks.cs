@@ -45,6 +45,8 @@ internal static class HeldBlocks
     // without the mod's own round over the pieces nobody would leave those at the border alone
     private static bool Works => On && RecordBlocks.On && LifecycleRules.IsAttached(BuildingsFeature.Round.State);
 
+    private static Vector3 Eye => ZNet.instance.GetReferencePosition();
+
     /// <summary>Does this record wait? Expected outcome: true when no object is made of it now.</summary>
     internal static bool Takes(ZDO record)
     {
@@ -245,6 +247,4 @@ internal static class HeldBlocks
             RuleLog.Every("HeldBlocks.Around", RuleLog.DetailSeconds, $"HeldBlocks.Around: {cell}");
         }
     }
-
-    private static Vector3 Eye => ZNet.instance.GetReferencePosition();
 }

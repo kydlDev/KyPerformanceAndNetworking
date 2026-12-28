@@ -75,14 +75,6 @@ internal static class RecordTestHooks
         return result;
     }
 
-    private enum Answer
-    {
-        Alone,
-        Silent,
-        Same,
-        Differs
-    }
-
     private static string Why(List<PieceParts.Part> real, List<PieceParts.Part> told)
     {
         var mine = told?.Where(part => part.Drawn).ToList();
@@ -119,5 +111,13 @@ internal static class RecordTestHooks
     private static float Away(Matrix4x4 one, Matrix4x4 other)
     {
         return Enumerable.Range(0, 16).Max(i => Mathf.Abs(one[i] - other[i]));
+    }
+
+    private enum Answer
+    {
+        Alone,
+        Silent,
+        Same,
+        Differs
     }
 }

@@ -6,9 +6,9 @@ using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using UnityEngine;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 

@@ -9,6 +9,7 @@ namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 internal static class BlackRules
 {
     internal const float JustAfter = 0.01f;
+
     /// <summary>The game moves the player when its clock shows this.</summary>
     internal const float GameMoves = 2f;
 

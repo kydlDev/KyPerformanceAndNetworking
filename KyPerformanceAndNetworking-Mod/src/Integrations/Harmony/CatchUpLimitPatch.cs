@@ -1,9 +1,9 @@
 // CatchUpLimitPatch.cs - Once a frame: may physics still catch up as far as the game wants? (SIM-25)
 
 using HarmonyLib;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.SlowFrames.Infrastructure;
 using UnityEngine;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 

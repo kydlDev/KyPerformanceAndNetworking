@@ -5,8 +5,8 @@ using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Figures.Domain;
-using UnityEngine;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 

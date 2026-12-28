@@ -12,8 +12,9 @@ internal static class PieceRest
 {
     // pieces of one house are not all due in the same second
     private const int Spread = 0x1F;
-    
+
     private const float Percent = 0.01f;
+
     // things that are no building pieces, like a rock below, wake nobody
     private const float UsualSeconds = 5f;
     private const float MostSeconds = 120f;

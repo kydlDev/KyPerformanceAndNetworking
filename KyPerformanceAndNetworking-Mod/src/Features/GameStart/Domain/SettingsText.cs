@@ -9,6 +9,7 @@ namespace KyPerformanceAndNetworking.Features.GameStart.Domain;
 internal static class SettingsText
 {
     private const int Brackets = 2;
+
     /// <summary>A switch in a settings file, before its mod has started.</summary>
     /// <param name="lines">The file as it is on the disk.</param>
     /// <param name="section">The section without its brackets.</param>

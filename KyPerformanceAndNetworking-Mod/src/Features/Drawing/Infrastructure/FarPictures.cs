@@ -16,6 +16,7 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 internal static class FarPictures
 {
     private const float TinyMetres = 40f;
+
     // a part of this size is still more than a point and a half of the picture at 500 metres
     private const float Small = 0.9f;
 

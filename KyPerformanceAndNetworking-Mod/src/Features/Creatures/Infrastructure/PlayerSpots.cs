@@ -2,8 +2,8 @@
 
 using System.Collections.Generic;
 using KydlCore.Common;
-using UnityEngine;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
 

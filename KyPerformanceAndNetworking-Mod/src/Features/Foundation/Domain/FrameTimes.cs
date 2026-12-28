@@ -11,6 +11,7 @@ namespace KyPerformanceAndNetworking.Features.Foundation.Domain;
 internal sealed class FrameTimes
 {
     private const double WorstHundredth = 0.99d;
+
     /// <summary>A minute at 240 frames a second; with more frames the oldest are forgotten.</summary>
     internal const int Most = 14400;
 

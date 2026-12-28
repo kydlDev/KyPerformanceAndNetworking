@@ -19,6 +19,7 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 internal static class RecordMeetingPatch
 {
     private const int Before = 2;
+
     internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         var code = instructions.ToList();

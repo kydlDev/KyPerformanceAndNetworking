@@ -45,12 +45,6 @@ internal sealed class ForeignTimesPart : IPatchPart
         return attached;
     }
 
-    private static void NoteThread()
-    {
-        _mainThread = Environment.CurrentManagedThreadId;
-        ModLog.Verbose($"ForeignTimesPart.NoteThread: {_mainThread}");
-    }
-
     public bool Detach()
     {
         bool removed = KyPatches.Remove(_harmony);
@@ -62,6 +56,12 @@ internal sealed class ForeignTimesPart : IPatchPart
     public string FindRival()
     {
         return RuleLog.Decision("ForeignTimesPart.FindRival", (string)null);
+    }
+
+    private static void NoteThread()
+    {
+        _mainThread = Environment.CurrentManagedThreadId;
+        ModLog.Verbose($"ForeignTimesPart.NoteThread: {_mainThread}");
     }
 
     // expected outcome: how many methods of this mod run once a frame by themselves

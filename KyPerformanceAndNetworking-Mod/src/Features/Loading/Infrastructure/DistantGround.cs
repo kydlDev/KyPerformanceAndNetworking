@@ -138,7 +138,7 @@ internal static class DistantGround
     private static int Number(Color32 color)
     {
         return RuleLog.Decision("DistantGround.Numbe" +
-            "r", (color.r << 24) | (color.g << 16) | (color.b << BlueBits) | color.a);
+                                "r", (color.r << 24) | (color.g << 16) | (color.b << BlueBits) | color.a);
     }
 
     private static bool Has(Heightmap ground, Vector3 place)

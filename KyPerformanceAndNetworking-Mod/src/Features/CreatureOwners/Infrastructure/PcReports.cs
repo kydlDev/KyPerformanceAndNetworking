@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.CreatureOwners.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using UnityEngine;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.CreatureOwners.Infrastructure;
 
@@ -113,7 +113,7 @@ internal static class PcReports
         if (RuleLog.Due("PcReports.Watch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PcReports.Watch", RuleLog.DetailSeconds, $"PcReports.Watch: frame " +
-                $"{frame * Units.MsPerSecond:0}ms");
+                                                                    $"{frame * Units.MsPerSecond:0}ms");
         }
     }
 

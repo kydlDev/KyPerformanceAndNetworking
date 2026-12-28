@@ -16,6 +16,7 @@ namespace KyPerformanceAndNetworking.Features.Memory.Domain;
 internal sealed class GarbageTiming
 {
     private const int Mega = Units.MegabyteBits;
+
     /// <summary>In a fight it waits so many seconds at most.</summary>
     internal const double FightSeconds = 20d;
 

@@ -1,6 +1,7 @@
 // RepeatedLinesTests.cs - unit tests: the same fault is written once and counted, another one is new (FND-18).
 
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using KyPerformanceAndNetworking.Features.LogLines.Domain;
 
@@ -56,8 +57,8 @@ public class RepeatedLinesTests
     [Test]
     public void IsNew_BothWritersGetTheSameAnswerAndItCountsOnce()
     {
-        var first = new object();
-        var again = new object();
+        object first = new();
+        object again = new();
         bool[] answers = { Ask("fault", first), Ask("fault", first), Ask("fault", again), Ask("fault", again) };
 
         using (Assert.EnterMultipleScope())
@@ -92,7 +93,7 @@ public class RepeatedLinesTests
         {
             if (Ask("fault"))
             {
-                System.Threading.Interlocked.Increment(ref written);
+                Interlocked.Increment(ref written);
             }
         });
 

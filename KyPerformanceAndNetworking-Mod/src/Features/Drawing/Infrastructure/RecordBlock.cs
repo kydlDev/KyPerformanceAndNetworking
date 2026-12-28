@@ -95,8 +95,9 @@ internal sealed class RecordBlock
         return RuleLog.Decision("RecordBlock.IsSingle", _singles.Contains(record));
     }
 
-    /// <summary>The pieces whose look the record does not tell; they become objects although the rest is a
-    /// mesh.</summary>
+    /// <summary>
+    ///     The pieces whose look the record does not tell; they become objects although the rest is a mesh.
+    /// </summary>
     internal List<ZDO> FindSingles()
     {
         var found = _records.Where(record => !_singles.Contains(record) && !RecordParts.IsTold(record)).ToList();

@@ -13,6 +13,7 @@ namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 internal static class Packing
 {
     private const double WorthIt = 0.9d;
+
     /// <summary>Smaller data is not worth it.</summary>
     internal const int Least = 600;
 
@@ -114,7 +115,7 @@ internal static class Packing
         if (RuleLog.Due("Packing.Read", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Packing.Read", RuleLog.DetailSeconds, $"Packing.TryRead: {all} of {size} bytes, " +
-                $"whole={whole}");
+                                                                 $"whole={whole}");
         }
 
         return whole;

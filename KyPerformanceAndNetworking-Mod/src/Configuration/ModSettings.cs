@@ -15,6 +15,7 @@ internal static class ModSettings
 {
     private const int UsualUploadKb = 4096;
     private const int UsualGroundMetres = 32;
+
     /// <summary>
     ///     The category of everything that changes how the game plays (user, 2026-12-24). All of it is off by default,
     ///     and nothing of it works before the player or admin ticked the first setting of it (D-020).
@@ -274,11 +275,12 @@ internal static class ModSettings
     {
         UploadLimit = c.Bind("Multiplayer", "Upload Limit In KB Per Second", UsualUploadKb,
             new ConfigDescription(SettingText.Of(
-                "The most this PC uploads to all other players together, in kilobytes per second (128-20480). Only " +
-                "important when you host: set it a little below your real upload speed. 4096 KB per second is about " +
-                "32 Mbit per second. Needs Enable Smoother Multiplayer.",
-                "a value that fits your line keeps it from filling up, which would delay everything for everybody."),
-            new AcceptableValueRange<int>(128, 20480)));
+                    "The most this PC uploads to all other players together, in kilobytes per second (128-20480). " +
+                    "Only important when you host: set it a little below your real upload speed. 4096 KB per second " +
+                    "is about 32 Mbit per second. Needs Enable Smoother Multiplayer.",
+                    "a value that fits your line keeps it from filling up, which would delay everything for " +
+                    "everybody."),
+                new AcceptableValueRange<int>(128, 20480)));
         BestPlayerRunsCreatures = c.Bind("Multiplayer", "Best Player Runs Each Creature", false, SettingText.Of(
             "In the game the first player who comes near a creature calculates it for everybody, whatever his " +
             "connection or his PC is like. With this on the server gives it to the player with whom all others near " +
@@ -429,14 +431,14 @@ internal static class ModSettings
             "deep cellars, moats and high walls of earth, and worlds built that way look as they were made.",
             "players without this mod see other ground than you and can be stuck in it. When you switch it off " +
             "again, the ground goes back to 8 meters, so buildings on it can float or end up buried."));
-        GroundMetres = c.Bind(GameplayChanges, "Keep High And Deep Ground Up To " +
-            "Meters", UsualGroundMetres, SettingText.ServerNumber(
+        GroundMetres = c.Bind(
+            GameplayChanges, "Keep High And Deep Ground Up To Meters", UsualGroundMetres, SettingText.ServerNumber(
             "How many meters the ground may be raised or dug from where the world was made, while Keep High And Deep " +
             "Ground is on.",
             "you decide how far your players can go.",
             "a smaller number cuts off what was built beyond it.", new AcceptableValueRange<int>(8, 128)));
-        CorrectFarMarks = c.Bind(GameplayChanges, "Correct Objects Loaded From Too Far " +
-                                                  "Away", false, SettingText.ServerChange(
+        CorrectFarMarks = c.Bind(
+            GameplayChanges, "Correct Objects Loaded From Too Far Away", false, SettingText.ServerChange(
             "WARNING: this changes your saved world, and switching it off again does not undo it. Make a copy of the " +
             "world first. Some saved objects are wrongly marked as visible from afar, so they load long before you " +
             "are near them. With this on the server or host looks through the whole world once when it starts and " +

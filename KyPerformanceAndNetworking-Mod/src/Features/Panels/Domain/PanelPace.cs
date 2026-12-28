@@ -10,6 +10,7 @@ internal sealed class PanelPace
 {
     private const int Prime = 397;
     private const int No = 2;
+
     /// <summary>Fast enough for blinking red numbers, which change three times a second.</summary>
     internal const double Interval = 0.1d;
 

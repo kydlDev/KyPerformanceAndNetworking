@@ -4,8 +4,8 @@ using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Buildings.Domain;
-using UnityEngine;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 

@@ -14,6 +14,7 @@ namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 internal sealed class OpenSky
 {
     private const float ShortestShare = 0.7f;
+
     // a tree or a rock over a piece is not a building piece; it is found after this time
     private const float LongestSeconds = 30f;
     private const int MostPieces = 400000;

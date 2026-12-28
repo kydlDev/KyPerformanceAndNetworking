@@ -33,7 +33,7 @@ internal static class RecordParts
         List<PieceParts.Part> parts = null;
         if (told)
         {
-            List<MeshRenderer> models = look.Parts.Where(part => part.Looks[step]).Select(part => part.Model).ToList();
+            var models = look.Parts.Where(part => part.Looks[step]).Select(part => part.Model).ToList();
             Vector3 size = SizeOf(record, look);
             var root = Matrix4x4.TRS(record.GetPosition(), record.GetRotation(), size);
             parts = look.Parts.Where(part => part.Looks[step]).Select(part => new PieceParts.Part

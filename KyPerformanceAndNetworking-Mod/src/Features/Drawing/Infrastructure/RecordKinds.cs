@@ -11,21 +11,6 @@ internal static class RecordKinds
 {
     private static readonly Dictionary<int, Kind> Known = new();
 
-    internal enum Kind
-    {
-        /// <summary>A chest, a lamp, a door, a tree, the ground: nothing falls when the floor is only a mesh.</summary>
-        Stands,
-
-        /// <summary>A wall, a floor, a beam or a roof: a mesh shows all of it.</summary>
-        Piece,
-
-        /// <summary>An item: it lies still, so it can wait until the floor is real.</summary>
-        Item,
-
-        /// <summary>An animal, a cart, a ship: it needs what it stands on.</summary>
-        Moves
-    }
-
     internal static Kind Of(int prefab)
     {
         if (!Known.TryGetValue(prefab, out Kind kind))
@@ -69,5 +54,20 @@ internal static class RecordKinds
 
         ModLog.Verbose($"RecordKinds.Look: {template.name}, returns {kind}");
         return kind;
+    }
+
+    internal enum Kind
+    {
+        /// <summary>A chest, a lamp, a door, a tree, the ground: nothing falls when the floor is only a mesh.</summary>
+        Stands,
+
+        /// <summary>A wall, a floor, a beam or a roof: a mesh shows all of it.</summary>
+        Piece,
+
+        /// <summary>An item: it lies still, so it can wait until the floor is real.</summary>
+        Item,
+
+        /// <summary>An animal, a cart, a ship: it needs what it stands on.</summary>
+        Moves
     }
 }
