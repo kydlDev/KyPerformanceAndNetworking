@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Ambience.Domain;
 using UnityEngine;
@@ -19,8 +20,19 @@ internal static class FarSounds
     private const float Silence = 0.001f;
     private const float FullyInTheRoom = 0.999f;
 
+    // the game looks at its equal sounds every 16 frames; so often those that pause are asked whether it wants them
+    private const int WakeFrames = 4;
+
+    private static readonly AccessTools.FieldRef<ZSFX, bool> TurnedDown =
+        AccessTools.FieldRefAccess<ZSFX, bool>("m_disabledFromConcurrency");
+
+    private static readonly AccessTools.FieldRef<ZSFX, float> LeftVolume =
+        AccessTools.FieldRefAccess<ZSFX, float>("m_concurrencyVolumeModifier");
+
     private static readonly HashSet<ZSFX> Paused = new();
-    private static readonly Dictionary<ZSFX, (AudioSource Source, bool Fits)> Sources = new();
+    private static readonly HashSet<ZSFX> Silenced = new();
+    private static readonly Dictionary<ZSFX, (AudioSource Source, bool Loops, bool Fits)> Sources = new();
+    private static readonly List<ZSFX> Waking = new();
     private static int _next;
 
     /// <summary>Once a frame: a part of all sounds.</summary>
@@ -31,6 +43,16 @@ internal static class FarSounds
         int share = ear == null
             ? 0
             : Mathf.Min(all.Count, Mathf.CeilToInt(all.Count * Time.unscaledDeltaTime / RoundSeconds));
+        if (ear != null)
+        {
+            if (EqualSounds.IsDue(now))
+            {
+                EqualSounds.Round(Sources.Where(one => one.Value.Loops).Select(one => one.Key), ear.transform.position);
+            }
+
+            Wake(ear.transform.position);
+        }
+
         for (int i = 0; i < share; i++)
         {
             _next = _next + 1 < all.Count ? _next + 1 : 0;
@@ -40,7 +62,9 @@ internal static class FarSounds
         if (RuleLog.Due("FarSounds.Look", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarSounds.Look", RuleLog.DetailSeconds, $"FarSounds.Look: at {now:0}s, {share} of " +
-                                                                   $"{all.Count}, {Paused.Count} pause");
+                                                                   $"{all.Count}, {Paused.Count} pause, " +
+                                                                   $"{Silenced.Count} of them were silent, " +
+                                                                   $"{EqualSounds.Count} too many of a kind");
         }
     }
 
@@ -54,16 +78,54 @@ internal static class FarSounds
         }
 
         Paused.Clear();
+        Silenced.Clear();
         Sources.Clear();
+        EqualSounds.Forget();
         _next = 0;
+    }
+
+    /// <summary>How many sounds pause now, and why; for the tests.</summary>
+    internal static string Text()
+    {
+        string text = $"{Sources.Count(one => one.Value.Loops)} loops, {Paused.Count} pause, {Silenced.Count} " +
+                      $"silent, {EqualSounds.Count} too many";
+        ModLog.Verbose($"FarSounds.Text: returns {text}");
+        return text;
+    }
+
+    // what the game turned down begins again as soon as the game wants it, so its fade in is heard from the start
+    private static void Wake(Vector3 ear)
+    {
+        if (Time.frameCount % WakeFrames == 0)
+        {
+            Waking.Clear();
+            Waking.AddRange(Silenced.Where(sound => sound != null && !TurnedDown(sound)));
+            Waking.ForEach(sound => LookAt(sound, ear));
+        }
+
+        if (RuleLog.Due("FarSounds.Wake", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarSounds.Wake", RuleLog.DetailSeconds, $"FarSounds.Wake: {Waking.Count} asked again");
+        }
     }
 
     private static void LookAt(ZSFX sound, Vector3 ear)
     {
-        (AudioSource source, bool fits) = Known(sound);
-        bool paused = Paused.Contains(sound);
-        bool pauses = fits && (paused || source.isPlaying) &&
-                      HearingRules.Pauses(Vector3.Distance(sound.transform.position, ear), source.maxDistance, paused);
+        (AudioSource source, bool loops, bool fits) = Known(sound);
+        bool paused = Paused.Contains(sound) && !source.isPlaying;
+        bool silenced = loops && HearingRules.IsSilenced(TurnedDown(sound), LeftVolume(sound));
+        bool far = fits && HearingRules.Pauses(Vector3.Distance(sound.transform.position, ear), source.maxDistance,
+            paused);
+        bool pauses = loops && (paused || source.isPlaying) && (silenced || far || EqualSounds.Has(sound));
+        if (pauses && silenced)
+        {
+            Silenced.Add(sound);
+        }
+        else
+        {
+            Silenced.Remove(sound);
+        }
+
         if (pauses && !paused)
         {
             source.Pause();
@@ -83,19 +145,20 @@ internal static class FarSounds
         if (RuleLog.Due("FarSounds.LookAt", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarSounds.LookAt", RuleLog.DetailSeconds, $"FarSounds.LookAt: {sound.name}, fits={fits}, " +
-                                                                     $"paused {paused} -> {pauses}");
+                                                                     $"silenced={silenced}, far={far}, paused " +
+                                                                     $"{paused} -> {pauses}");
         }
     }
 
     // only one that is really silent at its largest distance; some can be heard everywhere
-    private static (AudioSource Source, bool Fits) Known(ZSFX sound)
+    private static (AudioSource Source, bool Loops, bool Fits) Known(ZSFX sound)
     {
-        if (!Sources.TryGetValue(sound, out (AudioSource Source, bool Fits) known))
+        if (!Sources.TryGetValue(sound, out (AudioSource Source, bool Loops, bool Fits) known))
         {
             Clean();
             AudioSource source = sound.GetComponent<AudioSource>();
-            bool fits = source != null && source.loop && source.spatialBlend >= FullyInTheRoom && EndsSilent(source);
-            known = (source, fits);
+            bool loops = source != null && source.loop && source.spatialBlend >= FullyInTheRoom;
+            known = (source, loops, loops && EndsSilent(source));
             Sources[sound] = known;
         }
 
@@ -127,6 +190,8 @@ internal static class FarSounds
         {
             Sources.Remove(sound);
             Paused.Remove(sound);
+            Silenced.Remove(sound);
+            EqualSounds.Lost(sound);
         });
         ModLog.Verbose($"FarSounds.Clean: {gone.Count} gone, {Sources.Count} known");
     }

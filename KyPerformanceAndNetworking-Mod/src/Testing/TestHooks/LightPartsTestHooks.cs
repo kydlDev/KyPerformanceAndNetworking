@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Ambience.Infrastructure;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -33,6 +34,15 @@ internal static class LightPartsTestHooks
         string text = $"{all.Count} lights on, {QualitySettings.pixelLightCount} for each object, limits " +
                       $"{LightLod.m_lightLimit}/{LightLod.m_shadowLimit}: {string.Join("; ", kinds)}";
         ModLog.Info($"LightPartsTestHooks.LightsHere: {text}");
+        return text;
+    }
+
+    /// How many sounds that go on and on pause now, and why. Returns the text.
+    [TestHook("KyPerformanceAndNetworking.soundsHere")]
+    private static string SoundsHere()
+    {
+        string text = FarSounds.Text();
+        ModLog.Info($"LightPartsTestHooks.SoundsHere: {text}");
         return text;
     }
 

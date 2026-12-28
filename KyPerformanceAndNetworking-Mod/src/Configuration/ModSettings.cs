@@ -244,7 +244,8 @@ internal static class ModSettings
             "less stutter when you come back to a base with many smelters and while a ship or cart with cargo moves, " +
             "and less network traffic."));
         LighterLightsAndSounds = c.Bind("General", "Enable Lighter Lights And Sounds", true, SettingText.Of(
-            "What you cannot hear or see from where you stand is not calculated. It sounds and looks the same.",
+            "What you cannot hear or see from where you stand is not calculated. Of many equal sounds, such as those " +
+            "of a hundred torches, only the 16 nearest play. It sounds and looks the same.",
             "more FPS in bases with many fires and torches."));
         CalmerMemoryCleanup = c.Bind("General", "Enable Calmer Memory Cleanup", true, SettingText.Of(
             "The game's hourly cleanup waits for a loading screen, the menu or an empty server, and memory is tidied " +

@@ -67,6 +67,7 @@
 - In a city, the server looks who takes care of what zone by zone instead of in one long frame.
 - Finished buildings are checked far less often: a piece sleeps until something near it is built, falls or changes, and for five seconds at the most.
 - Fires and lamps more than 12 meters away keep their main flame and glow but no sparks and small puffs, and spots of glow cost no work any more ("Fewer Particles Far Away").
+- Of many equal sounds that go on and on, such as those of torches and fires, only the 16 nearest play, and what the game has turned down to nothing rests.
 - Lamps more than 15 meters away flicker 8 to 15 times a second instead of in every picture.
 - You see less smoke, but all of it is still there and does the same as before ("Show Less Smoke", "Visible Smoke In Percent").
 - The next frame starts while the last picture is still being drawn, where that is faster ("Start The Next Frame Earlier").
