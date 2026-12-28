@@ -6,6 +6,7 @@ using System.Linq;
 using FsCheck;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 using KyPerformanceAndNetworking.Tests.Common;
+using Random = System.Random;
 
 namespace KyPerformanceAndNetworking.Tests.Unit;
 
@@ -116,7 +117,7 @@ public class RiverSearchTests
                                                               select (seed, tries, batch, fits);
         Props.Check(Prop.ForAll(any.ToArbitrary(), one =>
         {
-            var random = new System.Random(one.Seed);
+            var random = new Random(one.Seed);
             int[] dice = Enumerable.Range(0, 200).Select(_ => random.Next(100)).ToArray();
             int first = Enumerable.Range(0, one.Tries).Where(i => dice[i] < one.Fits).DefaultIfEmpty(-1).First();
             int thrown = 0;

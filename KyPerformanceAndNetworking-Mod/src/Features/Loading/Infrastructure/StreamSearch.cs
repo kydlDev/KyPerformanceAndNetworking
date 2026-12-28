@@ -1,6 +1,5 @@
 // StreamSearch.cs - Where the streams of a world begin and end is calculated on several cores (STR-20).
 
-using System;
 using System.Threading.Tasks;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
