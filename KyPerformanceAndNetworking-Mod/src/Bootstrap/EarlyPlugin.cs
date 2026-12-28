@@ -25,7 +25,7 @@ public sealed class EarlyPlugin : BaseUnityPlugin
     internal const string EarlyGuid = "__kydldev." + Plugin.ModName;
     internal const string EarlyName = Plugin.ModName + " Early Start";
 
-    private static bool _debug;
+    private bool _debug;
 
     private void Awake()
     {

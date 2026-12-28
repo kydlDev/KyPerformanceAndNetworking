@@ -35,13 +35,11 @@
       "name": "KyPerformanceAndNetworking.stations",
       "args": {
         "prefab": "windmill",
-        "input": "Barley",
         "count": 10,
         "amount": 50,
         "fuel": 0,
         "away": 3000,
         "side": 12,
-        "perRow": 5,
         "first": 12
       },
       "expect": 10,
@@ -100,13 +98,11 @@
       "name": "KyPerformanceAndNetworking.stations",
       "args": {
         "prefab": "windmill",
-        "input": "Barley",
         "count": 10,
         "amount": 50,
         "fuel": 0,
         "away": 102,
         "side": 12,
-        "perRow": 5,
         "first": 12
       },
       "expect": 10,

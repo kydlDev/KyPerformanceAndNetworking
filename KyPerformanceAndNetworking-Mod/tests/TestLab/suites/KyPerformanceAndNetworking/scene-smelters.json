@@ -17,13 +17,11 @@
       "name": "KyPerformanceAndNetworking.stations",
       "args": {
         "prefab": "smelter",
-        "input": "CopperOre",
         "count": 10,
         "amount": 10,
         "fuel": 20,
         "away": 3000,
         "side": 6,
-        "perRow": 10,
         "first": 8
       },
       "expect": 10,
@@ -82,13 +80,11 @@
       "name": "KyPerformanceAndNetworking.stations",
       "args": {
         "prefab": "smelter",
-        "input": "CopperOre",
         "count": 10,
         "amount": 10,
         "fuel": 20,
         "away": 100,
         "side": 6,
-        "perRow": 10,
         "first": 8
       },
       "expect": 10,

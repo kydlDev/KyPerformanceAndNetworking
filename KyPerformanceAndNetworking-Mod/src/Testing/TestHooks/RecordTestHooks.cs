@@ -23,7 +23,7 @@ internal static class RecordTestHooks
     private static string RecordPartsHere(float distance)
     {
         float tangent = Mathf.Tan(Utils.GetMainCamera().fieldOfView * 0.5f * Mathf.Deg2Rad);
-        var all = WearNTear.GetAllInstances().Where(PieceParts.IsPlain).ToList()
+        var all = WearNTear.GetAllInstances().Where(PieceParts.IsPlain)
             .Select(piece => Compare(piece, tangent, distance)).ToList();
         foreach (IGrouping<string, (Answer What, string Kind, string Why)> kind in all.Where(one => one.Why.Length > 0)
                      .GroupBy(one => $"{one.Kind}: {one.Why}").OrderByDescending(kind => kind.Count()).Take(Shown))

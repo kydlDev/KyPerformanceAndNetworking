@@ -139,7 +139,7 @@ internal static class FarmTestHooks
     }
 
     /// <summary>Stands for the PC of the second player. It ends with the herd or when she leaves.</summary>
-    private sealed class OtherFarmer : MonoBehaviour
+    internal sealed class OtherFarmer : MonoBehaviour
     {
         private const float LookSeconds = 1f;
         private List<(ZDO Record, Vector3 Start)> _herd = new();

@@ -306,24 +306,7 @@ internal static class PieceParts
         piece.GetComponentsInChildren(false, Choosers);
         foreach (LODGroup group in Choosers)
         {
-            LOD[] steps = group.GetLODs();
-            Steps.Add(steps);
-            float size = group.size * group.transform.lossyScale.y;
-            int step = CellRules.DetailStep(size, distance, tangent, QualitySettings.lodBias,
-                Array.ConvertAll(steps, one => one.screenRelativeTransitionHeight));
-            int shade = ShadowSteps.Of(steps, step, Models);
-            foreach (MeshRenderer one in Models)
-            {
-                if (IsOfAnotherStep(steps, step, one))
-                {
-                    Seen.Remove(one);
-                }
-
-                if (IsOfAnotherStep(steps, shade, one))
-                {
-                    Shading.Remove(one);
-                }
-            }
+            ChooseStep(group, tangent, distance);
         }
 
         var parts = new List<Part>(Models.Count);
@@ -347,6 +330,34 @@ internal static class PieceParts
         }
 
         return parts;
+    }
+
+    // which models of a chooser are drawn from this distance, and which ones throw the shadow
+    private static void ChooseStep(LODGroup group, float tangent, float distance)
+    {
+        LOD[] steps = group.GetLODs();
+        Steps.Add(steps);
+        float size = group.size * group.transform.lossyScale.y;
+        int step = CellRules.DetailStep(size, distance, tangent, QualitySettings.lodBias,
+            Array.ConvertAll(steps, one => one.screenRelativeTransitionHeight));
+        int shade = ShadowSteps.Of(steps, step, Models);
+        foreach (MeshRenderer one in Models)
+        {
+            if (IsOfAnotherStep(steps, step, one))
+            {
+                Seen.Remove(one);
+            }
+
+            if (IsOfAnotherStep(steps, shade, one))
+            {
+                Shading.Remove(one);
+            }
+        }
+
+        if (RuleLog.Due("PieceParts.ChooseStep", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("PieceParts.ChooseStep", RuleLog.DetailSeconds, $"PieceParts.ChooseStep: {step}, {shade}");
+        }
     }
 
     // most models have one material, so the list of the part before nearly always fits

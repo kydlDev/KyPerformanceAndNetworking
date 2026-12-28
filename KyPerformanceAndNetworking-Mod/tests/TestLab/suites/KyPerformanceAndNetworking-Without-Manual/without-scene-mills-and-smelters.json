@@ -45,13 +45,11 @@
       "name": "KyPerformanceAndNetworking.stations",
       "args": {
         "prefab": "windmill",
-        "input": "Barley",
         "count": 10,
         "amount": 50,
         "fuel": 0,
         "away": 3000,
         "side": 12,
-        "perRow": 5,
         "first": 12
       },
       "expect": 10,
@@ -63,13 +61,11 @@
       "name": "KyPerformanceAndNetworking.stations",
       "args": {
         "prefab": "smelter",
-        "input": "CopperOre",
         "count": 10,
         "amount": 10,
         "fuel": 20,
         "away": 3000,
         "side": 6,
-        "perRow": 10,
         "first": 42
       },
       "expect": 10,

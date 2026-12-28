@@ -39,8 +39,7 @@ internal sealed class RepeatedLines
     {
         if (!ReferenceEquals(line, _lastLine))
         {
-            _lastLine = line;
-            _lastAnswer = Note($"{level}|{source}|{KeyOf(text ?? string.Empty)}", source, level, text);
+            Remember(line, Note($"{level}|{source}|{KeyOf(text ?? string.Empty)}", source, level, text));
         }
 
         return _lastAnswer;
@@ -69,7 +68,7 @@ internal sealed class RepeatedLines
             _kinds.Clear();
         }
 
-        _lastLine = null;
+        Remember(null, false);
     }
 
     /// <summary>The text without its numbers; of a stack trace only the method on top.</summary>
@@ -107,6 +106,12 @@ internal sealed class RepeatedLines
         }
 
         return key.ToString();
+    }
+
+    private static void Remember(object line, bool answer)
+    {
+        _lastLine = line;
+        _lastAnswer = answer;
     }
 
     private bool Note(string key, string source, string level, string text)

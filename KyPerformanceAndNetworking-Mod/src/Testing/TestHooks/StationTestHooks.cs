@@ -16,6 +16,7 @@ namespace KyPerformanceAndNetworking.Testing.TestHooks;
 /// </summary>
 internal static class StationTestHooks
 {
+    private const float RowMetres = 60f;
     private const float LongAgo = 20000f;
 
     private static readonly List<GameObject> Loose = new();
@@ -35,17 +36,18 @@ internal static class StationTestHooks
     private static readonly Func<Smelter, float> GetFuel =
         AccessTools.MethodDelegate<Func<Smelter, float>>(AccessTools.Method(typeof(Smelter), "GetFuel"));
 
-    /// Stations of one kind, filled, that nobody was near for so many seconds. The side is the distance between them,
-    /// the first row stands so many metres in front of the player. Returns how many.
+    /// Stations of one kind, filled with the first thing they take, that nobody was near for so many seconds. The side
+    /// is the distance between them in rows of 60 m, the first row stands so many metres in front of the player.
+    /// Returns how many.
     [TestHook("KyPerformanceAndNetworking.stations")]
-    private static int Stations(string prefab, string input, int count, int amount, int fuel, float away, float side,
-        int perRow, float first)
+    private static int Stations(string prefab, int count, int amount, int fuel, float away, float side, float first)
     {
         long since = Ago(away);
-        foreach (Vector3 at in Places(count, side, first, perRow))
+        foreach (Vector3 at in Places(count, side, first, Mathf.RoundToInt(RowMetres / side)))
         {
             GameObject made = SceneTestHooks.Put(prefab, at, at.y, 1, 0);
             Smelter station = made.GetComponent<Smelter>();
+            string input = station.m_conversion[0].m_from.name;
             for (int i = 0; i < amount; i++)
             {
                 QueueOre(station, input, false);
@@ -59,7 +61,8 @@ internal static class StationTestHooks
             made.GetComponent<ZNetView>().GetZDO().Set(ZDOVars.s_startTime, since);
         }
 
-        ModLog.Info($"StationTestHooks.Stations: {count} {prefab}, {amount} {input}, {fuel} fuel, {away} s ago");
+        ModLog.Info($"StationTestHooks.Stations: {count} {prefab}, {amount} thing(s) in each, {fuel} fuel, {away} s " +
+            $"ago");
         return count;
     }
 

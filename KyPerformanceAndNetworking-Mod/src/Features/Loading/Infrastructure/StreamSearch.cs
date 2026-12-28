@@ -3,6 +3,7 @@
 using System.Threading.Tasks;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -108,7 +109,7 @@ internal static class StreamSearch
         if (proves)
         {
             bool same = found == _ours.Found && place.Equals(_ours.Place) &&
-                        (height ?? _ours.Height).Equals(_ours.Height) && Random.state.Equals(_ours.Dice);
+                        Exactly.Same(height ?? _ours.Height, _ours.Height) && Random.state.Equals(_ours.Dice);
             LoadingFeature.WorldMap.Compare(same,
                 $"a stream at {place.x:0.0}/{place.y:0.0}, ours {_ours.Place.x:0.0}/{_ours.Place.y:0.0}");
         }

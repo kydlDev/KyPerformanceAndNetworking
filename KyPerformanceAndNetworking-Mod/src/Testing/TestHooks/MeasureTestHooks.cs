@@ -96,7 +96,7 @@ internal static class MeasureTestHooks
         return line;
     }
 
-    private sealed class Clock : MonoBehaviour
+    internal sealed class Clock : MonoBehaviour
     {
         private int _collected;
         private float _longest;
