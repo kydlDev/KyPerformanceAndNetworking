@@ -15,6 +15,7 @@ namespace KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 /// </summary>
 internal static class FeatureBook
 {
+    private const float MsPerSecond = Foundation.Domain.Units.MsPerSecond;
     private const float ReportSeconds = 60f;
     private static readonly List<FeatureUnit> Units = new();
     private static readonly FrameTimes Frames = new();
@@ -185,7 +186,7 @@ internal static class FeatureBook
                 $"FeatureBook.Tick: {Units.Count} feature(s), next report in {_nextReport - now:0}s");
         }
 
-        Frames.Add(Time.unscaledDeltaTime * 1000f);
+        Frames.Add(Time.unscaledDeltaTime * MsPerSecond);
         FrameWatch.Frame(now);
         WriteThreadNotes();
         RunRounds(now);

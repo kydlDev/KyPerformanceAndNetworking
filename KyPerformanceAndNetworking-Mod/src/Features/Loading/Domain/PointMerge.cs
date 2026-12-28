@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 
@@ -35,7 +36,7 @@ internal static class PointMerge
             int near = Nearest((east, north), (first, end), at, range, distance);
             while (near >= 0)
             {
-                at = ((at.East + east[near]) * 0.5f, (at.North + north[near]) * 0.5f);
+                at = ((at.East + east[near]) * Units.Half, (at.North + north[near]) * Units.Half);
                 end--;
                 east[near] = east[end];
                 north[near] = north[end];

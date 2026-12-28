@@ -12,6 +12,7 @@ namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 /// </summary>
 internal static class Packing
 {
+    private const double WorthIt = 0.9d;
     /// <summary>Smaller data is not worth it.</summary>
     internal const int Least = 600;
 
@@ -38,7 +39,7 @@ internal static class Packing
                 stream.Write(data, 0, data.Length);
             }
 
-            packed = target.Length < data.Length * 0.9d && target.Length <= MostPacked ? target.ToArray() : null;
+            packed = target.Length < data.Length * WorthIt && target.Length <= MostPacked ? target.ToArray() : null;
         }
 
         if (RuleLog.Due("Packing.Pack", RuleLog.DetailSeconds))

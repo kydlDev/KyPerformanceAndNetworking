@@ -3,6 +3,7 @@
 using HarmonyLib;
 using KyPerformanceAndNetworking.Features.Fixes.Domain;
 using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
@@ -14,7 +15,7 @@ internal static class TailPatch
     {
         __state = ___m_smoothness;
         ___m_smoothness = TailRules.PartOfWay(__state, dt);
-        FixesFeature.Tails.Counter.Count(!__state.Equals(___m_smoothness));
+        FixesFeature.Tails.Counter.Count(!Exactly.Same(__state, ___m_smoothness));
         if (RuleLog.Due("TailPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("TailPatch", RuleLog.DetailSeconds, $"TailPatch: {__state:0.000} -> {___m_smoothness:0.000}");

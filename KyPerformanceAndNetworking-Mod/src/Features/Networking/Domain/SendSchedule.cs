@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -73,8 +74,8 @@ internal sealed class SendSchedule<TPeer>
         if (RuleLog.Due("SendSchedule.Served", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SendSchedule.Served", RuleLog.DetailSeconds,
-                $"SendSchedule.Served: interval={interval * 1000d:0}ms, idle turns={idle}, next in " +
-                $"{(next - now) * 1000d:0}ms");
+                $"SendSchedule.Served: interval={interval * Units.MsPerSecond:0}ms, idle turns={idle}, next in " +
+                $"{(next - now) * Units.MsPerSecond:0}ms");
         }
 
         return next;
@@ -96,7 +97,7 @@ internal sealed class SendSchedule<TPeer>
         if (RuleLog.Due("SendSchedule.Hurry", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SendSchedule.Hurry", RuleLog.DetailSeconds,
-                $"SendSchedule.Hurry: next in {(due - now) * 1000d:0}ms");
+                $"SendSchedule.Hurry: next in {(due - now) * Units.MsPerSecond:0}ms");
         }
 
         return due;

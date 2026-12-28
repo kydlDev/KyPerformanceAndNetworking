@@ -6,6 +6,7 @@ using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.CreatureOwners.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.CreatureOwners.Infrastructure;
 
@@ -15,6 +16,7 @@ namespace KyPerformanceAndNetworking.Features.CreatureOwners.Infrastructure;
 /// </summary>
 internal static class PcReports
 {
+    private const float NewShare = 0.02f;
     internal const string Ability = "pc-1";
 
     private const float Every = 5f;
@@ -33,7 +35,7 @@ internal static class PcReports
     internal static void Round(float now)
     {
         float frame = Time.unscaledDeltaTime;
-        _average = Mathf.Lerp(_average, Mathf.Min(frame * 1000f, MostMs), 0.02f);
+        _average = Mathf.Lerp(_average, Mathf.Min(frame * Units.MsPerSecond, MostMs), NewShare);
         _pauses += frame > PauseSeconds ? 1 : 0;
         if (ZNet.instance.IsServer())
         {
@@ -110,7 +112,8 @@ internal static class PcReports
 
         if (RuleLog.Due("PcReports.Watch", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("PcReports.Watch", RuleLog.DetailSeconds, $"PcReports.Watch: frame {frame * 1000f:0}ms");
+            RuleLog.Every("PcReports.Watch", RuleLog.DetailSeconds, $"PcReports.Watch: frame " +
+                $"{frame * Units.MsPerSecond:0}ms");
         }
     }
 

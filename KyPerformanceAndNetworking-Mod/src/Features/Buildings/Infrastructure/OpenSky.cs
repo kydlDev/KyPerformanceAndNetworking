@@ -13,6 +13,7 @@ namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 /// </summary>
 internal sealed class OpenSky
 {
+    private const float ShortestShare = 0.7f;
     // a tree or a rock over a piece is not a building piece; it is found after this time
     private const float LongestSeconds = 30f;
     private const int MostPieces = 400000;
@@ -66,7 +67,7 @@ internal sealed class OpenSky
             // spread, so that the pieces of a house do not all look in the same second
             Vector3 place = piece.transform.position;
             _open[piece.GetInstanceID()] = (NewPieces.NumberAt(place), place,
-                Time.time + LongestSeconds * Random.Range(0.7f, 1f));
+                Time.time + LongestSeconds * Random.Range(ShortestShare, 1f));
         }
 
         if (RuleLog.Due("OpenSky.Note", RuleLog.DetailSeconds))

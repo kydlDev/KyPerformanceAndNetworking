@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.CreatureOwners.Domain;
 
@@ -59,7 +60,7 @@ internal sealed class CalmMoves<TCreature>
             _states[creature] = state = new State { SeenAt = now };
         }
 
-        state.Pause = now - state.MovedAt < Together ? Math.Min(LongestHold, state.Pause * 2d) : Hold;
+        state.Pause = now - state.MovedAt < Together ? Math.Min(LongestHold, state.Pause * Units.Twice) : Hold;
         state.MovedAt = now;
         state.Before = from;
         state.Agree = 0;

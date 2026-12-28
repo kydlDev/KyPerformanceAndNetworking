@@ -10,6 +10,11 @@ namespace KyPerformanceAndNetworking.Configuration;
 /// </summary>
 internal static class DrawingSettings
 {
+    private const int UsualPlantGlow = 10;
+    private const int UsualSmoke = 20;
+    private const int UsualHouseRain = 20;
+    private const int UsualStormHaze = 30;
+    private const int UsualFrameRate = 60;
     internal static ConfigEntry<bool> FarBuildingsAsBlocks { get; private set; }
 
     internal static ConfigEntry<bool> NoSmallFarShadows { get; private set; }
@@ -97,7 +102,8 @@ internal static class DrawingSettings
             "Thistles, yellow mushrooms and other glowing plants glow much less, near and far. Their light on the " +
             "ground fades from 6 meters on and is off from 10 meters on.",
             "much more FPS in farms and gardens with hundreds of glowing plants, and no blinding fields."));
-        PlantGlowPercent = c.Bind("Drawing", "Glow Of Plants In Percent", 10, new ConfigDescription(SettingText.Of(
+        PlantGlowPercent = c.Bind("Drawing", "Glow Of Plants In " +
+            "Percent", UsualPlantGlow, new ConfigDescription(SettingText.Of(
                 "How much of their glow the plants keep with Dim Glowing Plants (0-100). 100 is the glow of the game.",
                 "you choose how your garden looks."),
             new AcceptableValueRange<int>(0, 100)));
@@ -121,7 +127,7 @@ internal static class DrawingSettings
             "You see only a part of the smoke. All of it is still there: it gathers under a roof, puts fires out and " +
             "hurts just as in the game, so a chimney matters as before.",
             "a clearer view in bases with many fires, and a little more FPS."));
-        SmokePercent = c.Bind("Drawing", "Visible Smoke In Percent", 20, new ConfigDescription(SettingText.Of(
+        SmokePercent = c.Bind("Drawing", "Visible Smoke In Percent", UsualSmoke, new ConfigDescription(SettingText.Of(
                 "How much of the smoke you see with Show Less Smoke (0-100). 100 is the smoke of the game. New smoke " +
                 "follows a change at once.",
                 "you choose how smoky your base looks."),
@@ -140,7 +146,8 @@ internal static class DrawingSettings
             "While you are in a house, only a part of the falling rain and snow is drawn. Outside you see all of it. " +
             "What gets wet stays the same, and mist is never changed.",
             "more FPS at home in bad weather, above all with a weaker graphics card."));
-        HouseRainPercent = c.Bind("Drawing", "Rain And Snow In Houses In Percent", 20, new ConfigDescription(
+        HouseRainPercent = c.Bind("Drawing", "Rain And Snow In Houses In " +
+            "Percent", UsualHouseRain, new ConfigDescription(
             SettingText.Of(
                 "How much of the rain and snow you see from inside a house with Less Rain And Snow In Houses " +
                 "(0-100). 0 shows none, 100 is the weather of the game.",
@@ -151,7 +158,7 @@ internal static class DrawingSettings
             "drawn over the whole screen. With this on, there are fewer of them, each a little denser. Snowflakes, " +
             "rain, wind, cold and mist stay as they are.",
             "much more FPS outside in a snowstorm, above all with a weaker graphics card or a large screen."));
-        StormHazePercent = c.Bind("Drawing", "Storm Haze In Percent", 30, new ConfigDescription(
+        StormHazePercent = c.Bind("Drawing", "Storm Haze In Percent", UsualStormHaze, new ConfigDescription(
             SettingText.Of(
                 "How many of the clouds are drawn with Fewer Clouds Of Storm Haze (20-100). 100 is the storm of the " +
                 "game.",
@@ -173,7 +180,7 @@ internal static class DrawingSettings
             "at a time: shadows, lights, grass, details. It comes back when there is time again. Nothing near you " +
             "changes, and your graphics settings are not touched.",
             "a steadier frame rate in heavy places without changing your settings each time."));
-        KeepFrameRate = c.Bind("Drawing", "Frame Rate To Keep", 60, new ConfigDescription(SettingText.Of(
+        KeepFrameRate = c.Bind("Drawing", "Frame Rate To Keep", UsualFrameRate, new ConfigDescription(SettingText.Of(
                 "The frames per second that Keep A Steady Frame Rate tries to hold (30-240).",
                 "you choose what matters more to you: a higher number for more FPS, a lower one for a fuller far " +
                 "picture."),

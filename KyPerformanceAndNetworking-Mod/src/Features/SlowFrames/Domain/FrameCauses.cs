@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.SlowFrames.Domain;
 
@@ -79,8 +80,8 @@ internal sealed class FrameCauses
             double seconds = now - _since;
             string dearest = string.Join(", ", Dearest(_total).Select(part =>
                 $"{part.Key} {part.Value / seconds:0.0} ms per second"));
-            line = $"Last {seconds / 60d:0} minutes: {_slow} slow frame(s), the longest {_worst:0} ms. Mods that " +
-                   $"cost the most: {(dearest.Length == 0 ? "none" : dearest)}";
+            line = $"Last {seconds / Units.SecondsPerMinute:0} minutes: {_slow} slow frame(s), the longest " +
+                   $"{_worst:0} ms. Mods that cost the most: {(dearest.Length == 0 ? "none" : dearest)}";
             _since = now;
             _total.Clear();
             _slow = 0;

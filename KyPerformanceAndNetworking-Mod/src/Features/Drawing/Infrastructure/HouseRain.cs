@@ -7,6 +7,7 @@ using KydlCore.Common;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
@@ -66,7 +67,7 @@ internal static class HouseRain
         bool sheltered = Player.m_localPlayer != null && Player.m_localPlayer.InShelter();
         float share = RainShare.Next(_share, sheltered, DrawingSettings.HouseRainPercent.Value, passed);
         DrawingFeature.RainInHouses.Counter.Count(Parts.Count > 0 && share < RainShare.All);
-        if (!share.Equals(_share))
+        if (!Exactly.Same(share, _share))
         {
             Set(share);
         }

@@ -8,6 +8,7 @@ using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
@@ -126,7 +127,7 @@ internal static class QualitySteps
         // when the player changed the game's settings in between, his value stays; the grass goes with its world
         internal void Back()
         {
-            bool ours = (Name.StartsWith("grass") && ClutterSystem.instance == null) || _read().Equals(_after);
+            bool ours = (Name.StartsWith("grass") && ClutterSystem.instance == null) || Exactly.Same(_read(), _after);
             if (ours && (ClutterSystem.instance != null || !Name.StartsWith("grass")))
             {
                 _write(_before);

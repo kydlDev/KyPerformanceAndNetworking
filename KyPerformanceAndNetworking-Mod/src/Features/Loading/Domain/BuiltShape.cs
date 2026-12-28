@@ -1,6 +1,7 @@
 // BuiltShape.cs - The heights a piece of ground was built from (STR-09).
 
 using System.Collections.Generic;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 
@@ -18,10 +19,10 @@ internal sealed class BuiltShape
 
     internal bool Matches(IReadOnlyList<float> heights, float x, float y, float z)
     {
-        bool same = heights.Count == _heights.Length && _place.X.Equals(x) && _place.Y.Equals(y) && _place.Z.Equals(z);
+        bool same = heights.Count == _heights.Length && _place.Equals((x, y, z));
         for (int i = 0; same && i < _heights.Length; i++)
         {
-            same = heights[i].Equals(_heights[i]);
+            same = Exactly.Same(heights[i], _heights[i]);
         }
 
         if (RuleLog.Due("BuiltShape.Matches", RuleLog.DetailSeconds))

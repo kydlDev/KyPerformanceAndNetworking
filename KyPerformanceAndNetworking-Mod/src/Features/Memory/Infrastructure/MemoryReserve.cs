@@ -2,6 +2,7 @@
 
 using KydlCore.Common;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Memory.Infrastructure;
 
@@ -27,12 +28,12 @@ internal static class MemoryReserve
         }
 
         MemoryReserveFeature.Reserve.Counter.Count(_block != null);
-        ModLog.Info($"Reserved {(_block?.Length ?? 0) >> 20} MB on a PC with {memory} MB.");
+        ModLog.Info($"Reserved {(_block?.Length ?? 0) >> Units.MegabyteBits} MB on a PC with {memory} MB.");
     }
 
     internal static void Forget()
     {
-        ModLog.Verbose($"MemoryReserve.Forget: {(_block?.Length ?? 0) >> 20} MB");
+        ModLog.Verbose($"MemoryReserve.Forget: {(_block?.Length ?? 0) >> Units.MegabyteBits} MB");
         _block = null;
     }
 }

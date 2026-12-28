@@ -12,6 +12,9 @@ namespace KyPerformanceAndNetworking.Features.Motion.Domain;
 /// <typeparam name="T">How the engine describes a turn.</typeparam>
 internal sealed class Track<T>
 {
+    // after a gap of so many usual ones it begins again
+    private const double LongGap = 3d;
+    
     /// <summary>So long it goes on without news.</summary>
     internal const double GuessSeconds = 0.15d;
 
@@ -37,7 +40,7 @@ internal sealed class Track<T>
     {
         if (time > Newest)
         {
-            if (_known.Count > 0 && time - Newest > gap * 3d)
+            if (_known.Count > 0 && time - Newest > gap * LongGap)
             {
                 // it stood still in between: nobody tells that, so it starts to move only now
                 (double Time, Spot Place, Spot Speed, T Turn) last = _known[_known.Count - 1];

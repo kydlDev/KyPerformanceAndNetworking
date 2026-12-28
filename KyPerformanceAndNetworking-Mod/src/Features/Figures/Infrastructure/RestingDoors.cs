@@ -6,6 +6,7 @@ using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Figures.Domain;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 
@@ -122,7 +123,7 @@ internal static class RestingDoors
         if (Resting.Count >= _tidyAt)
         {
             Resting.RemoveWhere(one => one == null);
-            _tidyAt = Mathf.Max(LeastTidy, Resting.Count * 2);
+            _tidyAt = Mathf.Max(LeastTidy, Resting.Count * Units.Twice);
         }
 
         ModLog.Verbose($"RestingDoors.Tidy: {Resting.Count} door(s), next at {_tidyAt}");

@@ -35,7 +35,7 @@ internal static class TeleportEndPatch
                 Arrival.IsReady(___m_teleportTargetPos, ___m_teleportTimer))
             {
                 ModLog.Verbose($"TeleportEndPatch: ready after {___m_teleportTimer:0.0}s");
-                ___m_teleportTimer = GameWait + 0.01f;
+                ___m_teleportTimer = GameWait + BlackRules.JustAfter;
             }
         }
         catch (Exception ex)

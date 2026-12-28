@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 
@@ -113,7 +114,7 @@ internal sealed class Governor
         {
             _trying = false;
             _bad = 0;
-            useless = _tried.Skip(TrySeconds / 2).Average() > _before * Helps;
+            useless = _tried.Skip(TrySeconds / Units.Twice).Average() > _before * Helps;
             if (useless)
             {
                 _uselessUntil[_taken[_taken.Count - 1]] = now + UselessSeconds;

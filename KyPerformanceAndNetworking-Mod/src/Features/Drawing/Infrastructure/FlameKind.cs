@@ -6,6 +6,7 @@ using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using UnityEngine;
 using Object = UnityEngine.Object;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
@@ -229,7 +230,7 @@ internal sealed class FlameKind
         int count = _counts[leader];
         if (from + count > _written.Length)
         {
-            Array.Resize(ref _written, Mathf.Max(from + count, _written.Length * 2));
+            Array.Resize(ref _written, Mathf.Max(from + count, _written.Length * Units.Twice));
         }
 
         // the wind blows the same way everywhere, whatever way a torch is turned

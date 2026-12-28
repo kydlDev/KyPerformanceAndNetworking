@@ -8,6 +8,12 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 /// <summary>One model of a kind of building piece, as the game would place it (REN-36).</summary>
 internal sealed class KindPart
 {
+    private const int PlaceColumn = 3;
+    
+    // how the game makes the dice of a piece from its place
+    private const float DiceY = 10f;
+    private const float DiceZ = 100f;
+    
     internal Mesh Mesh { get; set; }
 
     internal Material[] Materials { get; set; }
@@ -43,7 +49,7 @@ internal sealed class KindPart
         Matrix4x4 at = root * Before;
         if (Turn != null)
         {
-            at = at * Matrix4x4.TRS(Vector3.zero, TurnAt(at.GetColumn(3)), TurnScale) * After;
+            at = at * Matrix4x4.TRS(Vector3.zero, TurnAt(at.GetColumn(PlaceColumn)), TurnScale) * After;
         }
 
         if (RuleLog.Due("KindPart.At", RuleLog.DetailSeconds))
@@ -58,7 +64,7 @@ internal sealed class KindPart
     private Quaternion TurnAt(Vector3 place)
     {
         Random.State before = Random.state;
-        Random.InitState((int)place.x * (int)(place.y * 10f) * (int)(place.z * 100f));
+        Random.InitState((int)place.x * (int)(place.y * DiceY) * (int)(place.z * DiceZ));
         float x = Turn.m_rotateX ? Random.Range(0, Turn.m_stepsX) * 360f / Turn.m_stepsX : 0f;
         float y = Turn.m_rotateY ? Random.Range(0, Turn.m_stepsY) * 360f / Turn.m_stepsY : 0f;
         float z = Turn.m_rotateZ ? Random.Range(0, Turn.m_stepsZ) * 360f / Turn.m_stepsZ : 0f;

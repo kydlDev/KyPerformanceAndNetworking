@@ -48,7 +48,7 @@ internal sealed class WallMap
         int box = _freeBoxes.Count > 0 ? _freeBoxes.Pop() : _usedBoxes++;
         if (box >= _boxes.Length)
         {
-            Array.Resize(ref _boxes, _boxes.Length * 2);
+            Array.Resize(ref _boxes, _boxes.Length * Units.Twice);
         }
 
         _boxes[box] = wall;
@@ -63,7 +63,7 @@ internal sealed class WallMap
             int note = _freeNotes.Count > 0 ? _freeNotes.Pop() : _usedNotes++;
             if (note >= _notes.Length)
             {
-                Array.Resize(ref _notes, _notes.Length * 2);
+                Array.Resize(ref _notes, _notes.Length * Units.Twice);
             }
 
             _notes[note] = (box, _first[square]);

@@ -1,6 +1,7 @@
 // EarlyStartTrial.cs - Is it faster to start the next frame early on this PC, here and now? (REN-13)
 
 using System.Collections.Generic;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 
@@ -106,6 +107,6 @@ internal sealed class EarlyStartTrial
     private static double Middle(List<double> frames)
     {
         frames.Sort();
-        return RuleLog.Decision("EarlyStartTrial.Middle", frames[frames.Count / 2]);
+        return RuleLog.Decision("EarlyStartTrial.Middle", frames[frames.Count / Units.Twice]);
     }
 }

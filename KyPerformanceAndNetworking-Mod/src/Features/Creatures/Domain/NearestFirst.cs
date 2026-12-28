@@ -1,6 +1,7 @@
 // NearestFirst.cs - Hands out candidates from the nearest to the farthest, as few as are asked for (SIM-09).
 
 using System;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Creatures.Domain;
 
@@ -21,8 +22,8 @@ internal sealed class NearestFirst<T>
     {
         if (Count == _items.Length)
         {
-            Array.Resize(ref _items, Count * 2);
-            Array.Resize(ref _distances, Count * 2);
+            Array.Resize(ref _items, Count * Units.Twice);
+            Array.Resize(ref _distances, Count * Units.Twice);
         }
 
         _items[Count] = item;

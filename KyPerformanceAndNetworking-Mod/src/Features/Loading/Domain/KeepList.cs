@@ -1,5 +1,7 @@
 // KeepList.cs - When is the list of things that went out of reach cleaned? (STR-04, SAV-16)
 
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+
 namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 
 /// <summary>
@@ -20,6 +22,6 @@ internal static class KeepList
     /// <param name="passed">Seconds since it was cleaned.</param>
     internal static bool IsDue(int known, int kept, float passed)
     {
-        return RuleLog.Decision("KeepList.IsDue", known > Few + 2 * kept && passed >= Pause);
+        return RuleLog.Decision("KeepList.IsDue", known > Few + Units.Twice * kept && passed >= Pause);
     }
 }

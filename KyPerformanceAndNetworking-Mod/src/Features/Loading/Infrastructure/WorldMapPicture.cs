@@ -9,6 +9,7 @@ using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 using Random = System.Random;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 
@@ -100,7 +101,7 @@ internal static class WorldMapPicture
 
     private static float Metres(Minimap map, int line)
     {
-        return (line - map.m_textureSize / 2) * map.m_pixelSize + map.m_pixelSize / 2f;
+        return (line - map.m_textureSize / Units.Twice) * map.m_pixelSize + map.m_pixelSize * Units.Half;
     }
 
     // the same points again, by this thread alone

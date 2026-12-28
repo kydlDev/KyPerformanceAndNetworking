@@ -6,6 +6,7 @@ using KydlCore.Common;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
@@ -84,7 +85,7 @@ internal static class FarPlantLights
             .Where(light => !light.TryGetComponent(out LightLod _)).ToList();
         if (lights.Count > 0)
         {
-            Plants.Add(new GlowingPlant(thing, lights, _percent / 100f));
+            Plants.Add(new GlowingPlant(thing, lights, _percent / Units.Percent));
         }
 
         if (RuleLog.Due("FarPlantLights.Add", RuleLog.DetailSeconds))

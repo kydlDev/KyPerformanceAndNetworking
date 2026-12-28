@@ -19,6 +19,7 @@ namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 /// </summary>
 internal static class DistantGround
 {
+    private const int BlueBits = 8;
     private static readonly Type Region = AccessTools.Inner(typeof(TerrainLod), "HeightmapWithOffset");
 
     private static readonly AccessTools.FieldRef<object, Heightmap> Ground =
@@ -136,7 +137,8 @@ internal static class DistantGround
 
     private static int Number(Color32 color)
     {
-        return RuleLog.Decision("DistantGround.Number", (color.r << 24) | (color.g << 16) | (color.b << 8) | color.a);
+        return RuleLog.Decision("DistantGround.Numbe" +
+            "r", (color.r << 24) | (color.g << 16) | (color.b << BlueBits) | color.a);
     }
 
     private static bool Has(Heightmap ground, Vector3 place)

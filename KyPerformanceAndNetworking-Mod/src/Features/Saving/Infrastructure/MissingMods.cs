@@ -13,6 +13,7 @@ namespace KyPerformanceAndNetworking.Features.Saving.Infrastructure;
 /// </summary>
 internal static class MissingMods
 {
+    private const int MostShown = 20;
     private static readonly Dictionary<int, int> Kept = new();
 
     /// <summary>Before the game creates what is near. Expected outcome: it does not see what it would delete.</summary>
@@ -36,7 +37,7 @@ internal static class MissingMods
 
     internal static void Forget()
     {
-        ModLog.Verbose($"MissingMods.Forget: {string.Join(", ", Kept.Keys.Take(20))}");
+        ModLog.Verbose($"MissingMods.Forget: {string.Join(", ", Kept.Keys.Take(MostShown))}");
         Kept.Clear();
     }
 

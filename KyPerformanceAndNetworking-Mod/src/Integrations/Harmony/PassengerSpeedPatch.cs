@@ -18,6 +18,9 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(ZSyncTransform), "OwnerSync")]
 internal static class PassengerSpeedPatch
 {
+    // the second instruction after the wrong one
+    private const int Later = 2;
+    
     private const int Expected = 1;
 
     internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
@@ -27,10 +30,10 @@ internal static class PassengerSpeedPatch
         FieldInfo right = AccessTools.Field(typeof(ZDOVars), "s_velRelHash");
         FieldInfo relative = AccessTools.Field(typeof(ZSyncTransform), "m_tempRelativeVel");
         int fixedPlaces = 0;
-        for (int i = 0; i + 2 < code.Count; i++)
+        for (int i = 0; i + Later < code.Count; i++)
         {
             // Set(s_velHash, this.m_tempRelativeVel): the value, the object, its field
-            if (code[i].LoadsField(wrong) && code[i + 2].LoadsField(relative))
+            if (code[i].LoadsField(wrong) && code[i + Later].LoadsField(relative))
             {
                 code[i].operand = right;
                 fixedPlaces++;

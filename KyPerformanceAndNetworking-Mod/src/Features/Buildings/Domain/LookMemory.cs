@@ -1,6 +1,7 @@
 // LookMemory.cs - Which health and snow each building piece showed last (SIM-04).
 
 using System.Collections.Generic;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Domain;
 
@@ -21,8 +22,8 @@ internal sealed class LookMemory
     /// </summary>
     internal bool IsNew(int id, float health, float snow)
     {
-        bool same = _shown.TryGetValue(id, out KeyValuePair<float, float> last) && last.Key.Equals(health) &&
-                    last.Value.Equals(snow);
+        bool same = _shown.TryGetValue(id, out KeyValuePair<float, float> last) && Exactly.Same(last.Key, health) &&
+                    Exactly.Same(last.Value, snow);
         if (!same)
         {
             if (_shown.Count >= MostPieces)

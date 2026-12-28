@@ -1,6 +1,7 @@
 // WaveClock.cs - Decides when the speed of the water under a boat can be measured (FIX-19).
 
 using System;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Fixes.Domain;
 
@@ -41,7 +42,7 @@ internal sealed class WaveClock
         if (frame == _frame)
         {
             // every boat of the same physics step gets the same answer
-            return RuleLog.Decision("WaveClock.Take", time.Equals(_time) ? _answer : WaveStep.Wait);
+            return RuleLog.Decision("WaveClock.Take", Exactly.Same(time, _time) ? _answer : WaveStep.Wait);
         }
 
         double step = time - _time;

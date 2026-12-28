@@ -7,6 +7,7 @@ namespace KyPerformanceAndNetworking.Features.Gameplay.Domain;
 /// <summary>How many particles or puffs of smoke are left when there should be fewer (OPT-06, OPT-08).</summary>
 internal static class Fewer
 {
+    private const long OneOf = 3L;
     /// <summary>The share of smoke and dust that stays.</summary>
     internal const float SmokeShare = 1f / 3f;
 
@@ -26,7 +27,7 @@ internal static class Fewer
     /// <param name="made">Puffs asked for so far.</param>
     internal static bool IsKept(long made)
     {
-        return RuleLog.Decision("Fewer.IsKept", made % 3L == 0L);
+        return RuleLog.Decision("Fewer.IsKept", made % OneOf == 0L);
     }
 
     /// <summary>Can smoke hurt nobody here? Not under a roof, and not between walls.</summary>

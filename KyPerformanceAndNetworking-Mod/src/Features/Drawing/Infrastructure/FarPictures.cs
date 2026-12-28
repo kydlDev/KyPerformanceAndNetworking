@@ -15,10 +15,11 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 /// </summary>
 internal static class FarPictures
 {
+    private const float TinyMetres = 40f;
     // a part of this size is still more than a point and a half of the picture at 500 metres
     private const float Small = 0.9f;
 
-    internal static FarWalk Tiny { get; } = new("tiny things", PictureShare.Tiny, 40f, HasSmall, Models);
+    internal static FarWalk Tiny { get; } = new("tiny things", PictureShare.Tiny, TinyMetres, HasSmall, Models);
 
     internal static FarWalk Particles { get; } = new("particles", PictureShare.Spot, 0f, HasLoops, Loops);
 

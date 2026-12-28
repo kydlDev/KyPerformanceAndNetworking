@@ -10,6 +10,7 @@ namespace KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 /// <summary>What sets the frame rate of this PC (FND-09)?</summary>
 internal static class FrameWatch
 {
+    private const double NewShare = 0.05d;
     private const double MsPerSecond = 1000d;
 
     private static readonly FrameJudge Judge = new();
@@ -37,7 +38,7 @@ internal static class FrameWatch
         FrameLimit vote = AtCap(frameMs) ? FrameLimit.FrameCap : _side;
         Judge.Add(now, vote, collections != _collections, frameMs / _usualMs);
         _collections = collections;
-        _usualMs += (Math.Min(frameMs, _usualMs * 2d) - _usualMs) * 0.05d;
+        _usualMs += (Math.Min(frameMs, _usualMs * Units.Twice) - _usualMs) * NewShare;
         if (RuleLog.Due("FrameWatch.Frame", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FrameWatch.Frame", RuleLog.DetailSeconds,

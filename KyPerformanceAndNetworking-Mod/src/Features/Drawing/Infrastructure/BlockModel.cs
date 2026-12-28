@@ -8,6 +8,7 @@ using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
@@ -18,6 +19,9 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 /// </summary>
 internal sealed class BlockModel
 {
+    // a block is not larger than so many cells
+    private const float MostCells = 4f;
+    
     /// <summary>A step that has nothing to do before another thread is done.</summary>
     internal const int Waits = -1;
 
@@ -231,7 +235,7 @@ internal sealed class BlockModel
         work.End();
         _work = null;
         ModLog.Verbose($"BlockModel.Join: {Place}, {Detail}, {_parts.Count} part(s) in {_meshes.Count} model(s), " +
-                       $"{Bytes / 1024} KB");
+                       $"{Bytes / Units.BytesPerKilobyte} KB");
     }
 
     private void Collect(List<PieceParts.Part> parts, Matrix4x4 toCell,
@@ -338,7 +342,8 @@ internal sealed class BlockModel
         Vector3 size = group.Bounds.size;
 
         // one broken model would make the whole block vanish, or be drawn always
-        if (!(size.x < CellRules.Side * 4f) || !(size.y < CellRules.Side * 4f) || !(size.z < CellRules.Side * 4f))
+        const float Most = CellRules.Side * MostCells;
+        if (!(size.x < Most) || !(size.y < Most) || !(size.z < Most))
         {
             IsBroken = true;
             ModLog.Info($"A block of buildings stays as it is: the joined model of {mesh.name} is {size} large.");

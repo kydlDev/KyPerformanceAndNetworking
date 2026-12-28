@@ -20,6 +20,7 @@ namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 /// </summary>
 internal static class FastLane
 {
+    private const int MostTold = 1000;
     internal const string Ability = "fast-1";
     private const float Every = 0.05f;
 
@@ -167,7 +168,7 @@ internal static class FastLane
             }
         }
 
-        if (Told.Count > 1000)
+        if (Told.Count > MostTold)
         {
             Told.Clear();
         }

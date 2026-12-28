@@ -58,6 +58,7 @@ public class LoggingRulesTests
         "WorldMapPicture.cs: Metres",
         "RiverSearch.cs: TryAnswer",
         "RiverAllowedPatch.cs: Prefix",
+        "Exactly.cs: Same",
         "NearestFew.cs: Swap",
         "NearestFew.cs: IsBetterThan",
         "OwedRecords.cs: Equals",

@@ -5,6 +5,7 @@ using System.Linq;
 using HarmonyLib;
 using KyPerformanceAndNetworking.Features.Gameplay.Domain;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
 
@@ -86,7 +87,7 @@ internal static class ItemPiles
         bool result = here.m_shared.m_name == there.m_shared.m_name && here.m_quality == there.m_quality &&
                       here.m_variant == there.m_variant && here.m_worldLevel == there.m_worldLevel &&
                       here.m_cheated == there.m_cheated && here.m_crafterID == there.m_crafterID &&
-                      here.m_dropPrefab == there.m_dropPrefab && here.m_durability.Equals(there.m_durability) &&
+                      here.m_dropPrefab == there.m_dropPrefab && Exactly.Same(here.m_durability, there.m_durability) &&
                       PileRules.SameNotes(here.m_customData, there.m_customData);
         return RuleLog.Decision("ItemPiles.IsSame", result);
     }

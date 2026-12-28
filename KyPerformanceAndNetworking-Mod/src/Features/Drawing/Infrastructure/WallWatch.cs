@@ -57,7 +57,7 @@ internal sealed class WallWatch
     {
         if (Count >= _things.Length)
         {
-            Array.Resize(ref _things, _things.Length * 2);
+            Array.Resize(ref _things, _things.Length * Units.Twice);
         }
 
         _things[Count] = new WatchedThing { Box = box };
@@ -96,7 +96,7 @@ internal sealed class WallWatch
         {
             RuleLog.Every("WallWatch.Begin", RuleLog.DetailSeconds, $"WallWatch.Begin: {Count} thing(s), " +
                                                                     $"{Walls.Pieces} wall(s), the last round took " +
-                                                                    $"{TookSeconds * 1000d:0.0}ms");
+                                                                    $"{TookSeconds * Units.MsPerSecond:0.0}ms");
         }
     }
 

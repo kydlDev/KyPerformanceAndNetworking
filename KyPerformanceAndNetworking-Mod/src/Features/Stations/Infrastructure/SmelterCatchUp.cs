@@ -4,6 +4,7 @@ using System;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Stations.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Stations.Infrastructure;
 
@@ -180,13 +181,13 @@ internal static class SmelterCatchUp
     // only what is different is written, so an idle smelter's record stays as it is
     private static void Store(ZDO record, StationCatchUp work, ref float fuel, ref float progress)
     {
-        if (!work.Fuel.Equals(fuel))
+        if (!Exactly.Same(work.Fuel, fuel))
         {
             fuel = work.Fuel;
             record.Set(ZDOVars.s_fuel, fuel);
         }
 
-        if (!work.Progress.Equals(progress))
+        if (!Exactly.Same(work.Progress, progress))
         {
             progress = work.Progress;
             record.Set(ZDOVars.s_bakeTimer, progress);

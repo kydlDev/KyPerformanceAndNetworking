@@ -1,6 +1,7 @@
 // LostTime.cs - How much time did the engine leave out in a slow frame? (NET-21)
 
 using System;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -16,7 +17,7 @@ internal static class LostTime
     /// <summary>Expected outcome: 0 for a normal frame, and when time runs slower on purpose or stands still.</summary>
     internal static double Of(double real, double counted, double timeScale)
     {
-        double lost = timeScale.Equals(1d) && real <= Longest ? Math.Max(0d, real - counted) : 0d;
+        double lost = Exactly.Same(timeScale, 1d) && real <= Longest ? Math.Max(0d, real - counted) : 0d;
         if (RuleLog.Due("LostTime.Of", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LostTime.Of", RuleLog.DetailSeconds,

@@ -159,12 +159,12 @@ public class RulesForAnyInputTests
             {
                 budget.Open(ms, loads);
                 right &= loads
-                    ? budget.TotalMs.Equals(FrameBudget.LoadingMs)
+                    ? budget.TotalMs.CompareTo(FrameBudget.LoadingMs) == 0
                     : budget.TotalMs is >= FrameBudget.LeastMs and <= FrameBudget.MostMs;
                 foreach (WorkPriority priority in Enum.GetValues(typeof(WorkPriority)))
                 {
                     double granted = budget.Grant(priority, 3d, false);
-                    right &= granted is >= 0d and <= 3d && budget.Grant(priority, 3d, true).Equals(3d);
+                    right &= granted is >= 0d and <= 3d && budget.Grant(priority, 3d, true).CompareTo(3d) == 0;
                     budget.Spend(granted);
                 }
             }

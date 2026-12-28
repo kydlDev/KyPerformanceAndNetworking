@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 
@@ -63,7 +64,7 @@ internal sealed class Panorama
             {
                 for (int column = middle - wide; column <= middle + wide; column++)
                 {
-                    Cover(row * Columns + (column + 2 * Columns) % Columns, metres, one);
+                    Cover(row * Columns + (column + Units.Twice * Columns) % Columns, metres, one);
                 }
             }
         }

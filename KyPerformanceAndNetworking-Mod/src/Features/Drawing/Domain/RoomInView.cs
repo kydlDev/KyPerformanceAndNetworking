@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 
@@ -76,6 +77,6 @@ internal sealed class RoomInView
     // -1 is one edge of the screen, 1 the other
     private static float Share(int number, int all)
     {
-        return RuleLog.Decision("RoomInView.Share", number * 2f / (all - 1) - 1f);
+        return RuleLog.Decision("RoomInView.Share", number * (float)Units.Twice / (all - 1) - 1f);
     }
 }

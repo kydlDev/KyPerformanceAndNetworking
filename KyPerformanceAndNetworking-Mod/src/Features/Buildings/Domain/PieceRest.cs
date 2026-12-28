@@ -10,6 +10,10 @@ namespace KyPerformanceAndNetworking.Features.Buildings.Domain;
 /// </summary>
 internal static class PieceRest
 {
+    // pieces of one house are not all due in the same second
+    private const int Spread = 0x1F;
+    
+    private const float Percent = 0.01f;
     // things that are no building pieces, like a rock below, wake nobody
     private const float UsualSeconds = 5f;
     private const float MostSeconds = 120f;
@@ -30,7 +34,7 @@ internal static class PieceRest
     {
         float seconds = pieces / ChecksPerSecond;
         float limited = seconds < UsualSeconds ? UsualSeconds : Math.Min(MostSeconds, seconds);
-        return RuleLog.Decision("PieceRest.Longest", limited * (1f - (id & 0x1F) * 0.01f));
+        return RuleLog.Decision("PieceRest.Longest", limited * (1f - (id & Spread) * Percent));
     }
 
     /// <summary>
@@ -39,7 +43,7 @@ internal static class PieceRest
     /// </summary>
     internal static float Tolerance(float least)
     {
-        return RuleLog.Decision("PieceRest.Tolerance", least * 0.01f);
+        return RuleLog.Decision("PieceRest.Tolerance", least * Percent);
     }
 
     /// <summary>Was the last check one that will come out the same again?</summary>

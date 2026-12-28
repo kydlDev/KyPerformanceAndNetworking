@@ -22,7 +22,7 @@ internal struct WatchedThing
         for (int ray = 0; ray < HiddenRules.Rays && !seen; ray++)
         {
             Spot place = Box.At(HiddenRules.Place(_look, ray));
-            seen = !walls.IsBlocked(ray % 2 == 0 ? eye : soon, place, Box);
+            seen = !walls.IsBlocked(ray % Units.Twice == 0 ? eye : soon, place, Box);
         }
 
         _look = (_look + 1) % HiddenRules.Places;

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Creatures.Domain;
 
@@ -75,6 +76,6 @@ internal sealed class PathMapRules
 
     private static int Tile(float metres)
     {
-        return RuleLog.Decision("PathMapRules.Tile", (int)Math.Floor((metres + Side / 2f) / Side));
+        return RuleLog.Decision("PathMapRules.Tile", (int)Math.Floor((metres + Side * Units.Half) / Side));
     }
 }

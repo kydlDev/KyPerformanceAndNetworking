@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
 
@@ -65,7 +66,7 @@ internal static class PlayerSpots
     private static void Refresh()
     {
         List<Player> players = Player.GetAllPlayers();
-        bool known = _frame == Time.frameCount && _step.Equals(Time.fixedTime) && Spots.Count == players.Count;
+        bool known = _frame == Time.frameCount && Exactly.Same(_step, Time.fixedTime) && Spots.Count == players.Count;
         if (!known)
         {
             Spots.Clear();

@@ -18,6 +18,7 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(ZDOMan), "RPC_ZDOData")]
 internal static class RecordMeetingPatch
 {
+    private const int Before = 2;
     internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         var code = instructions.ToList();
@@ -27,7 +28,7 @@ internal static class RecordMeetingPatch
         // "data <= record.DataRevision": the message's number, the record, its own number
         int compare = code.FindIndex(line => line.Calls(number));
         int owner = code.FindIndex(line => line.Calls(readOwner)) + 1;
-        if (compare < 2 || owner == 0 || !code[owner].IsStloc() || !code[compare - 2].IsLdloc())
+        if (compare < Before || owner == 0 || !code[owner].IsStloc() || !code[compare - Before].IsLdloc())
         {
             throw new InvalidOperationException($"the comparison looks different: {compare}, {owner}");
         }
@@ -36,7 +37,7 @@ internal static class RecordMeetingPatch
             AccessTools.Method(typeof(RecordMeeting), nameof(RecordMeeting.IgnoreUpTo)));
         code.InsertRange(compare, new[]
         {
-            new CodeInstruction(code[compare - 2].opcode, code[compare - 2].operand),
+            new CodeInstruction(code[compare - Before].opcode, code[compare - Before].operand),
             Load(code[owner])
         });
         ModLog.Verbose($"RecordMeetingPatch: changed at {compare}, owner number from {owner}");

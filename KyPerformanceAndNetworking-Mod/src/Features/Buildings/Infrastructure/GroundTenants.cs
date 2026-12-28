@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 
@@ -115,7 +116,7 @@ internal static class GroundTenants
             if (_pieces.Count >= _cleanAt)
             {
                 _pieces.RemoveWhere(one => one == null);
-                _cleanAt = Math.Max(SmallGroup, 2 * _pieces.Count);
+                _cleanAt = Math.Max(SmallGroup, Units.Twice * _pieces.Count);
             }
 
             _pieces.Add(piece);

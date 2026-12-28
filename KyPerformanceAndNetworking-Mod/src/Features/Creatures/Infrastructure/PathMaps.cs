@@ -93,7 +93,7 @@ internal static class PathMaps
     {
         if (!ground.IsDistantLod)
         {
-            Changed(ground.transform.position, ground.m_width * ground.m_scale / 2f);
+            Changed(ground.transform.position, ground.m_width * ground.m_scale * Units.Half);
         }
 
         if (RuleLog.Due("PathMaps.GroundRebuilt", RuleLog.DetailSeconds))

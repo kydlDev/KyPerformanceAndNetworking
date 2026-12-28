@@ -1,6 +1,7 @@
 // NearestFew.cs - Keeps the few best of many, so not everything has to be sorted (NET-05).
 
 using System.Collections.Generic;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -11,6 +12,9 @@ namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 /// <typeparam name="T">The game's object for one record.</typeparam>
 internal sealed class NearestFew<T>
 {
+    // a heap in a list: below every place are two others
+    private const int Below = 2;
+    
     // the worst of the kept ones is always at place 0
     private readonly List<Entry> _heap = new();
     private readonly int _most;
@@ -76,10 +80,10 @@ internal sealed class NearestFew<T>
     private void Up(int place)
     {
         int at = place;
-        while (at > 0 && _heap[(at - 1) / 2].IsBetterThan(_heap[at]))
+        while (at > 0 && _heap[(at - 1) / Below].IsBetterThan(_heap[at]))
         {
-            Swap(at, (at - 1) / 2);
-            at = (at - 1) / 2;
+            Swap(at, (at - 1) / Below);
+            at = (at - 1) / Below;
         }
 
         if (RuleLog.Due("NearestFew.Up", RuleLog.DetailSeconds))
@@ -109,7 +113,7 @@ internal sealed class NearestFew<T>
     private int Worst(int at)
     {
         int worst = at;
-        for (int below = 2 * at + 1; below <= 2 * at + 2 && below < _heap.Count; below++)
+        for (int below = Below * at + 1; below <= Below * at + Below && below < _heap.Count; below++)
         {
             worst = _heap[worst].IsBetterThan(_heap[below]) ? below : worst;
         }
@@ -148,7 +152,7 @@ internal sealed class NearestFew<T>
 
         internal bool IsBetterThan(Entry other)
         {
-            return _value < other._value || (_value.Equals(other._value) && _place < other._place);
+            return _value < other._value || (Exactly.Same(_value, other._value) && _place < other._place);
         }
     }
 }

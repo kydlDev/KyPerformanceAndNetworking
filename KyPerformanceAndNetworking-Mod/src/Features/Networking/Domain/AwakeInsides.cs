@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -63,8 +64,8 @@ internal sealed class AwakeInsides
             RuleLog.Every("AwakeInsides.Around", RuleLog.DetailSeconds, $"AwakeInsides.Around: {zone}");
         }
 
-        return from x in Enumerable.Range(-Beside, Beside * 2 + 1)
-               from y in Enumerable.Range(-Beside, Beside * 2 + 1)
+        return from x in Enumerable.Range(-Beside, Beside * Units.Twice + 1)
+               from y in Enumerable.Range(-Beside, Beside * Units.Twice + 1)
                select (zone.X + x, zone.Y + y);
     }
 }

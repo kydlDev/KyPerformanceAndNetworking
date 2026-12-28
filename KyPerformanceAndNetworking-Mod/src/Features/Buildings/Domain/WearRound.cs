@@ -1,6 +1,7 @@
 // WearRound.cs - Spreads the checks of all building pieces evenly over one second (SIM-02).
 
 using System;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Domain;
 
@@ -60,7 +61,7 @@ internal sealed class WearRound
         if (RuleLog.Due("WearRound.Share", RuleLog.DetailSeconds))
         {
             RuleLog.Every("WearRound.Share", RuleLog.DetailSeconds,
-                $"WearRound.Share: pieces={pieces}, frame={frameSeconds * 1000d:0.0}ms -> {share}, last " +
+                $"WearRound.Share: pieces={pieces}, frame={frameSeconds * Units.MsPerSecond:0.0}ms -> {share}, last " +
                 $"round={LastRoundSeconds:0.00}s");
         }
 

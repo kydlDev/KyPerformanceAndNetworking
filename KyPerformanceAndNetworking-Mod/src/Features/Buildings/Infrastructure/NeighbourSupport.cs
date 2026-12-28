@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 
@@ -42,7 +43,7 @@ internal static class NeighbourSupport
     {
         Vector3 place = piece.transform.position;
         bool holds = NewPieces.Works && Stamps.TryGetValue(piece.GetInstanceID(), out Stamp stamp) &&
-                     stamp.Until > Time.time && stamp.Support.Equals(support) && stamp.Place == place &&
+                     stamp.Until > Time.time && Exactly.Same(stamp.Support, support) && stamp.Place == place &&
                      stamp.GroundRevision == groundRevision && stamp.Added == NewPieces.NumberAt(place) &&
                      Array.TrueForAll(stamp.Touches, Same);
         if (RuleLog.Due("NeighbourSupport.Holds", RuleLog.DetailSeconds))
@@ -226,7 +227,7 @@ internal static class NeighbourSupport
     private static bool IsSamePiece(Touch touch)
     {
         bool result = touch.Piece != null && touch.Piece.m_supports == touch.Supports &&
-                      SupportOf(touch.Piece).Equals(touch.Support);
+                      Exactly.Same(SupportOf(touch.Piece), touch.Support);
         return RuleLog.Decision("NeighbourSupport.IsSamePiece", result);
     }
 

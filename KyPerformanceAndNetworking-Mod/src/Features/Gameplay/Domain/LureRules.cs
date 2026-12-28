@@ -9,6 +9,7 @@ namespace KyPerformanceAndNetworking.Features.Gameplay.Domain;
 /// </summary>
 internal static class LureRules
 {
+    private const float NoChange = 0.001f;
     // what the game uses for a creature without a chance of its own
     private const float UsualLevelUpChance = 10f;
 
@@ -35,7 +36,7 @@ internal static class LureRules
 
     private static bool ChangesLevels(float factor)
     {
-        return RuleLog.Decision("LureRules.ChangesLevels", factor > 0f && Math.Abs(factor - 1f) > 0.001f);
+        return RuleLog.Decision("LureRules.ChangesLevels", factor > 0f && Math.Abs(factor - 1f) > NoChange);
     }
 
     private static float Own(float usual)

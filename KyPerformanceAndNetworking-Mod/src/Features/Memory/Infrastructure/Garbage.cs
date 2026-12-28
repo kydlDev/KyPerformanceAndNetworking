@@ -7,6 +7,7 @@ using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Memory.Domain;
 using UnityEngine;
 using UnityEngine.Scripting;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Memory.Infrastructure;
 
@@ -44,7 +45,7 @@ internal static class Garbage
         long play = Math.Min(PlayMegabytes, Math.Max(0L, free) / PlayShare);
         bool playToo = GarbageCollector.isIncremental && play >= LeastMegabytes;
         long inPlay = playToo ? play << 20 : 0L;
-        _timing = holds ? new GarbageTiming(limit << 20, inPlay) : null;
+        _timing = holds ? new GarbageTiming(limit << Units.MegabyteBits, inPlay) : null;
         ModLog.Verbose($"Garbage.Enter: holds={holds}, {limit} MB while loading, {play} MB in play={playToo}, {free} " +
                        $"MB are free");
     }
@@ -111,7 +112,7 @@ internal static class Garbage
         if (step == GarbageStep.Full)
         {
             GC.Collect();
-            ModLog.Verbose($"Garbage.Do: collected all, {GC.GetTotalMemory(false) >> 20} MB are left");
+            ModLog.Verbose($"Garbage.Do: collected all, {GC.GetTotalMemory(false) >> Units.MegabyteBits} MB are left");
         }
 
         // it mostly ends while another method asks for memory, so it counts from the moment the parts began

@@ -42,7 +42,7 @@ internal readonly struct Spot : IEquatable<Spot>
 
     public bool Equals(Spot other)
     {
-        return RuleLog.Decision("Spot.Equals", X.Equals(other.X) && Y.Equals(other.Y) && Z.Equals(other.Z));
+        return RuleLog.Decision("Spot.Equals", (X, Y, Z).Equals((other.X, other.Y, other.Z)));
     }
 
     public override bool Equals(object obj)

@@ -59,11 +59,11 @@ internal static class GroundSupportPatch
         {
             if (__state.HasValue && CheckMode.CanCompare(BuildingsFeature.Support, __runOriginal))
             {
-                BuildingsFeature.Support.Compare(___m_support.Equals(__state.Value),
+                BuildingsFeature.Support.Compare(Exactly.Same(___m_support, __state.Value),
                     $"{__instance.name}, ours={__state.Value:R}, game={___m_support:R}");
             }
 
-            bool onGround = __runOriginal && ___m_support.Equals(MaxSupport(__instance)) &&
+            bool onGround = __runOriginal && Exactly.Same(___m_support, MaxSupport(__instance)) &&
                             GroundSupport.Remember(__instance, ___m_support);
             if (__runOriginal && !onGround && !__state.HasValue)
             {

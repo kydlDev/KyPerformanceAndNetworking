@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Gameplay.Domain;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
 
@@ -40,7 +41,7 @@ internal sealed class ParticleShare
         if (_changed.Count >= _lookForGoneAt)
         {
             _changed.RemoveAll(original => original.System == null);
-            _lookForGoneAt = Mathf.Max(LookForGoneAt, _changed.Count * 2);
+            _lookForGoneAt = Mathf.Max(LookForGoneAt, _changed.Count * Units.Twice);
         }
 
         ModLog.Verbose($"ParticleShare.Thin: {thing.name}, returns {systems.Length}");

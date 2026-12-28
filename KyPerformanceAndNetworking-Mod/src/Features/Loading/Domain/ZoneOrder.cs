@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 
@@ -19,8 +20,8 @@ internal static class ZoneOrder
     {
         if (!Known.TryGetValue(radius, out IReadOnlyList<KeyValuePair<int, int>> steps))
         {
-            steps = (from y in Enumerable.Range(-radius, 2 * radius + 1)
-                     from x in Enumerable.Range(-radius, 2 * radius + 1)
+            steps = (from y in Enumerable.Range(-radius, Units.Twice * radius + 1)
+                     from x in Enumerable.Range(-radius, Units.Twice * radius + 1)
                      orderby x * x + y * y
                      select new KeyValuePair<int, int>(x, y)).ToArray();
             Known[radius] = steps;

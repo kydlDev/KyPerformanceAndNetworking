@@ -17,6 +17,7 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 /// </summary>
 internal sealed class JoinWork
 {
+    private const int ByteBits = 8;
     private const float Most16 = 32767f;
     private const float Most8 = 127f;
     private const int Half = 16;
@@ -239,7 +240,7 @@ internal sealed class JoinWork
             word += part.Source.Places.Length * group.Words;
         }
 
-        group.Bounds = new Bounds((low + high) * 0.5f, high - low);
+        group.Bounds = new Bounds((low + high) * Units.Half, high - low);
         if (RuleLog.Take("JoinWork.Join", RuleLog.DetailSeconds))
         {
             ThreadNotes.Verbose($"JoinWork.Join: {group.Parts.Count} part(s), {group.Points} point(s)");
@@ -280,7 +281,8 @@ internal sealed class JoinWork
             {
                 Vector4 side = At(from.Sides, i, new Vector4(1f, 0f, 0f, 1f));
                 Vector3 turned = Turn(x, y, z, side).normalized;
-                words[word++] = In8(turned.x) | (In8(turned.y) << 8) | (In8(turned.z) << Half) | (In8(side.w) << 24);
+                words[word++] = In8(turned.x) | (In8(turned.y) << ByteBits) | (In8(turned.z) << Half) |
+                                (In8(side.w) << 24);
             }
 
             if (group.HasColors)
@@ -331,7 +333,7 @@ internal sealed class JoinWork
 
     private static uint In32(Color32 color)
     {
-        return color.r | ((uint)color.g << 8) | ((uint)color.b << Half) | ((uint)color.a << 24);
+        return color.r | ((uint)color.g << ByteBits) | ((uint)color.b << Half) | ((uint)color.a << 24);
     }
 
     // the same 32 bits, once as a number with a comma and once without
@@ -360,9 +362,9 @@ internal sealed class JoinWork
         // a quarter more, so the next larger block needs no new ones
         internal void Fit(int words, int large, int small)
         {
-            Words = Words.Length < words ? new uint[words + words / 4] : Words;
-            Large = Large.Length < large ? new uint[large + large / 4] : Large;
-            Small = Small.Length < small ? new ushort[small + small / 4] : Small;
+            Words = Words.Length < words ? new uint[words + words / Units.Quarter] : Words;
+            Large = Large.Length < large ? new uint[large + large / Units.Quarter] : Large;
+            Small = Small.Length < small ? new ushort[small + small / Units.Quarter] : Small;
             RuleLog.Verbose($"JoinWork.Lists: room for {Words.Length}, {Large.Length} and {Small.Length}");
         }
     }

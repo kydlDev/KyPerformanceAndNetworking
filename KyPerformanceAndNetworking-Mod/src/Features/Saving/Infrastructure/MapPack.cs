@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Saving.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Saving.Infrastructure;
 
@@ -39,12 +40,12 @@ internal static class MapPack
                     tail.SequenceEqual(_pins);
         if (!same)
         {
-            int size = sizeof(int) + 2 * points + tail.Length;
+            int size = sizeof(int) + Units.Twice * points + tail.Length;
             _all = _all.Length == size ? _all : new byte[size];
             Buffer.BlockCopy(BitConverter.GetBytes(map.m_textureSize), 0, _all, 0, sizeof(int));
             MapBits.Spread(ownBits, points, _all, sizeof(int));
             MapBits.Spread(otherBits, points, _all, sizeof(int) + points);
-            Buffer.BlockCopy(tail, 0, _all, sizeof(int) + 2 * points, tail.Length);
+            Buffer.BlockCopy(tail, 0, _all, sizeof(int) + Units.Twice * points, tail.Length);
             var package = new ZPackage();
             package.Write(_form);
             package.Write(Utils.Compress(_all));

@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
 
@@ -143,7 +144,7 @@ internal static class FootContacts
         {
             if (normal.y > Normal.y || !Touches)
             {
-                StandUp = StandUp.Equals(NoStandUp) ? StandUpTime : StandUp;
+                StandUp = Exactly.Same(StandUp, NoStandUp) ? StandUpTime : StandUp;
                 Touches = true;
                 Normal = normal;
                 Point = point;
@@ -155,7 +156,7 @@ internal static class FootContacts
                 if (both.y > Normal.y)
                 {
                     Normal = both;
-                    Point = (Point + point) * 0.5f;
+                    Point = (Point + point) * Units.Half;
                 }
             }
 
@@ -168,8 +169,8 @@ internal static class FootContacts
         internal readonly bool Same(Footing other)
         {
             bool same = Touches == other.Touches && Normal.Equals(other.Normal) && Point.Equals(other.Point) &&
-                        ReferenceEquals(Lowest, other.Lowest) && StandUp.Equals(other.StandUp) &&
-                        HitWorld.Equals(other.HitWorld);
+                        ReferenceEquals(Lowest, other.Lowest) && Exactly.Same(StandUp, other.StandUp) &&
+                        Exactly.Same(HitWorld, other.HitWorld);
             return RuleLog.Decision("Footing.Same", same);
         }
     }

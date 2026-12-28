@@ -6,6 +6,7 @@ using System.Diagnostics;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 
@@ -121,7 +122,7 @@ internal static class FirstPicture
                     float east = Mathf.Abs(size.x);
                     float up = Mathf.Abs(size.y);
                     float north = Mathf.Abs(size.z);
-                    half = Mathf.Max(half, (east + up + north - Mathf.Min(east, up, north)) / 2f);
+                    half = Mathf.Max(half, (east + up + north - Mathf.Min(east, up, north)) * Units.Half);
                 }
 
                 Halves[kind] = half;

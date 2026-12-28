@@ -1,6 +1,7 @@
 // PictureShare.cs - How large is something in the picture, and is that worth drawing? (BIO-02, BIO-03)
 
 using System;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 
@@ -23,7 +24,7 @@ internal static class PictureShare
     /// <param name="tangent">The tangent of half the camera's angle.</param>
     internal static float Of(float size, float distance, float tangent)
     {
-        return RuleLog.Decision("PictureShare.Of", size / (2f * Math.Max(Nearest, distance) * tangent));
+        return RuleLog.Decision("PictureShare.Of", size / (Units.Twice * Math.Max(Nearest, distance) * tangent));
     }
 
     /// <summary>Expected outcome: true when it may be left out.</summary>

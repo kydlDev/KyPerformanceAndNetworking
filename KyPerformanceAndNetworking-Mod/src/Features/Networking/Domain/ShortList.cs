@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -147,6 +148,6 @@ internal sealed class ShortList<T>
         internal int From { get; set; }
 
         // the last packet lies behind the place where it began, so two packets must be left
-        internal bool IsLow => HasMore && Records.Length - From < 2 * PerPacket;
+        internal bool IsLow => HasMore && Records.Length - From < Units.Twice * PerPacket;
     }
 }

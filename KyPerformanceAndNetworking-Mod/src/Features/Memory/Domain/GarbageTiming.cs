@@ -1,6 +1,7 @@
 // GarbageTiming.cs - When is garbage collected? Rarely, in small parts, and not while loading, with limits (SAV-12).
 
 using System;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Memory.Domain;
 
@@ -14,6 +15,7 @@ namespace KyPerformanceAndNetworking.Features.Memory.Domain;
 /// </summary>
 internal sealed class GarbageTiming
 {
+    private const int Mega = Units.MegabyteBits;
     /// <summary>In a fight it waits so many seconds at most.</summary>
     internal const double FightSeconds = 20d;
 
@@ -52,7 +54,7 @@ internal sealed class GarbageTiming
     {
         _loadingBytes = loadingBytes;
         _playBytes = playBytes;
-        RuleLog.Verbose($"GarbageTiming: up to {loadingBytes >> 20} MB while loading, {playBytes >> 20} in play");
+        RuleLog.Verbose($"GarbageTiming: up to {loadingBytes >> Mega} MB while loading, {playBytes >> Mega} in play");
     }
 
     /// <summary>
@@ -82,8 +84,8 @@ internal sealed class GarbageTiming
         if (RuleLog.Due("GarbageTiming.Next", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GarbageTiming.Next", RuleLog.DetailSeconds, $"GarbageTiming.Next: loading={loading}, " +
-                                                                       $"ready={ready}, fight={fight}, {used >> 20} " +
-                                                                       $"MB, {_phase}, returns {step}");
+                                                                       $"ready={ready}, fight={fight}, " +
+                                                                       $"{used >> Mega} MB, {_phase}, returns {step}");
         }
 
         return step;
@@ -190,7 +192,7 @@ internal sealed class GarbageTiming
 
     private void Enter(Phase phase, long used, double now)
     {
-        RuleLog.Verbose($"GarbageTiming.Enter: {_phase} -> {phase} after {now - _since:0.0}s, {used >> 20} MB");
+        RuleLog.Verbose($"GarbageTiming.Enter: {_phase} -> {phase} after {now - _since:0.0}s, {used >> Mega} MB");
         _phase = phase;
         _base = used;
         _since = now;

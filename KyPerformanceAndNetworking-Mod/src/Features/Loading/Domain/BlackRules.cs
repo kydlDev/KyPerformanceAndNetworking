@@ -8,6 +8,7 @@ namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 /// </summary>
 internal static class BlackRules
 {
+    internal const float JustAfter = 0.01f;
     /// <summary>The game moves the player when its clock shows this.</summary>
     internal const float GameMoves = 2f;
 
@@ -24,6 +25,6 @@ internal static class BlackRules
     /// <summary>Expected outcome: the game's clock, set forward to the move once nobody sees anything.</summary>
     internal static float Clock(float clock, bool black)
     {
-        return RuleLog.Decision("BlackRules.Clock", black && clock < GameMoves ? GameMoves + 0.01f : clock);
+        return RuleLog.Decision("BlackRules.Clock", black && clock < GameMoves ? GameMoves + JustAfter : clock);
     }
 }

@@ -8,6 +8,7 @@ namespace KyPerformanceAndNetworking.Features.GameStart.Domain;
 /// <summary>Must a settings file be written, or does it already say all of it (STR-21)?</summary>
 internal static class SettingsText
 {
+    private const int Brackets = 2;
     /// <summary>A switch in a settings file, before its mod has started.</summary>
     /// <param name="lines">The file as it is on the disk.</param>
     /// <param name="section">The section without its brackets.</param>
@@ -51,7 +52,7 @@ internal static class SettingsText
             int equals = line.IndexOf('=');
             if (line.StartsWith("[") && line.EndsWith("]"))
             {
-                section = line.Substring(1, line.Length - 2);
+                section = line.Substring(1, line.Length - Brackets);
             }
             else if (equals > 0)
             {

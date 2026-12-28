@@ -10,6 +10,7 @@ namespace KyPerformanceAndNetworking.Features.Foundation.Domain;
 /// </summary>
 internal sealed class FrameTimes
 {
+    private const double WorstHundredth = 0.99d;
     /// <summary>A minute at 240 frames a second; with more frames the oldest are forgotten.</summary>
     internal const int Most = 14400;
 
@@ -37,6 +38,8 @@ internal sealed class FrameTimes
         Array.Sort(sorted);
         _count = 0;
         RuleLog.Verbose($"FrameTimes.Take: {known} frame(s)");
-        return known == 0 ? default : (known, sorted[known / 2], sorted[(int)(known * 0.99d)], sorted[known - 1]);
+        return known == 0
+            ? default
+            : (known, sorted[known / Units.Twice], sorted[(int)(known * WorstHundredth)], sorted[known - 1]);
     }
 }

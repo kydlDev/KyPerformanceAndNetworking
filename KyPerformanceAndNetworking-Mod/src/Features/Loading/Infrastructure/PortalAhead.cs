@@ -15,6 +15,7 @@ namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 /// </summary>
 internal static class PortalAhead
 {
+    private const int ZoneAndNeighbours = 9;
     private const float Reach = 6f;
     private const float LookEvery = 1f;
 
@@ -101,7 +102,7 @@ internal static class PortalAhead
     {
         Heightmap model = ZoneSystem.instance.m_zonePrefab.GetComponentInChildren<Heightmap>();
         int ready = 0;
-        for (int i = 0; i < 9; i++)
+        for (int i = 0; i < ZoneAndNeighbours; i++)
         {
             Vector3 center = ZoneSystem.GetZonePos(new Vector2s(zone.x + i % 3 - 1, zone.y + i / 3 - 1));
             ready += HeightmapBuilder.instance.IsTerrainReady(center, model.m_width, model.m_scale, model.IsDistantLod,

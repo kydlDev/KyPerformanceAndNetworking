@@ -2,6 +2,7 @@
 
 using KydlCore.Common;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Movement.Infrastructure;
 
@@ -23,7 +24,7 @@ internal static class WaveTurns
         if (_frame != Time.frameCount)
         {
             _frame = Time.frameCount;
-            _needed = !Time.fixedTime.Equals(_step);
+            _needed = !Exactly.Same(Time.fixedTime, _step);
             _step = Time.fixedTime;
         }
 

@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Gameplay.Infrastructure;
 
@@ -54,7 +55,7 @@ internal static class PlantLights
         if (Changed.Count >= _lookForGoneAt)
         {
             Changed.RemoveAll(part => part.Key == null);
-            _lookForGoneAt = Mathf.Max(LookForGoneAt, Changed.Count * 2);
+            _lookForGoneAt = Mathf.Max(LookForGoneAt, Changed.Count * Units.Twice);
         }
 
         GameplayFeature.Glow.Counter.Count(lights.Length > 0);

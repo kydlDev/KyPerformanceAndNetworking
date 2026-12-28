@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
@@ -21,7 +22,7 @@ internal static class SceneThings
         Dictionary<ZDO, ZNetView>.ValueCollection all = All(ZNetScene.instance).Values;
         if (things.Length < all.Count)
         {
-            things = new ZNetView[all.Count + all.Count / 4];
+            things = new ZNetView[all.Count + all.Count / Units.Quarter];
         }
 
         all.CopyTo(things, 0);

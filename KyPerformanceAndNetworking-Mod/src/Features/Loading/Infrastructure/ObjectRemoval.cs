@@ -238,7 +238,7 @@ internal static class ObjectRemoval
         _beganIn = Zone();
         if (_all.Length < _count)
         {
-            _all = new ZNetView[_count + _count / 4];
+            _all = new ZNetView[_count + _count / Units.Quarter];
         }
 
         instances.Values.CopyTo(_all, 0);

@@ -78,7 +78,7 @@ internal static class WearSpread
             CheckAwake(piece, PieceRest.RoofSeconds(roofSeconds, slept, Round.LastRoundSeconds), now);
             if (sleeps)
             {
-                BuildingsFeature.Sleep.Compare(SleepingPieces.Support(piece).Equals(before),
+                BuildingsFeature.Sleep.Compare(Exactly.Same(SleepingPieces.Support(piece), before),
                     $"{piece.name}, support {before:R} -> {SleepingPieces.Support(piece):R} while it slept");
             }
 

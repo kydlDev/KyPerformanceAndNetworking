@@ -7,6 +7,7 @@ using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
@@ -113,7 +114,7 @@ internal static class DryHouses
         {
             if (_all.Length < count)
             {
-                _all = new ParticleSystem.Particle[count * 2];
+                _all = new ParticleSystem.Particle[count * Units.Twice];
             }
 
             count = part.GetParticles(_all);

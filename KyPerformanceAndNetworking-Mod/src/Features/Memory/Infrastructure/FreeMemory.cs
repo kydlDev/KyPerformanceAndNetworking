@@ -4,6 +4,7 @@ using System;
 using System.Runtime.InteropServices;
 using KydlCore.Common;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Memory.Infrastructure;
 
@@ -22,7 +23,7 @@ internal static class FreeMemory
             var status = new MemoryStatus { Length = (uint)Marshal.SizeOf(typeof(MemoryStatus)) };
             if (_asks && GlobalMemoryStatusEx(ref status))
             {
-                free = (long)(status.FreePhysical >> 20);
+                free = (long)(status.FreePhysical >> Units.MegabyteBits);
             }
         }
         catch (Exception ex)

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Buildings.Domain;
 using UnityEngine;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 
@@ -41,7 +42,7 @@ internal static class GroundSupport
         if (ground.GetComponent<MeshCollider>() != null)
         {
             Vector3 middle = ground.transform.position;
-            Numbers.Raise(middle.x, middle.z, ground.m_width * ground.m_scale * 0.5f);
+            Numbers.Raise(middle.x, middle.z, ground.m_width * ground.m_scale * Units.Half);
         }
 
         Rebuilt?.Invoke(ground);
@@ -58,7 +59,7 @@ internal static class GroundSupport
     internal static bool Holds(WearNTear piece, float support)
     {
         bool holds = Stamps.TryGetValue(piece.GetInstanceID(), out Stamp stamp) && stamp.Ground != null &&
-                     stamp.Revision == RevisionAt(stamp.Position) && stamp.Support.Equals(support) &&
+                     stamp.Revision == RevisionAt(stamp.Position) && Exactly.Same(stamp.Support, support) &&
                      stamp.Ground.enabled && stamp.Ground.gameObject.activeInHierarchy &&
                      stamp.Position == piece.transform.position;
         if (RuleLog.Due("GroundSupport.Holds", RuleLog.DetailSeconds))

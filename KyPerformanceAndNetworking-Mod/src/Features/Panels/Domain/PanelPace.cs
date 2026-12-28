@@ -8,6 +8,8 @@ namespace KyPerformanceAndNetworking.Features.Panels.Domain;
 /// </summary>
 internal sealed class PanelPace
 {
+    private const int Prime = 397;
+    private const int No = 2;
     /// <summary>Fast enough for blinking red numbers, which change three times a second.</summary>
     internal const double Interval = 0.1d;
 
@@ -43,12 +45,12 @@ internal sealed class PanelPace
     /// <summary>One number for two.</summary>
     internal static int Mix(int first, int second)
     {
-        return RuleLog.Decision("PanelPace.Mix", unchecked((first * 397) ^ second));
+        return RuleLog.Decision("PanelPace.Mix", unchecked((first * Prime) ^ second));
     }
 
     /// <summary>One number for a number and an answer.</summary>
     internal static int Mix(int first, bool second)
     {
-        return RuleLog.Decision("PanelPace.Mix", Mix(first, second ? 1 : 2));
+        return RuleLog.Decision("PanelPace.Mix", Mix(first, second ? 1 : No));
     }
 }

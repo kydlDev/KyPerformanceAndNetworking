@@ -10,6 +10,7 @@ namespace KyPerformanceAndNetworking.Features.Motion.Domain;
 /// </summary>
 internal static class Approach
 {
+    private const float PerMetre = 0.25f;
     private const float Faster = 1.3f;
     private const float Extra = 1f;
     private const float Height = 12f;
@@ -19,7 +20,7 @@ internal static class Approach
     /// <summary>From this distance on it is placed directly: the nearer the figure, the smaller.</summary>
     internal static float JumpAt(float meters)
     {
-        return RuleLog.Decision("Approach.JumpAt", Math.Min(FarJump, NearJump + meters * 0.25f));
+        return RuleLog.Decision("Approach.JumpAt", Math.Min(FarJump, NearJump + meters * PerMetre));
     }
 
     /// <param name="drawn">Where it is drawn now.</param>

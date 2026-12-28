@@ -1,5 +1,7 @@
 // SailMemory.cs - Has a sail moved since its cloth was set up? (EXT-03)
 
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
+
 namespace KyPerformanceAndNetworking.Features.Movement.Domain;
 
 /// <summary>
@@ -17,7 +19,7 @@ internal sealed class SailMemory
     /// <param name="now">Seconds.</param>
     internal bool MustSet(float position, double now)
     {
-        bool must = !position.Equals(_position) || now - _at >= AnywaySeconds || now < _at;
+        bool must = !Exactly.Same(position, _position) || now - _at >= AnywaySeconds || now < _at;
         if (must)
         {
             _position = position;
