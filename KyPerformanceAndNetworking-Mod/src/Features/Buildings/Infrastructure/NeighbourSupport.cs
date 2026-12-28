@@ -74,13 +74,16 @@ internal static class NeighbourSupport
             stamp.Until = Time.time + LongestSeconds;
         }
 
+        // a piece names its neighbours, and they name theirs: one that stays here keeps a whole base in memory that is
+        // long gone (18,609 pieces, found on 2026-12-28)
+        int touches = Touching.Count;
+        Touching.Clear();
         if (RuleLog.Due("NeighbourSupport.Remember", RuleLog.DetailSeconds))
         {
             RuleLog.Every("NeighbourSupport.Remember", RuleLog.DetailSeconds, $"NeighbourSupport.Remember: " +
                                                                               $"{piece.name}, the game " +
                                                                               $"knows={gameKnows}, " +
-                                                                              $"remembered={takes}, " +
-                                                                              $"touches={Touching.Count}");
+                                                                              $"remembered={takes}, touches={touches}");
         }
 
         return takes;
