@@ -186,10 +186,20 @@ internal static class StationTestHooks
     [TestHook("KyPerformanceAndNetworking.torches")]
     private static int Torches(int count)
     {
+        return Fires("piece_groundtorch_wood", count);
+    }
+
+    /// Burning fires or lamps of one kind in front of the player. Returns how many.
+    [TestHook("KyPerformanceAndNetworking.fires")]
+    private static int Fires(string prefab, int count)
+    {
         foreach (Vector3 at in Places(count, 2.5f, 5f, 10))
         {
-            Fireplace fire = SceneTestHooks.Put("piece_groundtorch_wood", at, at.y, 1, 0).GetComponent<Fireplace>();
-            fire.SetFuel(fire.m_maxFuel);
+            // the ones of the Mistlands burn without wood
+            if (SceneTestHooks.Put(prefab, at, at.y, 1, 0).TryGetComponent(out Fireplace fire))
+            {
+                fire.SetFuel(fire.m_maxFuel);
+            }
         }
 
         return count;

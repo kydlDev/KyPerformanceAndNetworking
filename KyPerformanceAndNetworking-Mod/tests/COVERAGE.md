@@ -13,6 +13,11 @@ Update this file with every feature and every new test.
 | Harmony patch targets still exist in the game | - | PatchTargetsTests | - | - | Automated |
 | Every feature has a checkbox that switches it, alone (D-020) | - | SettingSwitchTests | feature-toggle | - | Lab test not run yet |
 | Gameplay changes wait for the checkbox above them (D-020) | ConsentRulesTests | SettingSwitchTests | gameplay-consent | admin on a dedicated server | Lab test not run yet |
+| A repeated warning or error is written once and counted (FND-18) | RepeatedLinesTests | PatchTargetsTests | repeated-errors | - | Lab test not run yet |
+| Of many equal loops only the 16 nearest play (SIM-20) | HearingRulesTests | - | equal-sounds | listen beside 100 torches | Lab test not run yet |
+| Crowded smoke in the open fades from the start, no fire goes out (SIM-28) | SmokeLimitTests | - | smoke-crowd | look at the pictures | Lab test not run yet |
+| Shadows of blocks from simple models (REN-02) | ShadowStepRulesTests | - | - | look at the pictures | Gap: benchmark scene shadow-ways only |
+| Far blocks only as a mesh, off (REN-36) | RecordRulesTests | - | - | - | Gap: benchmark scene blue-hills-far-meshes only |
 | Every setting names its benefits, every gameplay change its side effects | - | SettingSwitchTests | - | - | Automated |
 | Persistence (relog) | | | | | Gap |
 | Multiplayer (virtual player `peerJoin`) | | | | real 2-player smoke test | Gap |

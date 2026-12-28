@@ -86,6 +86,7 @@
     "config-text",
     "feature-toggle",
     "gameplay-consent",
+    "repeated-errors",
     "f6-shots",
     "scene-base",
     "scene-away-and-back",
@@ -104,6 +105,8 @@
     "scene-mushroom-light", "scene-loxes",
     "scene-far-animation",
     "scene-mist",
+    "equal-sounds",
+    "smoke-crowd",
     "scene-signs"
   ]
 }

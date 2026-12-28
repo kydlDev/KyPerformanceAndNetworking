@@ -1,0 +1,109 @@
+{
+  "name": "smoke-crowd",
+  "description": "60 fires in the open make more smoke than there is room for: new puffs fade from the start, and no fire goes out (SIM-28)",
+  "timeout": 180,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.fires",
+      "args": {
+        "prefab": "fire_pit",
+        "count": 60
+      },
+      "expect": 60,
+      "label": "60 fires"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.firesBurning",
+        "expect": 60
+      },
+      "timeout": 30,
+      "label": "they burn"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.smokeFading",
+        "min": 85
+      },
+      "timeout": 40,
+      "label": "nearly all of the smoke fades"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.firesBurning",
+      "expect": 60,
+      "label": "none went out"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.smokeFadesAtOnce",
+      "args": {
+        "on": false
+      },
+      "expect": false,
+      "label": "the way of before"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.smokeFading",
+        "max": 75
+      },
+      "timeout": 40,
+      "label": "much of it lives long"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.smokeFadesAtOnce",
+      "args": {
+        "on": true
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}
