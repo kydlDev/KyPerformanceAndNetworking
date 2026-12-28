@@ -148,9 +148,6 @@ internal static class LivingParts
                 }
 
                 break;
-            default:
-                // nothing that can be drawn
-                break;
         }
 
         if (RuleLog.Due("LivingParts.Add", RuleLog.DetailSeconds))

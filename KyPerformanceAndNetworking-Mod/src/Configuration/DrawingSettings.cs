@@ -104,9 +104,10 @@ internal static class DrawingSettings
             "much more FPS in farms and gardens with hundreds of glowing plants, and no blinding fields."));
         PlantGlowPercent = c.Bind(
             "Drawing", "Glow Of Plants In Percent", UsualPlantGlow, new ConfigDescription(SettingText.Of(
-                "How much of their glow the plants keep with Dim Glowing Plants (0-100). 100 is the glow of the game.",
-                "you choose how your garden looks."),
-            new AcceptableValueRange<int>(0, 100)));
+                    "How much of their glow the plants keep with Dim Glowing Plants (0-100). 100 is the glow of the " +
+                    "game.",
+                    "you choose how your garden looks."),
+                new AcceptableValueRange<int>(0, 100)));
         FewerFarParticles = c.Bind("Drawing", "Fewer Particles Far Away", true, SettingText.Of(
             "Embers, smoke, sparks and drifting snow of far objects rest while they are only a small spot on your " +
             "screen. Fires, torches and lamps more than 12 m away keep their main flame and their glow, but not the " +
@@ -148,11 +149,11 @@ internal static class DrawingSettings
             "more FPS at home in bad weather, above all with a weaker graphics card."));
         HouseRainPercent = c.Bind(
             "Drawing", "Rain And Snow In Houses In Percent", UsualHouseRain, new ConfigDescription(
-            SettingText.Of(
-                "How much of the rain and snow you see from inside a house with Less Rain And Snow In Houses " +
-                "(0-100). 0 shows none, 100 is the weather of the game.",
-                "you choose what you see through doors and windows."),
-            new AcceptableValueRange<int>(0, 100)));
+                SettingText.Of(
+                    "How much of the rain and snow you see from inside a house with Less Rain And Snow In Houses " +
+                    "(0-100). 0 shows none, 100 is the weather of the game.",
+                    "you choose what you see through doors and windows."),
+                new AcceptableValueRange<int>(0, 100)));
         ThinStormHaze = c.Bind("Drawing", "Fewer Clouds Of Storm Haze", true, SettingText.Of(
             "The white haze of a storm is made of very large clouds that lie over each other, and each of them is " +
             "drawn over the whole screen. With this on, there are fewer of them, each a little denser. Snowflakes, " +

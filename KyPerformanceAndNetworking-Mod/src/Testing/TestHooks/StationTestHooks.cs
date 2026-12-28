@@ -62,7 +62,7 @@ internal static class StationTestHooks
         }
 
         ModLog.Info($"StationTestHooks.Stations: {count} {prefab}, {amount} thing(s) in each, {fuel} fuel, {away} s " +
-            $"ago");
+                    $"ago");
         return count;
     }
 

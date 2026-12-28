@@ -372,8 +372,8 @@ internal static class ModSettings
             "Building Checks.",
             "a new house stops rotting at once, and you see right away whether a roof covers what it should.",
             "when a roof breaks or is taken away, rain begins to damage the pieces below it sooner than in the game."));
-        SlowMotionInsteadOfFreezes = c.Bind(GameplayChanges, "Slow Motion Instead Of " +
-                                                             "Freezes", false, SettingText.OwnChange(
+        SlowMotionInsteadOfFreezes = c.Bind(
+            GameplayChanges, "Slow Motion Instead Of Freezes", false, SettingText.OwnChange(
             "For slow PCs that join other players: when the game stays below 20 FPS for a moment, movement and " +
             "physics on your PC run in slight slow motion until it has recovered. Does nothing on the server, for a " +
             "host, or in single player.",
@@ -391,14 +391,14 @@ internal static class ModSettings
             "already stay.",
             "no fish that nobody can catch, and fewer objects in the world.",
             "the outermost water of the world has no new fish."));
-        TamesForgetHome = c.Bind(GameplayChanges, "Tamed Animals Forget Their Old " +
-                                                  "Home", false, SettingText.ServerChange(
+        TamesForgetHome = c.Bind(
+            GameplayChanges, "Tamed Animals Forget Their Old Home", false, SettingText.ServerChange(
             "An animal you tame forgets the place it guarded in the wild. Animals that are tame already do so when " +
             "you order them to follow you.",
             "new tames stay where you lead them and also fight there.",
             "in the game some new tames walk back towards the place where you found them."));
-        HarvestIntoInventory = c.Bind(GameplayChanges, "Harvested Crops Go Into " +
-                                                       "Inventory", false, SettingText.ServerChange(
+        HarvestIntoInventory = c.Bind(
+            GameplayChanges, "Harvested Crops Go Into Inventory", false, SettingText.ServerChange(
             "Crops you harvest go straight into your inventory. What does not fit or is too heavy falls to the " +
             "ground. When another player's PC takes care of the area, they fall to the ground as usual.",
             "no picking up after a harvest, and far fewer objects on the ground in large fields.",
@@ -433,20 +433,20 @@ internal static class ModSettings
             "again, the ground goes back to 8 meters, so buildings on it can float or end up buried."));
         GroundMetres = c.Bind(
             GameplayChanges, "Keep High And Deep Ground Up To Meters", UsualGroundMetres, SettingText.ServerNumber(
-            "How many meters the ground may be raised or dug from where the world was made, while Keep High And Deep " +
-            "Ground is on.",
-            "you decide how far your players can go.",
-            "a smaller number cuts off what was built beyond it.", new AcceptableValueRange<int>(8, 128)));
+                "How many meters the ground may be raised or dug from where the world was made, while Keep High And " +
+                "Deep Ground is on.",
+                "you decide how far your players can go.",
+                "a smaller number cuts off what was built beyond it.", new AcceptableValueRange<int>(8, 128)));
         CorrectFarMarks = c.Bind(
             GameplayChanges, "Correct Objects Loaded From Too Far Away", false, SettingText.ServerChange(
-            "WARNING: this changes your saved world, and switching it off again does not undo it. Make a copy of the " +
-            "world first. Some saved objects are wrongly marked as visible from afar, so they load long before you " +
-            "are near them. With this on the server or host looks through the whole world once when it starts and " +
-            "takes that mark away. Nothing is deleted or moved, and objects of missing mods are left alone. The log " +
-            "says how many were found.",
-            "faster loading and less network traffic in worlds that have many of these objects.",
-            "such objects no longer show in the distance and appear only when you come closer, also those that " +
-            "another mod marked on purpose."));
+                "WARNING: this changes your saved world, and switching it off again does not undo it. Make a copy of " +
+                "the world first. Some saved objects are wrongly marked as visible from afar, so they load long " +
+                "before you are near them. With this on the server or host looks through the whole world once when " +
+                "it starts and takes that mark away. Nothing is deleted or moved, and objects of missing mods are " +
+                "left alone. The log says how many were found.",
+                "faster loading and less network traffic in worlds that have many of these objects.",
+                "such objects no longer show in the distance and appear only when you come closer, also those that " +
+                "another mod marked on purpose."));
         LessSmokeAndDust = c.Bind(GameplayChanges, "Less Smoke And Building Dust", false, SettingText.OwnChange(
             "Fires in the open make a third of the smoke, and building or breaking pieces makes a third of the dust. " +
             "Smoke under a roof or between walls stays the same and still hurts.",

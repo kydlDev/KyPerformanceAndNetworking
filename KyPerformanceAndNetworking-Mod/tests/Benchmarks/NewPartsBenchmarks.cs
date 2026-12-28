@@ -15,9 +15,10 @@ public class NewPartsBenchmarks
 {
     private const int Many = 1000;
 
-    private const string Fault = "NullReferenceException: Object reference not set to an instance of an object\n" +
-                                 "Stack trace:\nSomeMod.Thing.Update () (at <0123456789abcdef>:0)\n" +
-                                 "UnityEngine.Component.SendMessage () (at <fedcba9876543210>:0)";
+    private const string Fault = "NullReferenceException: Object reference not set to an instance of an " +
+                                 "object\nStack trace:\nSomeMod.Thing.Update () (at " +
+                                 "<0123456789abcdef>:0)\nUnityEngine.Component.SendMessage () (at " +
+                                 "<fedcba9876543210>:0)";
 
     private readonly bool[] _casts = { true, true, false, true };
     private object[] _lines;
