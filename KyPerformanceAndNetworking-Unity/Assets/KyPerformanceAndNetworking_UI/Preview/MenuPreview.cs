@@ -27,9 +27,9 @@ namespace KyPerformanceAndNetworking.Ui
             if (root == null) { Debug.LogError("[MenuPreview] UI Toolkit panel could not be made"); return; }
             // in game the hub (KydlCore) draws the window around a tab page; the preview draws a plain window with the
             // same kit
-            var window = UiKit.Window(UiText.English("kyperformanceandnetworking_menu_title"), UiText.English("kyperf" +
-                "ormanceandnetworking_menu_" +
-                "footer"), () => Debug.Log("[MenuPreview] close pressed"), out UiScroll _);
+            var window = UiKit.Window(UiText.English("kyperformanceandnetworking_menu_title"),
+                UiText.English("kyperformanceandnetworking_menu_footer"),
+                () => Debug.Log("[MenuPreview] close pressed")).Root;
             // a tab of the mod goes into the scroll view of the window; the mod has only the settings tab of KydlCore
             root.Add(window);
             Debug.Log("[MenuPreview] KyPerformanceAndNetworking menu shown");

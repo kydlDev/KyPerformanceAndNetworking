@@ -1,0 +1,31 @@
+// ChooseCopies.compute - Which copies of a model are in the picture? (REN-22). Written for this mod.
+#pragma kernel Choose
+
+StructuredBuffer<float4x4> _Places;
+AppendStructuredBuffer<uint> _Seen;
+float4 _Sides[6];
+float4 _Ball; // the middle of the model and its size
+uint _Count;
+
+[numthreads(64, 1, 1)]
+void Choose(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= _Count)
+    {
+        return;
+    }
+
+    float4x4 at = _Places[id.x];
+    float3 middle = mul(at, float4(_Ball.xyz, 1)).xyz;
+    float size = _Ball.w * max(length(at._m00_m10_m20), max(length(at._m01_m11_m21), length(at._m02_m12_m22)));
+    bool seen = true;
+    for (int i = 0; i < 6; i++)
+    {
+        seen = seen && dot(_Sides[i].xyz, middle) + _Sides[i].w > -size;
+    }
+
+    if (seen)
+    {
+        _Seen.Append(id.x);
+    }
+}
