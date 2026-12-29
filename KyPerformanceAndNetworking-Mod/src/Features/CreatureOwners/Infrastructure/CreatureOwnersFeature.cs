@@ -19,6 +19,7 @@ internal sealed class CreatureOwnersFeature : IFeature
     internal CreatureOwnersFeature()
     {
         Talk.Offer(PcReports.Ability, () => LifecycleRules.IsAttached(Choice.State), PcReports.Take);
+        Talk.Offer(HuntReports.Ability, () => LifecycleRules.IsAttached(Choice.State), HuntReports.Take);
         Talk.Offer(HandOver.Ability, () => LifecycleRules.IsAttached(Moves.State), HandOver.Take);
         _group = new FeatureGroup(FeatureId, () => ModSettings.BestPlayerRunsCreatures, Moves, Choice);
         ModLog.Verbose($"CreatureOwnersFeature: made, id={Id}");
@@ -29,17 +30,21 @@ internal sealed class CreatureOwnersFeature : IFeature
         {
             OwnerChoice.Forget();
             PcReports.Forget();
+            HuntReports.Forget();
+            BadCompany.Forget();
         },
         new ListenerPart("OwnerChoice", () =>
         {
             FeatureBook.Listen(OwnerChoice.Round);
             FeatureBook.Listen(PcReports.Round);
+            FeatureBook.Listen(HuntReports.Round);
             OwnershipPass.WentThrough += OwnerChoice.See;
             HandOver.Passed += OwnerChoice.Moved;
         }, () =>
         {
             FeatureBook.Quit(OwnerChoice.Round);
             FeatureBook.Quit(PcReports.Round);
+            FeatureBook.Quit(HuntReports.Round);
             OwnershipPass.WentThrough -= OwnerChoice.See;
             HandOver.Passed -= OwnerChoice.Moved;
         }));

@@ -127,11 +127,15 @@ internal static class OwnerChoice
         PlayerPc owner = players.FirstOrDefault(player => player.Id == record.GetOwner());
         bool moved = false;
 
+        if (players.Count > 0)
+        {
+            BadCompany.Look(players);
+        }
+
         // with one player near it there is nothing to improve
         if (owner.Id != 0L && players.Count(player => player.Distance < OwnerScore.Far) > 1)
         {
-            (long best, double cost) = OwnerScore.Best(players);
-            double gain = OwnerScore.Cost(owner, players) - cost;
+            (long best, double gain) = BestFor(record, owner, players);
             moved = best != 0L && best != owner.Id && TryMove(record, owner, best, gain);
         }
 
@@ -141,6 +145,23 @@ internal static class OwnerChoice
             RuleLog.Every("OwnerChoice.Judge", RuleLog.DetailSeconds, $"OwnerChoice.Judge: {players.Count} " +
                                                                       $"player(s), moved={moved}");
         }
+    }
+
+    // whom it hunts comes before all costs; the least gain, so it does not go back and forth between two players
+    private static (long Best, double Gain) BestFor(ZDO record, PlayerPc owner, List<PlayerPc> players)
+    {
+        long hunted = HuntedFirst.Pick(HuntReports.Of(record), players);
+        (long best, double cost) = OwnerScore.Best(players);
+        (long Best, double Gain) result = hunted == HuntedFirst.Nobody
+            ? (best, OwnerScore.Cost(owner, players) - cost)
+            : (hunted, CalmMoves<ZDOID>.Margin);
+        if (RuleLog.Due("OwnerChoice.BestFor", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("OwnerChoice.BestFor", RuleLog.DetailSeconds,
+                $"OwnerChoice.BestFor: hunted={hunted}, returns {result}");
+        }
+
+        return result;
     }
 
     private static bool TryMove(ZDO record, PlayerPc owner, long to, double gain)
