@@ -29,8 +29,8 @@ internal static class SceneryUnits
 
     /// <summary>BIO-02: models of a point or two; has a switch of its own.</summary>
     internal static FeatureUnit TinyFar { get; } = FeatureUnits.Make("BIO-02", FarPictures.Tiny.Forget,
-        new ListenerPart("TinyThings", () => FeatureBook.Listen(FarPictures.Tiny.Round),
-            () => FeatureBook.Quit(FarPictures.Tiny.Round)));
+        new ListenerPart("TinyThings", () => FeatureBook.Listen(FarPictures.TinyRound),
+            () => FeatureBook.Quit(FarPictures.TinyRound)));
 
     /// <summary>FIX-28: mist by time; has a switch of its own.</summary>
     internal static FeatureUnit Mist { get; } = FeatureUnits.Make("FIX-28", MistPacePatch.Forget,
@@ -61,8 +61,8 @@ internal static class SceneryUnits
 
     /// <summary>BIO-03: particles that are a small spot; has a switch of its own.</summary>
     internal static FeatureUnit ParticlesFar { get; } = FeatureUnits.Make("BIO-03", FarPictures.Particles.Forget,
-        new ListenerPart("FarParticles", () => FeatureBook.Listen(FarPictures.Particles.Round),
-            () => FeatureBook.Quit(FarPictures.Particles.Round)));
+        new ListenerPart("FarParticles", () => FeatureBook.Listen(FarPictures.ParticlesRound),
+            () => FeatureBook.Quit(FarPictures.ParticlesRound)));
 
     /// <summary>REN-07: shadows of small far things; has a switch of its own.</summary>
     internal static FeatureUnit Small { get; } = FeatureUnits.Make("REN-07", SmallShadows.Forget,

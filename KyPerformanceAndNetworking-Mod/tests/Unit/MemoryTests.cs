@@ -82,7 +82,12 @@ public class MemoryTests
         counter.Count(true);
         counter.Count(false);
         counter.Count(false);
+        Assert.That(counter.IsIdle, Is.False);
         Assert.That(counter.TakeText(), Is.EqualTo("1 done, 2 skipped"));
+        Assert.That(counter.IsIdle, Is.True);
+        counter.Count(false);
+        Assert.That(counter.IsIdle, Is.False, "what could be left out counts too");
+        Assert.That(counter.TakeText(), Is.EqualTo("0 done, 1 skipped"));
         Assert.That(counter.TakeText(), Is.EqualTo("0 done, 0 skipped"));
     }
 }

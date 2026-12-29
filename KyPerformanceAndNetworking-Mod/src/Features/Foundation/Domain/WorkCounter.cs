@@ -14,6 +14,9 @@ internal sealed class WorkCounter
 
     internal long Skipped { get; private set; }
 
+    /// <summary>Nothing happened since the numbers began at zero: the report leaves it out.</summary>
+    internal bool IsIdle => Done + Skipped == 0L;
+
     /// <summary>Counts one call that did its work, or that could be left out.</summary>
     internal void Count(bool worked)
     {

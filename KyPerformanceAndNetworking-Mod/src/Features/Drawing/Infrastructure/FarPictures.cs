@@ -24,6 +24,29 @@ internal static class FarPictures
 
     internal static FarWalk Particles { get; } = new("particles", PictureShare.Spot, 0f, HasLoops, Loops);
 
+    /// <summary>One frame for the tiny things. Counts as work while something is left out.</summary>
+    internal static void TinyRound(float now)
+    {
+        Tiny.Round(now);
+        SceneryUnits.TinyFar.Counter.Count(Tiny.Gone > 0);
+        if (RuleLog.Due("FarPictures.TinyRound", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarPictures.TinyRound", RuleLog.DetailSeconds, $"FarPictures.TinyRound: {Tiny.Gone}");
+        }
+    }
+
+    /// <summary>One frame for the particles. Counts as work while something is left out.</summary>
+    internal static void ParticlesRound(float now)
+    {
+        Particles.Round(now);
+        SceneryUnits.ParticlesFar.Counter.Count(Particles.Gone > 0);
+        if (RuleLog.Due("FarPictures.ParticlesRound", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarPictures.ParticlesRound", RuleLog.DetailSeconds,
+                $"FarPictures.ParticlesRound: {Particles.Gone}");
+        }
+    }
+
     private static bool HasSmall(ZNetView thing)
     {
         bool result = IsFilledLater(thing) || thing.GetComponentsInChildren<MeshRenderer>(true)

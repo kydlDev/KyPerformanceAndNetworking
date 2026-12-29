@@ -245,7 +245,9 @@ internal static class FeatureBook
         ModLog.Verbose($"Asked for again without a change: " +
                        $"{WorkCounter.WorstRepeats(Units.Select(unit => (unit.Id, unit.Counter)))}");
         MemoryWatch.Count();
-        string work = string.Join("; ", Units.Where(unit => LifecycleRules.IsAttached(unit.State))
+        var working = Units.Where(unit => LifecycleRules.IsAttached(unit.State)).ToList();
+        int idle = working.Count(unit => unit.Counter.IsIdle);
+        string work = string.Join("; ", working.Where(unit => !unit.Counter.IsIdle)
             .Select(unit => $"{unit.Id} {unit.Counter.TakeText()}"));
         if (CheckMode.On)
         {
@@ -260,7 +262,7 @@ internal static class FeatureBook
         {
             string line = $"Last {ReportSeconds:0} s: {frames} frames, usual {usual:0.0} ms, worst hundredth from " +
                           $"{bad:0.0} ms, longest {worst:0} ms; {FrameWatch.Text()}; {MemoryWatch.Text()}; " +
-                          $"{(work.Length == 0 ? "no feature is on" : work)}";
+                          $"{(work.Length == 0 ? "nothing to do" : work)}; {idle} more without work";
             Minutes.Add($"{KyClock.UtcNow.ToLocalTime():HH:mm} {line}");
             ModLog.Info(line);
         }
