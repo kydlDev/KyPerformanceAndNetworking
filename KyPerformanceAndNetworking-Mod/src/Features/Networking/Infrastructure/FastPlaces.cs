@@ -4,7 +4,6 @@
 
 using System.Collections.Generic;
 using HarmonyLib;
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using UnityEngine;
 
@@ -19,8 +18,9 @@ internal static class FastPlaces
     private static readonly AccessTools.FieldRef<ZSyncTransform, uint> SeenBy =
         AccessTools.FieldRefAccess<ZSyncTransform, uint>("m_posRevision");
 
-    /// <summary>None of this counts as a change of the record, so it is never sent on as one and never saved as
-    /// one.</summary>
+    /// <summary>
+    ///     None of this counts as a change of the record, so it is never sent on as one and never saved as one.
+    /// </summary>
     internal static void Show(ZDO record, FastPlace spot)
     {
         record.InternalSetPosition(spot.Place);
@@ -61,7 +61,7 @@ internal static class FastPlaces
         if (RuleLog.Due("FastPlaces.Write", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FastPlaces.Write", RuleLog.DetailSeconds, $"FastPlaces.Write: {news.Count} in " +
-                                                                   $"{package.Size()} bytes");
+                                                                     $"{package.Size()} bytes");
         }
     }
 

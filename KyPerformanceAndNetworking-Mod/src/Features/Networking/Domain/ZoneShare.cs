@@ -16,6 +16,7 @@ internal static class ZoneShare
     /// <summary>Expected outcome: everything that waits is done in a second, however many players there are.</summary>
     internal static int PerFrame(int waiting, double frameSeconds)
     {
+        // Stryker disable once Arithmetic : a round is one second, so times and divided by are the same
         int result = Math.Max(Fewest, (int)Math.Ceiling(waiting * frameSeconds / OneByOne<int>.RoundSeconds));
         return RuleLog.Decision("ZoneShare.PerFrame", result);
     }

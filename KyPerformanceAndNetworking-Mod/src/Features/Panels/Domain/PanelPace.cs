@@ -52,6 +52,7 @@ internal sealed class PanelPace
     /// <summary>One number for a number and an answer.</summary>
     internal static int Mix(int first, bool second)
     {
-        return RuleLog.Decision("PanelPace.Mix", Mix(first, second ? 1 : No));
+        int number = second ? 1 : No;
+        return RuleLog.Decision("PanelPace.Mix", Mix(first, number));
     }
 }

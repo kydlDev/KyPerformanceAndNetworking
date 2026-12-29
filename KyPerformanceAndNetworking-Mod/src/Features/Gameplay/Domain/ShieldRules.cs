@@ -1,5 +1,7 @@
 // ShieldRules.cs - What a magic shield loses, and who gets the skill when it breaks (FIX-21).
 
+using System;
+
 namespace KyPerformanceAndNetworking.Features.Gameplay.Domain;
 
 /// <summary>Who gets the skill when a magic shield breaks.</summary>
@@ -21,8 +23,8 @@ internal static class ShieldRules
     /// </summary>
     internal static float Loss(float all, float wood, float rock)
     {
-        float harmless = (wood > 0f ? wood : 0f) + (rock > 0f ? rock : 0f);
-        float loss = all > harmless ? all - harmless : 0f;
+        float harmless = Math.Max(0f, wood) + Math.Max(0f, rock);
+        float loss = Math.Max(0f, all - harmless);
         RuleLog.Verbose($"ShieldRules.Loss: all={all:0.0}, wood={wood:0.0}, rock={rock:0.0}, returns {loss:0.0}");
         return loss;
     }

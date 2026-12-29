@@ -42,11 +42,12 @@ public class StormPictureTests
     {
         var random = new Random(28);
         int stay = 0;
+        (StormView view, RoomInView room) = Look(-4f, true);
         for (int i = 0; i < 20000; i++)
         {
             (float X, float Y, float Z) middle = (Any(random, 30f), Any(random, 15f), Any(random, 30f));
             float size = 1f + (float)random.NextDouble() * 31f;
-            if (!IsInHouse(middle, size, -4f, true) && middle.Z is > -4f and < 5f)
+            if (!StormPicture.IsInHouse(middle, size, view, room, Indoors) && middle.Z is > -4f and < 5f)
             {
                 stay++;
                 float half = size / 2f;
@@ -68,10 +69,16 @@ public class StormPictureTests
 
     private static bool IsInHouse((float, float, float) middle, float size, float cameraZ, bool inHouse)
     {
+        (StormView view, RoomInView room) = Look(cameraZ, inHouse);
+        return StormPicture.IsInHouse(middle, size, view, room, Indoors);
+    }
+
+    private static (StormView View, RoomInView Room) Look(float cameraZ, bool inHouse)
+    {
         var view = new StormView((0f, 2f, cameraZ), Ahead, Right, Up, Wide, inHouse);
         var room = new RoomInView();
         room.Look(view, Indoors);
-        return StormPicture.IsInHouse(middle, size, view, room, Indoors);
+        return (view, room);
     }
 
     private static bool Indoors(float x, float y, float z)

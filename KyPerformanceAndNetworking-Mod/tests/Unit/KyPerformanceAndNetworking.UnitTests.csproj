@@ -22,9 +22,9 @@
     <Reference Include="UnityEngine.CoreModule"><HintPath>$(ValheimRefs)\UnityEngine.CoreModule.dll</HintPath><Private>true</Private></Reference>
   </ItemGroup>
   <!-- quality runs only: Stryker lists all types of the mod to follow which test reaches which line. Without these two DLLs of the game that fails
-       without a word, and every change is tested with every test (2026-12-29: hours instead of minutes). -->
+       without a word, and every change is tested with every test (2026-12-29: hours instead of minutes). Copied, not referenced: the game has classes named like ours. -->
   <ItemGroup Condition="'$(KydlQuality)' == 'true'">
-    <Reference Include="assembly_valheim"><HintPath>$(ValheimRefs)\assembly_valheim.dll</HintPath><Private>true</Private></Reference>
-    <Reference Include="assembly_utils"><HintPath>$(ValheimRefs)\assembly_utils.dll</HintPath><Private>true</Private></Reference>
+    <None Include="$(ValheimRefs)\assembly_valheim.dll" Link="assembly_valheim.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(ValheimRefs)\assembly_utils.dll" Link="assembly_utils.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 </Project>

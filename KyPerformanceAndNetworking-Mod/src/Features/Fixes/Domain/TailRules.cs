@@ -19,6 +19,7 @@ internal static class TailRules
     /// </summary>
     internal static float PartOfWay(float perFrame, float frameSeconds)
     {
+        // Stryker disable once Equality : at exactly 0 and 1 the formula gives the same number
         float result = perFrame is <= 0f or >= 1f
             ? perFrame
             : (float)(1d - Math.Pow(1d - perFrame, Math.Min(LongestFrame, frameSeconds) * Usual));
