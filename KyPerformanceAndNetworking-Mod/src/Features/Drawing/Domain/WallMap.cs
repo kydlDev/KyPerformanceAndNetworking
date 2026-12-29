@@ -90,6 +90,8 @@ internal sealed class WallMap
                     Erase(square, box);
                 }
 
+                // a thing may still remember it: nothing ends at a wall without size
+                _boxes[box] = default;
                 _freeBoxes.Push(box);
             }
 
@@ -100,19 +102,25 @@ internal sealed class WallMap
     }
 
     /// <summary>Does a wall end the look from here to there? A wall that the thing itself hangs on does not.</summary>
-    internal bool IsBlocked(in Spot from, in Spot to, in ThingBox thing)
+    /// <param name="from">Where the look begins.</param>
+    /// <param name="to">Where it should end.</param>
+    /// <param name="thing">What is looked at.</param>
+    /// <param name="wall">
+    ///     The wall that ended the look before: most often it still stands in the way, and no other has to be asked.
+    /// </param>
+    internal bool IsBlocked(in Spot from, in Spot to, in ThingBox thing, ref int wall)
     {
         var way = new Spot(to.X - from.X, to.Y - from.Y, to.Z - from.Z);
         float length = (float)Math.Sqrt(way.Dot(way));
         float last = length > Close ? 1f - Close / length : 0f;
+        bool blocked = Ends(wall, from, way, last, thing);
         (int x, int turnX, float nextX, float stepX) = Begin(from.X, way.X);
         (int y, int turnY, float nextY, float stepY) = Begin(from.Y, way.Y);
         (int z, int turnZ, float nextZ, float stepZ) = Begin(from.Z, way.Z);
-        bool blocked = false;
         float at = 0f;
         for (int i = 0; i < MostSteps && at < last && !blocked; i++)
         {
-            blocked = IsBlockedIn(SquareOf(x, y, z), from, way, last, thing);
+            blocked = IsBlockedIn(SquareOf(x, y, z), from, way, last, thing, ref wall);
             at = Math.Min(nextX, Math.Min(nextY, nextZ));
             if (at >= nextX)
             {
@@ -139,14 +147,13 @@ internal sealed class WallMap
         return blocked;
     }
 
-    private bool IsBlockedIn(int square, in Spot from, in Spot way, float last, in ThingBox thing)
+    private bool IsBlockedIn(int square, in Spot from, in Spot way, float last, in ThingBox thing, ref int wall)
     {
         bool blocked = false;
         for (int note = _first[square]; note != None && !blocked; note = _notes[note].Next)
         {
-            float entry = _boxes[_notes[note].Box].Entry(from, way);
-            blocked = entry > 0f && entry < last && thing.Distance(new Spot(from.X + way.X * entry,
-                from.Y + way.Y * entry, from.Z + way.Z * entry)) > 0f;
+            blocked = Ends(_notes[note].Box, from, way, last, thing);
+            wall = blocked ? _notes[note].Box : wall;
         }
 
         if (RuleLog.Take("WallMap.IsBlockedIn", RuleLog.DetailSeconds))
@@ -155,6 +162,19 @@ internal sealed class WallMap
         }
 
         return blocked;
+    }
+
+    private bool Ends(int wall, in Spot from, in Spot way, float last, in ThingBox thing)
+    {
+        float entry = _boxes[wall].Entry(from, way);
+        bool ends = entry > 0f && entry < last && thing.Distance(new Spot(from.X + way.X * entry,
+            from.Y + way.Y * entry, from.Z + way.Z * entry)) > 0f;
+        if (RuleLog.Take("WallMap.Ends", RuleLog.DetailSeconds))
+        {
+            ThreadNotes.Verbose($"WallMap.Ends: wall {wall} at {entry:0.00}, returns {ends}");
+        }
+
+        return ends;
     }
 
     // the first square, on which side the next one lies, the share of the way until it, and for each further one

@@ -60,8 +60,8 @@ public class NewPartsBenchmarks
         return fade;
     }
 
-    // Runs: every frame (its budget; in truth for each warning and error). A thousand times the same fault: the
-    // file and the console ask about the same line
+    // Runs: every frame (its budget; in truth for each warning and error). A thousand times the same fault: the file
+    // and the console ask about the same line
     [Benchmark]
     public int Log_AThousandTimesTheSameFault()
     {

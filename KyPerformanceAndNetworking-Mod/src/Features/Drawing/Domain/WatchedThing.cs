@@ -11,6 +11,7 @@ internal record struct WatchedThing
     internal bool Hidden;
     private int _look;
     private int _misses;
+    private int _wall;
 
     /// <summary>One look at it, on any thread. Expected outcome: true when it is hidden or seen since now.</summary>
     /// <param name="walls">Nobody may change them meanwhile.</param>
@@ -22,7 +23,7 @@ internal record struct WatchedThing
         for (int ray = 0; ray < HiddenRules.Rays && !seen; ray++)
         {
             Spot place = Box.At(HiddenRules.Place(_look, ray));
-            seen = !walls.IsBlocked(ray % Units.Twice == 0 ? eye : soon, place, Box);
+            seen = !walls.IsBlocked(ray % Units.Twice == 0 ? eye : soon, place, Box, ref _wall);
         }
 
         _look = (_look + 1) % HiddenRules.Places;
