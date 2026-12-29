@@ -24,6 +24,9 @@ internal static class FarmTestHooks
     private const int WolfEvery = 3;
     private const int PerSlot = 20;
 
+    private static readonly Vector3 LoxPen = new(44f, 0f, 10f);
+    private static readonly Vector3 WolfPen = new(-38f, 0f, 10f);
+
     // what fills the chests: one kind for each slot
     private static readonly string[] Goods =
     {
@@ -37,8 +40,8 @@ internal static class FarmTestHooks
     {
         FarHerdTestHooks.HerdEnds();
         Vector3 from = SceneTestHooks.PlaceHere();
-        InPen("Lox", loxes, LoxesPerRow, LoxMetres, from + new Vector3(44f, 0f, 10f));
-        InPen("Wolf", wolves, WolvesPerRow, WolfMetres, from + new Vector3(-38f, 0f, 10f));
+        InPen("Lox", loxes, LoxesPerRow, LoxMetres, from + LoxPen);
+        InPen("Wolf", wolves, WolvesPerRow, WolfMetres, from + WolfPen);
         return Feed();
     }
 

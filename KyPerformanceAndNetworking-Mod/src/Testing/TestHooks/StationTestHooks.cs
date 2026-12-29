@@ -23,6 +23,7 @@ internal static class StationTestHooks
     private const int PlantsPerRow = 20;
     private const float FirstRow = 5f;
     private const float FireMetres = 2.5f;
+    private const int FiresPerRow = 10;
 
     private static readonly List<GameObject> Loose = new();
 
@@ -201,7 +202,7 @@ internal static class StationTestHooks
     [TestHook("KyPerformanceAndNetworking.fires")]
     private static int Fires(string prefab, int count)
     {
-        foreach (Vector3 at in Places(count, FireMetres, FirstRow, 10))
+        foreach (Vector3 at in Places(count, FireMetres, FirstRow, FiresPerRow))
         {
             // the ones of the Mistlands burn without wood
             if (SceneTestHooks.Put(prefab, at, at.y, 1, 0).TryGetComponent(out Fireplace fire))
