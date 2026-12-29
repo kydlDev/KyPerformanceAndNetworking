@@ -138,6 +138,13 @@
     {
       "do": "switchSetting",
       "section": "Multiplayer",
+      "key": "Server Runs Calm Creatures",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Multiplayer",
       "key": "Best Player Runs Each Creature",
       "other": true,
       "usual": false
@@ -286,6 +293,27 @@
       "do": "switchSetting",
       "section": "Drawing",
       "key": "Keep Building Blocks On The Disk",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Share The Material Of Equal Water",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Draw Textures Without Holes As Solid",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Take Mist Heights From The Map",
       "other": true,
       "usual": false
     },

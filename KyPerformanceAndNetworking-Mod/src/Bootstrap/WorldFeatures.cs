@@ -14,6 +14,7 @@ using KyPerformanceAndNetworking.Features.Mining.Infrastructure;
 using KyPerformanceAndNetworking.Features.Motion.Infrastructure;
 using KyPerformanceAndNetworking.Features.Movement.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
+using KyPerformanceAndNetworking.Features.ServerCreatures.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Bootstrap;
 
@@ -30,6 +31,7 @@ internal static class WorldFeatures
             new ForeignStepsFeature(),
             new NetworkingFeature(),
             new CreatureOwnersFeature(),
+            new ServerCreaturesFeature(),
             new FarChangesFeature(),
             new BuildingsFeature(),
             new CreaturesFeature(),

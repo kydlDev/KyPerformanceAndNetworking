@@ -1,5 +1,6 @@
 // SceneLook.cs - Leaves out the look at all objects around the player while nothing changed (STR-01).
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
@@ -24,10 +25,14 @@ internal static class SceneLook
 
     private static readonly SceneCalm Calm = new();
 
+    /// <summary>A server that runs creatures looks in its own way; it returns whether it did (OWN-13).</summary>
+    internal static Func<bool> Instead { get; set; }
+
     /// <summary>Expected outcome: true when the game must look now.</summary>
     internal static bool Begin()
     {
-        bool book = SceneBook.MayRun();
+        bool other = Instead?.Invoke() == true;
+        bool book = !other && SceneBook.MayRun();
         if (book)
         {
             Calm.Clear();
@@ -40,7 +45,7 @@ internal static class SceneLook
 
         Vector2s zone = ZoneSystem.GetZone(ZNet.instance.GetReferencePosition());
         int distance = ZNet.instance.GetSyncedSimulationDistance().TotalSimulationDistance;
-        bool look = !book && Calm.MustLook((zone.x, zone.y, distance), SpareTime.Loading,
+        bool look = !other && !book && Calm.MustLook((zone.x, zone.y, distance), SpareTime.Loading,
             Time.unscaledTimeAsDouble);
         ArrivalUnits.Look.Counter.Count(look);
         if (RuleLog.Due("SceneLook.Begin", RuleLog.DetailSeconds))

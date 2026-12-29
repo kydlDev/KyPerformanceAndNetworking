@@ -17,6 +17,10 @@
 - A saved world that holds an object twice opens again; the later one is kept and the log says how many there were.
 - Portals whose color is settled cost less in every frame.
 - New and off by default until it is proven: "Keep Building Blocks On The Disk". Joined blocks of buildings are read on the next visit instead of being joined again; the log tells what each way takes on your PC.
+- New and off by default until it is proven: "Share The Material Of Equal Water". Tiles of the sea that look the same share one material.
+- New and off by default until it is proven: "Draw Textures Without Holes As Solid". Materials that look for holes in textures without any are drawn as solid.
+- New and off by default until it is proven: "Take Mist Heights From The Map". The mist looks up the ground in the map of the land instead of sending rays.
+- New and off by default until it is proven: "Server Runs Calm Creatures" for dedicated servers, with "Try Extra Areas On The Server" to see what a server can carry.
 - For makers of other mods: `PerformanceApi` with `LeaveAlone(prefabName)` and `IsAreaReady(place)`.
 - New and off by default, an experiment for servers: "Group Changes Of Far Buildings".
 - New and off by default until it is proven: "Make New Land Step By Step". Trees, bushes and stones of land nobody has been to come over several frames instead of one.

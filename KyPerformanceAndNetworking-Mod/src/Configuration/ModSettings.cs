@@ -63,6 +63,8 @@ internal static class ModSettings
     internal static ConfigEntry<int> UploadLimit { get; private set; }
 
     internal static ConfigEntry<bool> BestPlayerRunsCreatures { get; private set; }
+    internal static ConfigEntry<bool> ServerRunsCreatures { get; private set; }
+    internal static ConfigEntry<int> ExtraServerAreas { get; private set; }
 
     internal static ConfigEntry<bool> PreparePortals { get; private set; }
 
@@ -325,6 +327,19 @@ internal static class ModSettings
             "needs the mod; with players who have it too it can also move creatures in a fight. Not tried in large " +
             "fights yet.",
             "creatures lag less for the group when one player has a slow PC or a bad connection."));
+        ServerRunsCreatures = c.Bind("Multiplayer", "Server Runs Calm Creatures", false, SettingText.Of(
+            "Only for a dedicated server. It calculates wild creatures that hunt nobody, and the ground and walls " +
+            "around them. A creature that hunts a player is given to him at once. Tames, bosses, ships and spawners " +
+            "stay with the players. When the server gets too slow for ten seconds, the players take over again. Only " +
+            "the server needs the mod. Costs time on the server. Not proven yet.",
+            "less work for the PCs of players where many creatures live."));
+        ExtraServerAreas = c.Bind("Multiplayer", "Try Extra Areas On The Server", 0, new ConfigDescription(
+            SettingText.Of(
+                "A trial for Server Runs Calm Creatures (0-10). So many places with many creatures count as if a " +
+                "player stood there, and the log tells twice a minute how long the frames of the server are. " +
+                "Creatures there live on while nobody is near, so try it with a copy of your world. 0 = no trial.",
+                "you see whether your server is strong enough for more players."),
+            new AcceptableValueRange<int>(0, 10)));
         EvenMovement = c.Bind("Multiplayer", "Even Movement Of Other Players", false, SettingText.Of(
             "Other players and the creatures they run move evenly in every frame, instead of being pulled towards a " +
             "guessed place. They are drawn about a tenth of a second late, 0.2 seconds at most when they are near. " +

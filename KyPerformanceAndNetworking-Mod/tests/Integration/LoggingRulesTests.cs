@@ -76,6 +76,9 @@ public class LoggingRulesTests
         "JoinWork.cs: Of",
 
         // on other threads, too; DiskStore and JoinWork write the line about what they did
+        "SolidRules.cs: Lowest",
+        "FullTextures.cs: Tell",
+        "FullTextures.cs: ToString",
         "JoinFile.cs: NameOf",
         "JoinFile.cs: KeyOf",
         "JoinFile.cs: Save",

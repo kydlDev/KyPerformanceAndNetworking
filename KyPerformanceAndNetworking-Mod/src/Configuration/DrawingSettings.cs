@@ -34,6 +34,9 @@ internal static class DrawingSettings
     internal static ConfigEntry<int> PlantGlowPercent { get; private set; }
 
     internal static ConfigEntry<bool> SoftenManyFires { get; private set; }
+    internal static ConfigEntry<bool> ShareWaterMaterial { get; private set; }
+    internal static ConfigEntry<bool> DrawFullTexturesSolid { get; private set; }
+    internal static ConfigEntry<bool> MistHeightsFromMap { get; private set; }
     internal static ConfigEntry<bool> KeepBlocksOnDisk { get; private set; }
 
     internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
@@ -126,6 +129,20 @@ internal static class DrawingSettings
             "visit instead of being joined again. Whether that is faster depends on your disk and your processor: " +
             "the log tells both times when you leave a world. Deleting the folder is always safe. Not proven yet.",
             "large buildings may be drawn as blocks a little sooner after a loading screen."));
+        ShareWaterMaterial = c.Bind("Drawing", "Share The Material Of Equal Water", false, SettingText.Of(
+            "Tiles of water that look exactly the same use one material together, so the graphics card is told less " +
+            "and the time of the waves is set once instead of once for each tile. The water looks the same. Not " +
+            "proven yet.",
+            "a little less work for the processor on the open sea and at the coast."));
+        DrawFullTexturesSolid = c.Bind("Drawing", "Draw Textures Without Holes As Solid", false, SettingText.Of(
+            "Some materials of buildings look for holes in their texture, although it has none. They are drawn as " +
+            "solid, so the graphics card skips what stands behind other things. Every texture is checked first, and " +
+            "again when another mod changes it. Nothing should look different. Not proven yet.",
+            "less work for the graphics card in large wooden bases."));
+        MistHeightsFromMap = c.Bind("Drawing", "Take Mist Heights From The Map", false, SettingText.Of(
+            "In the Mistlands the game sends 200 rays a second from the sky to find the lowest ground around you. " +
+            "The heights are looked up in the map of the land instead. The mist stays where it is. Not proven yet.",
+            "a little less work for the processor in the Mistlands."));
         SoftenManyFires = c.Bind("Drawing", "Soften Many Fires", false, SettingText.Of(
             "With more than ten fires, torches and lamps around you each of them shines a little weaker, the more " +
             "there are; the nearest ones keep most of their light. From 40 m on their glow fades, and from 150 m on " +
