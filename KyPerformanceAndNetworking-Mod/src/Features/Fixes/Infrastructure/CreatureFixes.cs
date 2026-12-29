@@ -1,5 +1,7 @@
 // CreatureFixes.cs - Mistakes of the game with creatures, players and boats.
 
+using System;
+using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Integrations.Harmony;
@@ -29,10 +31,14 @@ internal static class CreatureFixes
         new HarmonyPatchPart("FIX-02", typeof(WaterOffPatch), "you can stay wet until you log out",
             "WaterVolume.OnDisable"));
 
-    /// <summary>FIX-06, first part: warmth areas forget what is gone.</summary>
-    internal static FeatureUnit Warmth { get; } = FeatureUnits.Make("FIX-06", () => { },
+    /// <summary>FIX-06, first part: warmth areas forget what is gone, and empty ones are not asked.</summary>
+    internal static FeatureUnit Warmth { get; } = WithStart(FeatureUnits.Make("FIX-06", WarmthAreas.End,
         new HarmonyPatchPart("FIX-06", typeof(WarmthAreaPatch), "fires still warm creatures that are gone",
-            "EffectArea.CustomFixedUpdate"));
+            "EffectArea.CustomFixedUpdate"),
+        new HarmonyPatchPart("FIX-06", typeof(WarmthAppearsPatch), "every fire is asked in every step",
+            "EffectArea.OnEnable"),
+        new HarmonyPatchPart("FIX-06", typeof(WarmthEnteredPatch), "every fire is asked in every step",
+            "EffectArea.OnTriggerEnter")), WarmthAreas.Begin);
 
     /// <summary>FIX-26: long bodies move the same at any frame rate.</summary>
     internal static FeatureUnit Tails { get; } = FeatureUnits.Make("FIX-26", () => { },
@@ -50,4 +56,11 @@ internal static class CreatureFixes
     internal static FeatureUnit Boats { get; } = FeatureUnits.Make("FIX-19", BoatImpactPatch.Forget,
         new HarmonyPatchPart("FIX-19", typeof(BoatImpactPatch), "boats take damage on calm water",
             "Ship.UpdateWaterForce"));
+
+    private static FeatureUnit WithStart(FeatureUnit unit, Action start)
+    {
+        unit.EnterWorld = start;
+        ModLog.Verbose($"CreatureFixes.WithStart: {unit.Id}, {start.Method.Name}");
+        return unit;
+    }
 }

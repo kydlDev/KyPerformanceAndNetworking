@@ -1,6 +1,6 @@
-// WarmthAreaPatch.cs - An area forgets creatures that do not exist any more (FIX-06).
+// WarmthAreaPatch.cs - An area forgets creatures that do not exist any more, and leaves the list when it is empty
+// (FIX-06).
 
-using System.Collections.Generic;
 using HarmonyLib;
 using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
 
@@ -14,15 +14,12 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(EffectArea), nameof(EffectArea.CustomFixedUpdate))]
 internal static class WarmthAreaPatch
 {
-    internal static void Prefix(EffectArea __instance, List<Character> ___m_collidedWithCharacter)
+    internal static void Prefix(EffectArea __instance)
     {
-        int gone = ___m_collidedWithCharacter.Count == 0
-            ? 0
-            : ___m_collidedWithCharacter.RemoveAll(creature => creature == null);
-        CreatureFixes.Warmth.Counter.Count(gone > 0);
+        WarmthAreas.Asked(__instance);
         if (RuleLog.Due("WarmthAreaPatch", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("WarmthAreaPatch", RuleLog.DetailSeconds, $"WarmthAreaPatch: {__instance.name}, gone={gone}");
+            RuleLog.Every("WarmthAreaPatch", RuleLog.DetailSeconds, $"WarmthAreaPatch: {__instance.name}");
         }
     }
 }

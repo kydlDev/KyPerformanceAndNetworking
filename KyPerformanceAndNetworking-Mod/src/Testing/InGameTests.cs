@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Bootstrap;
 using KyPerformanceAndNetworking.Configuration;
+using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Testing;
@@ -19,6 +20,9 @@ namespace KyPerformanceAndNetworking.Testing;
 internal static class InGameTests
 {
     private const string CoreGuid = "com.kydldev.KydlCore";
+
+    // areas that somebody left in this moment leave the list with the next step
+    private const int JustLeft = 10;
 
     /// The player config is bound and the mod is switched on.
     internal static string Startup_ConfigBound()
@@ -43,6 +47,16 @@ internal static class InGameTests
     {
         IReadOnlyList<string> broken = FeatureBook.Broken();
         return broken.Count == 0 ? "PASS: every wanted feature works" : $"FAIL: {string.Join("; ", broken)}";
+    }
+
+    /// Everybody beside a fire gets its warmth, and empty areas are not asked while FIX-06 is on.
+    internal static string World_WarmthAreas()
+    {
+        (int all, int asked, int forgotten, int empty) = WarmthAreas.Count();
+        bool good = forgotten == 0 && (empty <= JustLeft || CreatureFixes.Warmth.OffOnPurpose);
+        string text = $"{all} area(s), {asked} asked, {forgotten} with somebody inside not asked, {empty} empty ones " +
+                      $"asked";
+        return $"{(good ? "PASS" : "FAIL")}: {text}";
     }
 
     /// The patches that are off on purpose: GameProbe does not call them a fault.
