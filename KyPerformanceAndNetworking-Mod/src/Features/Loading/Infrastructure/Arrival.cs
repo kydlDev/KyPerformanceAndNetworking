@@ -33,6 +33,8 @@ internal static class Arrival
     private static bool _asked;
     private static double _bedMissingSince = double.NaN;
     private static double _began = double.NegativeInfinity;
+    private static double _floorMissingSince = double.NaN;
+    private static double _floorToldAt = double.NegativeInfinity;
     private static double _lastNew;
     private static double _nearAt = double.NaN;
     private static int _lookedFor;
@@ -52,6 +54,18 @@ internal static class Arrival
     /// </summary>
     internal static bool KnowsAll => ZNet.instance.IsServer() || _answered ||
                                      (!_asked && Now - _lastNew > ArrivalRules.Quiet);
+
+    /// <summary>
+    ///     Has the server said that everything near the place was sent, or is this PC the server? Without the mod on
+    ///     the server nobody can know.
+    /// </summary>
+    internal static bool IsSure => ZNet.instance.IsServer() || _answered;
+
+    /// <summary>The floor of the place did not come in time: it is most likely gone.</summary>
+    internal static bool FloorGivenUp { get; private set; }
+
+    /// <summary>May something near the player still come after the loading screen?</summary>
+    internal static bool MayStillCome => !IsSure || !SceneBook.NearIsThere(Times.Objects);
 
     /// <summary>Are far houses that will be seen still missing? Null when nobody draws them (REN-36).</summary>
     internal static Func<bool> LacksPicture { get; set; }
@@ -179,6 +193,27 @@ internal static class Arrival
         return RuleLog.Decision("Arrival.WaitsForServer", waits);
     }
 
+    /// <summary>
+    ///     Everything that is known stands there, but not the floor of the place (STR-37). Expected outcome: true while
+    ///     there is hope.
+    /// </summary>
+    internal static bool WaitsForFloor(Vector3 place)
+    {
+        bool here = IsHere(place);
+        bool misses = here && FloorProbe.Misses(place);
+        _floorMissingSince = misses ? _floorMissingSince : double.NaN;
+        _floorMissingSince = misses && double.IsNaN(_floorMissingSince) ? Now : _floorMissingSince;
+        bool waits = misses && FloorRules.Waits(IsSure, Now - _floorMissingSince);
+        FloorGivenUp = misses && !waits;
+        if (waits && Now - _floorToldAt > ArrivalRules.GiveUp)
+        {
+            _floorToldAt = Now;
+            ModLog.Info($"The floor at {place} is not there yet, the loading screen waits for it.");
+        }
+
+        return RuleLog.Decision("Arrival.WaitsForFloor", waits);
+    }
+
     private static bool LacksFarHouses()
     {
         return RuleLog.Decision("Arrival.LacksFarHouses", LacksPicture != null && LacksPicture());
@@ -292,6 +327,8 @@ internal static class Arrival
         _lastNew = Now;
         _answered = false;
         _nearAt = double.NaN;
+        _floorMissingSince = double.NaN;
+        FloorGivenUp = false;
         Reach = ArrivalRules.Near;
         _question++;
         ZNetPeer server = ZNet.instance.IsServer() ? null : ZNet.instance.GetServerPeer();

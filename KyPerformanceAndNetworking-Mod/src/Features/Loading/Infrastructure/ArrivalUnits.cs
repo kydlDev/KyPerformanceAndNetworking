@@ -19,7 +19,12 @@ internal static class ArrivalUnits
             "ZNetScene.CreateDestroyObjects"));
 
     /// <summary>STR-17 to STR-19: a loading screen ends when the place is ready.</summary>
-    internal static FeatureUnit Arriving { get; } = FeatureUnits.Make("STR-17", Arrival.Forget,
+    internal static FeatureUnit Arriving { get; } = FeatureUnits.Make("STR-17", () =>
+        {
+            Arrival.Forget();
+            Landing.Forget();
+        },
+        new ListenerPart("Landing", () => FeatureBook.Listen(Landing.Round), () => FeatureBook.Quit(Landing.Round)),
         new ListenerPart("Arrival", () =>
         {
             Changes.ZoneChanges += Arrival.Moved;
