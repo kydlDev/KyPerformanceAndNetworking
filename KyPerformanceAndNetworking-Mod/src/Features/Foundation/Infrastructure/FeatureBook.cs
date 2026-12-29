@@ -23,6 +23,9 @@ internal static class FeatureBook
     private static float _nextReport;
     private static (Action<float> Run, FeatureUnit Owner)[] _rounds = Array.Empty<(Action<float>, FeatureUnit)>();
 
+    /// <summary>Every part of the mod, for the tests in the game.</summary>
+    internal static IReadOnlyList<FeatureUnit> All => Units;
+
     /// <summary>The game methods and their owners, shared by all features.</summary>
     internal static HookRegistry Hooks { get; } = new();
 

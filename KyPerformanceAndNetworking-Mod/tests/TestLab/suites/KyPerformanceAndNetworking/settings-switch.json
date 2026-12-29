@@ -1,0 +1,453 @@
+{
+  "name": "settings-switch",
+  "description": "Every switch of the settings works live: its parts follow, and the same parts work again when it goes back (C23)",
+  "timeout": 900,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Enable Smoother Multiplayer",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Enable Smoother Area Loading",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Enable Lighter Building Checks",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Enable Lighter Creature Targeting",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Enable Lighter Equipment And Animation",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Enable Lighter Movement And Water",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Enable Lighter Mining",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Enable Smoother Mass Actions",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Enable Lighter Menus And Build Mode",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Enable Lighter Smelters And Chests",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Enable Lighter Lights And Sounds",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Enable Calmer Memory Cleanup",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Enable Game Bug Fixes",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Multiplayer",
+      "key": "Best Player Runs Each Creature",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Multiplayer",
+      "key": "Even Movement Of Other Players",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Multiplayer",
+      "key": "Fast Lane For Movement",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Multiplayer",
+      "key": "Prepare The Other Side Of Portals",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Game start",
+      "key": "Write Settings Files Once",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Game start",
+      "key": "Keep Loading When A Mod Fails",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Memory",
+      "key": "Reserve Memory For Fewer Cleanups",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "World saving",
+      "key": "Always Save Changes Of Other Players",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "World saving",
+      "key": "Shorter Freeze During World Save",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "World saving",
+      "key": "Save At A Calm Moment",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "World saving",
+      "key": "Keep Objects Of Missing Mods",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Server",
+      "key": "Find Out What Makes Slow Frames",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "DebugLog",
+      "key": "Write Repeated Errors Once",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Draw Buildings As Blocks",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "No Shadows Of Small Far Things",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Draw Equal Trees And Rocks Together",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Skip Things Too Small To See",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Even Mist At Any Frame Rate",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Animate Far Creatures Less Often",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "No Text On Far Signs",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Dim Glowing Plants",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Fewer Particles Far Away",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Far Flames Burn Alike",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Skip Things Behind Walls",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Show Less Smoke",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "No Snow Or Rain Under Roofs",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Less Haze In Houses",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Less Rain And Snow In Houses",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Fewer Clouds Of Storm Haze",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Skip What Fog Hides",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Start The Next Frame Earlier",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Keep A Steady Frame Rate",
+      "other": false,
+      "usual": true
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/I Understand That These Changes Affect Gameplay": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "switchSetting",
+      "section": "Gameplay changes",
+      "key": "Slow Motion Instead Of Freezes",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Gameplay changes",
+      "key": "Love Potion Attracts Creatures",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Gameplay changes",
+      "key": "No Fish Beyond The World Edge",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Gameplay changes",
+      "key": "Tamed Animals Forget Their Old Home",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Gameplay changes",
+      "key": "Harvested Crops Go Into Inventory",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Gameplay changes",
+      "key": "Raids End On Time",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Gameplay changes",
+      "key": "Merge Dropped Items",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Gameplay changes",
+      "key": "Fair Magic Shields",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Gameplay changes",
+      "key": "Keep High And Deep Ground",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Gameplay changes",
+      "key": "Correct Objects Loaded From Too Far Away",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Gameplay changes",
+      "key": "Less Smoke And Building Dust",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Gameplay changes",
+      "key": "Glowing Plants Give No Light",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Gameplay changes",
+      "key": "Fewer Bees Around Beehives",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/I Understand That These Changes Affect Gameplay": false
+      }
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

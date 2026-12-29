@@ -111,6 +111,11 @@
     "far-particles-return",
     "far-meshes",
     "new-parts-together",
-    "scene-signs"
+    "scene-signs",
+    "slider-smoke",
+    "slider-house-rain",
+    "slider-storm-haze",
+    "slider-plant-glow",
+    "settings-switch"
   ]
 }

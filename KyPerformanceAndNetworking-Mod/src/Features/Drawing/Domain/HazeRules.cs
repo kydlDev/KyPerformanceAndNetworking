@@ -14,7 +14,7 @@ internal static class HazeRules
     internal const int All = 100;
 
     // smaller or rarer particles are snowflakes, drops and mist: they cost next to nothing
-    private const float LeastSize = 8f;
+    internal const float LeastSize = 8f;
     private const int LeastCount = 300;
     private const float Densest = 0.95f;
 

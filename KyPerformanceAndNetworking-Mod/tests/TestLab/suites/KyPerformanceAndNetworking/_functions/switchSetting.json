@@ -1,0 +1,58 @@
+{
+  "params": [
+    "section",
+    "key",
+    "other",
+    "usual"
+  ],
+  "actions": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.partsRemember"
+    },
+    {
+      "do": "setConfig",
+      "section": "{{section}}",
+      "key": "{{key}}",
+      "value": "{{other}}"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.partsChanged",
+        "min": 1
+      },
+      "timeout": 10,
+      "label": "{{key}} -> {{other}}: its parts follow"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "setConfig",
+      "section": "{{section}}",
+      "key": "{{key}}",
+      "value": "{{usual}}"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.partsChanged",
+        "expect": 0
+      },
+      "timeout": 10,
+      "label": "{{key}} -> {{usual}}: exactly the parts of before"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "{{key}}: no feature failed"
+    }
+  ]
+}
