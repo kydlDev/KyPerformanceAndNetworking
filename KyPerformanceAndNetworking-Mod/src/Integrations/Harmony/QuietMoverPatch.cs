@@ -23,7 +23,7 @@ internal static class QuietMoverPatch
         catch (Exception ex)
         {
             ModLog.Warn($"QuietMoverPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Movers, ex);
+            FeatureBook.Fail(RecordUnits.Movers, ex);
         }
 
         if (RuleLog.Due("QuietMoverPatch", RuleLog.DetailSeconds))

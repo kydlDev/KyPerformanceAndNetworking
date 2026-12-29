@@ -31,7 +31,6 @@ internal sealed class BlockModel
     private int _compared;
     private HashSet<Renderer> _hidden = new();
     private GameObject _one;
-    private JoinGroup _shadow;
     private JoinWork _work;
 
     /// <param name="place">The block.</param>
@@ -42,9 +41,6 @@ internal sealed class BlockModel
         Detail = detail;
         ModLog.Verbose($"BlockModel: {place}, {detail}");
     }
-
-    /// <summary>One shadow for all solid materials of a block, unless a test wants the old way.</summary>
-    internal static bool OneShadow { get; set; } = true;
 
     /// <summary>Which models of the pieces it is made of.</summary>
     internal BlockDetail Detail { get; }
@@ -158,7 +154,7 @@ internal sealed class BlockModel
     /// <param name="before">What is shown for the block now; may be null.</param>
     internal IEnumerator<int> Build(List<WearNTear> pieces, float tangent, BlockModel before)
     {
-        var groups = new Dictionary<(Material, int, ShadowCastingMode, bool), JoinGroup>();
+        var groups = new BlockGroups();
         Vector3 center = new Vector3(Place.X + 0.5f, Place.Y + 0.5f, Place.Z + 0.5f) * CellRules.Side;
         var toCell = Matrix4x4.Translate(-center);
         foreach (WearNTear piece in pieces.Where(piece => piece != null))
@@ -193,7 +189,7 @@ internal sealed class BlockModel
     /// <param name="tangent">The tangent of half the camera's angle.</param>
     internal IEnumerator<int> Build(List<ZDO> records, float tangent)
     {
-        var groups = new Dictionary<(Material, int, ShadowCastingMode, bool), JoinGroup>();
+        var groups = new BlockGroups();
         Vector3 center = new Vector3(Place.X + 0.5f, Place.Y + 0.5f, Place.Z + 0.5f) * CellRules.Side;
         var toCell = Matrix4x4.Translate(-center);
         foreach (ZDO record in records.Where(record => record.IsValid()))
@@ -210,13 +206,13 @@ internal sealed class BlockModel
         }
     }
 
-    private IEnumerator<int> Join(Dictionary<(Material, int, ShadowCastingMode, bool), JoinGroup> groups,
+    private IEnumerator<int> Join(BlockGroups groups,
         Vector3 center)
     {
         _one = new GameObject($"KyPAN block {Place}");
         _one.SetActive(false);
         _one.transform.position = center;
-        var all = groups.Values.Concat(_shadow == null ? Array.Empty<JoinGroup>() : new[] { _shadow }).ToList();
+        List<JoinGroup> all = groups.All();
         var work = new JoinWork(all);
         _work = work;
         work.Begin();
@@ -239,13 +235,13 @@ internal sealed class BlockModel
     }
 
     private void Collect(List<PieceParts.Part> parts, Matrix4x4 toCell,
-        Dictionary<(Material, int, ShadowCastingMode, bool), JoinGroup> groups)
+        BlockGroups groups)
     {
         // thousands of pieces in a second, so no lists of its own
         bool joins = parts != null;
         for (int i = 0; joins && i < parts.Count; i++)
         {
-            joins = (!parts[i].Drawn && !parts[i].Shades) || HasPoints(parts[i]);
+            joins = (!parts[i].Drawn && !parts[i].Shades) || BlockGroups.HasPoints(parts[i]);
         }
 
         if (joins)
@@ -253,11 +249,7 @@ internal sealed class BlockModel
             _parts.AddRange(parts);
             foreach (PieceParts.Part part in parts)
             {
-                int count = CountOf(part);
-                for (int i = 0; i < count; i++)
-                {
-                    Collect(part, i, toCell * part.At, groups);
-                }
+                groups.Add(part, toCell * part.At);
             }
         }
 
@@ -267,77 +259,6 @@ internal sealed class BlockModel
                                                                        $"model(s), joins={joins}, {groups.Count} " +
                                                                        $"material(s)");
         }
-    }
-
-    private void Collect(PieceParts.Part part, int i, Matrix4x4 at,
-        Dictionary<(Material, int, ShadowCastingMode, bool), JoinGroup> groups)
-    {
-        Material material = part.Materials[i];
-        PointSource points = ModelPoints.Of(part.Mesh, i);
-        MeshRenderer like = part.Kind != null ? part.Kind : part.Renderer;
-        ShadowCastingMode shadows = like.shadowCastingMode;
-        int layer = like.gameObject.layer;
-        bool castsWithOthers = CastsWithOthers(shadows, material);
-        if (part.Drawn)
-        {
-            (Material, int, ShadowCastingMode, bool) key = (material, layer, shadows, like.receiveShadows);
-            if (!groups.TryGetValue(key, out JoinGroup group))
-            {
-                groups[key] = group = new JoinGroup
-                {
-                    Material = material,
-                    Layer = layer,
-                    Receives = like.receiveShadows,
-                    Shadows = castsWithOthers ? ShadowCastingMode.Off : shadows
-                };
-            }
-
-            group.Add(points, at, part.Shift);
-        }
-
-        if (castsWithOthers && part.Shades)
-        {
-            _shadow ??= new JoinGroup
-            {
-                Material = material,
-                Layer = layer,
-                Shadows = ShadowCastingMode.ShadowsOnly,
-                IsShadow = true
-            };
-            _shadow.Add(points.Shape, at, Vector2.zero);
-        }
-
-        if (RuleLog.Due("BlockModel.Collect.Part", RuleLog.DetailSeconds))
-        {
-            RuleLog.Every("BlockModel.Collect.Part", RuleLog.DetailSeconds, $"BlockModel.Collect: {material.name}, " +
-                                                                            $"drawn={part.Drawn}, " +
-                                                                            $"shades={part.Shades}, with " +
-                                                                            $"others={castsWithOthers}");
-        }
-    }
-
-    private static int CountOf(PieceParts.Part part)
-    {
-        bool wanted = part.Drawn || part.Shades;
-        return RuleLog.Decision("BlockModel.CountOf",
-            wanted ? Mathf.Min(part.Mesh.subMeshCount, part.Materials.Length) : 0);
-    }
-
-    private static bool HasPoints(PieceParts.Part part)
-    {
-        bool result = true;
-        for (int i = 0; result && i < Mathf.Min(part.Mesh.subMeshCount, part.Materials.Length); i++)
-        {
-            result = ModelPoints.Of(part.Mesh, i) != null;
-        }
-
-        return RuleLog.Decision("BlockModel.HasPoints", result);
-    }
-
-    private static bool CastsWithOthers(ShadowCastingMode mode, Material material)
-    {
-        bool result = OneShadow && mode == ShadowCastingMode.On && PieceParts.IsSolid(material);
-        return RuleLog.Decision("BlockModel.CastsWithOthers", result);
     }
 
     // solid things throw the same shadow whatever they are made of, so one model does for all of them

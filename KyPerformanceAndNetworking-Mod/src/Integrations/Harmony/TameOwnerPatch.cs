@@ -27,7 +27,7 @@ internal static class TameOwnerPatch
             ___m_nview.GetZDO().SetOwner(to);
         }
 
-        NetworkingFeature.Belongings.Counter.Count(gives);
+        OwnerUnits.Belongings.Counter.Count(gives);
         ModLog.Verbose($"TameOwnerPatch: follows {to}, given={gives}");
     }
 }

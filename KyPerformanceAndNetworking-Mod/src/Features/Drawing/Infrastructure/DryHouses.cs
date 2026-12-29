@@ -48,7 +48,7 @@ internal static class DryHouses
             StormView view = ViewOf(camera);
             Room.Look(view, Indoors);
             gone = Parts.Sum(part => TakeOut(part, view));
-            DrawingFeature.DryRooms.Counter.Count(gone > 0);
+            WeatherUnits.DryRooms.Counter.Count(gone > 0);
         }
 
         if (RuleLog.Due("DryHouses.Round", RuleLog.DetailSeconds))

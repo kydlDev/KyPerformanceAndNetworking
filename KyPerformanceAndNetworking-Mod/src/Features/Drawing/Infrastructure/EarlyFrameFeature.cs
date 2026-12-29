@@ -15,7 +15,7 @@ internal sealed class EarlyFrameFeature : IFeature
 
     internal EarlyFrameFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => DrawingSettings.StartFramesEarly, DrawingFeature.Early);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.StartFramesEarly, WeatherUnits.Early);
         ModLog.Verbose($"EarlyFrameFeature: made, id={Id}");
     }
 

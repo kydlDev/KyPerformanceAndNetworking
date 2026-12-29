@@ -28,8 +28,8 @@ internal static class UrgentGroundPatch
         catch (Exception ex)
         {
             ModLog.Warn($"UrgentGroundPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.Ground, ex);
-            run = !LifecycleRules.IsAttached(LoadingFeature.Ground.State);
+            FeatureBook.Fail(ZoneUnits.Ground, ex);
+            run = !LifecycleRules.IsAttached(ZoneUnits.Ground.State);
         }
 
         if (RuleLog.Due("UrgentGroundPatch", RuleLog.DetailSeconds))

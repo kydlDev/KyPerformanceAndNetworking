@@ -15,7 +15,7 @@ internal sealed class FogEdgeFeature : IFeature
 
     internal FogEdgeFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => DrawingSettings.SkipBehindFog, DrawingFeature.BehindFog);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.SkipBehindFog, WeatherUnits.BehindFog);
         ModLog.Verbose($"FogEdgeFeature: made, id={Id}");
     }
 

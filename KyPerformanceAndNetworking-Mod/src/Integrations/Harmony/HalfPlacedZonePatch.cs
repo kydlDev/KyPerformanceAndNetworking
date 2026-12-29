@@ -33,7 +33,7 @@ internal static class HalfPlacedZonePatch
             __result = HalfPlacedZone.Settle(__instance, zoneID, mode, ref root, __state.Value, __exception);
         }
 
-        FixesFeature.Zones.Counter.Count(ours);
+        WorldFixes.Zones.Counter.Count(ours);
         if (RuleLog.Due("HalfPlacedZonePatch.Finalizer", RuleLog.DetailSeconds))
         {
             RuleLog.Every("HalfPlacedZonePatch.Finalizer", RuleLog.DetailSeconds,

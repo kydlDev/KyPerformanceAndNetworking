@@ -23,8 +23,8 @@ internal static class BroadcastPatch
         catch (Exception ex)
         {
             ModLog.Warn($"BroadcastPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Broadcast, ex);
-            run = !LifecycleRules.IsAttached(NetworkingFeature.Broadcast.State);
+            FeatureBook.Fail(ConnectionUnits.Broadcast, ex);
+            run = !LifecycleRules.IsAttached(ConnectionUnits.Broadcast.State);
         }
 
         if (RuleLog.Due("BroadcastPatch", RuleLog.DetailSeconds))

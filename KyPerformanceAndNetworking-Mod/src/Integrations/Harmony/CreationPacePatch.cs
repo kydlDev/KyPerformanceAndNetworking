@@ -54,7 +54,7 @@ internal static class CreationPacePatch
         catch (Exception ex)
         {
             ModLog.Warn($"CreationPacePatch: keeps the game's {__state} - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.Creation, ex);
+            FeatureBook.Fail(ZoneUnits.Creation, ex);
         }
 
         if (RuleLog.Due("CreationPacePatch.Prefix", RuleLog.DetailSeconds))
@@ -116,8 +116,8 @@ internal static class CreationPacePatch
     // the game's number, or as many as there are already when the time of this run is over
     internal static int MostNow(int number, int created)
     {
-        double time = SceneBook.CatchUpMs > 0d
-            ? SceneBook.CatchUpMs
+        double time = SceneHurry.Ms > 0d
+            ? SceneHurry.Ms
             : CreationPace.TimeFor(_waiting, _standing, Nearest, SceneBook.NearMissing);
         bool more = SpareTime.Loading ||
                     CreationPace.MayGoOn(created, _smallest, Clock.Elapsed.TotalMilliseconds, time);
@@ -155,7 +155,7 @@ internal static class CreationPacePatch
         if (created > 0)
         {
             SpareTime.Spend(Clock.Elapsed.TotalMilliseconds);
-            LoadingFeature.Creation.Counter.Count(created > __state);
+            ZoneUnits.Creation.Counter.Count(created > __state);
         }
 
         if (RuleLog.Due("CreationPacePatch.Postfix", RuleLog.DetailSeconds))

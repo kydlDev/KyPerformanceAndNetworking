@@ -22,7 +22,7 @@ internal static class SettlingSnow
             record.Set(name, amount);
         }
 
-        BuildingsFeature.Snow.Counter.Count(must);
+        PieceUnits.Snow.Counter.Count(must);
         if (RuleLog.Due("SettlingSnow.Store", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SettlingSnow.Store", RuleLog.DetailSeconds, $"SettlingSnow.Store: {amount:0.000}, " +

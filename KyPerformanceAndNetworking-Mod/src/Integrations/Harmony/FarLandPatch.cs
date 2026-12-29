@@ -25,7 +25,7 @@ internal static class FarLandPatch
         {
             run = true;
             ModLog.Warn($"FarLandPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.FarLand, ex);
+            FeatureBook.Fail(ZoneUnits.FarLand, ex);
         }
 
         if (RuleLog.Due("FarLandPatch", RuleLog.DetailSeconds))

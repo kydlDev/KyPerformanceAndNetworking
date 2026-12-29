@@ -38,7 +38,7 @@ internal static class QuietMovers
                 mover.Told(body);
             }
 
-            NetworkingFeature.Movers.Counter.Count(tells);
+            RecordUnits.Movers.Counter.Count(tells);
         }
 
         if (RuleLog.Due("QuietMovers.Tells", RuleLog.DetailSeconds))

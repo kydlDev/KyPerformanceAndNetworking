@@ -16,7 +16,7 @@ internal static class BagRoom
     {
         Player player = Player.m_localPlayer;
         bool may = !Walking || player == null || Fits(player, item.m_itemData);
-        NetworkingFeature.Pickup.Counter.Count(!may);
+        OwnerUnits.Pickup.Counter.Count(!may);
         if (RuleLog.Due("BagRoom.MayAsk", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BagRoom.MayAsk", RuleLog.DetailSeconds, $"BagRoom.MayAsk: {item.name}, returns {may}");

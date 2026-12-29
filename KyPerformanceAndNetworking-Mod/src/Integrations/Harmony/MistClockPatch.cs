@@ -16,7 +16,7 @@ internal static class MistClockPatch
     {
         float less = ___m_ps.emission.enabled ? MistPace.TooMuch(Time.fixedDeltaTime, Time.deltaTime) : 0f;
         ___m_accumulator -= less;
-        DrawingFeature.Mist.Counter.Count(less > 0f);
+        SceneryUnits.Mist.Counter.Count(less > 0f);
         if (RuleLog.Due("MistClockPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MistClockPatch", RuleLog.DetailSeconds, $"MistClockPatch: {less:0.000}s less");

@@ -27,7 +27,7 @@ internal static class StreamStartPatch
         {
             Random.state = dice;
             ModLog.Warn($"StreamStartPatch: the game looks itself - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.WorldMap, ex);
+            FeatureBook.Fail(ArrivalUnits.WorldMap, ex);
         }
 
         if (RuleLog.Due("StreamStartPatch", RuleLog.DetailSeconds))

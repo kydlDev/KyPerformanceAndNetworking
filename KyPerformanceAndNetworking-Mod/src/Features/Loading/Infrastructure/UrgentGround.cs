@@ -48,7 +48,7 @@ internal static class UrgentGround
             Build(builder, wanted);
         }
 
-        LoadingFeature.Ground.Counter.Count(mine);
+        ZoneUnits.Ground.Counter.Count(mine);
         ModLog.Verbose($"UrgentGround.TryBuild: at {wanted.m_center}, built here={mine}");
         return mine ? wanted : null;
     }

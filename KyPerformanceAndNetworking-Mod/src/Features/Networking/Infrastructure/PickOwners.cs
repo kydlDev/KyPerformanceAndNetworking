@@ -23,7 +23,7 @@ internal static class PickOwners
     internal static void Take(ZDOMan man, Vector3 place, long player)
     {
         int taken = 0;
-        if (LifecycleRules.IsAttached(NetworkingFeature.Belongings.State))
+        if (LifecycleRules.IsAttached(OwnerUnits.Belongings.State))
         {
             foreach (ZDO record in Near(man))
             {
@@ -32,7 +32,7 @@ internal static class PickOwners
             }
         }
 
-        NetworkingFeature.Belongings.Counter.Count(taken > 0);
+        OwnerUnits.Belongings.Counter.Count(taken > 0);
         if (RuleLog.Due("PickOwners.Take", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PickOwners.Take", RuleLog.DetailSeconds, $"PickOwners.Take: {taken} for {player}");

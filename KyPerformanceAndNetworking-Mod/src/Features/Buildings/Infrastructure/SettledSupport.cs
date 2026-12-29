@@ -24,7 +24,7 @@ internal static class SettledSupport
     /// <summary>Stands in the game's method where it stores the support.</summary>
     internal static void Store(ZDO record, int name, float support)
     {
-        bool waits = LifecycleRules.IsAttached(BuildingsFeature.Settled.State);
+        bool waits = LifecycleRules.IsAttached(SupportUnits.Settled.State);
         if (waits)
         {
             Notes.Note(record.m_uid, support, Time.timeAsDouble);
@@ -34,7 +34,7 @@ internal static class SettledSupport
             record.Set(name, support);
         }
 
-        BuildingsFeature.Settled.Counter.Count(waits);
+        SupportUnits.Settled.Counter.Count(waits);
         if (RuleLog.Due("SettledSupport.Store", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SettledSupport.Store", RuleLog.DetailSeconds, $"SettledSupport.Store: {support:0.0}, " +

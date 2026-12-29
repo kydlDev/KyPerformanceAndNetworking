@@ -19,13 +19,13 @@ internal static class SendTurnsPatch
         try
         {
             SendTurns.Run(__instance);
-            run = !LifecycleRules.IsAttached(NetworkingFeature.Sending.State);
+            run = !LifecycleRules.IsAttached(SendingUnits.Sending.State);
         }
         catch (Exception ex)
         {
             ModLog.Warn($"SendTurnsPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Sending, ex);
-            run = !LifecycleRules.IsAttached(NetworkingFeature.Sending.State);
+            FeatureBook.Fail(SendingUnits.Sending, ex);
+            run = !LifecycleRules.IsAttached(SendingUnits.Sending.State);
         }
 
         if (RuleLog.Due("SendTurnsPatch", RuleLog.DetailSeconds))

@@ -19,7 +19,7 @@ internal static class Facing
     internal static Quaternion Of(Vector3 direction, Character who)
     {
         bool stands = direction.sqrMagnitude < Nothing;
-        FixesFeature.Ice.Counter.Count(stands);
+        CreatureFixes.Ice.Counter.Count(stands);
         if (RuleLog.Due("Facing.Of", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Facing.Of", RuleLog.DetailSeconds, $"Facing.Of: {who.name}, stands={stands}");

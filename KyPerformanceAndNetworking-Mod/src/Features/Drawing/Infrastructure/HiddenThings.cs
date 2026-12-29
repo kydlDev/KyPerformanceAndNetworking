@@ -171,7 +171,7 @@ internal static class HiddenThings
     {
         int id = wear.GetInstanceID();
         bool real = piece.TryGetComponent(out ZNetView view) && view.IsValid();
-        bool plain = real && PieceParts.IsPlain(wear);
+        bool plain = real && PieceKinds.IsPlain(wear);
         if (plain)
         {
             WallBoxes.Of(wear).ForEach(box => NewWalls.Add((id, box)));
@@ -243,7 +243,7 @@ internal static class HiddenThings
         done = done && IsDone(Measured, Place, end) && IsDone(Gone, TakeOut, end);
         if (done)
         {
-            DrawingFeature.BehindWalls.Counter.Count(_watch.News.Count > 0);
+            SceneryUnits.BehindWalls.Counter.Count(_watch.News.Count > 0);
             _told = 0;
         }
 

@@ -150,7 +150,7 @@ internal static class FarMarks
             _corrected++;
         }
 
-        GameplayFeature.Marks.Counter.Count(wrong);
+        ThingUnits.Marks.Counter.Count(wrong);
         if (Wrong.Count == 0)
         {
             ModLog.Info($"{_corrected} objects are no longer marked as visible from afar.");

@@ -93,7 +93,7 @@ internal static class SendList
         var gameNear = new HashSet<ZDO>(near.Where(peer.ShouldSend));
         var gameFar = new HashSet<ZDO>(far.Where(peer.ShouldSend));
         bool same = gameNear.SetEquals(Near) && gameFar.SetEquals(Far);
-        NetworkingFeature.List.Compare(same,
+        SendingUnits.List.Compare(same,
             $"near {Near.Count} for the game's {gameNear.Count}, far {Far.Count} for the game's {gameFar.Count}");
         if (RuleLog.Due("SendList.Compare", RuleLog.DetailSeconds))
         {
@@ -137,7 +137,7 @@ internal static class SendList
             Repair(player, missed);
         }
 
-        NetworkingFeature.List.Counter.Count(Near.Count + Far.Count > 0);
+        SendingUnits.List.Counter.Count(Near.Count + Far.Count > 0);
         if (RuleLog.Due("SendList.Fill", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SendList.Fill", RuleLog.DetailSeconds,

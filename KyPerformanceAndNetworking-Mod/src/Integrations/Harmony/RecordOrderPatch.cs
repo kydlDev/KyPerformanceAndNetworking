@@ -21,13 +21,13 @@ internal static class RecordOrderPatch
         try
         {
             RecordOrder.Sort(__instance, objects, refPos, peer, peer.m_peer.m_characterID.IsNone());
-            run = !LifecycleRules.IsAttached(NetworkingFeature.Order.State);
+            run = !LifecycleRules.IsAttached(SendingUnits.Order.State);
         }
         catch (Exception ex)
         {
             ModLog.Warn($"RecordOrderPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Order, ex);
-            run = !LifecycleRules.IsAttached(NetworkingFeature.Order.State);
+            FeatureBook.Fail(SendingUnits.Order, ex);
+            run = !LifecycleRules.IsAttached(SendingUnits.Order.State);
         }
 
         if (RuleLog.Due("RecordOrderPatch", RuleLog.DetailSeconds))

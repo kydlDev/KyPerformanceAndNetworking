@@ -15,7 +15,7 @@ internal sealed class HiddenThingsFeature : IFeature
 
     internal HiddenThingsFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => DrawingSettings.SkipHiddenThings, DrawingFeature.BehindWalls);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.SkipHiddenThings, SceneryUnits.BehindWalls);
         ModLog.Verbose($"HiddenThingsFeature: made, id={Id}");
     }
 

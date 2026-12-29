@@ -133,7 +133,7 @@ internal sealed class RecordBlock
     internal bool Look()
     {
         // he went on: the game does not make objects there any more, and takes away those it made
-        _records.RemoveWhere(record => !record.IsValid() || record.Created || !SceneBook.Reaches(record));
+        _records.RemoveWhere(record => !record.IsValid() || record.Created || !SceneZones.Reaches(record));
         Missing = _records.Count;
         long stamp = _records.Where(record => !_singles.Contains(record))
             .Aggregate(0L, (sum, record) => sum + 1L + record.DataRevision);

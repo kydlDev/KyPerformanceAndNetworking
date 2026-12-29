@@ -24,7 +24,7 @@ internal static class WorldMapPatch
         catch (Exception ex)
         {
             ModLog.Warn($"WorldMapPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.WorldMap, ex);
+            FeatureBook.Fail(ArrivalUnits.WorldMap, ex);
         }
 
         ModLog.Verbose($"WorldMapPatch: returns {run}");

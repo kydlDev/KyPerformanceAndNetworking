@@ -15,7 +15,7 @@ internal sealed class TinyThingsFeature : IFeature
 
     internal TinyThingsFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => DrawingSettings.SkipTinyThings, DrawingFeature.TinyFar);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.SkipTinyThings, SceneryUnits.TinyFar);
         ModLog.Verbose($"TinyThingsFeature: made, id={Id}");
     }
 

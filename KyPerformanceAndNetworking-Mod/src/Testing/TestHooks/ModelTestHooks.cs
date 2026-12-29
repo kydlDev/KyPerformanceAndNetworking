@@ -24,7 +24,7 @@ internal static class ModelTestHooks
     {
         float tangent = Mathf.Tan(Utils.GetMainCamera().fieldOfView * 0.5f * Mathf.Deg2Rad);
         var counts = new Dictionary<string, (int Pieces, long[] Points)>();
-        foreach (WearNTear piece in WearNTear.GetAllInstances().Where(PieceParts.IsPlain))
+        foreach (WearNTear piece in WearNTear.GetAllInstances().Where(PieceKinds.IsPlain))
         {
             string kind = Utils.GetPrefabName(piece.gameObject);
             if (!counts.TryGetValue(kind, out (int Pieces, long[] Points) known))

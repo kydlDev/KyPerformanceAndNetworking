@@ -38,7 +38,7 @@ internal static class ShadowSteps
             {
                 count++;
                 one.GetSharedMaterials(Now);
-                all = one.shadowCastingMode == ShadowCastingMode.On && Now.TrueForAll(PieceParts.IsSolid);
+                all = one.shadowCastingMode == ShadowCastingMode.On && Now.TrueForAll(PieceMaterials.IsSolid);
             }
         }
 

@@ -29,7 +29,7 @@ internal static class BoatImpactPatch
             ___m_lastDepth = depth;
         }
 
-        FixesFeature.Boats.Counter.Count(step != WaveStep.Measure);
+        CreatureFixes.Boats.Counter.Count(step != WaveStep.Measure);
         if (RuleLog.Due("BoatImpactPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BoatImpactPatch", RuleLog.DetailSeconds, $"BoatImpactPatch: {step}, depth={depth:0.00}");

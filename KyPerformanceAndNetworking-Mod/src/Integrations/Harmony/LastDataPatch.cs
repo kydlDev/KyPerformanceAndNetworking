@@ -22,10 +22,10 @@ internal static class LastDataPatch
         catch (Exception ex)
         {
             ModLog.Warn($"LastDataPatch: the game closes the connection now - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Leave, ex);
+            FeatureBook.Fail(ConnectionUnits.Leave, ex);
         }
 
-        NetworkingFeature.Leave.Counter.Count(arrived);
+        ConnectionUnits.Leave.Counter.Count(arrived);
         ModLog.Verbose($"LastDataPatch: arrived={arrived}");
     }
 }

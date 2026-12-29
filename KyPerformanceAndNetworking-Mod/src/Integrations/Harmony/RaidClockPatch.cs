@@ -16,7 +16,7 @@ internal static class RaidClockPatch
     {
         bool goesOn = server && !playerInArea && ServerChoice.Allows;
         playerInArea |= goesOn;
-        GameplayFeature.Raids.Counter.Count(goesOn);
+        PlayUnits.Raids.Counter.Count(goesOn);
         if (RuleLog.Due("RaidClockPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RaidClockPatch", RuleLog.DetailSeconds, $"RaidClockPatch: goes on alone={goesOn}");

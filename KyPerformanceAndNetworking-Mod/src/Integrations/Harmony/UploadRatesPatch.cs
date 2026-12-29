@@ -21,7 +21,7 @@ internal static class UploadRatesPatch
         catch (Exception ex)
         {
             ModLog.Warn($"UploadRatesPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Upload, ex);
+            FeatureBook.Fail(SendingUnits.Upload, ex);
         }
 
         if (RuleLog.Due("UploadRatesPatch", RuleLog.DetailSeconds))

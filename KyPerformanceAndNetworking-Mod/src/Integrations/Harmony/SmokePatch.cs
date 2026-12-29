@@ -22,7 +22,7 @@ internal static class SmokePatch
         catch (Exception ex)
         {
             ModLog.Warn($"SmokePatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(GameplayFeature.Dust, ex);
+            FeatureBook.Fail(ThingUnits.Dust, ex);
         }
 
         if (!make)

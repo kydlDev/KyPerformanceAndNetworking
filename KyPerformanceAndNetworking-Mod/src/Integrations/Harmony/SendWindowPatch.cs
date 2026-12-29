@@ -27,7 +27,7 @@ internal static class SendWindowPatch
         catch (Exception ex)
         {
             ModLog.Warn($"SendWindowPatch: reports the real {real} bytes - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Window, ex);
+            FeatureBook.Fail(SendingUnits.Window, ex);
         }
 
         if (RuleLog.Due("SendWindowPatch", RuleLog.DetailSeconds))

@@ -66,7 +66,7 @@ internal static class HouseRain
 
         bool sheltered = Player.m_localPlayer != null && Player.m_localPlayer.InShelter();
         float share = RainShare.Next(_share, sheltered, DrawingSettings.HouseRainPercent.Value, passed);
-        DrawingFeature.RainInHouses.Counter.Count(Parts.Count > 0 && share < RainShare.All);
+        WeatherUnits.RainInHouses.Counter.Count(Parts.Count > 0 && share < RainShare.All);
         if (!Exactly.Same(share, _share))
         {
             Set(share);

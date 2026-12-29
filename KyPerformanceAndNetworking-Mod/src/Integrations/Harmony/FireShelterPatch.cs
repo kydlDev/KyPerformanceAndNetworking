@@ -22,7 +22,7 @@ internal static class FireShelterPatch
         catch (Exception ex)
         {
             ModLog.Warn($"FireShelterPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(DrawingFeature.FarMeshes, ex);
+            FeatureBook.Fail(SceneryUnits.FarMeshes, ex);
         }
 
         if (RuleLog.Due("FireShelterPatch", RuleLog.DetailSeconds))

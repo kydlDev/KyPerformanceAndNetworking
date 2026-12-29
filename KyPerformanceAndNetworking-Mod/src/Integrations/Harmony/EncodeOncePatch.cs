@@ -23,7 +23,7 @@ internal static class EncodeOncePatch
         catch (Exception ex)
         {
             ModLog.Warn($"EncodeOncePatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Encoding, ex);
+            FeatureBook.Fail(SendingUnits.Encoding, ex);
             pkg.Clear();
         }
 
@@ -47,7 +47,7 @@ internal static class EncodeOncePatch
         catch (Exception ex)
         {
             ModLog.Warn($"EncodeOncePatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Encoding, ex);
+            FeatureBook.Fail(SendingUnits.Encoding, ex);
         }
 
         if (RuleLog.Due("EncodeOncePatch.Postfix", RuleLog.DetailSeconds))

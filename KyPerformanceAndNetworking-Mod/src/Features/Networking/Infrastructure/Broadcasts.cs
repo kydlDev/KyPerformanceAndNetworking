@@ -78,7 +78,7 @@ internal static class Broadcasts
             }
 
             bool matters = CanHave(peer, zone, Mathf.Max(ownView, ViewOf(peer.m_simulationDistance, seenFromAfar)));
-            NetworkingFeature.Broadcast.Counter.Count(matters);
+            ConnectionUnits.Broadcast.Counter.Count(matters);
             if (matters)
             {
                 package ??= Pack(data);

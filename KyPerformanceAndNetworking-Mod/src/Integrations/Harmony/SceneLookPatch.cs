@@ -22,7 +22,7 @@ internal static class SceneLookPatch
         catch (Exception ex)
         {
             ModLog.Warn($"SceneLookPatch: the game looks every time - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.Look, ex);
+            FeatureBook.Fail(ArrivalUnits.Look, ex);
         }
 
         if (RuleLog.Due("SceneLookPatch", RuleLog.DetailSeconds))
@@ -45,7 +45,7 @@ internal static class SceneLookPatch
         catch (Exception ex)
         {
             ModLog.Warn($"SceneLookPatch: the game looks every time - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.Look, ex);
+            FeatureBook.Fail(ArrivalUnits.Look, ex);
         }
 
         if (RuleLog.Due("SceneLookPatch.Postfix", RuleLog.DetailSeconds))

@@ -24,7 +24,7 @@ internal static class GroundPicturePatch
         {
             run = true;
             ModLog.Warn($"GroundPicturePatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.Shapes, ex);
+            FeatureBook.Fail(ZoneUnits.Shapes, ex);
         }
 
         if (RuleLog.Due("GroundPicturePatch", RuleLog.DetailSeconds))
@@ -47,7 +47,7 @@ internal static class GroundPicturePatch
         catch (Exception ex)
         {
             ModLog.Warn($"GroundPicturePatch.Postfix: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.FarLand, ex);
+            FeatureBook.Fail(ZoneUnits.FarLand, ex);
         }
 
         if (RuleLog.Due("GroundPicturePatch.Postfix", RuleLog.DetailSeconds))

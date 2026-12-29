@@ -22,7 +22,7 @@ internal static class GroundTenantsPatch
         catch (Exception ex)
         {
             ModLog.Warn($"GroundTenantsPatch: the game links it - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(BuildingsFeature.Tenants, ex);
+            FeatureBook.Fail(SupportUnits.Tenants, ex);
         }
 
         if (RuleLog.Due("GroundTenantsPatch", RuleLog.DetailSeconds))

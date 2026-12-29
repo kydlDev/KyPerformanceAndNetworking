@@ -20,7 +20,6 @@ internal static class OwnerChoice
 {
     private const float PassSeconds = 2f;
     private const int PerFrame = 20;
-    private const double UnknownDelay = 80d;
 
     // a creature that moves has news all the time: the last few may still be on their way to a player
     private const uint FewNews = 10;
@@ -191,7 +190,7 @@ internal static class OwnerChoice
         foreach (ZNetPeer peer in ZNet.instance.GetPeers()
                      .Where(peer => peer.IsReady() && !peer.m_characterID.IsNone()))
         {
-            players.Add((peer.m_uid, peer.m_refPos, DelayOf(peer), PcReports.IsSilent(peer),
+            players.Add((peer.m_uid, peer.m_refPos, PcReports.DelayOf(peer), PcReports.IsSilent(peer),
                 GamePost.PeerOf(peer.m_uid)));
         }
 
@@ -208,19 +207,6 @@ internal static class OwnerChoice
         }
 
         return players;
-    }
-
-    private static double DelayOf(ZNetPeer peer)
-    {
-        LineEstimate line = SendWindow.LineOf(peer.m_socket);
-        double delay = line == null || line.LowestPing is < 0 or > 5000 ? UnknownDelay : line.LowestPing;
-        if (RuleLog.Due("OwnerChoice.DelayOf", RuleLog.DetailSeconds))
-        {
-            RuleLog.Every("OwnerChoice.DelayOf", RuleLog.DetailSeconds, $"OwnerChoice.DelayOf: {peer.m_playerName}, " +
-                                                                        $"returns {delay:0}ms");
-        }
-
-        return delay;
     }
 
     private static bool IsCreature(int prefab)

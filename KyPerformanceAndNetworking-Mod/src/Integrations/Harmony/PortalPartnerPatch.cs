@@ -19,12 +19,12 @@ internal static class PortalPartnerPatch
         try
         {
             __result = OpenPortals.Partner(__instance, portals, skip, tag);
-            NetworkingFeature.OpenOnes.Counter.Count(true);
+            PlaceUnits.OpenOnes.Counter.Count(true);
         }
         catch (Exception ex)
         {
             ModLog.Warn($"PortalPartnerPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.OpenOnes, ex);
+            FeatureBook.Fail(PlaceUnits.OpenOnes, ex);
             run = true;
         }
 

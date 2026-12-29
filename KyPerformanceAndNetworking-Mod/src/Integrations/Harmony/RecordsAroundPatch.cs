@@ -24,7 +24,7 @@ internal static class RecordsAroundPatch
         try
         {
             __state = SendList.Prepare(__instance, sector, simulationDistance);
-            run = !__state || CheckMode.GameRunsToo(NetworkingFeature.List);
+            run = !__state || CheckMode.GameRunsToo(SendingUnits.List);
             if (!run)
             {
                 SendList.HandOver(sectorObjects, distantSectorObjects);
@@ -33,7 +33,7 @@ internal static class RecordsAroundPatch
         catch (Exception ex)
         {
             ModLog.Warn($"RecordsAroundPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.List, ex);
+            FeatureBook.Fail(SendingUnits.List, ex);
             sectorObjects.Clear();
             distantSectorObjects?.Clear();
             __state = false;
@@ -52,7 +52,7 @@ internal static class RecordsAroundPatch
     internal static void Postfix(List<ZDO> sectorObjects, List<ZDO> distantSectorObjects, bool __state,
         bool __runOriginal)
     {
-        if (__state && CheckMode.CanCompare(NetworkingFeature.List, __runOriginal))
+        if (__state && CheckMode.CanCompare(SendingUnits.List, __runOriginal))
         {
             SendList.Compare(sectorObjects, distantSectorObjects);
         }

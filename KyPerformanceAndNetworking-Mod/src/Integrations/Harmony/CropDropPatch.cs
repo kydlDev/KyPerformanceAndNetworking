@@ -23,7 +23,7 @@ internal static class CropDropPatch
         catch (Exception ex)
         {
             ModLog.Warn($"CropDropPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(GameplayFeature.Harvest, ex);
+            FeatureBook.Fail(PlayUnits.Harvest, ex);
         }
 
         ModLog.Verbose($"CropDropPatch: {prefab.name}, returns {fall}");

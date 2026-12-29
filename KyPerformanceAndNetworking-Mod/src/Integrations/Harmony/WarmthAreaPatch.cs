@@ -19,7 +19,7 @@ internal static class WarmthAreaPatch
         int gone = ___m_collidedWithCharacter.Count == 0
             ? 0
             : ___m_collidedWithCharacter.RemoveAll(creature => creature == null);
-        FixesFeature.Warmth.Counter.Count(gone > 0);
+        CreatureFixes.Warmth.Counter.Count(gone > 0);
         if (RuleLog.Due("WarmthAreaPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("WarmthAreaPatch", RuleLog.DetailSeconds, $"WarmthAreaPatch: {__instance.name}, gone={gone}");

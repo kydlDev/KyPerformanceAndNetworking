@@ -15,7 +15,7 @@ internal sealed class PlantGlowFeature : IFeature
 
     internal PlantGlowFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => DrawingSettings.FarPlantsGiveNoLight, DrawingFeature.PlantGlow);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.FarPlantsGiveNoLight, SceneryUnits.PlantGlow);
         ModLog.Verbose($"PlantGlowFeature: made, id={Id}");
     }
 

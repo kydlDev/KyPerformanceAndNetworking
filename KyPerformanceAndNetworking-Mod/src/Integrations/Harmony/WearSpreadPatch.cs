@@ -19,13 +19,13 @@ internal static class WearSpreadPatch
         try
         {
             WearSpread.Run(__instance, deltaTime, time);
-            run = !LifecycleRules.IsAttached(BuildingsFeature.Round.State);
+            run = !LifecycleRules.IsAttached(PieceUnits.Round.State);
         }
         catch (Exception ex)
         {
             ModLog.Warn($"WearSpreadPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(BuildingsFeature.Round, ex);
-            run = !LifecycleRules.IsAttached(BuildingsFeature.Round.State);
+            FeatureBook.Fail(PieceUnits.Round, ex);
+            run = !LifecycleRules.IsAttached(PieceUnits.Round.State);
         }
 
         if (RuleLog.Due("WearSpreadPatch", RuleLog.DetailSeconds))

@@ -21,7 +21,7 @@ internal static class PeerJoinsPatch
         catch (Exception ex)
         {
             ModLog.Warn($"PeerJoinsPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Agreements, ex);
+            FeatureBook.Fail(ConnectionUnits.Agreements, ex);
         }
 
         ModLog.Verbose($"PeerJoinsPatch: {peer.m_playerName}");

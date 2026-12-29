@@ -43,7 +43,7 @@ internal static class HeldBlocks
     internal static int Animals => Waiting.Count;
 
     // without the mod's own round over the pieces nobody would leave those at the border alone
-    private static bool Works => On && RecordBlocks.On && LifecycleRules.IsAttached(BuildingsFeature.Round.State);
+    private static bool Works => On && RecordBlocks.On && LifecycleRules.IsAttached(PieceUnits.Round.State);
 
     private static Vector3 Eye => ZNet.instance.GetReferencePosition();
 

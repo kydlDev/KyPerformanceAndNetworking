@@ -15,7 +15,7 @@ internal sealed class StormHazeFeature : IFeature
 
     internal StormHazeFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => DrawingSettings.ThinStormHaze, DrawingFeature.ThinHaze);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.ThinStormHaze, WeatherUnits.ThinHaze);
         ModLog.Verbose($"StormHazeFeature: made, id={Id}");
     }
 

@@ -15,7 +15,7 @@ internal static class ChestViewPatch
 {
     internal static void Postfix(ref bool ___m_firstContainerUpdate)
     {
-        FixesFeature.Chests.Counter.Count(!___m_firstContainerUpdate);
+        WorldFixes.Chests.Counter.Count(!___m_firstContainerUpdate);
         ModLog.Verbose($"ChestViewPatch: was already right={___m_firstContainerUpdate}");
         ___m_firstContainerUpdate = true;
     }

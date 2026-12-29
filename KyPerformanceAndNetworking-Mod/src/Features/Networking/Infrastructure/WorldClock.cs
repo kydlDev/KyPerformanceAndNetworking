@@ -26,7 +26,7 @@ internal static class WorldClock
             net.SetNetTime(net.GetTimeSeconds() + lost);
         }
 
-        NetworkingFeature.Clock.Counter.Count(lost > 0d);
+        ConnectionUnits.Clock.Counter.Count(lost > 0d);
         if (RuleLog.Due("WorldClock.AddLost", RuleLog.DetailSeconds))
         {
             RuleLog.Every("WorldClock.AddLost", RuleLog.DetailSeconds, $"WorldClock.AddLost: at {now:0}s, " +

@@ -35,7 +35,7 @@ internal sealed class KindLook
     internal static KindLook Of(GameObject template)
     {
         var look = new KindLook { Wear = template.GetComponent<WearNTear>(), View = template.GetComponent<ZNetView>() };
-        bool told = look.Wear != null && look.View != null && PieceParts.IsPlain(look.Wear);
+        bool told = look.Wear != null && look.View != null && PieceKinds.IsPlain(look.Wear);
         if (told)
         {
             look.AddAll(template.GetComponentsInChildren<MeshRenderer>(true));
@@ -105,7 +105,7 @@ internal sealed class KindLook
     private bool CanTell(Material[] materials, RandomPieceRotation[] turns, RandomMaterialValues[] moved)
     {
         bool can = turns.Length < 2 && moved.Length < 2 && materials.Length > 0 &&
-                   materials.All(PieceParts.IsPieceMaterial);
+                   materials.All(PieceMaterials.IsPieceMaterial);
         can = can && turns.All(one => one.transform != Wear.transform) &&
               moved.All(one => OnlyMoves(one) && materials.All(TextureShift.IsPlain));
         return RuleLog.Decision("KindLook.CanTell", can);

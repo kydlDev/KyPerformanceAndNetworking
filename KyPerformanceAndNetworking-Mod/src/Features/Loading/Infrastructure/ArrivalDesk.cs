@@ -15,9 +15,6 @@ internal static class ArrivalDesk
 {
     private const float LookEvery = 0.2f;
 
-    // from the feet of an animal to the middle of its floor, over the corner
-    private const float EdgeMetres = FloorsNeeded.Reach * 1.5f;
-
     // the player's own patience is shorter than that
     private const double Longest = 40d;
 
@@ -25,7 +22,6 @@ internal static class ArrivalDesk
         AccessTools.FieldRefAccess<ZoneSystem, HashSet<Vector2s>>("m_generatedZones");
 
     private static readonly Dictionary<ZNetPeer, Question> Waiting = new();
-    private static readonly List<ZDO> Records = new();
     private static float _nextLook;
 
     internal static void Ask(ZNetPeer peer, int question, Vector3 place)
@@ -100,11 +96,11 @@ internal static class ArrivalDesk
         ZDOMan.ZDOPeer data = GamePost.PeerOf(peer.m_uid);
         if (question.Owed == null && data != null && IsMade(ZoneSystem.GetZone(question.Place)))
         {
-            (question.Owed, question.Reach) = OwedNow(peer, data, question.Place);
+            (question.Owed, question.Reach) = OwedThings.Find(peer, data, question.Place);
         }
 
         List<ZDOID> owed = question.Owed;
-        while (owed is { Count: > 0 } && data != null && HasIt(data, owed[owed.Count - 1], question.AskedAt))
+        while (owed is { Count: > 0 } && data != null && OwedThings.HasIt(data, owed[owed.Count - 1], question.AskedAt))
         {
             owed.RemoveAt(owed.Count - 1);
         }
@@ -118,51 +114,6 @@ internal static class ArrivalDesk
         }
 
         return complete;
-    }
-
-    private static (List<ZDOID> Owed, float Reach) OwedNow(ZNetPeer peer, ZDOMan.ZDOPeer data, Vector3 place)
-    {
-        Records.Clear();
-        ZDOMan.instance.FindSectorObjects(ZoneSystem.GetZone(place),
-            new SimulationDistance(peer.m_simulationDistance.NearSimulationDistance, 0), Records);
-        var near = Records.Where(record => IsNear(record, place) && data.ShouldSend(record) &&
-                                           !QuietInsides.Waits(record)).ToList();
-
-        // his screen does not wait for more than that either; the rest follows at once
-        bool all = near.Count <= CreationPace.Nearest;
-        List<ZDO> first = all
-            ? near
-            : near.OrderBy(record => Metres(record, place)).Take(CreationPace.Nearest).ToList();
-
-        // an animal at the edge may stand on a floor that is not among them
-        float reach = all ? ArrivalRules.Near : Mathf.Max(0f, Metres(first[first.Count - 1], place) - EdgeMetres);
-        var owed = first.Select(record => record.m_uid).ToList();
-        int looked = Records.Count;
-        Records.Clear();
-        ModLog.Verbose($"ArrivalDesk.OwedNow: {owed.Count} of {looked} record(s) within {reach:0} m");
-        return (owed, reach);
-    }
-
-    // it is gone from the world, or it was sent since he asked, or he has its newest state anyway
-    private static bool HasIt(ZDOMan.ZDOPeer data, ZDOID id, float askedAt)
-    {
-        ZDO record = ZDOMan.instance.GetZDO(id);
-        bool has = record == null || !data.ShouldSend(record) ||
-                   (data.m_zdos.TryGetValue(id, out ZDOMan.ZDOPeer.PeerZDOInfo info) && info.m_syncTime >= askedAt);
-        return RuleLog.Decision("ArrivalDesk.HasIt", has);
-    }
-
-    private static bool IsNear(ZDO record, Vector3 place)
-    {
-        return RuleLog.Decision("ArrivalDesk.IsNear", ArrivalRules.MustBeSent(
-            record.Type == ZDO.ObjectType.Terrain, Utils.DistanceXZ(record.GetPosition(), place)));
-    }
-
-    // the ground counts as right beside him
-    private static float Metres(ZDO record, Vector3 place)
-    {
-        bool ground = record.Type == ZDO.ObjectType.Terrain;
-        return RuleLog.Decision("ArrivalDesk.Metres", ground ? 0f : Utils.DistanceXZ(record.GetPosition(), place));
     }
 
     private static bool IsMade(Vector2s zone)

@@ -15,7 +15,7 @@ internal sealed class SharedFlamesFeature : IFeature
 
     internal SharedFlamesFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => DrawingSettings.ShareFarFlames, DrawingFeature.FlamesShared);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.ShareFarFlames, SceneryUnits.FlamesShared);
         ModLog.Verbose($"SharedFlamesFeature: made, id={Id}");
     }
 

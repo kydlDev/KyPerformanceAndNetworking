@@ -42,7 +42,7 @@ internal static class SceneLook
         int distance = ZNet.instance.GetSyncedSimulationDistance().TotalSimulationDistance;
         bool look = !book && Calm.MustLook((zone.x, zone.y, distance), SpareTime.Loading,
             Time.unscaledTimeAsDouble);
-        LoadingFeature.Look.Counter.Count(look);
+        ArrivalUnits.Look.Counter.Count(look);
         if (RuleLog.Due("SceneLook.Begin", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SceneLook.Begin", RuleLog.DetailSeconds, $"SceneLook.Begin: zone {zone.x}/{zone.y}, " +
@@ -61,7 +61,7 @@ internal static class SceneLook
         {
             // what another mod keeps alive far away is found by this look, and nobody has to tell about it
             int missing = waiting == 0 ? 0 : MissingHere(scene);
-            LoadingFeature.Look.Compare(missing == 0, $"{missing} object(s) are missing that nobody told about");
+            ArrivalUnits.Look.Compare(missing == 0, $"{missing} object(s) are missing that nobody told about");
         }
 
         if (RuleLog.Due("SceneLook.End", RuleLog.DetailSeconds))

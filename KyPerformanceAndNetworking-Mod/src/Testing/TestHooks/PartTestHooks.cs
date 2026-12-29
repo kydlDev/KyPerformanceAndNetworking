@@ -41,7 +41,7 @@ internal static class PartTestHooks
     {
         bool before = ShadowSteps.Simple;
         float tangent = Mathf.Tan(Utils.GetMainCamera().fieldOfView * 0.5f * Mathf.Deg2Rad);
-        var pieces = WearNTear.GetAllInstances().Where(PieceParts.IsPlain).ToList();
+        var pieces = WearNTear.GetAllInstances().Where(PieceKinds.IsPlain).ToList();
         var told = pieces.Select(piece => (piece.name, Fine: ShadowOf(piece, tangent, distance, false),
             Simple: ShadowOf(piece, tangent, distance, true))).Where(one => one.Fine.Triangles > 0).ToList();
         ShadowSteps.Simple = before;

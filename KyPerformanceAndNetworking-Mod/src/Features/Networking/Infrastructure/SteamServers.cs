@@ -39,7 +39,7 @@ internal static class SteamServers
 
         _asked = NumberOf(address);
         bool skips = Known.MaySkip(_asked);
-        NetworkingFeature.SteamJoins.Counter.Count(skips);
+        ConnectionUnits.SteamJoins.Counter.Count(skips);
         ModLog.Verbose($"SteamServers.Skips: {Known.All.Count} known, returns {skips}");
         return skips;
     }

@@ -34,7 +34,7 @@ internal static class EarlyFrame
             Set(_trial.Frame(Time.unscaledDeltaTime * MsPerSecond, Time.realtimeSinceStartupAsDouble));
         }
 
-        DrawingFeature.Early.Counter.Count(_isEarly);
+        WeatherUnits.Early.Counter.Count(_isEarly);
         if (RuleLog.Due("EarlyFrame.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("EarlyFrame.Round", RuleLog.DetailSeconds, $"EarlyFrame.Round: at {now:0}s, {Text()}");

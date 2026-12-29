@@ -28,7 +28,7 @@ internal static class HouseHaze
             RenderSettings.fogDensity = density;
         }
 
-        DrawingFeature.HazeInHouses.Counter.Count(density < weather);
+        WeatherUnits.HazeInHouses.Counter.Count(density < weather);
         if (RuleLog.Due("HouseHaze.Clear", RuleLog.DetailSeconds))
         {
             RuleLog.Every("HouseHaze.Clear", RuleLog.DetailSeconds, $"HouseHaze.Clear: in a house={inHouse}, haze " +

@@ -15,7 +15,7 @@ internal sealed class HouseRainFeature : IFeature
 
     internal HouseRainFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => DrawingSettings.LessRainInHouses, DrawingFeature.RainInHouses);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.LessRainInHouses, WeatherUnits.RainInHouses);
         ModLog.Verbose($"HouseRainFeature: made, id={Id}");
     }
 

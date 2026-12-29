@@ -21,13 +21,13 @@ internal static class ZoneUsePatch
         {
             __state = ZoneUse.HasObjects(__instance, sector);
             __result = __state;
-            run = CheckMode.GameRunsToo(LoadingFeature.Lookup);
+            run = CheckMode.GameRunsToo(ZoneUnits.Lookup);
         }
         catch (Exception ex)
         {
             ModLog.Warn($"ZoneUsePatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.Lookup, ex);
-            run = !LifecycleRules.IsAttached(LoadingFeature.Lookup.State);
+            FeatureBook.Fail(ZoneUnits.Lookup, ex);
+            run = !LifecycleRules.IsAttached(ZoneUnits.Lookup.State);
         }
 
         if (RuleLog.Due("ZoneUsePatch", RuleLog.DetailSeconds))
@@ -41,10 +41,10 @@ internal static class ZoneUsePatch
     // "still in use" may be a second old and only keeps the zone longer; "empty" must be the game's answer too
     internal static void Postfix(Vector2s sector, bool __result, bool __state, bool __runOriginal)
     {
-        bool compare = CheckMode.CanCompare(LoadingFeature.Lookup, __runOriginal);
+        bool compare = CheckMode.CanCompare(ZoneUnits.Lookup, __runOriginal);
         if (compare)
         {
-            LoadingFeature.Lookup.Compare(__state || !__result,
+            ZoneUnits.Lookup.Compare(__state || !__result,
                 $"zone {sector.x}/{sector.y}, ours in use={__state}, game={__result}");
         }
 

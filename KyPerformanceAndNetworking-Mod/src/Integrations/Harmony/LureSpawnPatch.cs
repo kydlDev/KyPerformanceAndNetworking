@@ -24,7 +24,7 @@ internal static class LureSpawnPatch
         catch (Exception ex)
         {
             ModLog.Warn($"LureSpawnPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(GameplayFeature.Potion, ex);
+            FeatureBook.Fail(PlayUnits.Potion, ex);
         }
     }
 }

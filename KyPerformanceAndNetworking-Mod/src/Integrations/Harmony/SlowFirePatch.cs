@@ -23,7 +23,7 @@ internal static class SlowFirePatch
         catch (Exception ex)
         {
             ModLog.Warn($"SlowFirePatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Fires, ex);
+            FeatureBook.Fail(RecordUnits.Fires, ex);
         }
 
         if (RuleLog.Due("SlowFirePatch", RuleLog.DetailSeconds))

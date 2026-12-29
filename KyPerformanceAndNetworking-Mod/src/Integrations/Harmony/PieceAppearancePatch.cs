@@ -39,13 +39,13 @@ internal static class PieceAppearancePatch
         try
         {
             run = Shown.IsNew(__instance.GetInstanceID(), ___m_healthPercentage, __instance.m_snowBuildup);
-            BuildingsFeature.Appearance.Counter.Count(run);
+            PieceUnits.Appearance.Counter.Count(run);
         }
         catch (Exception ex)
         {
             ModLog.Warn($"PieceAppearancePatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(BuildingsFeature.Appearance, ex);
-            run = !LifecycleRules.IsAttached(BuildingsFeature.Appearance.State);
+            FeatureBook.Fail(PieceUnits.Appearance, ex);
+            run = !LifecycleRules.IsAttached(PieceUnits.Appearance.State);
         }
 
         if (RuleLog.Due("PieceAppearancePatch", RuleLog.DetailSeconds))

@@ -32,7 +32,7 @@ internal static class SmokeSeenPatch
             ___m_mr.enabled = false;
         }
 
-        DrawingFeature.ThinSmoke.Counter.Count(drawn);
+        WeatherUnits.ThinSmoke.Counter.Count(drawn);
         if (RuleLog.Due("SmokeSeenPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SmokeSeenPatch", RuleLog.DetailSeconds, $"SmokeSeenPatch: {__instance.name}, drawn={drawn}");

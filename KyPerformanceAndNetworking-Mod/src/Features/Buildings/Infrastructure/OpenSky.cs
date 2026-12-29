@@ -41,7 +41,7 @@ internal sealed class OpenSky
         bool open = _open.TryGetValue(piece.GetInstanceID(), out (int Added, Vector3 Place, float Until) last) &&
                     NewPieces.Works && last.Until > Time.time;
         open = open && last.Added == NewPieces.NumberAt(place) && last.Place == place;
-        BuildingsFeature.Roofs.Counter.Count(!open);
+        PieceUnits.Roofs.Counter.Count(!open);
         if (RuleLog.Due("OpenSky.IsStillOpen", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OpenSky.IsStillOpen", RuleLog.DetailSeconds, $"OpenSky.IsStillOpen: {_name}, " +

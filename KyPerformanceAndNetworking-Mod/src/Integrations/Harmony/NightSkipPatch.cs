@@ -26,7 +26,7 @@ internal static class NightSkipPatch
         dt = Step.Take(Time.realtimeSinceStartupAsDouble, game);
         if (__instance.IsTimeSkipping())
         {
-            FixesFeature.Night.Counter.Count(dt > game);
+            CreatureFixes.Night.Counter.Count(dt > game);
         }
 
         if (RuleLog.Due("NightSkipPatch", RuleLog.StatusSeconds))

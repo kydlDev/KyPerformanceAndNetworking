@@ -62,7 +62,7 @@ internal static class BuildingDust
 
         Fires[id] = puffs + 1L;
         bool leaveOut = !Fewer.IsKept(puffs) && OpenFires.IsHarmless(fire, now) && !IsBlocked(fire);
-        GameplayFeature.Dust.Counter.Count(!leaveOut);
+        ThingUnits.Dust.Counter.Count(!leaveOut);
         if (RuleLog.Due("BuildingDust.MayLeaveOut", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BuildingDust.MayLeaveOut", RuleLog.DetailSeconds,

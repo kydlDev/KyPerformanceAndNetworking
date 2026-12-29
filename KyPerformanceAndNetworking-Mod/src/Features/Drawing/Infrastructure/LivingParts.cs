@@ -96,7 +96,7 @@ internal static class LivingParts
     private static bool IsOfTheGame(Component one)
     {
         bool result = one != null && (one is not MonoBehaviour || one.GetType().Assembly == typeof(Piece).Assembly);
-        result = result || (one != null && (IsOfTheEngine(one) || PieceParts.IsKnown(one)));
+        result = result || (one != null && (IsOfTheEngine(one) || PieceKinds.IsKnown(one)));
         return RuleLog.Decision("LivingParts.IsOfTheGame", result);
     }
 

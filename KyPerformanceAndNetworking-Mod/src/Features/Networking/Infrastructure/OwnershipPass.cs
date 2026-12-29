@@ -111,7 +111,7 @@ internal static class OwnershipPass
             Tell(man, turn.Place, turn.Player);
         }
 
-        NetworkingFeature.Ownership.Counter.Count(here);
+        OwnerUnits.Ownership.Counter.Count(here);
         if (RuleLog.Due("OwnershipPass.Serve", RuleLog.DetailSeconds))
         {
             RuleLog.Every("OwnershipPass.Serve", RuleLog.DetailSeconds,

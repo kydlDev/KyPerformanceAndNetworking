@@ -21,7 +21,7 @@ internal static class SaplingLightPatch
         catch (Exception ex)
         {
             ModLog.Warn($"SaplingLightPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(GameplayFeature.Glow, ex);
+            FeatureBook.Fail(ThingUnits.Glow, ex);
         }
     }
 }

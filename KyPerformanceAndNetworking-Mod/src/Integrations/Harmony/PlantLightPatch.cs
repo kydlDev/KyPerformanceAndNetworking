@@ -24,7 +24,7 @@ internal static class PlantLightPatch
         catch (Exception ex)
         {
             ModLog.Warn($"PlantLightPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(GameplayFeature.Glow, ex);
+            FeatureBook.Fail(ThingUnits.Glow, ex);
         }
     }
 }

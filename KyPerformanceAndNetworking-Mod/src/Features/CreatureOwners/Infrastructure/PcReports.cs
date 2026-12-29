@@ -5,6 +5,7 @@ using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.CreatureOwners.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using KyPerformanceAndNetworking.Features.Networking.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using UnityEngine;
 
@@ -16,6 +17,7 @@ namespace KyPerformanceAndNetworking.Features.CreatureOwners.Infrastructure;
 /// </summary>
 internal static class PcReports
 {
+    private const double UnknownDelay = 80d;
     private const float NewShare = 0.02f;
     internal const string Ability = "pc-1";
 
@@ -63,6 +65,20 @@ internal static class PcReports
         int pauses = Mathf.Clamp(package.ReadInt(), 0, 100);
         HealthOf(peer.m_uid).Report(Time.realtimeSinceStartupAsDouble, frame, pauses);
         ModLog.Verbose($"PcReports.Take: {peer.m_playerName}, {frame:0}ms, {pauses} pause(s)");
+    }
+
+    /// <summary>His delay to the server and back, in milliseconds.</summary>
+    internal static double DelayOf(ZNetPeer peer)
+    {
+        LineEstimate line = SendWindow.LineOf(peer.m_socket);
+        double delay = line == null || line.LowestPing is < 0 or > 5000 ? UnknownDelay : line.LowestPing;
+        if (RuleLog.Due("PcReports.DelayOf", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("PcReports.DelayOf", RuleLog.DetailSeconds, $"PcReports.DelayOf: {peer.m_playerName}, " +
+                                                                        $"returns {delay:0}ms");
+        }
+
+        return delay;
     }
 
     /// <summary>Who does not report counts as average: no penalty, and no bonus either.</summary>

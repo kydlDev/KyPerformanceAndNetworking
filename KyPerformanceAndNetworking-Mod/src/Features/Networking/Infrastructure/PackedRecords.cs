@@ -49,7 +49,7 @@ internal static class PackedRecords
         double now = Time.realtimeSinceStartupAsDouble;
         bool may = peer != null && records.Size() >= Packing.Least && MayPack(peer, pays, now);
         byte[] packed = null;
-        bool changes = peer != null && LifecycleRules.IsAttached(NetworkingFeature.Changed.State) &&
+        bool changes = peer != null && LifecycleRules.IsAttached(SendingUnits.Changed.State) &&
                        ChangedRecords.TrySend(peer, records);
         if (may && !changes)
         {
@@ -68,7 +68,7 @@ internal static class PackedRecords
         }
 
         bool sent = changes || packed != null;
-        NetworkingFeature.Packed.Counter.Count(sent);
+        SendingUnits.Packed.Counter.Count(sent);
         if (RuleLog.Due("PackedRecords.TrySend", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PackedRecords.TrySend", RuleLog.DetailSeconds, $"PackedRecords.TrySend: {records.Size()} " +

@@ -1,7 +1,5 @@
 // RecordOrder.cs - Puts the records that wait for a player into the order to send (NET-05).
 
-// kydl:read-only-observer - it only asks which parts a prefab has; no creature is touched.
-
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
@@ -28,7 +26,6 @@ internal static class RecordOrder
         AccessTools.FieldRefAccess<ZDOMan, List<ZDO>>("m_tempToSyncDistant");
 
     private static readonly SendOrder<ZDO> Order = new();
-    private static readonly Dictionary<int, SendClass> Kinds = new();
 
     /// <param name="man">The game's records.</param>
     /// <param name="waiting">What waits; it is in order afterwards.</param>
@@ -56,7 +53,7 @@ internal static class RecordOrder
         }
 
         Order.MoveTo(waiting, loading);
-        NetworkingFeature.Order.Counter.Count(waiting.Count > 0);
+        SendingUnits.Order.Counter.Count(waiting.Count > 0);
         if (RuleLog.Due("RecordOrder.Sort", RuleLog.DetailSeconds))
         {
             RuleLog.Every("RecordOrder.Sort", RuleLog.DetailSeconds,
@@ -67,15 +64,9 @@ internal static class RecordOrder
     /// <summary>In which class a record waits for this player, and how early it goes there.</summary>
     internal static (SendClass Kind, float Value) Rank(ZDO record, Vector3 place, ZDOMan.ZDOPeer peer, float now)
     {
-        SendClass kind = KindOf(record);
+        SendClass kind = SendKinds.Of(record);
         SendClass result = IsUrgent(record, kind, peer) ? SendClass.Urgent : InTime(record, kind, peer, now);
         return RuleLog.Decision("RecordOrder.Rank", (result, Value(record, place, peer, now)));
-    }
-
-    internal static void Forget()
-    {
-        ModLog.Verbose($"RecordOrder.Forget: {Kinds.Count} prefab(s)");
-        Kinds.Clear();
     }
 
     // a new owner, or a player or creature this player does not know yet; new walls and trees can wait
@@ -119,58 +110,5 @@ internal static class RecordOrder
         }
 
         return value;
-    }
-
-    private static SendClass KindOf(ZDO record)
-    {
-        int prefab = record.GetPrefab();
-        if (!Kinds.TryGetValue(prefab, out SendClass kind))
-        {
-            GameObject model = ZNetScene.instance.GetPrefab(prefab);
-            kind = model == null ? SendClass.Scenery : KindOf(model);
-            if (model != null)
-            {
-                Kinds[prefab] = kind;
-            }
-        }
-
-        SendClass now = kind == SendClass.Actor && record.GetBool(ZDOVars.s_haveTargetHash) ? SendClass.Fight : kind;
-        if (RuleLog.Due("RecordOrder.KindOf", RuleLog.DetailSeconds))
-        {
-            RuleLog.Every("RecordOrder.KindOf", RuleLog.DetailSeconds, $"RecordOrder.KindOf: prefab={prefab} -> {now}");
-        }
-
-        return now;
-    }
-
-    // a mod can register its prefabs late, so only a prefab that was found is remembered
-    private static SendClass KindOf(GameObject model)
-    {
-        SendClass kind = SendClass.Scenery;
-        if (HasAny(model, typeof(Character), typeof(Projectile), typeof(Ship), typeof(Vagon), typeof(Fish)))
-        {
-            kind = SendClass.Actor;
-        }
-        else if (HasAny(model, typeof(Door), typeof(Container), typeof(CraftingStation), typeof(Smelter),
-                     typeof(ItemDrop), typeof(Fireplace), typeof(CookingStation), typeof(Fermenter), typeof(Sign)))
-        {
-            kind = SendClass.Interactive;
-        }
-        else if (HasAny(model, typeof(WearNTear), typeof(Piece), typeof(TerrainComp)))
-        {
-            kind = SendClass.World;
-        }
-        else
-        {
-            // trees, rocks and all the rest
-        }
-
-        ModLog.Verbose($"RecordOrder.KindOf: {model.name} is {kind}");
-        return kind;
-    }
-
-    private static bool HasAny(GameObject model, params Type[] parts)
-    {
-        return RuleLog.Decision("RecordOrder.HasAny", Array.Exists(parts, part => model.GetComponent(part) != null));
     }
 }

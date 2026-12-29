@@ -36,7 +36,7 @@ internal static class SpawnWaitPatch
         catch (Exception ex)
         {
             ModLog.Warn($"SpawnWaitPatch: the game waits as usual - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.Arriving, ex);
+            FeatureBook.Fail(ArrivalUnits.Arriving, ex);
         }
 
         __result = false;

@@ -76,7 +76,7 @@ internal static class LowWater
             }
         }
 
-        DrawingFeature.Water.Counter.Count(buried);
+        WeatherUnits.Water.Counter.Count(buried);
         if (RuleLog.Due("LowWater.Look", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LowWater.Look", RuleLog.DetailSeconds, $"LowWater.Look: knows={knows}, buried={buried}");

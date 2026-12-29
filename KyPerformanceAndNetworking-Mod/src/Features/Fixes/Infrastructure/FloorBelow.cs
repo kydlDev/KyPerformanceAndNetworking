@@ -20,7 +20,7 @@ internal static class FloorBelow
         Vector3 place = thing.position;
         bool below = place.y < ZoneSystem.instance.GetGroundHeight(place) - metresBelow;
         bool holds = below && SomethingElse(thing, place);
-        FixesFeature.Floors.Counter.Count(holds);
+        WorldFixes.Floors.Counter.Count(holds);
         if (RuleLog.Due("FloorBelow.Holds", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FloorBelow.Holds", RuleLog.DetailSeconds,

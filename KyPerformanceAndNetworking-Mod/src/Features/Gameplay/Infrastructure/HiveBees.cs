@@ -27,7 +27,7 @@ internal static class HiveBees
     internal static void Thin(Beehive hive)
     {
         int effects = hive.m_beeEffect == null ? 0 : Particles.Thin(hive.m_beeEffect);
-        GameplayFeature.Bees.Counter.Count(effects > 0);
+        ThingUnits.Bees.Counter.Count(effects > 0);
         ModLog.Verbose($"HiveBees.Thin: {hive.name}, {effects} effect(s)");
     }
 

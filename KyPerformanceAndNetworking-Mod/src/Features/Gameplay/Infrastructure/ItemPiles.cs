@@ -40,7 +40,7 @@ internal static class ItemPiles
             Store(item);
         }
 
-        GameplayFeature.Piles.Counter.Count(merged > 0);
+        ThingUnits.Piles.Counter.Count(merged > 0);
         if (RuleLog.Due("ItemPiles.Gather", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ItemPiles.Gather", RuleLog.DetailSeconds, $"ItemPiles.Gather: {item.name}, {merged} merged");

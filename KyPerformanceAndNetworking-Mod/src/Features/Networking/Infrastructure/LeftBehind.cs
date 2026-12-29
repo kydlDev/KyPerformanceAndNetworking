@@ -78,7 +78,7 @@ internal static class LeftBehind
 
         HashSet<long> here = PlayersHere();
         int missed = Records(man).Values.Count(record => IsAbandoned(record, here));
-        NetworkingFeature.Leaving.Compare(missed == 0, $"{missed} abandoned record(s) not found");
+        OwnerUnits.Leaving.Compare(missed == 0, $"{missed} abandoned record(s) not found");
         ModLog.Verbose($"LeftBehind.Check: {missed} missed");
     }
 
@@ -120,7 +120,7 @@ internal static class LeftBehind
         }
 
         SpareTime.Spend(Clock.Elapsed.TotalMilliseconds);
-        NetworkingFeature.Leaving.Counter.Count(found > 0);
+        OwnerUnits.Leaving.Counter.Count(found > 0);
         if (_next >= sectors.Length)
         {
             _next = Nothing;

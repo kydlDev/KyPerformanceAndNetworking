@@ -55,7 +55,7 @@ internal static class BorderKeep
         (float since, Vector3 player) = still ? WentOut(view) : (0f, _player);
         bool keeps = KeepRules.Keeps(still, Time.time - since, Utils.DistanceXZ(player, _player), Kept, loading);
         Kept += keeps ? 1 : 0;
-        LoadingFeature.Borders.Counter.Count(keeps);
+        ZoneUnits.Borders.Counter.Count(keeps);
         if (RuleLog.Due("BorderKeep.Keeps", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BorderKeep.Keeps", RuleLog.DetailSeconds, $"BorderKeep.Keeps: {view.name}, still={still}, " +

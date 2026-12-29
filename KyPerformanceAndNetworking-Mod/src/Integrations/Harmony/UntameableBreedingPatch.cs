@@ -16,7 +16,7 @@ internal static class UntameableBreedingPatch
     internal static bool Prefix(Procreation __instance, Tameable ___m_tameable)
     {
         bool run = ___m_tameable != null;
-        FixesFeature.Breeding.Counter.Count(!run);
+        CreatureFixes.Breeding.Counter.Count(!run);
         if (RuleLog.Due("UntameableBreedingPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("UntameableBreedingPatch", RuleLog.DetailSeconds,

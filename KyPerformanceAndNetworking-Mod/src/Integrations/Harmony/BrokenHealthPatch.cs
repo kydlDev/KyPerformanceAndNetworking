@@ -18,7 +18,7 @@ internal static class BrokenHealthPatch
         {
             health = HealthRules.Usable(health, __instance.GetHealth(), __instance.GetMaxHealth(),
                 __instance.IsPlayer());
-            FixesFeature.Health.Counter.Count(true);
+            CreatureFixes.Health.Counter.Count(true);
             ModLog.Warn($"FIX-05: {__instance.name} got a health value that is not a number, stored {health:0.0}");
         }
     }

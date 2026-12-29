@@ -35,7 +35,7 @@ internal static class KindSearchPatch
             // what was added so far goes: the game looks at the same zones again
             zdos.RemoveRange(__state.Before, zdos.Count - __state.Before);
             ModLog.Warn($"KindSearchPatch: the game searches by itself - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Kinds, ex);
+            FeatureBook.Fail(RecordUnits.Kinds, ex);
         }
 
         if (RuleLog.Due("KindSearchPatch.Prefix", RuleLog.DetailSeconds))

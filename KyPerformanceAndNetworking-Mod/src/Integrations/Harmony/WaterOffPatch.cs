@@ -27,7 +27,7 @@ internal static class WaterOffPatch
             LetGo(__instance, ___m_inWater);
         }
 
-        FixesFeature.Water.Counter.Count(inside > 0);
+        CreatureFixes.Water.Counter.Count(inside > 0);
         ModLog.Verbose($"WaterOffPatch: {inside} thing(s) were in the water");
     }
 

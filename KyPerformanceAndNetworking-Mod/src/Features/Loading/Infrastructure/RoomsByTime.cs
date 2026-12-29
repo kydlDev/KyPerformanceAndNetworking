@@ -82,7 +82,7 @@ internal static class RoomsByTime
             }
 
             SpareTime.Spend(Clock.Elapsed.TotalMilliseconds);
-            LoadingFeature.Dungeons.Counter.Count(true);
+            ArrivalUnits.Dungeons.Counter.Count(true);
         }
 
         if (RuleLog.Due("RoomsByTime.Round", RuleLog.DetailSeconds))

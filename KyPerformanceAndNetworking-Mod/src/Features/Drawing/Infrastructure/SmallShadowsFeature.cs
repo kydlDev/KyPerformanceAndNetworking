@@ -15,7 +15,7 @@ internal sealed class SmallShadowsFeature : IFeature
 
     internal SmallShadowsFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => DrawingSettings.NoSmallFarShadows, DrawingFeature.Small);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.NoSmallFarShadows, SceneryUnits.Small);
         ModLog.Verbose($"SmallShadowsFeature: made, id={Id}");
     }
 

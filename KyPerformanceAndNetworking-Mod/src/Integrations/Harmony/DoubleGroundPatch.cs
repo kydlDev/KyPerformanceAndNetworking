@@ -28,7 +28,7 @@ internal static class DoubleGroundPatch
         catch (Exception ex)
         {
             ModLog.Warn($"DoubleGroundPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.Edits, ex);
+            FeatureBook.Fail(ZoneUnits.Edits, ex);
         }
 
         ModLog.Verbose($"DoubleGroundPatch: {___s_duplicateInstances.Count} left, returns {GameRuns}");

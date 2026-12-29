@@ -204,7 +204,7 @@ internal static class SendTurns
             peer.m_peer.m_refPos = place;
         }
 
-        NetworkingFeature.Sending.Counter.Count(bytes > 0);
+        SendingUnits.Sending.Counter.Count(bytes > 0);
         if (RuleLog.Due("SendTurns.Serve", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SendTurns.Serve", RuleLog.DetailSeconds,

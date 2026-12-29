@@ -60,7 +60,7 @@ internal static class FarPlantLights
             Plants[_next].Look(camera.transform.position);
         }
 
-        DrawingFeature.PlantGlow.Counter.Count(Plants.Count > 0);
+        SceneryUnits.PlantGlow.Counter.Count(Plants.Count > 0);
         if (RuleLog.Due("FarPlantLights.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarPlantLights.Round", RuleLog.DetailSeconds, $"FarPlantLights.Round: {Plants.Count} " +

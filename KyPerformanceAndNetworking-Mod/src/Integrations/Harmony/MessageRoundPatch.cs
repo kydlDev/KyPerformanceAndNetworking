@@ -21,7 +21,7 @@ internal static class MessageRoundPatch
         catch (Exception ex)
         {
             ModLog.Warn($"MessageRoundPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Delivery, ex);
+            FeatureBook.Fail(OwnerUnits.Delivery, ex);
         }
 
         if (RuleLog.Due("MessageRoundPatch", RuleLog.DetailSeconds))

@@ -44,7 +44,7 @@ internal static class GroundTenants
             Homes[piece] = group;
         }
 
-        BuildingsFeature.Tenants.Counter.Count(ground != null);
+        SupportUnits.Tenants.Counter.Count(ground != null);
         if (RuleLog.Due("GroundTenants.Join", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GroundTenants.Join", RuleLog.DetailSeconds, $"GroundTenants.Join: {piece.name}, " +

@@ -19,7 +19,7 @@ internal static class StandingThings
     private static readonly Dictionary<int, (int Ground, Vector3 Place)> Standing = new();
 
     // the number of the ground only rises while this part of the mod works
-    private static bool Works => LifecycleRules.IsAttached(BuildingsFeature.Support.State);
+    private static bool Works => LifecycleRules.IsAttached(SupportUnits.Support.State);
 
     internal static bool Stands(StaticPhysics thing)
     {

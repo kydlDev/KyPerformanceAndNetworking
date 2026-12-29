@@ -25,7 +25,7 @@ internal static class StoneLookPatch
             __instance.CancelInvoke(Check);
         }
 
-        BuildingsFeature.Looks.Counter.Count(done);
+        PieceUnits.Looks.Counter.Count(done);
         if (RuleLog.Due("StoneLookPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("StoneLookPatch", RuleLog.DetailSeconds, $"StoneLookPatch: {__instance.name}, done={done}");

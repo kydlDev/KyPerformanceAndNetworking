@@ -30,18 +30,18 @@ internal static class GroundSupportPatch
             run = ___m_clearCachedSupport || !(GroundSupport.Holds(__instance, ___m_support) ||
                                                NeighbourSupport.Holds(__instance, ___m_support,
                                                    GroundSupport.RevisionAt(__instance.transform.position)));
-            BuildingsFeature.Support.Counter.Count(run);
+            SupportUnits.Support.Counter.Count(run);
             if (!run && CheckMode.On)
             {
                 __state = ___m_support;
-                run = CheckMode.GameRunsToo(BuildingsFeature.Support);
+                run = CheckMode.GameRunsToo(SupportUnits.Support);
             }
         }
         catch (Exception ex)
         {
             ModLog.Warn($"GroundSupportPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(BuildingsFeature.Support, ex);
-            run = !LifecycleRules.IsAttached(BuildingsFeature.Support.State);
+            FeatureBook.Fail(SupportUnits.Support, ex);
+            run = !LifecycleRules.IsAttached(SupportUnits.Support.State);
         }
 
         if (RuleLog.Due("GroundSupportPatch", RuleLog.DetailSeconds))
@@ -57,9 +57,9 @@ internal static class GroundSupportPatch
     {
         try
         {
-            if (__state.HasValue && CheckMode.CanCompare(BuildingsFeature.Support, __runOriginal))
+            if (__state.HasValue && CheckMode.CanCompare(SupportUnits.Support, __runOriginal))
             {
-                BuildingsFeature.Support.Compare(Exactly.Same(___m_support, __state.Value),
+                SupportUnits.Support.Compare(Exactly.Same(___m_support, __state.Value),
                     $"{__instance.name}, ours={__state.Value:R}, game={___m_support:R}");
             }
 
@@ -74,7 +74,7 @@ internal static class GroundSupportPatch
         catch (Exception ex)
         {
             ModLog.Warn($"GroundSupportPatch.Postfix: nothing remembered - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(BuildingsFeature.Support, ex);
+            FeatureBook.Fail(SupportUnits.Support, ex);
         }
 
         if (RuleLog.Due("GroundSupportPatch.Postfix", RuleLog.DetailSeconds))

@@ -69,7 +69,7 @@ internal static class StormHaze
             Set(percent);
         }
 
-        DrawingFeature.ThinHaze.Counter.Count(Parts.Count > 0 && _percent < HazeRules.All);
+        WeatherUnits.ThinHaze.Counter.Count(Parts.Count > 0 && _percent < HazeRules.All);
         if (RuleLog.Due("StormHaze.Look", RuleLog.DetailSeconds))
         {
             RuleLog.Every("StormHaze.Look", RuleLog.DetailSeconds,

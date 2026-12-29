@@ -26,7 +26,7 @@ internal static class PlaceReportPatch
         catch (Exception ex)
         {
             ModLog.Warn($"PlaceReportPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Place, ex);
+            FeatureBook.Fail(PlaceUnits.Place, ex);
         }
 
         if (RuleLog.Due("PlaceReportPatch", RuleLog.DetailSeconds))

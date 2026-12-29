@@ -70,7 +70,7 @@ internal static class GroundRecords
             }
 
             doubles.Remove(keeper);
-            LoadingFeature.Edits.Counter.Count(true);
+            ZoneUnits.Edits.Counter.Count(true);
             ModLog.Info($"Ground at {keeper.transform.position} had {here.Count + 1} records with changes. They are " +
                         $"one now, {taken} changed points were taken over.");
         }

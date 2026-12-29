@@ -30,7 +30,7 @@ internal static class LoadingHold
         bool loading = young && !IsReady(piece.transform.position);
 
         // in check mode nothing is held, but the number shows what the game would have broken
-        BuildingsFeature.Hold.Counter.Count(loading);
+        SupportUnits.Hold.Counter.Count(loading);
         ModLog.Verbose($"LoadingHold.Holds: {piece.name} has no support, young={young}, still loading={loading}");
         return loading && !CheckMode.On;
     }

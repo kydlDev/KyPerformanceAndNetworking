@@ -39,7 +39,7 @@ internal static class PlantLoopPatch
             OneWarning.Say($"Plant {__instance.name}", $"left out - {__exception}");
         }
 
-        FixesFeature.Growth.Counter.Count(__exception != null);
+        WorldFixes.Growth.Counter.Count(__exception != null);
         if (RuleLog.Due("PlantLoopPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PlantLoopPatch", RuleLog.DetailSeconds, $"PlantLoopPatch: fault={__exception != null}");

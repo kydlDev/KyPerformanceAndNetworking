@@ -17,7 +17,7 @@ internal static class FishAtEdgePatch
         if (__result && ServerChoice.Allows && spawn.m_prefab.TryGetComponent(out Fish fish))
         {
             __result = WorldEdge.Holds(Utils.LengthXZ(spawnPoint), fish.m_swimRange);
-            GameplayFeature.Fish.Counter.Count(__result);
+            PlayUnits.Fish.Counter.Count(__result);
         }
 
         if (RuleLog.Due("FishAtEdgePatch", RuleLog.DetailSeconds))

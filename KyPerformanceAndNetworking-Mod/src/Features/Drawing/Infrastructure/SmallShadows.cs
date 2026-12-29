@@ -61,7 +61,7 @@ internal static class SmallShadows
             Look(Things[_next], camera.transform.position);
         }
 
-        DrawingFeature.Small.Counter.Count(Off.Count > 0);
+        SceneryUnits.Small.Counter.Count(Off.Count > 0);
         if (RuleLog.Due("SmallShadows.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SmallShadows.Round", RuleLog.DetailSeconds, $"SmallShadows.Round: {Things.Count} small " +

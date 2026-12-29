@@ -87,7 +87,7 @@ internal static class MapMarkers
             pins[i].m_pos = place;
         }
 
-        NetworkingFeature.Markers.Counter.Count(moved);
+        PlaceUnits.Markers.Counter.Count(moved);
         if (RuleLog.Due("MapMarkers.Place", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MapMarkers.Place", RuleLog.DetailSeconds, $"MapMarkers.Place: {pins.Count} marker(s), " +

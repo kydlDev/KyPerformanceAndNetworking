@@ -110,7 +110,7 @@ internal sealed class GamePost : IPost<ZRoutedRpc.RoutedRPCData, ZDOID>
         ZNetView view = ZNetScene.instance.FindInstance(ZDOMan.instance.GetZDO(letter.About));
         letter.Content.m_parameters.SetPos(0);
         view.HandleRoutedRPC(letter.Content);
-        NetworkingFeature.Delivery.Counter.Count(true);
+        OwnerUnits.Delivery.Counter.Count(true);
         ModLog.Verbose($"GamePost.Apply: message {letter.Id} for {view.name}, after its wait");
     }
 
@@ -119,14 +119,14 @@ internal sealed class GamePost : IPost<ZRoutedRpc.RoutedRPCData, ZDOID>
         letter.Content.m_targetPeerID = target;
         letter.Content.m_parameters.SetPos(0);
         Route(ZRoutedRpc.instance, letter.Content);
-        NetworkingFeature.Delivery.Counter.Count(true);
+        OwnerUnits.Delivery.Counter.Count(true);
         ModLog.Verbose($"GamePost.Send: message {letter.Id} about {letter.About} to {target}");
     }
 
     public void GiveUp(Letter<ZRoutedRpc.RoutedRPCData, ZDOID> letter)
     {
         bool item = OwnerMessages.CarriesItem(letter.Patience) && LostItems.Return(letter.Content);
-        NetworkingFeature.Delivery.Counter.Count(false);
+        OwnerUnits.Delivery.Counter.Count(false);
         ModLog.Verbose($"GamePost.GiveUp: message {letter.Id} about {letter.About} found nobody in " +
                        $"{letter.Patience:0}s, item given back={item}");
     }

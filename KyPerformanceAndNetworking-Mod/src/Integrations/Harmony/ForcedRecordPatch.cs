@@ -21,7 +21,7 @@ internal static class ForcedRecordPatch
         catch (Exception ex)
         {
             ModLog.Warn($"ForcedRecordPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Sending, ex);
+            FeatureBook.Fail(SendingUnits.Sending, ex);
         }
 
         if (RuleLog.Due("ForcedRecordPatch", RuleLog.DetailSeconds))

@@ -22,7 +22,7 @@ internal static class TameHomePatch
             __instance.ResetPatrolPoint();
         }
 
-        GameplayFeature.Home.Counter.Count(forget);
+        PlayUnits.Home.Counter.Count(forget);
         if (RuleLog.Due("TameHomePatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("TameHomePatch", RuleLog.DetailSeconds, $"TameHomePatch: {__instance.name}, forget={forget}");

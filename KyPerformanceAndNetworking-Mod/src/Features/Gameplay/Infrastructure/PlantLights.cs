@@ -58,7 +58,7 @@ internal static class PlantLights
             _lookForGoneAt = Mathf.Max(LookForGoneAt, Changed.Count * Units.Twice);
         }
 
-        GameplayFeature.Glow.Counter.Count(lights.Length > 0);
+        ThingUnits.Glow.Counter.Count(lights.Length > 0);
         if (RuleLog.Due("PlantLights.Darken", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PlantLights.Darken", RuleLog.DetailSeconds,

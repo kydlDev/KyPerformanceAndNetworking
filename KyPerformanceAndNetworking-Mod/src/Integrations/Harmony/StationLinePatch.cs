@@ -25,7 +25,7 @@ internal static class StationLinePatch
         {
             run = true;
             ModLog.Warn($"StationLinePatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(FixesFeature.Lines, ex);
+            FeatureBook.Fail(WorldFixes.Lines, ex);
         }
 
         if (RuleLog.Due("StationLinePatch", RuleLog.DetailSeconds))

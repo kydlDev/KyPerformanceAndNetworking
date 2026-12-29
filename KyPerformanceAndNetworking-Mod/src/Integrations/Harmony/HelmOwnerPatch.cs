@@ -21,7 +21,7 @@ internal static class HelmOwnerPatch
             ___m_nview.GetZDO().SetOwner(sender);
         }
 
-        NetworkingFeature.Belongings.Counter.Count(gives);
+        OwnerUnits.Belongings.Counter.Count(gives);
         ModLog.Verbose($"HelmOwnerPatch: to {sender}={gives}");
     }
 }

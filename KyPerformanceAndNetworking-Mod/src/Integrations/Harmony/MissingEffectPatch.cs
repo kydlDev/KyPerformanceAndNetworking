@@ -37,7 +37,7 @@ internal static class MissingEffectPatch
             OneWarning.Say($"Effect of {of}", $"{missing} empty entry(s) left out, a mod may have forgotten them");
         }
 
-        FixesFeature.Effects.Counter.Count(missing > 0);
+        WorldFixes.Effects.Counter.Count(missing > 0);
         if (RuleLog.Due("MissingEffectPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MissingEffectPatch", RuleLog.DetailSeconds, $"MissingEffectPatch: missing={missing}, " +

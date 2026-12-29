@@ -41,7 +41,7 @@ internal static class FogEdge
                 Tell(camera, metres);
             }
 
-            DrawingFeature.BehindFog.Counter.Count(_metres > FogReach.All);
+            WeatherUnits.BehindFog.Counter.Count(_metres > FogReach.All);
         }
 
         if (RuleLog.Due("FogEdge.Round", RuleLog.DetailSeconds))

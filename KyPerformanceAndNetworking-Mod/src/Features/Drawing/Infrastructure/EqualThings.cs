@@ -43,7 +43,7 @@ internal static class EqualThings
             Switched.Add(material);
         }
 
-        DrawingFeature.Equal.Counter.Count(Switched.Count > 0);
+        SceneryUnits.Equal.Counter.Count(Switched.Count > 0);
         ModLog.Info($"Equal trees and rocks: {all.Count} material(s), {all.Count - single.Count} drew equal things " +
                     $"together already, {Switched.Count} do now, {single.Count - Switched.Count} cannot.");
     }

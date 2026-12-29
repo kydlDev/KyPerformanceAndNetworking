@@ -21,7 +21,7 @@ internal static class BeehivePatch
         catch (Exception ex)
         {
             ModLog.Warn($"BeehivePatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(GameplayFeature.Bees, ex);
+            FeatureBook.Fail(ThingUnits.Bees, ex);
         }
     }
 }

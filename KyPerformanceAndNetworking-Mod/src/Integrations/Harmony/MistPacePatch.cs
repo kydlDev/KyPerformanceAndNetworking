@@ -41,10 +41,10 @@ internal static class MistPacePatch
         catch (Exception ex)
         {
             ModLog.Warn($"MistPacePatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(DrawingFeature.Mist, ex);
+            FeatureBook.Fail(SceneryUnits.Mist, ex);
         }
 
-        DrawingFeature.Mist.Counter.Count(looks == 0);
+        SceneryUnits.Mist.Counter.Count(looks == 0);
         if (RuleLog.Due("MistPacePatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("MistPacePatch", RuleLog.DetailSeconds, $"MistPacePatch: {looks} look(s)");

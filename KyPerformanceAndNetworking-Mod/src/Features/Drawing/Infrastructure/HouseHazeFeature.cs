@@ -15,7 +15,7 @@ internal sealed class HouseHazeFeature : IFeature
 
     internal HouseHazeFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => DrawingSettings.LessHazeInHouses, DrawingFeature.HazeInHouses);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.LessHazeInHouses, WeatherUnits.HazeInHouses);
         ModLog.Verbose($"HouseHazeFeature: made, id={Id}");
     }
 

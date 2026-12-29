@@ -22,7 +22,7 @@ internal static class MessageLeavesPatch
         catch (Exception ex)
         {
             ModLog.Warn($"MessageLeavesPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Delivery, ex);
+            FeatureBook.Fail(OwnerUnits.Delivery, ex);
         }
 
         if (RuleLog.Due("MessageLeavesPatch", RuleLog.DetailSeconds))

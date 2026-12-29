@@ -19,7 +19,7 @@ internal static class FullOvenPatch
             LostItems.Drop(ObjectDB.instance.GetItemPrefab(itemName), __instance.transform.position);
         }
 
-        NetworkingFeature.Stations.Counter.Count(full);
+        OwnerUnits.Stations.Counter.Count(full);
         ModLog.Verbose($"FullOvenPatch: {__instance.name}, full={full}");
     }
 

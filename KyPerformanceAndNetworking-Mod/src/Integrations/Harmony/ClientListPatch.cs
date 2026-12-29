@@ -24,7 +24,7 @@ internal static class ClientListPatch
         {
             ModLog.Warn($"ClientListPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
             toSync.Clear();
-            FeatureBook.Fail(NetworkingFeature.OwnChanges, ex);
+            FeatureBook.Fail(SendingUnits.OwnChanges, ex);
         }
 
         if (RuleLog.Due("ClientListPatch", RuleLog.DetailSeconds))

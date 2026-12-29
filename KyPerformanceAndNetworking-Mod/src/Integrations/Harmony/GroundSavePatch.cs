@@ -23,7 +23,7 @@ internal static class GroundSavePatch
         catch (Exception ex)
         {
             ModLog.Warn($"GroundSavePatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Ground, ex);
+            FeatureBook.Fail(RecordUnits.Ground, ex);
         }
 
         if (RuleLog.Due("GroundSavePatch", RuleLog.DetailSeconds))

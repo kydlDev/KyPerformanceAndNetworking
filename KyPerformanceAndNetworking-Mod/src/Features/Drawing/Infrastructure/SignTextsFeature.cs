@@ -15,7 +15,7 @@ internal sealed class SignTextsFeature : IFeature
 
     internal SignTextsFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => DrawingSettings.NoFarSignText, DrawingFeature.SignText);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.NoFarSignText, SceneryUnits.SignText);
         ModLog.Verbose($"SignTextsFeature: made, id={Id}");
     }
 

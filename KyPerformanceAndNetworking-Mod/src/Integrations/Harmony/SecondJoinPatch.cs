@@ -22,7 +22,7 @@ internal static class SecondJoinPatch
             ModLog.Warn($"{peer.m_playerName} sent a second join message, it is ignored");
         }
 
-        NetworkingFeature.Doors.Counter.Count(!first);
+        ConnectionUnits.Doors.Counter.Count(!first);
         ModLog.Verbose($"SecondJoinPatch: first={first}");
         return first;
     }

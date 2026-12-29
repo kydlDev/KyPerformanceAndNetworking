@@ -60,13 +60,13 @@ internal static class ReflectionPatch
                     ___m_updateTimer = __instance.m_interval - Time.deltaTime - Margin;
                 }
 
-                DrawingFeature.Reflections.Counter.Count(!due);
+                WeatherUnits.Reflections.Counter.Count(!due);
             }
         }
         catch (Exception ex)
         {
             ModLog.Warn($"ReflectionPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(DrawingFeature.Reflections, ex);
+            FeatureBook.Fail(WeatherUnits.Reflections, ex);
         }
 
         if (RuleLog.Due("ReflectionPatch", RuleLog.DetailSeconds))

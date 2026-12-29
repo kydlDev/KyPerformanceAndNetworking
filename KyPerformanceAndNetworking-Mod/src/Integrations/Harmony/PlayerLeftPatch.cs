@@ -19,7 +19,7 @@ internal static class PlayerLeftPatch
         try
         {
             // the slow search is part of the ownership pass; without that the game's own way stays
-            if (LifecycleRules.IsAttached(NetworkingFeature.Ownership.State))
+            if (LifecycleRules.IsAttached(OwnerUnits.Ownership.State))
             {
                 LeftBehind.Begin(__instance);
                 run = false;
@@ -32,7 +32,7 @@ internal static class PlayerLeftPatch
         catch (Exception ex)
         {
             ModLog.Warn($"PlayerLeftPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Leaving, ex);
+            FeatureBook.Fail(OwnerUnits.Leaving, ex);
         }
 
         ModLog.Verbose($"PlayerLeftPatch: the game's method runs={run}");

@@ -21,9 +21,9 @@ internal sealed class FastLaneFeature : IFeature
 
     internal FastLaneFeature()
     {
-        Talk.Offer(FastLane.Ability, () => LifecycleRules.IsAttached(NetworkingFeature.Fast.State) &&
+        Talk.Offer(FastLane.Ability, () => LifecycleRules.IsAttached(PlaceUnits.Fast.State) &&
                                            !LifecycleRules.IsAttached(MotionFeature.Figures.State), FastLane.Take);
-        _group = new FeatureGroup(FeatureId, () => ModSettings.FastLane, NetworkingFeature.Fast);
+        _group = new FeatureGroup(FeatureId, () => ModSettings.FastLane, PlaceUnits.Fast);
         ModLog.Verbose($"FastLaneFeature: made, id={Id}");
     }
 

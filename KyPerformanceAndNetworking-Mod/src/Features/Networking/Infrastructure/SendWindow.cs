@@ -37,7 +37,7 @@ internal static class SendWindow
             }
 
             SteamCalls.Read(socket, line, now);
-            NetworkingFeature.Window.Counter.Count(line.Window > SendRules.GameWindow);
+            SendingUnits.Window.Counter.Count(line.Window > SendRules.GameWindow);
         }
 
         _lastSocket = socket;

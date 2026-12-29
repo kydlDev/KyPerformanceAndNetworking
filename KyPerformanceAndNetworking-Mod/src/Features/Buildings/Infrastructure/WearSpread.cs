@@ -79,14 +79,14 @@ internal static class WearSpread
 
         float slept = 0f;
         bool sleeps = _maySleep && SleepingPieces.Sleeps(piece, now, out slept);
-        BuildingsFeature.Sleep.Counter.Count(!sleeps);
-        if (!sleeps || (CheckMode.On && CheckMode.GameRunsToo(BuildingsFeature.Sleep)))
+        SupportUnits.Sleep.Counter.Count(!sleeps);
+        if (!sleeps || (CheckMode.On && CheckMode.GameRunsToo(SupportUnits.Sleep)))
         {
             float before = SleepingPieces.Support(piece);
             CheckAwake(piece, PieceRest.RoofSeconds(roofSeconds, slept, Round.LastRoundSeconds), now);
             if (sleeps)
             {
-                BuildingsFeature.Sleep.Compare(Exactly.Same(SleepingPieces.Support(piece), before),
+                SupportUnits.Sleep.Compare(Exactly.Same(SleepingPieces.Support(piece), before),
                     $"{piece.name}, support {before:R} -> {SleepingPieces.Support(piece):R} while it slept");
             }
 
@@ -114,7 +114,7 @@ internal static class WearSpread
             piece.UpdateWear(now);
         }
 
-        BuildingsFeature.Round.Counter.Count(active);
+        PieceUnits.Round.Counter.Count(active);
         if (RuleLog.Due("WearSpread.Check", RuleLog.DetailSeconds))
         {
             RuleLog.Every("WearSpread.Check", RuleLog.DetailSeconds,

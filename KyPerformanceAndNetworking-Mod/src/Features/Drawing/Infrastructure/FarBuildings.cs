@@ -184,7 +184,7 @@ internal static class FarBuildings
                 }
 
                 // a chest or a lamp stays single whatever its block does
-                if (!JoinEarly || PieceParts.FurnitureToo || PieceParts.IsPlain(piece))
+                if (!JoinEarly || PieceParts.FurnitureToo || PieceKinds.IsPlain(piece))
                 {
                     StopBuilding(cell);
                     cell.Add(piece, now);
@@ -217,7 +217,7 @@ internal static class FarBuildings
             cell.Dissolve(now);
         }
 
-        DrawingFeature.Far.Counter.Count(one && same);
+        SceneryUnits.Far.Counter.Count(one && same);
         if (RuleLog.Due("FarBuildings.Look.Cell", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarBuildings.Look.Cell", RuleLog.DetailSeconds, $"FarBuildings.Look: block {cell.Place}, " +

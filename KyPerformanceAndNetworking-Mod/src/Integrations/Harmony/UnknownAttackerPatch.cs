@@ -21,7 +21,7 @@ internal static class UnknownAttackerPatch
                           attacker.GetPrefab() == Game.instance.m_playerPrefab.name.GetStableHashCode();
             bool counts = HitRules.Counts(__instance.IsPlayer(), attacker != null, player);
             hit.m_attacker = counts ? ZDOID.None : hit.m_attacker;
-            NetworkingFeature.Hits.Counter.Count(counts);
+            OwnerUnits.Hits.Counter.Count(counts);
         }
 
         if (RuleLog.Due("UnknownAttackerPatch", RuleLog.DetailSeconds))

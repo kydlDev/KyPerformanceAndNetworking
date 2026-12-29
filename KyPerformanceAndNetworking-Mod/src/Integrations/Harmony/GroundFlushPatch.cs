@@ -21,7 +21,7 @@ internal static class GroundFlushPatch
         catch (Exception ex)
         {
             ModLog.Warn($"GroundFlushPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Ground, ex);
+            FeatureBook.Fail(RecordUnits.Ground, ex);
         }
 
         if (RuleLog.Due("GroundFlushPatch", RuleLog.DetailSeconds))

@@ -28,7 +28,7 @@ internal static class SpeedNoisePatch
                 ___m_bodyVelocityCached = stored;
             }
 
-            NetworkingFeature.Movers.Counter.Count(tells);
+            RecordUnits.Movers.Counter.Count(tells);
         }
 
         if (RuleLog.Due("SpeedNoisePatch", RuleLog.DetailSeconds))

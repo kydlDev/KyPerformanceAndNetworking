@@ -21,13 +21,13 @@ internal static class ObjectRemovalPatch
         try
         {
             ObjectRemoval.Run(__instance, currentNearObjects, currentDistantObjects);
-            run = !LifecycleRules.IsAttached(LoadingFeature.Removal.State);
+            run = !LifecycleRules.IsAttached(ZoneUnits.Removal.State);
         }
         catch (Exception ex)
         {
             ModLog.Warn($"ObjectRemovalPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.Removal, ex);
-            run = !LifecycleRules.IsAttached(LoadingFeature.Removal.State);
+            FeatureBook.Fail(ZoneUnits.Removal, ex);
+            run = !LifecycleRules.IsAttached(ZoneUnits.Removal.State);
         }
 
         if (RuleLog.Due("ObjectRemovalPatch", RuleLog.DetailSeconds))

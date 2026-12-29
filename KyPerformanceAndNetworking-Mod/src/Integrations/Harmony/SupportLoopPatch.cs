@@ -20,7 +20,7 @@ internal static class SupportLoopPatch
             OneWarning.Say($"StaticPhysics {__instance.name}", $"left out - {__exception}");
         }
 
-        FixesFeature.Growth.Counter.Count(__exception != null);
+        WorldFixes.Growth.Counter.Count(__exception != null);
         if (RuleLog.Due("SupportLoopPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SupportLoopPatch", RuleLog.DetailSeconds, $"SupportLoopPatch: fault={__exception != null}");

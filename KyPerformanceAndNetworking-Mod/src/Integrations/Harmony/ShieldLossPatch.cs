@@ -16,7 +16,7 @@ internal static class ShieldLossPatch
     {
         float all = hit.GetTotalDamage();
         __state = all - ShieldRules.Loss(all, hit.m_damage.m_chop, hit.m_damage.m_pickaxe);
-        GameplayFeature.Shields.Counter.Count(__state > 0f);
+        PlayUnits.Shields.Counter.Count(__state > 0f);
         ModLog.Verbose($"ShieldLossPatch: hit={all:0.0}, given back={__state:0.0}");
     }
 

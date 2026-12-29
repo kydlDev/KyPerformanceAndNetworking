@@ -45,7 +45,7 @@ internal static class RiverSearch
             var clock = Stopwatch.StartNew();
             var sample = points.Take(Sample).ToList();
             List<Vector2> wanted = Asked(land, sample.ToList(), range);
-            ours = LoadingFeature.WorldMap.Compare(Merge(sample, range).SequenceEqual(wanted),
+            ours = ArrivalUnits.WorldMap.Compare(Merge(sample, range).SequenceEqual(wanted),
                 $"{sample.Count} points of lakes, {wanted.Count} left");
             merged = ours ? Merge(points, range) : null;
             ModLog.Info($"The lakes of the world: {points.Count} points in {clock.ElapsedMilliseconds} ms, " +

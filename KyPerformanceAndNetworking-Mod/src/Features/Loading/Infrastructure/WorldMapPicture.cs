@@ -69,7 +69,7 @@ internal static class WorldMapPicture
             ModLog.Info($"The world map was calculated in {clock.Elapsed.TotalSeconds:0.0}s, right={made}.");
         }
 
-        LoadingFeature.WorldMap.Counter.Count(made);
+        ArrivalUnits.WorldMap.Counter.Count(made);
         ModLog.Verbose($"WorldMapPicture.TryMake: changed by {rival ?? "nobody"}, returns {made}");
         return made;
     }

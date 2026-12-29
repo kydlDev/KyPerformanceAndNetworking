@@ -25,7 +25,7 @@ internal static class GroundShapePatch
         {
             run = true;
             ModLog.Warn($"GroundShapePatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.Shapes, ex);
+            FeatureBook.Fail(ZoneUnits.Shapes, ex);
         }
 
         if (RuleLog.Due("GroundShapePatch", RuleLog.DetailSeconds))

@@ -52,7 +52,7 @@ internal static class SignTexts
             Look(Texts[_next], camera.transform.position);
         }
 
-        DrawingFeature.SignText.Counter.Count(Off.Count > 0);
+        SceneryUnits.SignText.Counter.Count(Off.Count > 0);
         if (RuleLog.Due("SignTexts.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SignTexts.Round", RuleLog.DetailSeconds, $"SignTexts.Round: {Texts.Count} sign(s), " +

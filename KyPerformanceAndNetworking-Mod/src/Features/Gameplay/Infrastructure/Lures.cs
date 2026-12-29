@@ -107,7 +107,7 @@ internal static class Lures
         changed.m_maxLevel = LureRules.LowestLevel(usual.m_maxLevel, changed.m_minLevel);
         changed.m_overrideLevelupChance =
             LureRules.LevelUpChance(usual.m_overrideLevelupChance, potion.m_pheromoneLevelUpMultiplier);
-        GameplayFeature.Potion.Counter.Count(true);
+        PlayUnits.Potion.Counter.Count(true);
         ModLog.Verbose($"Lures.With: {usual.m_prefab.name} chance {usual.m_spawnChance} -> {changed.m_spawnChance}, " +
                        $"most {usual.m_maxSpawned} -> {changed.m_maxSpawned}, level from {changed.m_minLevel}");
         return changed;

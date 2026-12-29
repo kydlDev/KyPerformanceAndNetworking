@@ -24,7 +24,7 @@ internal static class RiverEndsPatch
         catch (Exception ex)
         {
             ModLog.Warn($"RiverEndsPatch: the game looks itself - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.WorldMap, ex);
+            FeatureBook.Fail(ArrivalUnits.WorldMap, ex);
         }
 
         if (RuleLog.Due("RiverEndsPatch", RuleLog.DetailSeconds))

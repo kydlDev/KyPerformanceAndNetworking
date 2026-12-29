@@ -25,7 +25,7 @@ internal static class ItemPilesPatch
         catch (Exception ex)
         {
             ModLog.Warn($"ItemPilesPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(GameplayFeature.Piles, ex);
+            FeatureBook.Fail(ThingUnits.Piles, ex);
         }
 
         if (RuleLog.Due("ItemPilesPatch", RuleLog.DetailSeconds))

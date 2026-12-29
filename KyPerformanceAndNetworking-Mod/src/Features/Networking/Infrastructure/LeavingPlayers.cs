@@ -16,7 +16,7 @@ internal static class LeavingPlayers
     internal static void Pause(int milliseconds)
     {
         bool waits = !Serving();
-        NetworkingFeature.Leavers.Counter.Count(waits);
+        ConnectionUnits.Leavers.Counter.Count(waits);
         ModLog.Verbose($"LeavingPlayers.Pause: {milliseconds} ms, waits={waits}");
         if (waits)
         {

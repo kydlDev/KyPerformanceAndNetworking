@@ -95,7 +95,7 @@ internal static class Arrival
         }
 
         bool ready = ArrivalRules.MayEnd(waited, ground, known, Now - _lastNew);
-        LoadingFeature.Arriving.Counter.Count(ready);
+        ArrivalUnits.Arriving.Counter.Count(ready);
         if (ready)
         {
             TellTimes();

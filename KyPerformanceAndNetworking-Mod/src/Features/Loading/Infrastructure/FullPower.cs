@@ -60,7 +60,7 @@ internal static class FullPower
         }
 
         _on = on;
-        LoadingFeature.Power.Counter.Count(on);
+        ArrivalUnits.Power.Counter.Count(on);
         ModLog.Verbose($"FullPower.Set: {QualitySettings.asyncUploadTimeSlice} ms, " +
                        $"{QualitySettings.asyncUploadBufferSize} MB");
     }

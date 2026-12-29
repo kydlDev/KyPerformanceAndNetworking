@@ -17,48 +17,20 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 /// </summary>
 internal static class PieceParts
 {
-    private const string PlainShader = "Standard";
-    private const string OwnPlace = "_TriplanarLocalPos";
-    private const string Holes = "_ALPHATEST_ON";
-    private const string Moves = "_VALUENOISEVERTEX_ON";
-    private const string Sides = "_Cull";
-    private const float BackHidden = 2f;
-
     // a piece that flattens or mirrors its model needs other corners
     private const float LeastScale = 0.01f;
 
     private const int MostSpare = 50000;
 
-    // a tool of the game's makers that was left on walls, floors and roofs; it does nothing in the game
-    private const string LeftOverTool = "SimpleMeshCombine";
-
-    // none of them moves a corner or looks at the place of its own model; lanterns and braziers use the engine's own
-    private static readonly string[] Shaders = { "Custom/Piece", PlainShader, "Standard TwoSided" };
-
-    private static readonly Type[] KnownTypes =
-    {
-        typeof(Transform), typeof(MeshFilter), typeof(MeshRenderer), typeof(Piece), typeof(WearNTear), typeof(ZNetView),
-        typeof(LODGroup), typeof(ParticleSystem), typeof(ParticleSystemRenderer), typeof(MaterialManNotifier),
-        typeof(RandomPieceRotation), typeof(RandomMaterialValues)
-    };
-
     private static readonly HashSet<Transform> None = new();
 
-    private static readonly AccessTools.FieldRef<WearNTear, ZNetView> ViewOf =
-        AccessTools.FieldRefAccess<WearNTear, ZNetView>("m_nview");
-
     // made once: thousands of pieces are looked at every second while a base comes up
-    private static readonly Predicate<Material> Fits = IsPieceMaterial;
+    private static readonly Predicate<Material> Fits = PieceMaterials.IsPieceMaterial;
     private static readonly Predicate<Material> StaysPlain = TextureShift.IsPlain;
     private static readonly Predicate<LOD> OnlyOfThese = IsOnlyOfThese;
     private static readonly Predicate<Renderer> OneOfThese = IsOneOfThese;
 
-    private static readonly Dictionary<int, bool> Plain = new();
-    private static readonly Dictionary<int, bool> Still = new();
-    private static readonly List<Component> Found = new();
     private static readonly List<Material> Now = new();
-    private static readonly Dictionary<Material, bool> Joined = new();
-    private static readonly Dictionary<Material, bool> Solid = new();
 
     // of the piece that was looked at last
     private static readonly List<MeshRenderer> Models = new();
@@ -86,8 +58,8 @@ internal static class PieceParts
     internal static List<Part> Of(WearNTear piece, float tangent, float distance, BlockModel before)
     {
         List<Part> parts = null;
-        bool plain = IsPlain(piece);
-        if (plain || (FurnitureToo && IsStill(piece)))
+        bool plain = PieceKinds.IsPlain(piece);
+        if (plain || (FurnitureToo && PieceKinds.IsStill(piece)))
         {
             HashSet<Transform> living = plain ? None : LivingParts.Of(piece.gameObject);
             FindModels(piece, living, before);
@@ -152,69 +124,16 @@ internal static class PieceParts
 
     internal static void Forget()
     {
-        RuleLog.Verbose($"PieceParts.Forget: {Plain.Count} kind(s)");
-        Plain.Clear();
-        Still.Clear();
-        LivingParts.Forget();
-        Found.Clear();
+        RuleLog.Verbose($"PieceParts.Forget: {Spare.Count} spare");
+        PieceKinds.Forget();
+        PieceMaterials.Forget();
         Now.Clear();
-        Joined.Clear();
-        Solid.Clear();
         Models.Clear();
         Choosers.Clear();
         Steps.Clear();
         Seen.Clear();
         Shading.Clear();
         Spare.Clear();
-    }
-
-    // the record knows the kind as a number; a name would be a new text each time
-    private static int KindOf(WearNTear piece)
-    {
-        ZNetView view = ViewOf(piece);
-        ZDO record = view != null ? view.GetZDO() : null;
-        return RuleLog.Decision("PieceParts.KindOf",
-            record?.GetPrefab() ?? Utils.GetPrefabName(piece.gameObject).GetStableHashCode());
-    }
-
-    /// <summary>Is it a wall, floor, beam or roof that never changes?</summary>
-    internal static bool IsPlain(WearNTear piece)
-    {
-        int kind = KindOf(piece);
-        if (!Plain.TryGetValue(kind, out bool plain))
-        {
-            Found.Clear();
-            piece.GetComponentsInChildren(true, Found);
-            plain = Found.TrueForAll(IsKnown);
-            Plain[kind] = plain;
-            RuleLog.Verbose($"PieceParts.IsPlain: {piece.name} is plain={plain}");
-        }
-
-        if (RuleLog.Due("PieceParts.IsPlain.Known", RuleLog.DetailSeconds))
-        {
-            RuleLog.Every("PieceParts.IsPlain.Known", RuleLog.DetailSeconds, $"PieceParts.IsPlain.Known: " +
-                                                                             $"{piece.name}, returns {plain}");
-        }
-
-        return plain;
-    }
-
-    private static bool IsStill(WearNTear piece)
-    {
-        int kind = KindOf(piece);
-        if (!Still.TryGetValue(kind, out bool still))
-        {
-            Still[kind] = still = LivingParts.StandsStill(piece.gameObject);
-        }
-
-        return RuleLog.Decision("PieceParts.IsStill", still);
-    }
-
-    internal static bool IsKnown(Component part)
-    {
-        bool result = part is Collider || (part != null && (KnownTypes.Contains(part.GetType()) ||
-                                                            part.GetType().Name == LeftOverTool));
-        return RuleLog.Decision("PieceParts.IsKnown", result);
     }
 
     private static void FindModels(WearNTear piece, HashSet<Transform> living, BlockModel before)
@@ -257,39 +176,6 @@ internal static class PieceParts
         }
 
         return joined;
-    }
-
-    // a pattern that starts at the piece's own corner would start at the block's corner
-    internal static bool IsPieceMaterial(Material material)
-    {
-        bool result = false;
-        if (material != null && !Joined.TryGetValue(material, out result))
-        {
-            result = Shaders.Contains(material.shader.name) &&
-                     material.renderQueue <= (int)RenderQueue.GeometryLast &&
-                     (!material.HasProperty(OwnPlace) || material.GetFloat(OwnPlace) <= 0f);
-            Joined[material] = result;
-        }
-
-        return RuleLog.Decision("PieceParts.IsPieceMaterial", result);
-    }
-
-    /// <summary>
-    ///     Is its shadow the same as that of any other solid material? Not with holes, with a thin sheet that is seen
-    ///     from both sides, or when the shader moves the corners.
-    /// </summary>
-    internal static bool IsSolid(Material material)
-    {
-        if (!Solid.TryGetValue(material, out bool result))
-        {
-            result = !material.IsKeywordEnabled(Holes) && !material.IsKeywordEnabled(Moves) &&
-                     (material.HasProperty(Sides)
-                         ? Mathf.Approximately(material.GetFloat(Sides), BackHidden)
-                         : material.shader.name == PlainShader);
-            Solid[material] = result;
-        }
-
-        return RuleLog.Decision("PieceParts.IsSolid", result);
     }
 
     private static List<Part> Shown(WearNTear piece, float tangent, float distance)

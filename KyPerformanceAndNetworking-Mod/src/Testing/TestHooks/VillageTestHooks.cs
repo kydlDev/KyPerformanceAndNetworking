@@ -133,7 +133,7 @@ internal static class VillageTestHooks
     private static string BlocksAs(bool furniture, bool oneShadow)
     {
         PieceParts.FurnitureToo = furniture;
-        BlockModel.OneShadow = oneShadow;
+        BlockGroups.OneShadow = oneShadow;
         FarBuildings.Forget();
         string result = $"furniture={furniture}, one shadow={oneShadow}";
         ModLog.Info($"VillageTestHooks.BlocksAs: {result}");
@@ -171,14 +171,14 @@ internal static class VillageTestHooks
     private static string Reasons(GameObject piece)
     {
         IEnumerable<string> parts = piece.GetComponentsInChildren<Component>(true)
-            .Where(one => one != null && !PieceParts.IsKnown(one))
+            .Where(one => one != null && !PieceKinds.IsKnown(one))
             .Select(one => one.GetType().Name);
 
         // the snow on a piece is there but off until it snows
         IEnumerable<string> looks = piece.GetComponentsInChildren<MeshRenderer>(true)
             .Where(one => one.gameObject.activeSelf)
             .SelectMany(one => one.sharedMaterials)
-            .Where(one => one != null && !PieceParts.IsPieceMaterial(one))
+            .Where(one => one != null && !PieceMaterials.IsPieceMaterial(one))
             .Select(one => $"{one.shader.name} {one.renderQueue}");
         return string.Join(", ", parts.Concat(looks).Distinct());
     }

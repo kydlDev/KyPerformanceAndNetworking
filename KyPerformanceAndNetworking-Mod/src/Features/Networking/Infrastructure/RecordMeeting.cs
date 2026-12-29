@@ -24,7 +24,7 @@ internal static class RecordMeeting
     internal static uint IgnoreUpTo(ZDO record, uint data, ushort ownerNumber)
     {
         uint known = record.DataRevision;
-        bool late = LifecycleRules.IsAttached(NetworkingFeature.OldNews.State) && data > known && record.HasOwner() &&
+        bool late = LifecycleRules.IsAttached(OwnerUnits.OldNews.State) && data > known && record.HasOwner() &&
                     RevisionRules.IsOlder(ownerNumber, record.OwnerRevision);
         bool held = ServerEdits.Holds(record);
         _before = late || held
@@ -96,7 +96,7 @@ internal static class RecordMeeting
             record.DataRevision = theirs;
         }
 
-        NetworkingFeature.OldNews.Counter.Count(late);
+        OwnerUnits.OldNews.Counter.Count(late);
         ModLog.Verbose($"RecordMeeting.Settle: {record.m_uid}, late={late}, theirs {theirs}, ours {data}, now " +
                        $"{record.DataRevision}");
     }

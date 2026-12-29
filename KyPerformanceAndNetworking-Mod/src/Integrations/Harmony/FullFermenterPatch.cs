@@ -18,7 +18,7 @@ internal static class FullFermenterPatch
             LostItems.Drop(ObjectDB.instance.GetItemPrefab(nameHash), __instance.transform.position);
         }
 
-        NetworkingFeature.Stations.Counter.Count(full);
+        OwnerUnits.Stations.Counter.Count(full);
         ModLog.Verbose($"FullFermenterPatch: {__instance.name}, full={full}");
     }
 

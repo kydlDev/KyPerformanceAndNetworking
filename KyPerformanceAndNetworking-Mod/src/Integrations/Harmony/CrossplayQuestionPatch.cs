@@ -26,7 +26,7 @@ internal static class CrossplayQuestionPatch
         catch (Exception ex)
         {
             ModLog.Warn($"CrossplayQuestionPatch: asks as usual - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.SteamJoins, ex);
+            FeatureBook.Fail(ConnectionUnits.SteamJoins, ex);
         }
 
         if (!run)

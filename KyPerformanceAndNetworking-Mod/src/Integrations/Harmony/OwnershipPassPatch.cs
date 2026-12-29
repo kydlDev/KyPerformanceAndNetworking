@@ -19,13 +19,13 @@ internal static class OwnershipPassPatch
         try
         {
             OwnershipPass.Run(__instance, dt);
-            run = !LifecycleRules.IsAttached(NetworkingFeature.Ownership.State);
+            run = !LifecycleRules.IsAttached(OwnerUnits.Ownership.State);
         }
         catch (Exception ex)
         {
             ModLog.Warn($"OwnershipPassPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Ownership, ex);
-            run = !LifecycleRules.IsAttached(NetworkingFeature.Ownership.State);
+            FeatureBook.Fail(OwnerUnits.Ownership, ex);
+            run = !LifecycleRules.IsAttached(OwnerUnits.Ownership.State);
         }
 
         if (RuleLog.Due("OwnershipPassPatch", RuleLog.DetailSeconds))

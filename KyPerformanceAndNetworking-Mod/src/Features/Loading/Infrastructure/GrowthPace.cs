@@ -32,7 +32,7 @@ internal static class GrowthPace
             SpareTime.Spend(PlantMs);
         }
 
-        LoadingFeature.Growing.Counter.Count(!may);
+        ZoneUnits.Growing.Counter.Count(!may);
         ModLog.Verbose($"GrowthPace.MayGrow: returns {may}");
         return may;
     }

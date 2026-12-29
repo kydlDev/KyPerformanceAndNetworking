@@ -38,7 +38,7 @@ internal static class ZoneUse
             Zones.Saw(zone, used, now);
         }
 
-        LoadingFeature.Lookup.Counter.Count(!known);
+        ZoneUnits.Lookup.Counter.Count(!known);
         if (RuleLog.Due("ZoneUse.HasObjects", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ZoneUse.HasObjects", RuleLog.DetailSeconds,

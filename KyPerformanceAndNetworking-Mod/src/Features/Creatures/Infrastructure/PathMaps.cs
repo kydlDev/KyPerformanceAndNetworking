@@ -42,7 +42,7 @@ internal static class PathMaps
     {
         Vector3Int number = Number(piece);
         float builtAt = BuiltAt(piece) < 0f || !Built.TryGetValue(number, out float known) ? -1f : known;
-        bool told = LifecycleRules.IsAttached(BuildingsFeature.Support.State);
+        bool told = LifecycleRules.IsAttached(SupportUnits.Support.State);
         bool must = !told || Rules.MustBuild(number.x, number.y, builtAt, Time.time);
         if (must)
         {

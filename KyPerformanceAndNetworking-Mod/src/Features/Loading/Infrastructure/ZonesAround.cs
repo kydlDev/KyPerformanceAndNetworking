@@ -46,7 +46,7 @@ internal static class ZonesAround
 
         if (made > 0)
         {
-            LoadingFeature.Zones.Counter.Count(true);
+            ZoneUnits.Zones.Counter.Count(true);
         }
 
         if (RuleLog.Due("ZonesAround.Make", RuleLog.StatusSeconds))

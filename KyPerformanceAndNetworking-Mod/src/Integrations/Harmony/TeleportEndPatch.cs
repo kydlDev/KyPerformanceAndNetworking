@@ -41,7 +41,7 @@ internal static class TeleportEndPatch
         catch (Exception ex)
         {
             ModLog.Warn($"TeleportEndPatch: the game waits as usual - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.Arriving, ex);
+            FeatureBook.Fail(ArrivalUnits.Arriving, ex);
         }
 
         if (RuleLog.Due("TeleportEndPatch", RuleLog.DetailSeconds))

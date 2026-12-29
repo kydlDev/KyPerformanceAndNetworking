@@ -182,7 +182,7 @@ internal static class Talk
                            $"{ex.Message}");
         }
 
-        NetworkingFeature.Agreements.Counter.Count(read);
+        ConnectionUnits.Agreements.Counter.Count(read);
         if (RuleLog.Due("Talk.Receive", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Talk.Receive", RuleLog.DetailSeconds, $"Talk.Receive: read={read}");

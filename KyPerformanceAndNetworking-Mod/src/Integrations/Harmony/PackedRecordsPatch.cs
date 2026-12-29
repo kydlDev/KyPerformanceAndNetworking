@@ -23,7 +23,7 @@ internal static class PackedRecordsPatch
         catch (Exception ex)
         {
             ModLog.Warn($"PackedRecordsPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Packed, ex);
+            FeatureBook.Fail(SendingUnits.Packed, ex);
         }
 
         if (RuleLog.Due("PackedRecordsPatch", RuleLog.DetailSeconds))

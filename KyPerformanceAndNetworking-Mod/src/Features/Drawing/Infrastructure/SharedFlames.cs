@@ -86,7 +86,7 @@ internal static class SharedFlames
             sharing += kind.Sharing;
         }
 
-        DrawingFeature.FlamesShared.Counter.Count(sharing > 0);
+        SceneryUnits.FlamesShared.Counter.Count(sharing > 0);
         if (RuleLog.Due("SharedFlames.Choose", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SharedFlames.Choose", RuleLog.DetailSeconds, $"SharedFlames.Choose: {sharing} flame(s) " +

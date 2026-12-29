@@ -26,7 +26,7 @@ internal static class DungeonRoomsPatch
         {
             run = true;
             ModLog.Warn($"DungeonRoomsPatch: all in one frame - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.Dungeons, ex);
+            FeatureBook.Fail(ArrivalUnits.Dungeons, ex);
         }
 
         ModLog.Verbose($"DungeonRoomsPatch: {__instance.name}, returns {run}");

@@ -41,7 +41,7 @@ internal static class CropPickup
 
         if (_own)
         {
-            GameplayFeature.Harvest.Counter.Count(taken);
+            PlayUnits.Harvest.Counter.Count(taken);
         }
 
         ModLog.Verbose($"CropPickup.Take: {amount} {prefab.name}, own={_own}, returns {taken}");

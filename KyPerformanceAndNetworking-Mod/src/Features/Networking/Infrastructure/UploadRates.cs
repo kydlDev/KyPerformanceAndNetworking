@@ -101,7 +101,7 @@ internal static class UploadRates
         int rate = SendRules.Rate(line.Window, line.LowestPing, line.Sending, line.Trouble, line.Share);
         bool change = Math.Abs(rate - before) > before * WorthIt && SteamCalls.SetRate(socket, rate);
         line.Rate = change ? rate : line.Rate;
-        NetworkingFeature.Upload.Counter.Count(change);
+        SendingUnits.Upload.Counter.Count(change);
         if (RuleLog.Due("UploadRates.SetSpeed", RuleLog.DetailSeconds))
         {
             RuleLog.Every("UploadRates.SetSpeed", RuleLog.DetailSeconds,

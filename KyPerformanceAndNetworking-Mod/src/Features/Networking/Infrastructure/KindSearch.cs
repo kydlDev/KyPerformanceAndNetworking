@@ -60,7 +60,7 @@ internal static class KindSearch
             place = Find(all, kind, found, place);
         }
 
-        NetworkingFeature.Kinds.Counter.Count(serves);
+        RecordUnits.Kinds.Counter.Count(serves);
         if (RuleLog.Due("KindSearch.Serve", RuleLog.DetailSeconds))
         {
             RuleLog.Every("KindSearch.Serve", RuleLog.DetailSeconds, $"KindSearch.Serve: {kind}, {found.Count} " +

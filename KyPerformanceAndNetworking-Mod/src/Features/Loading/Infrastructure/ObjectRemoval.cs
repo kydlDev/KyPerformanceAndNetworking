@@ -114,7 +114,7 @@ internal static class ObjectRemoval
     private static bool IsOut(ZDO record)
     {
         return RuleLog.Decision("ObjectRemoval.IsOut",
-            _byPlace ? !SceneBook.Reaches(record) : record.TempRemoveEarmark != _mark);
+            _byPlace ? !SceneZones.Reaches(record) : record.TempRemoveEarmark != _mark);
     }
 
     private static void Work(Dictionary<ZDO, ZNetView> instances)
@@ -145,7 +145,7 @@ internal static class ObjectRemoval
         if (removed > 0)
         {
             SpareTime.Spend(Clock.Elapsed.TotalMilliseconds);
-            LoadingFeature.Removal.Counter.Count(_next >= OutOfReach.Count);
+            ZoneUnits.Removal.Counter.Count(_next >= OutOfReach.Count);
         }
 
         Left = CountLeft();
@@ -203,7 +203,7 @@ internal static class ObjectRemoval
         }
 
         int until = WorkLimit.LookUntil(_looked, _count, loading);
-        bool keep = LifecycleRules.IsAttached(LoadingFeature.Borders.State) && KeepRules.MayKeep(_outBefore);
+        bool keep = LifecycleRules.IsAttached(ZoneUnits.Borders.State) && KeepRules.MayKeep(_outBefore);
         for (; _looked < until; _looked++)
         {
             keep = Weigh(_all[_looked], loading, keep);

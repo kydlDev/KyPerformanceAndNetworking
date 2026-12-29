@@ -16,7 +16,7 @@ internal static class LoopingSoundPatch
     internal static bool Prefix(ZSFX sfx, List<ZSFX> ___m_loopingSfx)
     {
         bool add = !___m_loopingSfx.Contains(sfx);
-        FixesFeature.Sounds.Counter.Count(!add);
+        WorldFixes.Sounds.Counter.Count(!add);
         if (RuleLog.Due("LoopingSoundPatch", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LoopingSoundPatch", RuleLog.DetailSeconds,

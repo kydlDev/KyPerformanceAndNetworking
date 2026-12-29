@@ -55,7 +55,7 @@ internal static class ChangedRecords
             line.Memory.Commit();
         }
 
-        NetworkingFeature.Changed.Counter.Count(sent);
+        SendingUnits.Changed.Counter.Count(sent);
         if (RuleLog.Due("ChangedRecords.TrySend", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ChangedRecords.TrySend", RuleLog.DetailSeconds, $"ChangedRecords.TrySend: " +

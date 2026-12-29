@@ -20,14 +20,12 @@ namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 /// </summary>
 internal static class FastLane
 {
-    private const int MostTold = 1000;
     internal const string Ability = "fast-1";
     private const float Every = 0.05f;
 
     // one message has to fit into one packet of the network
     private const int Most = 24;
     private const float Reach = 90f;
-    private const float Moved = 0.02f;
 
     // squared, and false for a place that is no number
     private const float WorldEdge = 1e9f;
@@ -39,7 +37,6 @@ internal static class FastLane
         AccessTools.FieldRefAccess<ZSyncTransform, uint>("m_posRevision");
 
     private static readonly FastStates<ZDOID, Spot> Heard = new();
-    private static readonly Dictionary<ZDOID, Vector3> Told = new();
     private static readonly Dictionary<ZNetPeer, long> ToldUpTo = new();
     private static float _next;
 
@@ -62,7 +59,7 @@ internal static class FastLane
                 .Where(peer => Talk.Has(peer, Ability) && SteamLine.Of(peer.m_socket) != null).ToList();
             if (listeners.Count > 0)
             {
-                List<ZDO> own = OwnMovers();
+                List<ZDO> own = NewPlaces.Find();
                 listeners.ForEach(peer => Tell(peer, own));
             }
         }
@@ -95,7 +92,7 @@ internal static class FastLane
             }
         }
 
-        NetworkingFeature.Fast.Counter.Count(taken > 0);
+        PlaceUnits.Fast.Counter.Count(taken > 0);
         if (RuleLog.Due("FastLane.Take", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FastLane.Take", RuleLog.DetailSeconds, $"FastLane.Take: {taken} of {count} are news");
@@ -104,9 +101,9 @@ internal static class FastLane
 
     internal static void Forget()
     {
-        ModLog.Verbose($"FastLane.Forget: {Told.Count} own, {ToldUpTo.Count} listener(s)");
+        ModLog.Verbose($"FastLane.Forget: {ToldUpTo.Count} listener(s)");
         Heard.Clear();
-        Told.Clear();
+        NewPlaces.Forget();
         ToldUpTo.Clear();
         _next = 0f;
     }
@@ -149,47 +146,6 @@ internal static class FastLane
         {
             RuleLog.Every("FastLane.Show", RuleLog.DetailSeconds, $"FastLane.Show: here={thing != null}");
         }
-    }
-
-    private static ZDO RecordOf(Character one)
-    {
-        ZNetView view = one == null || one.IsAttached() ? null : one.GetComponent<ZNetView>();
-        return RuleLog.Decision("FastLane.RecordOf", view == null ? null : view.GetZDO());
-    }
-
-    private static bool RunsHere(ZDO record)
-    {
-        bool runs = record != null && record.IsOwner() &&
-                    record.GetConnectionZDOID(ZDOExtraData.ConnectionType.SyncTransform).IsNone();
-        return RuleLog.Decision("FastLane.RunsHere", runs);
-    }
-
-    // what this PC runs and what moved: players first, then the rest
-    private static List<ZDO> OwnMovers()
-    {
-        var movers = new List<ZDO>();
-        foreach (Character one in Character.GetAllCharacters())
-        {
-            ZDO record = RecordOf(one);
-            if (RunsHere(record) && (!Told.TryGetValue(record.m_uid, out Vector3 last) ||
-                                     Vector3.Distance(last, record.GetPosition()) > Moved))
-            {
-                Told[record.m_uid] = record.GetPosition();
-                movers.Insert(one.IsPlayer() ? 0 : movers.Count, record);
-            }
-        }
-
-        if (Told.Count > MostTold)
-        {
-            Told.Clear();
-        }
-
-        if (RuleLog.Due("FastLane.OwnMovers", RuleLog.DetailSeconds))
-        {
-            RuleLog.Every("FastLane.OwnMovers", RuleLog.DetailSeconds, $"FastLane.OwnMovers: {movers.Count} moved");
-        }
-
-        return movers;
     }
 
     private static void Tell(ZNetPeer peer, List<ZDO> own)

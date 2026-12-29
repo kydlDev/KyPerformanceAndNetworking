@@ -13,13 +13,13 @@ internal static class NewPieces
     private static readonly ChangeGrid Grid = new();
 
     /// <summary>Without it nobody may rely on "nothing was added".</summary>
-    internal static bool Works => LifecycleRules.IsAttached(BuildingsFeature.Added.State);
+    internal static bool Works => LifecycleRules.IsAttached(SupportUnits.Added.State);
 
     internal static void Added(WearNTear piece)
     {
         Vector3 place = piece.transform.position;
         Grid.Added(place.x, place.z);
-        BuildingsFeature.Added.Counter.Count(true);
+        SupportUnits.Added.Counter.Count(true);
         if (RuleLog.Due("NewPieces.Added", RuleLog.DetailSeconds))
         {
             RuleLog.Every("NewPieces.Added", RuleLog.DetailSeconds, $"NewPieces.Added: {piece.name} at {place}");

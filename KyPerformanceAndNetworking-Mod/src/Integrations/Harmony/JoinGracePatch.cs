@@ -56,13 +56,13 @@ internal static class JoinGracePatch
             if (peer != null)
             {
                 counted = Grace.Silence(connection, !peer.m_characterID.IsNone(), measured, Time.realtimeSinceStartup);
-                NetworkingFeature.Joining.Counter.Count(counted < measured);
+                ConnectionUnits.Joining.Counter.Count(counted < measured);
             }
         }
         catch (Exception ex)
         {
             ModLog.Warn($"JoinGracePatch: the game's limit counts - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(NetworkingFeature.Joining, ex);
+            FeatureBook.Fail(ConnectionUnits.Joining, ex);
         }
 
         if (RuleLog.Due("JoinGracePatch.Counted", RuleLog.DetailSeconds))

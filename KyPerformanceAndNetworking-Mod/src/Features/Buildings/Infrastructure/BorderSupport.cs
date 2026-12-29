@@ -15,13 +15,13 @@ internal static class BorderSupport
     /// <summary>Stands in the game's method where it stores full support for a piece that is too far away.</summary>
     internal static void Store(ZDO record, int name, float full)
     {
-        bool stores = !LifecycleRules.IsAttached(BuildingsFeature.Border.State);
+        bool stores = !LifecycleRules.IsAttached(SupportUnits.Border.State);
         if (stores)
         {
             record.Set(name, full);
         }
 
-        BuildingsFeature.Border.Counter.Count(stores);
+        SupportUnits.Border.Counter.Count(stores);
         if (RuleLog.Due("BorderSupport.Store", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BorderSupport.Store", RuleLog.DetailSeconds, $"BorderSupport.Store: {full:0}, " +

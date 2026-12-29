@@ -33,7 +33,7 @@ internal static class QuietInsides
     private static bool _knows;
 
     // where the lists are compared with the game's, nothing may be left out
-    private static bool Works => _knows && !CheckMode.On && LifecycleRules.IsAttached(NetworkingFeature.Insides.State);
+    private static bool Works => _knows && !CheckMode.On && LifecycleRules.IsAttached(RecordUnits.Insides.State);
 
     /// <summary>For the send list of any player: does this record wait until somebody comes near?</summary>
     internal static bool Waits(ZDO record)
@@ -44,7 +44,7 @@ internal static class QuietInsides
         {
             Vector2s zone = ZoneSystem.GetZone(place);
             waits = !Awake.IsAwake(zone.x, zone.y);
-            NetworkingFeature.Insides.Counter.Count(waits);
+            RecordUnits.Insides.Counter.Count(waits);
         }
 
         return RuleLog.Decision("QuietInsides.Waits", waits);

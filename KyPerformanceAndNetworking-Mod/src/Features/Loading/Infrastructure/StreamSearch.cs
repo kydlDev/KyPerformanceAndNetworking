@@ -117,7 +117,7 @@ internal static class StreamSearch
         {
             bool same = found == _ours.Found && place.Equals(_ours.Place) &&
                         Exactly.Same(height ?? _ours.Height, _ours.Height) && Random.state.Equals(_ours.Dice);
-            LoadingFeature.WorldMap.Compare(same,
+            ArrivalUnits.WorldMap.Compare(same,
                 $"a stream at {place.x:0.0}/{place.y:0.0}, ours {_ours.Place.x:0.0}/{_ours.Place.y:0.0}");
         }
 

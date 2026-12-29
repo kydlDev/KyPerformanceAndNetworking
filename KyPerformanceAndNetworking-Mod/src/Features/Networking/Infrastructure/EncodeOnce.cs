@@ -27,7 +27,7 @@ internal static class EncodeOnce
         double now = Time.realtimeSinceStartupAsDouble;
         bool known = IsShared() && package.Size() == 0 &&
                      Kept.TryGet(record.m_uid, record.DataRevision, now, out byte[] bytes) && Write(package, bytes);
-        NetworkingFeature.Encoding.Counter.Count(!known);
+        SendingUnits.Encoding.Counter.Count(!known);
         if (RuleLog.Due("EncodeOnce.Use", RuleLog.DetailSeconds))
         {
             RuleLog.Every("EncodeOnce.Use", RuleLog.DetailSeconds, $"EncodeOnce.Use: returns {known}");
@@ -45,9 +45,9 @@ internal static class EncodeOnce
         if (bytes != null)
         {
             old = Kept.TryGet(record.m_uid, record.DataRevision, now, out byte[] before);
-            if (old && CheckMode.CanCompare(NetworkingFeature.Encoding, true))
+            if (old && CheckMode.CanCompare(SendingUnits.Encoding, true))
             {
-                NetworkingFeature.Encoding.Compare(before.SequenceEqual(bytes),
+                SendingUnits.Encoding.Compare(before.SequenceEqual(bytes),
                     $"prefab {record.GetPrefab()}, revision {record.DataRevision}, {bytes.Length} bytes");
             }
 

@@ -22,7 +22,7 @@ internal static class HarvestPatch
         catch (Exception ex)
         {
             ModLog.Warn($"HarvestPatch: {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(GameplayFeature.Harvest, ex);
+            FeatureBook.Fail(PlayUnits.Harvest, ex);
         }
     }
 

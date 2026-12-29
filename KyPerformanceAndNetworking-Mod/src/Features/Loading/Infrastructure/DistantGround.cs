@@ -102,7 +102,7 @@ internal static class DistantGround
 
         if (known)
         {
-            LoadingFeature.FarLand.Counter.Count(show);
+            ZoneUnits.FarLand.Counter.Count(show);
         }
 
         if (RuleLog.Due("DistantGround.TryShow", RuleLog.DetailSeconds))
@@ -126,7 +126,7 @@ internal static class DistantGround
                         game.triangles.SequenceEqual(ready.Mesh.triangles) && game.uv.SequenceEqual(ready.Mesh.uv);
             same = same && game.colors32.Select(Number).SequenceEqual(ready.Mesh.colors32.Select(Number)) &&
                    game.normals.SequenceEqual(ready.Mesh.normals);
-            LoadingFeature.FarLand.Compare(same, $"far land at {ready.Place}");
+            ZoneUnits.FarLand.Compare(same, $"far land at {ready.Place}");
             Ready.Remove(ground);
             Object.Destroy(ready.Mesh);
         }

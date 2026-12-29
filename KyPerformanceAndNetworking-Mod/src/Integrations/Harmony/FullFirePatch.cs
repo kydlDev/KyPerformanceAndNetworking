@@ -19,7 +19,7 @@ internal static class FullFirePatch
             LostItems.Drop(__instance.m_fuelItem.gameObject, __instance.transform.position);
         }
 
-        NetworkingFeature.Stations.Counter.Count(full);
+        OwnerUnits.Stations.Counter.Count(full);
         ModLog.Verbose($"FullFirePatch: {__instance.name}, full={full}");
     }
 

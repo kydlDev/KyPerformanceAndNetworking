@@ -35,7 +35,7 @@ internal static class ClientList
     internal static bool TryFill(ZDOMan man, ZDOMan.ZDOPeer server, List<ZDO> waiting)
     {
         HashSet<ZDOID> changed = Changed(man);
-        bool ours = LifecycleRules.IsAttached(NetworkingFeature.OwnChanges.State) && !ZNet.instance.IsServer() &&
+        bool ours = LifecycleRules.IsAttached(SendingUnits.OwnChanges.State) && !ZNet.instance.IsServer() &&
                     changed.Count > ShortList<ZDO>.Many;
         if (ours)
         {
@@ -63,7 +63,7 @@ internal static class ClientList
             // the game's own way, as before
         }
 
-        NetworkingFeature.OwnChanges.Counter.Count(ours);
+        SendingUnits.OwnChanges.Counter.Count(ours);
         if (RuleLog.Due("ClientList.TryFill", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ClientList.TryFill", RuleLog.DetailSeconds, $"ClientList.TryFill: {changed.Count} " +

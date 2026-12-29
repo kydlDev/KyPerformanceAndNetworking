@@ -15,7 +15,7 @@ internal sealed class ThinSmokeFeature : IFeature
 
     internal ThinSmokeFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => DrawingSettings.ThinSmoke, DrawingFeature.ThinSmoke);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.ThinSmoke, WeatherUnits.ThinSmoke);
         ModLog.Verbose($"ThinSmokeFeature: made, id={Id}");
     }
 

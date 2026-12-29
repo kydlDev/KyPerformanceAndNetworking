@@ -41,7 +41,7 @@ internal static class SlowFires
             }
 
             stores = step != SlowBurnStep.Wait;
-            NetworkingFeature.Fires.Counter.Count(stores);
+            RecordUnits.Fires.Counter.Count(stores);
         }
 
         if (!stores)

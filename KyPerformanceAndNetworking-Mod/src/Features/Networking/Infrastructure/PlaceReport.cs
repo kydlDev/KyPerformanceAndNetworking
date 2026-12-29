@@ -23,7 +23,7 @@ internal static class PlaceReport
             _told = place;
         }
 
-        NetworkingFeature.Place.Counter.Count(now);
+        PlaceUnits.Place.Counter.Count(now);
         if (RuleLog.Due("PlaceReport.Clock", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PlaceReport.Clock", RuleLog.DetailSeconds, $"PlaceReport.Clock: now={now}, returns " +

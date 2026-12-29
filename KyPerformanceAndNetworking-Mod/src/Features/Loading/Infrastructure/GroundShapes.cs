@@ -53,7 +53,7 @@ internal static class GroundShapes
             shape.Remember(heights, place.x, place.y, place.z);
         }
 
-        LoadingFeature.Shapes.Counter.Count(must);
+        ZoneUnits.Shapes.Counter.Count(must);
         if (RuleLog.Due("GroundShapes.MustShape", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GroundShapes.MustShape", RuleLog.DetailSeconds, $"GroundShapes.MustShape: ground at " +

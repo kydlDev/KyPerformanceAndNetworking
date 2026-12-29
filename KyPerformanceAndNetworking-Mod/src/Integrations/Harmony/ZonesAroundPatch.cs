@@ -20,13 +20,13 @@ internal static class ZonesAroundPatch
         try
         {
             __result = ZonesAround.Make(__instance, refPoint);
-            run = !LifecycleRules.IsAttached(LoadingFeature.Zones.State);
+            run = !LifecycleRules.IsAttached(ZoneUnits.Zones.State);
         }
         catch (Exception ex)
         {
             ModLog.Warn($"ZonesAroundPatch: the game's own way goes on - {ex.GetType().FullName}: {ex.Message}");
-            FeatureBook.Fail(LoadingFeature.Zones, ex);
-            run = !LifecycleRules.IsAttached(LoadingFeature.Zones.State);
+            FeatureBook.Fail(ZoneUnits.Zones, ex);
+            run = !LifecycleRules.IsAttached(ZoneUnits.Zones.State);
         }
 
         if (RuleLog.Due("ZonesAroundPatch", RuleLog.DetailSeconds))

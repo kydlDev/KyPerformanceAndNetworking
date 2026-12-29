@@ -14,7 +14,7 @@ internal static class AshRoofPatch
     internal static bool Prefix(WearNTear __instance, ref bool __result, out bool __state)
     {
         __state = OpenSky.Ash.IsStillOpen(__instance);
-        bool look = !__state || CheckMode.GameRunsToo(BuildingsFeature.Roofs);
+        bool look = !__state || CheckMode.GameRunsToo(PieceUnits.Roofs);
         __result = false;
         if (RuleLog.Due("AshRoofPatch", RuleLog.DetailSeconds))
         {
@@ -28,10 +28,10 @@ internal static class AshRoofPatch
         GameObject ___m_ashroof)
     {
         // a tree or a rock may be found up to half a minute late, a building piece never
-        if (__state && CheckMode.CanCompare(BuildingsFeature.Roofs, __runOriginal))
+        if (__state && CheckMode.CanCompare(PieceUnits.Roofs, __runOriginal))
         {
             bool missed = __result && ___m_ashroof != null && ___m_ashroof.GetComponentInParent<WearNTear>() != null;
-            BuildingsFeature.Roofs.Compare(!missed, $"{__instance.name} has a new roof that nobody told about");
+            PieceUnits.Roofs.Compare(!missed, $"{__instance.name} has a new roof that nobody told about");
         }
 
         if (__runOriginal)

@@ -34,7 +34,7 @@ namespace KyPerformanceAndNetworking.Bootstrap;
 /// <summary>
 ///     Starts and stops the mod: its settings tab in the F6 menu and its features. How that works is KydlCore's
 ///     KyModInstaller, which also has what a feature needs: Commands, Clock and Trace. A new feature = one line in
-///     CreateFeatures.
+///     WorldFeatures, PictureFeatures or PlayFeatures.
 /// </summary>
 internal sealed class ModInstaller : KyModInstaller
 {
@@ -54,57 +54,8 @@ internal sealed class ModInstaller : KyModInstaller
     /// <inheritdoc />
     protected override IEnumerable<IFeature> CreateFeatures()
     {
-        IFeature[] features =
-        {
-            new FoundationFeature(),
-            new LogLinesFeature(),
-            new GameStartFeature(),
-            new ForeignStepsFeature(),
-            new NetworkingFeature(),
-            new CreatureOwnersFeature(),
-            new BuildingsFeature(),
-            new CreaturesFeature(),
-            new FiguresFeature(),
-            new MovementFeature(),
-            new MiningFeature(),
-            new MassActionsFeature(),
-            new MotionFeature(),
-            new DrawingFeature(),
-            new SmallShadowsFeature(),
-            new EqualThingsFeature(),
-            new TinyThingsFeature(),
-            new MistFeature(),
-            new FarFiguresFeature(),
-            new SignTextsFeature(),
-            new EarlyFrameFeature(),
-            new HiddenThingsFeature(),
-            new ThinSmokeFeature(),
-            new SharedFlamesFeature(),
-            new HouseRainFeature(),
-            new HouseHazeFeature(),
-            new StormHazeFeature(),
-            new FogEdgeFeature(),
-            new DryHousesFeature(),
-            new PlantGlowFeature(),
-            new FastLaneFeature(),
-            new FarParticlesFeature(),
-            new KeepFrameRateFeature(),
-            new PanelsFeature(),
-            new FixesFeature(),
-            new LoadingFeature(),
-            new PortalFeature(),
-            new SlowFramesFeature(),
-            new SlowCausesFeature(),
-            new SavingFeature(),
-            new SaveCopyFeature(),
-            new QuietSaveFeature(),
-            new MissingModsFeature(),
-            new MemoryFeature(),
-            new MemoryReserveFeature(),
-            new StationsFeature(),
-            new AmbienceFeature()
-        };
-        features = features.Concat(GameplayFeature.All()).ToArray();
+        IFeature[] features = WorldFeatures.All().Concat(PictureFeatures.All()).Concat(PlayFeatures.All())
+            .Concat(GameplayFeature.All()).ToArray();
         ModLog.Verbose($"ModInstaller.CreateFeatures: returns {features.Length} feature(s)");
         return features;
     }

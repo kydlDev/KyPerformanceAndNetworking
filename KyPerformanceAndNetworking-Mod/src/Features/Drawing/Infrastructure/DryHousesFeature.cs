@@ -15,7 +15,7 @@ internal sealed class DryHousesFeature : IFeature
 
     internal DryHousesFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => DrawingSettings.NoWeatherUnderRoofs, DrawingFeature.DryRooms);
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.NoWeatherUnderRoofs, WeatherUnits.DryRooms);
         ModLog.Verbose($"DryHousesFeature: made, id={Id}");
     }
 

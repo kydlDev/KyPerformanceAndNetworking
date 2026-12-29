@@ -63,7 +63,7 @@ internal static class ShieldCasters
     {
         var shield = ObjectDB.instance.GetStatusEffect(effect) as SE_Shield;
         bool counts = shield != null && Player.m_localPlayer != null &&
-                      LifecycleRules.IsAttached(GameplayFeature.Shields.State);
+                      LifecycleRules.IsAttached(PlayUnits.Shields.State);
         if (counts)
         {
             Player.m_localPlayer.RaiseSkill(shield.m_levelUpSkillOnBreak, shield.m_levelUpSkillFactor);

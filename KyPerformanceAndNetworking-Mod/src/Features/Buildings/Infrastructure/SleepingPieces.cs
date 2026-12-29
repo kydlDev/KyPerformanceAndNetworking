@@ -48,7 +48,7 @@ internal static class SleepingPieces
     /// <summary>
     ///     Can it tell when something falls or is placed, and does no other mod wait for the checks we leave out?
     /// </summary>
-    internal static bool Works => LifecycleRules.IsAttached(BuildingsFeature.Sleep.State) && NewPieces.Works &&
+    internal static bool Works => LifecycleRules.IsAttached(SupportUnits.Sleep.State) && NewPieces.Works &&
                                   LifecycleRules.IsAttached(Changes.Pieces.State) && !OthersWait;
 
     private static bool OthersWait => OtherMods.Use(typeof(WearNTear), "UpdateWear") ||
