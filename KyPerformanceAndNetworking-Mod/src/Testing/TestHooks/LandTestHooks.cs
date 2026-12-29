@@ -46,7 +46,7 @@ internal static class LandTestHooks
             return -1;
         }
 
-        List<ZDO> gone = Records(ZDOMan.instance).Values
+        var gone = Records(ZDOMan.instance).Values
             .Where(one => ZoneSystem.GetZone(one.GetPosition()).Equals(zone)).ToList();
         foreach (ZDO record in gone)
         {

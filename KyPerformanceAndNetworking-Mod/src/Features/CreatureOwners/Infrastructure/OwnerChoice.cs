@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.CreatureOwners.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using UnityEngine;
 
@@ -234,7 +235,7 @@ internal static class OwnerChoice
         if (!Kinds.TryGetValue(prefab, out bool creature))
         {
             GameObject model = ZNetScene.instance.GetPrefab(prefab);
-            creature = model != null && model.GetComponent<BaseAI>() != null;
+            creature = model != null && model.GetComponent<BaseAI>() != null && !LeftAlone.Has(prefab);
             Kinds[prefab] = creature;
         }
 

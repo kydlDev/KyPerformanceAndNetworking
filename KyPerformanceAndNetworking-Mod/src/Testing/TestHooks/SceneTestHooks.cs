@@ -234,6 +234,13 @@ internal static class SceneTestHooks
         return before;
     }
 
+    /// How many world saves were finished since the first call of "save".
+    [TestHook("KyPerformanceAndNetworking.savesDone")]
+    private static int SavesDone()
+    {
+        return _saves;
+    }
+
     /// Is the last save finished?
     [TestHook("KyPerformanceAndNetworking.saved")]
     private static bool Saved()

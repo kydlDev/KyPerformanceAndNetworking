@@ -35,6 +35,9 @@ internal static class SliderTestHooks
         ["hazeLimit"] = () => Clouds(true).Sum(one => one.main.maxParticles),
         ["plantLight"] = () => Plants().SelectMany(one => one.GetComponentsInChildren<Light>())
             .Where(one => one.enabled).Sum(one => one.intensity),
+        ["bees"] = () => Object.FindObjectsByType<Beehive>(FindObjectsSortMode.None)
+            .Where(one => one.m_beeEffect != null)
+            .SelectMany(one => one.m_beeEffect.GetComponentsInChildren<ParticleSystem>()).Sum(one => one.particleCount),
         ["plantFlare"] = () => Plants().SelectMany(one => one.GetComponentsInChildren<ParticleSystem>())
             .Where(one => one.main.startSize.constantMax >= LeastGlow).Sum(one => one.main.startColor.colorMax.a)
     };

@@ -5,6 +5,7 @@
 using System.Runtime.CompilerServices;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Creatures.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
@@ -68,11 +69,18 @@ internal static class StillAnimals
     private static bool IsCalm(Character creature)
     {
         BaseAI mind = creature.GetBaseAI();
-        bool calm = mind != null && creature.IsOwner() && !creature.IsBoss() && !mind.IsAlerted() && !mind.HaveTarget();
+        bool calm = mind != null && !IsLeftAlone(creature) && creature.IsOwner() && !creature.IsBoss() &&
+                    !mind.IsAlerted() && !mind.HaveTarget();
         calm = calm && creature.IsOnGround() && !creature.IsFlying() && !creature.IsSwimming() && !creature.IsDead();
         calm = calm && !creature.InAttack() && !creature.IsStaggering() && !creature.IsAttached();
         calm = calm && !creature.HaveRider() && creature.GetStandingOnShip() == null;
         return RuleLog.Decision("StillAnimals.IsCalm", calm);
+    }
+
+    private static bool IsLeftAlone(Character creature)
+    {
+        bool alone = LeftAlone.Count > 0 && LeftAlone.Has(Utils.GetPrefabName(creature.gameObject).GetStableHashCode());
+        return RuleLog.Decision("StillAnimals.IsLeftAlone", alone);
     }
 
     // once per physics step, however many creatures ask

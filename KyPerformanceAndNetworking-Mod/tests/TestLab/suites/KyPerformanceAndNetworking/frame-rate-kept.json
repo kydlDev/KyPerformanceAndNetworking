@@ -1,0 +1,263 @@
+{
+  "name": "frame-rate-kept",
+  "description": "Keep A Steady Frame Rate and Frame Rate To Keep: steps begin below the wanted number and not above it, and off gives everything back (FND-10)",
+  "timeout": 900,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Keep A Steady Frame Rate": false
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Frame Rate To Keep": 30
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.slowFrames",
+      "args": {
+        "milliseconds": 8
+      },
+      "expect": 8,
+      "label": "every frame 8 ms longer"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Keep A Steady Frame Rate": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.qualitySteps",
+      "max": 0,
+      "label": "above 30 FPS nothing is taken away"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Frame Rate To Keep": 30
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.slowFrames",
+      "args": {
+        "milliseconds": 45
+      },
+      "expect": 45,
+      "label": "every frame 45 ms longer"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.qualitySteps",
+        "min": 1
+      },
+      "timeout": 90,
+      "label": "below 30 FPS something is taken away"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Keep A Steady Frame Rate": false
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Frame Rate To Keep": 60
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.slowFrames",
+      "args": {
+        "milliseconds": 1
+      },
+      "expect": 1,
+      "label": "every frame 1 ms longer"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Keep A Steady Frame Rate": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.qualitySteps",
+      "max": 0,
+      "label": "above 60 FPS nothing is taken away"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Frame Rate To Keep": 60
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.slowFrames",
+      "args": {
+        "milliseconds": 25
+      },
+      "expect": 25,
+      "label": "every frame 25 ms longer"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.qualitySteps",
+        "min": 1
+      },
+      "timeout": 90,
+      "label": "below 60 FPS something is taken away"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Frame Rate To Keep": 120
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.slowFrames",
+      "args": {
+        "milliseconds": 16
+      },
+      "expect": 16,
+      "label": "every frame 16 ms longer"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.qualitySteps",
+        "min": 1
+      },
+      "timeout": 90,
+      "label": "below 120 FPS something is taken away"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Frame Rate To Keep": 240
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.slowFrames",
+      "args": {
+        "milliseconds": 8
+      },
+      "expect": 8,
+      "label": "every frame 8 ms longer"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.qualitySteps",
+        "min": 1
+      },
+      "timeout": 90,
+      "label": "below 240 FPS something is taken away"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Keep A Steady Frame Rate": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.qualitySteps",
+        "expect": 0
+      },
+      "timeout": 5,
+      "label": "off: everything is back"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.slowFrames",
+      "args": {
+        "milliseconds": 0
+      },
+      "expect": 0,
+      "label": "frames as fast as they can"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Frame Rate To Keep": 60
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Keep A Steady Frame Rate": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
@@ -47,6 +48,13 @@ internal static class PieceParts
     /// <summary>A test puts far pieces to sleep: their blocks stay as they are.</summary>
     internal static bool AsleepToo { get; set; }
 
+    // another mod asked for it (FND-05)
+    private static bool IsLeftAlone(WearNTear piece)
+    {
+        bool alone = LeftAlone.Count > 0 && LeftAlone.Has(Utils.GetPrefabName(piece.gameObject).GetStableHashCode());
+        return RuleLog.Decision("PieceParts.IsLeftAlone", alone);
+    }
+
     /// <summary>Expected outcome: everything the piece shows from afar; null when it stays with the game.</summary>
     /// <param name="piece">The piece.</param>
     /// <param name="tangent">The tangent of half the camera's angle.</param>
@@ -56,7 +64,7 @@ internal static class PieceParts
     {
         List<Part> parts = null;
         bool plain = PieceKinds.IsPlain(piece);
-        if (plain || (FurnitureToo && PieceKinds.IsStill(piece)))
+        if (!IsLeftAlone(piece) && (plain || (FurnitureToo && PieceKinds.IsStill(piece))))
         {
             HashSet<Transform> living = plain ? None : LivingParts.Of(piece.gameObject);
             FindModels(piece, living, before);

@@ -41,6 +41,9 @@ internal static class QualitySteps
     private static float _nextSecond;
     private static int _frames;
 
+    /// <summary>How many steps are taken now.</summary>
+    internal static int Taken => Done.Count;
+
     internal static void Round(float now)
     {
         _frames++;
