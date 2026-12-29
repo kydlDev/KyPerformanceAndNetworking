@@ -20,6 +20,8 @@ internal static class StationTestHooks
     private const float RowMetres = 60f;
     private const float LongAgo = 20000f;
     private const float PlantMetres = 1.25f;
+    private const int PlantsPerRow = 20;
+    private const float FirstRow = 5f;
     private const float FireMetres = 2.5f;
 
     private static readonly List<GameObject> Loose = new();
@@ -125,7 +127,7 @@ internal static class StationTestHooks
     [TestHook("KyPerformanceAndNetworking.pickableField")]
     private static int PickableField(string prefab, int count, float first)
     {
-        foreach (Vector3 at in Places(count, PlantMetres, first, 20))
+        foreach (Vector3 at in Places(count, PlantMetres, first, PlantsPerRow))
         {
             Loose.Add(Object.Instantiate(ZNetScene.instance.GetPrefab(prefab), at, Quaternion.identity));
         }
@@ -163,7 +165,7 @@ internal static class StationTestHooks
     private static int RipeField(string sapling, int count)
     {
         long since = Ago(LongAgo);
-        foreach (Vector3 at in Places(count, PlantMetres, 5f, 20))
+        foreach (Vector3 at in Places(count, PlantMetres, FirstRow, PlantsPerRow))
         {
             GameObject made = SceneTestHooks.Put(sapling, at, at.y, 1, 0);
             made.GetComponent<Plant>().m_needCultivatedGround = false;
@@ -199,7 +201,7 @@ internal static class StationTestHooks
     [TestHook("KyPerformanceAndNetworking.fires")]
     private static int Fires(string prefab, int count)
     {
-        foreach (Vector3 at in Places(count, FireMetres, 5f, 10))
+        foreach (Vector3 at in Places(count, FireMetres, FirstRow, 10))
         {
             // the ones of the Mistlands burn without wood
             if (SceneTestHooks.Put(prefab, at, at.y, 1, 0).TryGetComponent(out Fireplace fire))

@@ -137,21 +137,24 @@ internal static class LivingParts
 
     private static void Add(HashSet<Transform> living, object link)
     {
-        switch (link)
+        if (link is GameObject thing && thing != null)
         {
-            case GameObject thing when thing != null:
-                living.Add(thing.transform);
-                break;
-            case Component part when part != null:
-                living.Add(part.transform);
-                break;
-            case IEnumerable many and not Transform:
-                foreach (object one in many)
-                {
-                    Add(living, one);
-                }
-
-                break;
+            living.Add(thing.transform);
+        }
+        else if (link is Component part && part != null)
+        {
+            living.Add(part.transform);
+        }
+        else if (link is IEnumerable many and not Transform)
+        {
+            foreach (object one in many)
+            {
+                Add(living, one);
+            }
+        }
+        else
+        {
+            // a number, a text or something destroyed moves nothing
         }
 
         if (RuleLog.Due("LivingParts.Add", RuleLog.DetailSeconds))

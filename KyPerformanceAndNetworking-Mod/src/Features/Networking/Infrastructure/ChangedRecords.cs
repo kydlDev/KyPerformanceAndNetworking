@@ -39,14 +39,27 @@ internal static class ChangedRecords
         }
     }
 
+    // a crossplay connection packs by itself
+    private static byte[] Pack(ZNetPeer peer, byte[] small)
+    {
+        return RuleLog.Decision("ChangedRecords.Pack",
+            SteamLine.Of(peer.m_socket) == null ? null : Packing.Pack(small));
+    }
+
+    // expected outcome: null when the other side cannot take them, or they are too many
+    private static byte[] BytesFor(ZNetPeer peer, ZPackage records)
+    {
+        bool may = Talk.Has(peer, Ability) && records.Size() <= Packing.Most;
+        return RuleLog.Decision("ChangedRecords.BytesFor", may ? records.GetArray() : null);
+    }
+
     /// <summary>Expected outcome: true when the records are on their way.</summary>
     internal static bool TrySend(ZNetPeer peer, ZPackage records)
     {
-        bool may = Talk.Has(peer, Ability) && records.Size() <= Packing.Most;
-        byte[] whole = may ? records.GetArray() : null;
+        byte[] whole = BytesFor(peer, records);
         RecordLine line = _out.GetOrCreateValue(peer.m_rpc);
         byte[] small = whole == null ? null : line.Memory.Shrink(whole);
-        byte[] packed = small == null || SteamLine.Of(peer.m_socket) == null ? null : Packing.Pack(small);
+        byte[] packed = small == null ? null : Pack(peer, small);
         byte[] ready = packed ?? small;
         bool sent = ready != null && ready.Length <= Packing.MostPacked;
         if (sent)

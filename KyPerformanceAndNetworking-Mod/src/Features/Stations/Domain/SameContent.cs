@@ -9,13 +9,7 @@ internal static class SameContent
     internal static bool Is(byte[] known, byte[] stored)
     {
         bool same = known != null && stored != null && known.Length == stored.Length;
-        if (same && !ReferenceEquals(known, stored))
-        {
-            for (int i = 0; i < known.Length && same; i++)
-            {
-                same = known[i] == stored[i];
-            }
-        }
+        same = same && (ReferenceEquals(known, stored) || HaveSameBytes(known, stored));
 
         if (RuleLog.Due("SameContent.Is", RuleLog.DetailSeconds))
         {
@@ -24,5 +18,16 @@ internal static class SameContent
         }
 
         return same;
+    }
+
+    private static bool HaveSameBytes(byte[] known, byte[] stored)
+    {
+        bool same = true;
+        for (int i = 0; i < known.Length && same; i++)
+        {
+            same = known[i] == stored[i];
+        }
+
+        return RuleLog.Decision("SameContent.HaveSameBytes", same);
     }
 }

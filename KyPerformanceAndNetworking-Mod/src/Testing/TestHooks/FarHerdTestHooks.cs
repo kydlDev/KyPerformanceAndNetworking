@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Integrations.Harmony;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -95,8 +96,7 @@ internal static class FarHerdTestHooks
             AddTame(prefab, at);
         }
 
-        Pen(from + new Vector3(0f, 0f, first + (rows - 1) * side / 2f), perRow * side / 2f + WallMetres,
-            rows * side / 2f + WallMetres);
+        PenAround(from + new Vector3(0f, 0f, first), rows, perRow, side);
         return Herd.Count;
     }
 
@@ -189,6 +189,13 @@ internal static class FarHerdTestHooks
         GameObject made = Object.Instantiate(ZNetScene.instance.GetPrefab(prefab), at, Quaternion.identity);
         made.GetComponent<Character>().SetTamed(true);
         Herd.Add((made.GetComponent<ZNetView>().GetZDO().m_uid, at));
+    }
+
+    /// <summary>A pen around a herd in rows, from the middle of its first row on.</summary>
+    internal static void PenAround(Vector3 first, int rows, int perRow, float side)
+    {
+        float half = side * Units.Half;
+        Pen(first + new Vector3(0f, 0f, (rows - 1) * half), perRow * half + WallMetres, rows * half + WallMetres);
     }
 
     internal static void Pen(Vector3 middle, float halfWidth, float halfDepth)

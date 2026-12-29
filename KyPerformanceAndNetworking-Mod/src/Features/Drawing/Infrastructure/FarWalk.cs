@@ -175,6 +175,19 @@ internal sealed class FarWalk
         }
     }
 
+    private List<FarPart> List(ZNetView thing)
+    {
+        var parts = _partsOf(thing).ToList();
+
+        // a place whose ruins are still loading is asked again
+        if (parts.Count > 0 || !thing.TryGetComponent(out LocationProxy _))
+        {
+            _known[thing] = parts;
+        }
+
+        return RuleLog.Decision("FarWalk.List", parts);
+    }
+
     private void Look(ZNetView thing, Vector3 eye, float tangent)
     {
         bool here = thing != null;
@@ -184,13 +197,7 @@ internal sealed class FarWalk
         // what was never far away needs no list of its parts
         if (here && !_known.TryGetValue(thing, out parts) && distance > _nearest)
         {
-            parts = _partsOf(thing).ToList();
-
-            // a place whose ruins are still loading is asked again
-            if (parts.Count > 0 || !thing.TryGetComponent(out LocationProxy _))
-            {
-                _known[thing] = parts;
-            }
+            parts = List(thing);
         }
 
         for (int i = 0; parts != null && i < parts.Count; i++)

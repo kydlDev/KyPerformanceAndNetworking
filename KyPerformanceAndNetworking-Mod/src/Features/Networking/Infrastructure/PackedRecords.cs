@@ -36,7 +36,8 @@ internal static class PackedRecords
 
     private static bool MayPack(ZNetPeer peer, PackingPays pays, double now)
     {
-        bool may = Talk.Has(peer, Ability) && pays.MayTry(now) && SteamLine.Of(peer.m_socket) != null;
+        bool may = peer != null && Talk.Has(peer, Ability) && pays.MayTry(now) &&
+                   SteamLine.Of(peer.m_socket) != null;
         return RuleLog.Decision("PackedRecords.MayPack", may);
     }
 
@@ -47,7 +48,7 @@ internal static class PackedRecords
         ZNetPeer peer = ZNet.instance.GetPeers().FirstOrDefault(one => one.m_rpc == side);
         PackingPays pays = _pays.GetOrCreateValue(side);
         double now = Time.realtimeSinceStartupAsDouble;
-        bool may = peer != null && records.Size() >= Packing.Least && MayPack(peer, pays, now);
+        bool may = records.Size() >= Packing.Least && MayPack(peer, pays, now);
         byte[] packed = null;
         bool changes = peer != null && LifecycleRules.IsAttached(SendingUnits.Changed.State) &&
                        ChangedRecords.TrySend(peer, records);

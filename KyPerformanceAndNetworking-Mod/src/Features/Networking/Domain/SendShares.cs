@@ -7,8 +7,8 @@ namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 /// </summary>
 internal static class SendShares
 {
-    internal static int[] InPlay { get; } = { 10, 8, 6, 3, 2, 1, 5 };
+    internal static readonly int[] InPlay = { 10, 8, 6, 3, 2, 1, 5 };
 
     /// <summary>Somebody who is still loading needs the ground and the pieces he will stand on.</summary>
-    internal static int[] WhileLoading { get; } = { 3, 1, 1, 3, 12, 3, 3 };
+    internal static readonly int[] WhileLoading = { 3, 1, 1, 3, 12, 3, 3 };
 }

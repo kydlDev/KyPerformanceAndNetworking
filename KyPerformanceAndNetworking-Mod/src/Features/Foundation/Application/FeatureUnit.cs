@@ -125,17 +125,21 @@ internal sealed class FeatureUnit
 
     private void Do(LifecycleAction action)
     {
-        switch (action)
+        if (action == LifecycleAction.Attach)
         {
-            case LifecycleAction.Attach:
-                Attach();
-                break;
-            case LifecycleAction.Detach:
-                Detach();
-                break;
-            case LifecycleAction.ClearWorld:
-                _clearWorld();
-                break;
+            Attach();
+        }
+        else if (action == LifecycleAction.Detach)
+        {
+            Detach();
+        }
+        else if (action == LifecycleAction.ClearWorld)
+        {
+            _clearWorld();
+        }
+        else
+        {
+            // nothing to do in this step
         }
 
         if (RuleLog.IsOn())

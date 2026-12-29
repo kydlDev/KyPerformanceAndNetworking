@@ -18,6 +18,8 @@ internal static class FarmTestHooks
     private const float Circle = 1f;
     private const float GoldenTurn = 2.39996f;
     private const int LoxesPerRow = 8;
+    private const float LoxMetres = 4f;
+    private const int WolvesPerRow = 5;
     private const float WolfMetres = 3f;
     private const int WolfEvery = 3;
     private const int PerSlot = 20;
@@ -35,8 +37,8 @@ internal static class FarmTestHooks
     {
         FarHerdTestHooks.HerdEnds();
         Vector3 from = SceneTestHooks.PlaceHere();
-        InPen("Lox", loxes, LoxesPerRow, 4f, from + new Vector3(44f, 0f, 10f));
-        InPen("Wolf", wolves, 5, WolfMetres, from + new Vector3(-38f, 0f, 10f));
+        InPen("Lox", loxes, LoxesPerRow, LoxMetres, from + new Vector3(44f, 0f, 10f));
+        InPen("Wolf", wolves, WolvesPerRow, WolfMetres, from + new Vector3(-38f, 0f, 10f));
         return Feed();
     }
 
@@ -128,8 +130,7 @@ internal static class FarmTestHooks
             FarHerdTestHooks.AddTame(prefab, at);
         }
 
-        FarHerdTestHooks.Pen(first + new Vector3(0f, 0f, (rows - 1) * side / 2f),
-            perRow * side / 2f + FarHerdTestHooks.WallMetres, rows * side / 2f + FarHerdTestHooks.WallMetres);
+        FarHerdTestHooks.PenAround(first, rows, perRow, side);
     }
 
     // they have eaten so late that they stay fed for the whole test
