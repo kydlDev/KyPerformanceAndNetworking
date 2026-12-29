@@ -31,6 +31,7 @@ internal static class PictureFeatures
             new StormHazeFeature(),
             new FogEdgeFeature(),
             new DryHousesFeature(),
+            new ShelterFeature(),
             new PlantGlowFeature(),
             new CrowdedFiresFeature(),
             new FastLaneFeature(),

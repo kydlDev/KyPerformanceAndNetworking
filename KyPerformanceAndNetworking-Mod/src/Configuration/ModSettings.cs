@@ -70,6 +70,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> StillAnimalsRest { get; private set; }
 
+    internal static ConfigEntry<bool> SaveAhead { get; private set; }
+
     // [Game start]
     internal static ConfigEntry<bool> SettingsFilesOnce { get; private set; }
 
@@ -119,6 +121,8 @@ internal static class ModSettings
     internal static ConfigEntry<bool> PlantsGiveNoLight { get; private set; }
 
     internal static ConfigEntry<bool> FairShields { get; private set; }
+
+    internal static ConfigEntry<bool> FairDefence { get; private set; }
 
     internal static ConfigEntry<bool> FewerBees { get; private set; }
 
@@ -359,6 +363,11 @@ internal static class ModSettings
             "the world. With this on it is always saved. Only does something on the server or host. It does not " +
             "change how long a save takes.",
             "no items or changes that are gone after the server was started again."));
+        SaveAhead = c.Bind("World saving", "Prepare The World Save Ahead", false, SettingText.Of(
+            "The automatic save of the world is prepared during the 20 seconds before it, with a millisecond or two " +
+            "of each frame. The save itself still shows one single moment: what changes in between is copied again. " +
+            "For the player who hosts and for servers. Needs Shorter Freeze During World Save. Not proven yet.",
+            "a shorter freeze when a large world is saved."));
         ShorterSaveFreeze = c.Bind("World saving", "Shorter Freeze During World Save", true, SettingText.Of(
             "When the world is saved, only the areas that changed are copied, not the whole world. Only does " +
             "something on the server or host. The first save after a start is still copied by the game and compared " +
@@ -449,6 +458,12 @@ internal static class ModSettings
             "pick up.",
             "items you laid out next to each other, for decoration or to sort them, become one stack too, and an " +
             "item can jump up to 4 meters."));
+        FairDefence = c.Bind(GameplayChanges, "Fair Blocks And Dodges With Delay", false, SettingText.ServerChange(
+            "When a creature that another player's PC runs hits you, its blow needs a moment to reach you. With this " +
+            "on your block and your dodge are judged for the moment in which it struck, up to 0.2 seconds back. Only " +
+            "for blows of creatures, never between players. Needs Enable Smoother Multiplayer.",
+            "a parry or a dodge in time also counts with a slow connection.",
+            "with a slow connection you can parry and dodge a little more than in the game."));
         FairShields = c.Bind(GameplayChanges, "Fair Magic Shields", false, SettingText.ServerChange(
             "Magic shields, such as that of the Staff of Protection, lose only what would hurt you. In the game an " +
             "axe also takes its strength against wood off the shield, and a pickaxe that against rock. When a shield " +

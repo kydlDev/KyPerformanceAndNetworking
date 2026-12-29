@@ -63,6 +63,7 @@ internal sealed class GameplayFeature : IFeature
             new GameplayFeature("smoke-and-dust", () => ModSettings.LessSmokeAndDust, ThingUnits.Dust),
             new GameplayFeature("plant-light", () => ModSettings.PlantsGiveNoLight, ThingUnits.Glow),
             new GameplayFeature("bees", () => ModSettings.FewerBees, ThingUnits.Bees),
+            new GameplayFeature("fair-defence", () => ModSettings.FairDefence, PlayUnits.Defence),
             new GameplayFeature("magic-shields", () => ModSettings.FairShields, PlayUnits.Shields),
             new GameplayFeature("high-ground", () => ModSettings.KeepHighGround, ThingUnits.Ground)
         };

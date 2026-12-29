@@ -28,7 +28,7 @@ internal static class WorldFixes
         new HarmonyPatchPart("FIX-08", typeof(SupportLoopPatch), "one broken rock stops all plants from growing",
             "StaticPhysics.SUpdate"));
 
-    /// <summary>FIX-09, first part: a missing effect does not stop the action.</summary>
+    /// <summary>FIX-09: a missing effect, recipe, piece or creature does not stop the action.</summary>
     internal static FeatureUnit Effects { get; } = FeatureUnits.Make("FIX-09", OneWarning.Forget,
         new HarmonyPatchPart("FIX-09", typeof(MissingEffectPatch), "a missing effect of a mod stops the action",
             "EffectList.Create"));

@@ -116,6 +116,13 @@
     },
     {
       "do": "switchSetting",
+      "section": "World saving",
+      "key": "Prepare The World Save Ahead",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
       "section": "Multiplayer",
       "key": "Best Player Runs Each Creature",
       "other": true,
@@ -271,6 +278,13 @@
     {
       "do": "switchSetting",
       "section": "Drawing",
+      "key": "Renew Rain Shelter When Needed",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
       "key": "Dim Glowing Plants",
       "other": false,
       "usual": true
@@ -408,6 +422,13 @@
       "do": "switchSetting",
       "section": "Gameplay changes",
       "key": "Merge Dropped Items",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Gameplay changes",
+      "key": "Fair Blocks And Dodges With Delay",
       "other": true,
       "usual": false
     },

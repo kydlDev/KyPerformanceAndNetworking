@@ -8,12 +8,16 @@
 - New and off by default: "Soften Many Fires". With more than ten fires around you each shines a little weaker, and far ones fade away; only the wood is left from 150 m on.
 - New and off by default until it is proven: "Let Still Animals Rest", for large herds.
 - Drawing: when the graphics driver failed in the last session, one session goes without the drawing of this mod, and the log says so.
+- New and off by default until it is proven: "Prepare The World Save Ahead". The copy for the automatic save is made a little at a time in the 20 seconds before it.
+- New and off by default until it is proven: "Renew Rain Shelter When Needed". The game draws everything around you from above once a second, also when nothing changed.
+- New gameplay change, off by default: "Fair Blocks And Dodges With Delay". Blows of creatures are judged for the moment they struck, not for the moment their message arrives.
 - New and off by default, an experiment for servers: "Group Changes Of Far Buildings".
 - New and off by default until it is proven: "Make New Land Step By Step". Trees, bushes and stones of land nobody has been to come over several frames instead of one.
 - Networking: an animal or enemy no other player can see is sent four times a second instead of twenty; your upload shrinks most when you are alone with a herd.
 - Creature owners (off by default): the player a creature hunts runs it when his PC and line are good enough, so his blocks and dodges count without delay.
 - Networking: the idle sounds of animals stay on your PC. In the game every player near an animal makes them and sends them to all others, so they were heard several times.
 - Game bug: where very many creatures of different kinds are, the engine can run out of links between pieces of the path map, and creatures stop at invisible borders. Unused pieces go sooner then.
+- Game bug: empty entries that a broken mod left in the lists of recipes, build pieces, creatures or raids no longer stop the whole list. The log names them.
 - Game bug: a chest reads its content in the moment you open it, take everything or stack into it, so what another player did just before is not overwritten.
 - Networking: every player is sent data at a steady pace, his live position is used, and fast connections with a longer delay are filled better. Total upload has a limit.
 - Buildings: pieces on unchanged ground need no new support check, checks are spread evenly over a second, and a look is only set when it changed.

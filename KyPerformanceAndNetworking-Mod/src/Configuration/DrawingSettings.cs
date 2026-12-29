@@ -57,6 +57,8 @@ internal static class DrawingSettings
 
     internal static ConfigEntry<int> StormHazePercent { get; private set; }
 
+    internal static ConfigEntry<bool> ShelterWhenNeeded { get; private set; }
+
     internal static ConfigEntry<bool> SkipBehindFog { get; private set; }
 
     internal static ConfigEntry<bool> StartFramesEarly { get; private set; }
@@ -186,6 +188,11 @@ internal static class DrawingSettings
                 "game.",
                 "you choose between more FPS and the exact look of the game."),
             new AcceptableValueRange<int>(10, 100)));
+        ShelterWhenNeeded = c.Bind("Drawing", "Renew Rain Shelter When Needed", false, SettingText.Of(
+            "To know where rain and snow fall, the game draws everything around you from above once a second. With " +
+            "this on it does so when you have walked six metres, when a part of a building came or went, and every " +
+            "ten seconds. Not proven yet: look for rain under a new roof.",
+            "fewer long frames in large bases while you stand or work in one place."));
         SkipBehindFog = c.Bind("Drawing", "Skip What Fog Hides", true, SettingText.Of(
             "In thick fog and in storms the game draws every wall and tree that is far behind the white. With this " +
             "on, buildings, trees, rocks and things on the ground are only drawn as far as something of them can be " +

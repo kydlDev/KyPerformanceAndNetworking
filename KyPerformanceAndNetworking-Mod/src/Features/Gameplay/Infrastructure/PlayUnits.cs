@@ -38,6 +38,24 @@ internal static class PlayUnits
         new HarmonyPatchPart("FIX-24", typeof(RaidSpawnPatch), "raid creatures also appear outside the raid",
             "SpawnSystem.FindBaseSpawnPoint"));
 
+    /// <summary>OWN-12: blocks and dodges count when the blow was dealt.</summary>
+    internal static FeatureUnit Defence { get; } = FeatureUnits.Make("OWN-12", FairDefence.Forget,
+        new ListenerPart("Blows", () =>
+        {
+            FeatureBook.Listen(FairDefence.Round);
+            UnknownAttackerPatch.Arrives += FairDefence.Arrives;
+            UnknownAttackerPatch.Judged += FairDefence.Judged;
+        }, () =>
+        {
+            FeatureBook.Quit(FairDefence.Round);
+            UnknownAttackerPatch.Arrives -= FairDefence.Arrives;
+            UnknownAttackerPatch.Judged -= FairDefence.Judged;
+        }),
+        new HarmonyPatchPart("OWN-12", typeof(LateHitPatch), "a dodge in time can count as too early",
+            "Player.IsDodgeInvincible"),
+        new HarmonyPatchPart("OWN-12", typeof(LateBlockPatch), "a parry in time can count as a late block",
+            "Humanoid.BlockAttack"));
+
     /// <summary>FIX-21: magic shields lose only what hurts, and the caster gets the skill.</summary>
     internal static FeatureUnit Shields { get; } = FeatureUnits.Make("FIX-21", ShieldCasters.Forget,
         new HarmonyPatchPart("FIX-21", typeof(ShieldLossPatch), "axes and pickaxes wear shields down faster",

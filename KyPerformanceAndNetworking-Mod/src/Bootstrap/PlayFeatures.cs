@@ -29,6 +29,7 @@ internal static class PlayFeatures
             new SlowCausesFeature(),
             new SavingFeature(),
             new SaveCopyFeature(),
+            new SavingAheadFeature(),
             new QuietSaveFeature(),
             new MissingModsFeature(),
             new MemoryFeature(),
