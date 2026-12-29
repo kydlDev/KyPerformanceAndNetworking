@@ -13,7 +13,7 @@ internal static class DrawingSettings
     private const int UsualPlantGlow = 10;
     private const int UsualSmoke = 20;
     private const int UsualHouseRain = 20;
-    private const int UsualStormHaze = 30;
+    private const int UsualStormHaze = 20;
     private const int UsualFrameRate = 60;
     internal static ConfigEntry<bool> FarBuildingsAsBlocks { get; private set; }
 
@@ -174,10 +174,10 @@ internal static class DrawingSettings
             "much more FPS outside in a snowstorm, above all with a weaker graphics card or a large screen."));
         StormHazePercent = c.Bind("Drawing", "Storm Haze In Percent", UsualStormHaze, new ConfigDescription(
             SettingText.Of(
-                "How many of the clouds are drawn with Fewer Clouds Of Storm Haze (20-100). 100 is the storm of the " +
+                "How many of the clouds are drawn with Fewer Clouds Of Storm Haze (10-100). 100 is the storm of the " +
                 "game.",
                 "you choose between more FPS and the exact look of the game."),
-            new AcceptableValueRange<int>(20, 100)));
+            new AcceptableValueRange<int>(10, 100)));
         SkipBehindFog = c.Bind("Drawing", "Skip What Fog Hides", true, SettingText.Of(
             "In thick fog and in storms the game draws every wall and tree that is far behind the white. With this " +
             "on, buildings, trees, rocks and things on the ground are only drawn as far as something of them can be " +
