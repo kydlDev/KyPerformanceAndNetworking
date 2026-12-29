@@ -110,6 +110,20 @@
     {
       "do": "switchSetting",
       "section": "General",
+      "key": "Lighter Villages And Dungeons",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Faster First Visit Of A New World",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
       "key": "Let Still Animals Rest",
       "other": true,
       "usual": false

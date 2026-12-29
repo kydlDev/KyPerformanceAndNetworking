@@ -12,6 +12,10 @@
 - New and off by default until it is proven: "Renew Rain Shelter When Needed". The game draws everything around you from above once a second, also when nothing changed.
 - New gameplay change, off by default: "Fair Blocks And Dodges With Delay". Blows of creatures are judged for the moment they struck, not for the moment their message arrives.
 - Best Player Runs Each Creature: a server also knows whom a creature hunts when its owner does not have the mod.
+- New and off by default until it is proven: "Lighter Villages And Dungeons". Copies of places leave out the hidden chests, doors and creatures the game never uses, and their files are read a minute ahead.
+- New and off by default until it is proven: "Faster First Visit Of A New World". The spots of villages, ruins and caves are found with less work, at exactly the same places.
+- A saved world that holds an object twice opens again; the later one is kept and the log says how many there were.
+- Portals whose color is settled cost less in every frame.
 - For makers of other mods: `PerformanceApi` with `LeaveAlone(prefabName)` and `IsAreaReady(place)`.
 - New and off by default, an experiment for servers: "Group Changes Of Far Buildings".
 - New and off by default until it is proven: "Make New Land Step By Step". Trees, bushes and stones of land nobody has been to come over several frames instead of one.

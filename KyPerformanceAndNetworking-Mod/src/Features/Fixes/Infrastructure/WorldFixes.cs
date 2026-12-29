@@ -62,6 +62,13 @@ internal static class WorldFixes
         new HarmonyPatchPart("FIX-32", typeof(StationLinePatch), "looking at a workbench extension costs time",
             "StationExtension.StartConnectionEffect"));
 
+    /// <summary>FIX-34: an object number that is there twice does not keep a world from loading.</summary>
+    internal static FeatureUnit Doubles { get; } = FeatureUnits.Make("FIX-34", DoubleRecords.Forget,
+        new HarmonyPatchPart("FIX-34", typeof(DoubleRecordsPatch), "a world with a double object does not open",
+            "ZDOMan.Load"),
+        new HarmonyPatchPart("FIX-34", typeof(DoubleChunkRecordsPatch), "a world with a double object does not open",
+            "ZDOMan.LoadChunks"));
+
     /// <summary>SIM-12: room for links of the path map.</summary>
     internal static FeatureUnit PathRoom { get; } = FeatureUnits.Make("SIM-12", PathLinkRoom.Forget,
         new ListenerPart("PathLinkRoom", () => FeatureBook.Listen(PathLinkRoom.Round),

@@ -20,7 +20,7 @@ internal sealed class AmbienceFeature : IFeature
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.LighterLightsAndSounds, Sounds, Lights, Texts,
             Grass, Mist, WeatherUnits.Reflections, WeatherUnits.Water,
-            SmokeBodies, Listeners);
+            SmokeBodies, Listeners, Portals);
         ModLog.Verbose($"AmbienceFeature: made, id={Id}");
     }
 
@@ -64,6 +64,11 @@ internal sealed class AmbienceFeature : IFeature
             "SmokeSpawner.CustomUpdate"),
         new HarmonyPatchPart("SIM-28", typeof(FadingSmokePatch), "hundreds of fires freeze the game",
             "Smoke.StartFadeOut"));
+
+    /// <summary>SIM-39: portals whose colour is settled.</summary>
+    internal static FeatureUnit Portals { get; } = FeatureUnits.Make("SIM-39", () => { },
+        new HarmonyPatchPart("SIM-39", typeof(PortalColourPatch), "every portal sets its colour in every frame",
+            "TeleportWorld.Update"));
 
     /// <summary>SIM-29: one listener for all flickering lights.</summary>
     internal static FeatureUnit Listeners { get; } = FeatureUnits.Make("SIM-29", () => { },

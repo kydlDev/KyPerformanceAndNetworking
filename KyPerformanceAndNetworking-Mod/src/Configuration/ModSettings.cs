@@ -67,6 +67,8 @@ internal static class ModSettings
     internal static ConfigEntry<bool> PreparePortals { get; private set; }
 
     internal static ConfigEntry<bool> NewLandInSteps { get; private set; }
+    internal static ConfigEntry<bool> LightPlaces { get; private set; }
+    internal static ConfigEntry<bool> FasterNewWorlds { get; private set; }
 
     internal static ConfigEntry<bool> StillAnimalsRest { get; private set; }
 
@@ -279,6 +281,17 @@ internal static class ModSettings
             "kind by kind within a tenth of a second, at exactly the same places. Land close to you is finished at " +
             "once. Works alone and for the player who hosts. Not proven yet, so try it in a world of its own first.",
             "fewer stutters while you explore."));
+        FasterNewWorlds = c.Bind("General", "Faster First Visit Of A New World", false, SettingText.Of(
+            "When a world is entered for the first time, the game looks for the spots of about 180 kinds of " +
+            "villages, ruins and caves, one after the other. With this on it leaves out work that cannot change the " +
+            "result. The same seed gives exactly the same world. Works for the player who hosts and on a server. Not " +
+            "proven yet.",
+            "a shorter wait the first time a new world is opened."));
+        LightPlaces = c.Bind("General", "Lighter Villages And Dungeons", false, SettingText.Of(
+            "Every village, ruin and dungeon room carries hidden copies of all its chests, doors and creatures that " +
+            "the game never uses. With this on they are left out from the third one of a kind on, and the files of " +
+            "places on your way are read a minute before you are there. It looks the same. Not proven yet.",
+            "shorter freezes at villages and dungeons, and less memory."));
         StillAnimalsRest = c.Bind("General", "Let Still Animals Rest", false, SettingText.Of(
             "With 20 or more creatures around you, those that have stood still for three seconds are looked after 12 " +
             "instead of 50 times a second. They are fully awake when a player comes within 8 metres, and at once " +

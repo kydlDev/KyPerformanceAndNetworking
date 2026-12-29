@@ -32,6 +32,7 @@
   {"id": "FIX-30", "mustShow": "20 wrongly marked chairs lose the mark; off: they keep it", "provenBy": ["far-marks"]},
   {"id": "FIX-32", "mustShow": "a workbench with four extensions: timers that run; one with it", "provenBy": []},
   {"id": "FIX-33", "mustShow": "a pretend player puts an item into an open chest: seconds until it shows, with and without", "provenBy": ["faults-and-fixes"]},
+  {"id": "FIX-34", "mustShow": "a saved world in which 20 numbers are there twice opens with one of each; off: it does not open", "provenBy": []},
   {"id": "FND-01", "mustShow": "a piece changes: every part that listens hears it once, in the same frame", "provenBy": []},
   {"id": "FND-01b", "mustShow": "100 pieces are built: 100 are told as added, none twice", "provenBy": []},
   {"id": "FND-01c", "mustShow": "100 pieces are taken away: 100 are told as gone, none twice", "provenBy": []},
@@ -176,6 +177,7 @@
   {"id": "SIM-33", "mustShow": "200 things whose look depends on the place: looks a second with and without; the look changes with the place", "provenBy": []},
   {"id": "SIM-37", "mustShow": "2,000 stones come up: times each look is set with and without; the same look", "provenBy": []},
   {"id": "SIM-38", "mustShow": "sums of worn things a second with and without; armour changes at once with the gear", "provenBy": []},
+  {"id": "SIM-39", "mustShow": "200 portals: ms a frame with and without; the colour changes when the other side is there", "provenBy": []},
   {"id": "STR-01", "mustShow": "standing in a base of 100,000 objects: ms a second for the look with and without; a new object still appears", "provenBy": []},
   {"id": "STR-02", "mustShow": "a portal into a base of 25,000 pieces: seconds until all is there and longest frame with and without", "provenBy": []},
   {"id": "STR-03", "mustShow": "leaving a base of 25,000 pieces: longest frame with and without; nothing stays behind", "provenBy": []},
@@ -192,5 +194,8 @@
   {"id": "STR-20", "mustShow": "a world is opened for the first time: seconds for lakes, rivers and the map with and without; the same map", "provenBy": []},
   {"id": "STR-21", "mustShow": "start of the game with 50 mods: writes of settings files and seconds with and without; the same files", "provenBy": []},
   {"id": "STR-23", "mustShow": "a loading screen into a large base: seconds with and without; longest frame after it", "provenBy": []},
+  {"id": "STR-24", "mustShow": "20 villages and 5 dungeons: parts in their copies, memory and longest frame with and without; the same visible parts", "provenBy": []},
+  {"id": "STR-25", "mustShow": "a ship at 10 m/s towards ten villages: seconds the model is there before the player, with and without", "provenBy": []},
+  {"id": "STR-39", "mustShow": "all places of the same seed found by the game and with it: every one at the same spot; seconds with and without", "provenBy": ["new-world-places"]},
   {"id": "STR-32", "mustShow": "new land made in steps has the same things at the same places; longest frame while sailing with and without", "provenBy": []}
 ]

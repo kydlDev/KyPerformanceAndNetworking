@@ -25,6 +25,8 @@ internal static class PlayFeatures
             new LoadingFeature(),
             new PortalFeature(),
             new NewLandFeature(),
+            new LightPlacesFeature(),
+            new WorldPlacesFeature(),
             new SlowFramesFeature(),
             new SlowCausesFeature(),
             new SavingFeature(),
