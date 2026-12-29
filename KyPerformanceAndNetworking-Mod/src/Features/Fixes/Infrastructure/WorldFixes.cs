@@ -74,6 +74,10 @@ internal static class WorldFixes
         new ListenerPart("PathLinkRoom", () => FeatureBook.Listen(PathLinkRoom.Round),
             () => FeatureBook.Quit(PathLinkRoom.Round)));
 
+    /// <summary>FIX-18: a letter that a font does not have comes from another font of the game.</summary>
+    internal static FeatureUnit Fonts { get; } = FeatureUnits.Make("FIX-18", SpareFonts.Forget,
+        new ListenerPart("SpareFonts", () => RuleLog.Decision("SpareFonts", Fonts.State), SpareFonts.Forget));
+
     /// <summary>FIX-20: a feast shows what is left of it.</summary>
     internal static FeatureUnit Feasts { get; } = FeatureUnits.Make("FIX-20", () => { },
         new HarmonyPatchPart("FIX-20", typeof(FeastPortionsPatch), "feasts show old portions to other players",

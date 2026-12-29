@@ -53,20 +53,31 @@ internal static class WorldMapPicture
             var points = new Color32[size * size];
             float[] height = new float[size * size];
             WorldGenerator land = WorldGenerator.instance;
-            Parallel.For(0, size, LandFormulas.Cores, row =>
+            bool read = KeptMaps.TryRead(map, mask, points, height) && Proves(map, land, mask, points, height);
+            if (!read)
             {
-                for (int i = row * size; i < (row + 1) * size; i++)
+                Parallel.For(0, size, LandFormulas.Cores, row =>
                 {
-                    (mask[i], points[i], height[i]) = Point(map, land, i);
-                }
-            });
-            made = Proves(map, land, mask, points, height);
+                    for (int i = row * size; i < (row + 1) * size; i++)
+                    {
+                        (mask[i], points[i], height[i]) = Point(map, land, i);
+                    }
+                });
+            }
+
+            made = read || Proves(map, land, mask, points, height);
             if (made)
             {
                 Show(map, forest, colors, heights, (mask, points, height));
             }
 
-            ModLog.Info($"The world map was calculated in {clock.Elapsed.TotalSeconds:0.0}s, right={made}.");
+            if (made && !read)
+            {
+                KeptMaps.Write(map, mask, points, height);
+            }
+
+            ModLog.Info($"The world map was {(read ? "read" : "calculated")} in {clock.Elapsed.TotalSeconds:0.0}s, " +
+                        $"right={made}.");
         }
 
         ArrivalUnits.WorldMap.Counter.Count(made);

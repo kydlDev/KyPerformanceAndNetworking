@@ -31,6 +31,11 @@
 - New and off by default until it is proven: "Draw Far Figures From Ready Poses". Far players and creatures are drawn from poses that they share.
 - New and off by default until it is proven: "Small Shadows Only From Near Lamps". Lamps further away throw no shadows of small things.
 - New and off by default until it is proven: "Show Far Trees And Buildings". Trees and buildings are seen from much further away.
+- New and off by default until it is proven: "Keep World Map Pictures". The map of a known world is read from the disk.
+- New and off by default until it is proven: "Read Changed Objects Faster". Pieces with values of their own are read faster.
+- New and off by default until it is proven: "Check Lamps Only When You Move". Lamps ask how far away you are only when you move.
+- Fix, not tried in the game yet: letters that a font does not have come from another font of the game instead of being shown as boxes.
+- New and off by default until it is proven: "Let The Graphics Card Choose Pieces". The graphics card finds out by itself which building pieces are in view.
 - For makers of other mods: `PerformanceApi` with `LeaveAlone(prefabName)` and `IsAreaReady(place)`.
 - New and off by default, an experiment for servers: "Group Changes Of Far Buildings".
 - New and off by default until it is proven: "Make New Land Step By Step". Trees, bushes and stones of land nobody has been to come over several frames instead of one.

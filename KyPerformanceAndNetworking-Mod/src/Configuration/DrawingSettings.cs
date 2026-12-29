@@ -43,6 +43,7 @@ internal static class DrawingSettings
     internal static ConfigEntry<bool> FarFiguresFromPoses { get; private set; }
     internal static ConfigEntry<bool> FewerSmallLampShadows { get; private set; }
     internal static ConfigEntry<bool> FarTreesAndBuildings { get; private set; }
+    internal static ConfigEntry<bool> CardChoosesPieces { get; private set; }
     internal static ConfigEntry<bool> KeepBlocksOnDisk { get; private set; }
 
     internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
@@ -180,6 +181,12 @@ internal static class DrawingSettings
             "sees the whole visited world, a guest what he has seen since he joined. Costs frames. Not proven yet, " +
             "and nobody has looked at it yet.",
             "woods and towns no longer appear out of nothing."));
+        CardChoosesPieces = c.Bind("Drawing", "Let The Graphics Card Choose Pieces", false, SettingText.Of(
+            "Only together with Draw Heavy Equal Pieces As Copies, with DirectX 11 and from 25,000 objects around " +
+            "you on. The places of all equal pieces lie on the graphics card, which finds out by itself which of " +
+            "them you see. It uses a shader of this mod, so pieces can look a little different. Not proven yet, and " +
+            "nobody has looked at it.",
+            "more FPS in very large bases, most of all with a slow processor."));
         SoftenManyFires = c.Bind("Drawing", "Soften Many Fires", false, SettingText.Of(
             "With more than ten fires, torches and lamps around you each of them shines a little weaker, the more " +
             "there are; the nearest ones keep most of their light. From 40 m on their glow fades, and from 150 m on " +

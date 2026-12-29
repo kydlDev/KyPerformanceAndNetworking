@@ -76,6 +76,9 @@ internal static class ModSettings
     internal static ConfigEntry<bool> FasterNewWorlds { get; private set; }
 
     internal static ConfigEntry<bool> StillAnimalsRest { get; private set; }
+    internal static ConfigEntry<bool> KeepWorldMaps { get; private set; }
+    internal static ConfigEntry<bool> FasterOwnFields { get; private set; }
+    internal static ConfigEntry<bool> LampsByTravel { get; private set; }
     internal static ConfigEntry<bool> LogOnAnotherCore { get; private set; }
     internal static ConfigEntry<bool> FasterShips { get; private set; }
 
@@ -299,6 +302,21 @@ internal static class ModSettings
             "the game never uses. With this on they are left out from the third one of a kind on, and the files of " +
             "places on your way are read a minute before you are there. It looks the same. Not proven yet.",
             "shorter freezes at villages and dungeons, and less memory."));
+        KeepWorldMaps = c.Bind("General", "Keep World Map Pictures", false, SettingText.Of(
+            "The picture of the world map stays in a cache folder, about 50 MB for each world and 512 MB at most, " +
+            "and is read on your next visit instead of being calculated again. The log tells how long it took. " +
+            "Deleting the folder is always safe. Not proven yet.",
+            "a shorter wait when you join a world that you know."));
+        FasterOwnFields = c.Bind("General", "Read Changed Objects Faster", false, SettingText.Of(
+            "Building tools give pieces other values, such as more health. The game searches through every field of " +
+            "such a piece when it appears; with this on each kind of piece is searched once. The values stay the " +
+            "same. Not proven yet.",
+            "bases that were made with building tools appear faster."));
+        LampsByTravel = c.Bind("General", "Check Lamps Only When You Move", false, SettingText.Of(
+            "In the game every lamp and fire asks once a second how far away you are. With this on it asks again " +
+            "only when you went far enough to change the answer. Lamps fade in and out as before. Works while the " +
+            "graphics settings do not limit the number of lamps. Not proven yet.",
+            "less work in bases with many lamps, most of all while you stand still."));
         LogOnAnotherCore = c.Bind("General", "Write The Log On Another Core", false, SettingText.Of(
             "Ordinary lines of LogOutput.log are written every two seconds by another processor core instead of at " +
             "once by the game. Warnings and errors are still written at once. After a crash the last two seconds of " +

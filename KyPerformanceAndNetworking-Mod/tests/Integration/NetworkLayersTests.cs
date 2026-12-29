@@ -22,7 +22,7 @@ public class NetworkLayersTests
         ("Line",
             "SteamCalls SteamLine SteamServers KnownServers LineEstimate SendWindow UploadRates UploadShare " +
             "LineReport LastData LeaveWait SendRules Agreement MessageGuard Talk WorldClock ClockEase LostTime " +
-            "SignsOfLife JoinGrace SteamPost LaneRules ReceiveShare DirectCalls"),
+            "SignsOfLife JoinGrace LineModel SteamPost LaneRules ReceiveShare DirectCalls"),
         // how records and places become bytes
         ("Form",
             "Packing PackingPays PackedRecords CrossplayPacking RecordLine RecordMemory ChangedRecords ChangedBytes " +

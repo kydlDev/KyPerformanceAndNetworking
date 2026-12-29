@@ -33,6 +33,12 @@ internal sealed class CopyGroup
 
     internal int Count => _places?.Length ?? _parts.Count;
 
+    /// <summary>Where they stand; known after <see cref="Close" />.</summary>
+    internal IReadOnlyList<Matrix4x4> Places => _places;
+
+    /// <summary>The space all of them take.</summary>
+    internal Bounds Box => _look.worldBounds;
+
     internal void Add(PieceParts.Part part)
     {
         _parts.Add(part);

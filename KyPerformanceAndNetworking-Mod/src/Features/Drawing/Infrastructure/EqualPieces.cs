@@ -42,7 +42,8 @@ internal static class EqualPieces
     /// <summary>What is drawn this way is drawn anew in every frame.</summary>
     internal static void Round(float now)
     {
-        foreach (CopyGroup group in Shown)
+        bool byCard = CardCopies.Draw(Shown);
+        foreach (CopyGroup group in Shown.Where(one => !byCard))
         {
             group.Draw();
         }
@@ -65,6 +66,7 @@ internal static class EqualPieces
             Shown.ExceptWith(groups);
         }
 
+        CardCopies.News();
         RuleLog.Decision("EqualPieces.Show", Shown.Count);
     }
 

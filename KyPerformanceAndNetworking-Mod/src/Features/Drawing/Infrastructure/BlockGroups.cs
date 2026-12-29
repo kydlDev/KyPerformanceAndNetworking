@@ -155,7 +155,8 @@ internal sealed class BlockGroups
     private void Settle(CopyGroup group, Matrix4x4 toBlock)
     {
         PointSource points = ModelPoints.Of(group.Mesh, group.SubMesh);
-        bool copies = CopyRules.IsWorthIt(points.Places.Length, group.Count);
+        // on the card a copy costs next to nothing, so everything that can be one is one
+        bool copies = CardCopies.Works || CopyRules.IsWorthIt(points.Places.Length, group.Count);
         if (copies)
         {
             group.Close();

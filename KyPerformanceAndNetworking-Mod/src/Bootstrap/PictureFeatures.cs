@@ -44,6 +44,7 @@ internal static class PictureFeatures
             new ReadyFiguresFeature(),
             new LampShadowsFeature(),
             new FarViewFeature(),
+            new CardCopiesFeature(),
             new CrowdedFiresFeature(),
             new FastLaneFeature(),
             new FarParticlesFeature(),

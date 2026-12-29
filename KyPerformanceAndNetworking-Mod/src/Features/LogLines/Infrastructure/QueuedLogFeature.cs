@@ -22,7 +22,8 @@ internal sealed class QueuedLogFeature : IFeature
 
     /// <summary>FND-14: has a switch of its own.</summary>
     internal static FeatureUnit Queue { get; } = FeatureUnits.Make("FND-14", () => { },
-        new ListenerPart("QueuedLog", QueuedLog.Begin, QueuedLog.End));
+        new ListenerPart("QueuedLog", QueuedLog.Begin, QueuedLog.End),
+        new ListenerPart("LimitedLog", LimitedLog.Begin, LimitedLog.End));
 
     public string Id => FeatureId;
 

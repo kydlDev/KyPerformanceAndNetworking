@@ -131,6 +131,27 @@
     {
       "do": "switchSetting",
       "section": "General",
+      "key": "Keep World Map Pictures",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Read Changed Objects Faster",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Check Lamps Only When You Move",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
       "key": "Let Still Animals Rest",
       "other": true,
       "usual": false
@@ -384,6 +405,13 @@
       "do": "switchSetting",
       "section": "Drawing",
       "key": "Show Far Trees And Buildings",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Let The Graphics Card Choose Pieces",
       "other": true,
       "usual": false
     },

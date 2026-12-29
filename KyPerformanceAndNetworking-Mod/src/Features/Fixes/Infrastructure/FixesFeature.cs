@@ -18,12 +18,13 @@ internal sealed class FixesFeature : IFeature
     internal FixesFeature()
     {
         WorldFixes.Effects.EnterWorld = MissingEntries.Clean;
+        WorldFixes.Fonts.EnterWorld = SpareFonts.Share;
         _group = new FeatureGroup(FeatureId, () => ModSettings.GameBugFixes, CreatureFixes.Health,
             CreatureFixes.Breeding, CreatureFixes.Night, WorldFixes.Feasts, WorldFixes.Floors, CreatureFixes.Water,
             CreatureFixes.Warmth, CreatureFixes.Tails, WorldFixes.Growth, WorldFixes.Effects, WorldFixes.Zones,
             WorldFixes.Sounds, CreatureFixes.Ice, WorldFixes.Chests, WorldFixes.Contents,
             WorldFixes.PathRoom, WorldFixes.Doubles,
-            WorldFixes.Lines, CreatureFixes.Boats);
+            WorldFixes.Lines, CreatureFixes.Boats, WorldFixes.Fonts);
         ModLog.Verbose($"FixesFeature: made, id={Id}");
     }
 
