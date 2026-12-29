@@ -24,7 +24,7 @@ internal sealed class EqualThingsFeature : IFeature
 
     public bool IsEnabled()
     {
-        return RuleLog.Decision("EqualThingsFeature.IsEnabled", _group.IsEnabled());
+        return RuleLog.Decision("EqualThingsFeature.IsEnabled", _group.IsEnabled() && CrashGuard.Allows());
     }
 
     public bool Start()

@@ -15,7 +15,8 @@ internal sealed class DrawingFeature : IFeature
 
     internal DrawingFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => DrawingSettings.FarBuildingsAsBlocks, SceneryUnits.Far,
+        _group = new FeatureGroup(FeatureId, () => DrawingSettings.FarBuildingsAsBlocks, SceneryUnits.Guard,
+            SceneryUnits.Far,
             SceneryUnits.FarMeshes);
         ModLog.Verbose($"DrawingFeature: made, id={Id}");
     }
@@ -24,7 +25,7 @@ internal sealed class DrawingFeature : IFeature
 
     public bool IsEnabled()
     {
-        return RuleLog.Decision("DrawingFeature.IsEnabled", _group.IsEnabled());
+        return RuleLog.Decision("DrawingFeature.IsEnabled", _group.IsEnabled() && CrashGuard.Allows());
     }
 
     public bool Start()

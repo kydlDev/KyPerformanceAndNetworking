@@ -33,6 +33,7 @@ internal static class WorldFeatures
             new FarChangesFeature(),
             new BuildingsFeature(),
             new CreaturesFeature(),
+            new RestFeature(),
             new FiguresFeature(),
             new MovementFeature(),
             new MiningFeature(),

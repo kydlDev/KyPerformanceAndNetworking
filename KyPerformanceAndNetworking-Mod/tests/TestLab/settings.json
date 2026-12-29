@@ -13,6 +13,8 @@
   {"section": "General", "key": "Enable Lighter Lights And Sounds", "kind": "switch", "mustShow": "of many equal sounds only the nearest play", "provenBy": ["equal-sounds"]},
   {"section": "General", "key": "Enable Calmer Memory Cleanup", "kind": "switch", "mustShow": "collections a minute while garbage is made: fewer with it", "provenBy": []},
   {"section": "General", "key": "Enable Game Bug Fixes", "kind": "switch", "mustShow": "a creature with a broken health value dies; warm beside a fire; wet dries", "provenBy": []},
+  {"section": "General", "key": "Make New Land Step By Step", "kind": "switch", "mustShow": "new land of the same seed made with and without it: every object the same; the longest frame is shorter", "provenBy": []},
+  {"section": "General", "key": "Let Still Animals Rest", "kind": "switch", "mustShow": "steps of the bodies of 30 still boars a second: about a quarter with it; hunger and breeding the same", "provenBy": []},
   {"section": "General", "key": "Step Aside For Other Mods", "kind": "switch", "mustShow": "with another mod on the same method: on = our unit stands down, off = it works", "provenBy": []},
   {"section": "Multiplayer", "key": "Upload Limit In KB Per Second", "kind": "number 128-20480", "mustShow": "bytes a second to two pretend players that want everything: never above it; at 128, 512, 1024, 4096, 20480", "provenBy": []},
   {"section": "Multiplayer", "key": "Best Player Runs Each Creature", "kind": "switch", "mustShow": "a creature beside a pretend player with a bad line goes to the better one", "provenBy": []},

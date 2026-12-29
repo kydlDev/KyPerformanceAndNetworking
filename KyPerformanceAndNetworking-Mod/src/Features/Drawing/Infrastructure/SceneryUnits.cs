@@ -20,6 +20,11 @@ internal static class SceneryUnits
         new HarmonyPatchPart("REN-02", typeof(PieceWornPatch), "buildings are drawn piece by piece",
             "WearNTear.SetHealthVisual"));
 
+    /// <summary>REN-04: a session without our own drawing after a crash of the graphics driver.</summary>
+    internal static FeatureUnit Guard { get; } = FeatureUnits.Make("REN-04", CrashGuard.End,
+        new ListenerPart("CrashGuard", () => FeatureBook.Listen(CrashGuard.Round),
+            () => FeatureBook.Quit(CrashGuard.Round)));
+
     /// <summary>REN-36: far blocks are only a mesh; a part of the blocks of buildings.</summary>
     internal static FeatureUnit FarMeshes { get; } = FeatureUnits.Make("REN-36", HeldBlocks.Forget,
         new HarmonyPatchPart("REN-36", typeof(FireShelterPatch), "rain puts out far fires", "Fireplace.CheckWet"));

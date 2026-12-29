@@ -1,5 +1,6 @@
 // WorldFixes.cs - Mistakes of the game with things and places.
 
+using KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Integrations.Harmony;
@@ -60,6 +61,11 @@ internal static class WorldFixes
     internal static FeatureUnit Lines { get; } = FeatureUnits.Make("FIX-32", StationLines.Forget,
         new HarmonyPatchPart("FIX-32", typeof(StationLinePatch), "looking at a workbench extension costs time",
             "StationExtension.StartConnectionEffect"));
+
+    /// <summary>SIM-12: room for links of the path map.</summary>
+    internal static FeatureUnit PathRoom { get; } = FeatureUnits.Make("SIM-12", PathLinkRoom.Forget,
+        new ListenerPart("PathLinkRoom", () => FeatureBook.Listen(PathLinkRoom.Round),
+            () => FeatureBook.Quit(PathLinkRoom.Round)));
 
     /// <summary>FIX-20: a feast shows what is left of it.</summary>
     internal static FeatureUnit Feasts { get; } = FeatureUnits.Make("FIX-20", () => { },

@@ -66,6 +66,10 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> PreparePortals { get; private set; }
 
+    internal static ConfigEntry<bool> NewLandInSteps { get; private set; }
+
+    internal static ConfigEntry<bool> StillAnimalsRest { get; private set; }
+
     // [Game start]
     internal static ConfigEntry<bool> SettingsFilesOnce { get; private set; }
 
@@ -266,6 +270,17 @@ internal static class ModSettings
             "error, fires without sound, serpents that hang at low FPS, nights that take too long to sleep through " +
             "on a slow server, feasts that show the wrong number of portions, and a few more.",
             "the game does what it was made to do in these cases."));
+        NewLandInSteps = c.Bind("General", "Make New Land Step By Step", false, SettingText.Of(
+            "Land nobody has been to gets all of its trees, bushes and stones in one frame. With this on they come " +
+            "kind by kind within a tenth of a second, at exactly the same places. Land close to you is finished at " +
+            "once. Works alone and for the player who hosts. Not proven yet, so try it in a world of its own first.",
+            "fewer stutters while you explore."));
+        StillAnimalsRest = c.Bind("General", "Let Still Animals Rest", false, SettingText.Of(
+            "With 20 or more creatures around you, those that have stood still for three seconds are looked after 12 " +
+            "instead of 50 times a second. They are fully awake when a player comes within 8 metres, and at once " +
+            "when they move, are pushed, hit, called or alerted. Hunger, healing and breeding stay the same. Not " +
+            "proven yet.",
+            "more FPS near large herds of tame animals."));
         StepAside = c.Bind("General", "Step Aside For Other Mods", false, SettingText.Of(
             "Off: this mod does all of its work, and when another performance mod changes the same part of the game, " +
             "that part of the other mod is switched off while you play. Its files and settings are not touched. " +
