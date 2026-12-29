@@ -14,6 +14,9 @@ internal sealed class WorkCounter
 
     internal long Skipped { get; private set; }
 
+    /// <summary>The same two numbers since the start of the game; the report does not set them back.</summary>
+    internal (long Done, long Skipped) Ever { get; private set; }
+
     /// <summary>Nothing happened since the numbers began at zero: the report leaves it out.</summary>
     internal bool IsIdle => Done + Skipped == 0L;
 
@@ -22,6 +25,7 @@ internal sealed class WorkCounter
     {
         Done += worked ? 1 : 0;
         Skipped += worked ? 0 : 1;
+        Ever = (Ever.Done + (worked ? 1 : 0), Ever.Skipped + (worked ? 0 : 1));
         if (RuleLog.Due("WorkCounter.Count", RuleLog.DetailSeconds))
         {
             RuleLog.Every("WorkCounter.Count", RuleLog.DetailSeconds,

@@ -1,0 +1,128 @@
+{
+  "name": "still-animals",
+  "description": "Let Still Animals Rest: 30 tame boars rest while they stand, wake when the player comes, and stay alive and tame (SIM-06)",
+  "timeout": 300,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdInPen",
+      "args": {
+        "prefab": "Boar",
+        "count": 30,
+        "side": 2.5,
+        "perRow": 6,
+        "first": 14
+      },
+      "expect": 30,
+      "stop": true,
+      "label": "30 tame boars"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Let Still Animals Rest": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SIM-06"
+      },
+      "contains": "SIM-06",
+      "label": "the part runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.workPercent",
+      "min": 20,
+      "max": 92,
+      "label": "steps of bodies are left out"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdLives",
+      "expect": 30,
+      "label": "all are there"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdTame",
+      "expect": 30,
+      "label": "and tame"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.herdWalked",
+        "min": 5
+      },
+      "timeout": 90,
+      "label": "they still walk about"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Let Still Animals Rest": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdEnds",
+      "expect": 30
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

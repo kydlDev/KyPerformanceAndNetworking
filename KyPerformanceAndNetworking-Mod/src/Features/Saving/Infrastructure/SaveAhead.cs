@@ -24,9 +24,13 @@ internal static class SaveAhead
     private static readonly Queue<ZDOID> Waiting = new();
     private static readonly Stopwatch Watch = new();
     private static List<ZDOID> _last = new();
+    private static int _lastReady;
     private static double _perMs = 100d;
     private static bool _refused;
     private static SaveTable[] _tables;
+
+    /// <summary>Percent of the objects of the last save that were ready before it.</summary>
+    internal static int LastPercent { get; private set; }
 
     internal static void Round(float now)
     {
@@ -81,6 +85,7 @@ internal static class SaveAhead
             ready.Clear();
         }
 
+        _lastReady = ready.Count;
         SavingAheadFeature.Ahead.Counter.Count(ready.Count > 0);
         ModLog.Verbose($"SaveAhead.Use: {ready.Count} ready, {wrong} wrong");
         return ready.Count > 0 ? _tables : null;
@@ -90,6 +95,8 @@ internal static class SaveAhead
     internal static void Saved(IEnumerable<ZDOID> ids)
     {
         _tables = null;
+        LastPercent = _last.Count == 0 ? 0 : (int)(100L * _lastReady / _last.Count);
+        _lastReady = 0;
         Numbers.Clear();
         Waiting.Clear();
         _last = SavingAheadFeature.IsOn && ids != null ? ids.ToList() : new List<ZDOID>();

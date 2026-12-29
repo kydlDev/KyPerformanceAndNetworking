@@ -79,6 +79,12 @@ internal static class CrowdedFires
         return RuleLog.Decision("CrowdedFires.Text", text);
     }
 
+    /// <summary>What is left of one fire, 0 is the nearest. Expected outcome: all of it when there is none.</summary>
+    internal static (float Light, float Glow, float Flame) At(int rank)
+    {
+        return RuleLog.Decision("CrowdedFires.At", rank >= 0 && rank < Fires.Count ? Fires[rank].Now : (1f, 1f, 1f));
+    }
+
     // nearest first; only fires that burn and can be seen at all count
     private static void Rank(Vector3 eye)
     {

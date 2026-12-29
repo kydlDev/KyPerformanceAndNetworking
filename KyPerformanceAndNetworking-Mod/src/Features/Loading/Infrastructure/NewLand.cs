@@ -29,6 +29,9 @@ internal static class NewLand
     private static Job _job;
     private static bool _own;
 
+    /// <summary>Are plants of new land on their way?</summary>
+    internal static bool Works => _job != null;
+
     /// <summary>
     ///     The game wants to place all plants of new land now. Expected outcome: true when they come over the next
     ///     frames; false leaves it to the game.
