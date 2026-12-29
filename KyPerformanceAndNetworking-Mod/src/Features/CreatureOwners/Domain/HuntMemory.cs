@@ -55,9 +55,10 @@ internal sealed class HuntMemory<T>
     /// <summary>Forgets what is too old. Returns how many.</summary>
     internal int Tidy(double now)
     {
+        int before = Count;
         var old = _known.Where(one => now >= one.Value.Until).Select(one => one.Key).ToList();
         old.ForEach(creature => _known.Remove(creature));
-        return RuleLog.Decision("HuntMemory.Tidy", old.Count);
+        return RuleLog.Decision("HuntMemory.Tidy", before - Count);
     }
 
     internal void Clear()

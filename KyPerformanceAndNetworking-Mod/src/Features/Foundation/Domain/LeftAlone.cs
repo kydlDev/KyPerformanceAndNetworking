@@ -20,7 +20,7 @@ internal static class LeftAlone
 
     internal static bool Has(int kind)
     {
-        return RuleLog.Decision("LeftAlone.Has", Kinds.Count > 0 && Kinds.Contains(kind));
+        return RuleLog.Decision("LeftAlone.Has", Kinds.Contains(kind));
     }
 
     internal static void Clear()

@@ -51,7 +51,7 @@ internal static class HighGround
     /// </summary>
     internal static void Round(float seconds)
     {
-        Use(GroundReach.Metres(ServerChoice.Allows, ModSettings.GroundMetres.Value));
+        Use(GroundReach.Metres(ServerChoice.Allows, GameplaySettings.GroundMetres.Value));
         if (RuleLog.Due("HighGround.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("HighGround.Round", RuleLog.DetailSeconds, $"HighGround.Round: {_metres:0} m, " +

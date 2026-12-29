@@ -43,6 +43,9 @@ internal sealed class WallMap
     /// <summary>How many pieces it knows.</summary>
     internal int Pieces => _pieces.Count;
 
+    /// <summary>Places it has made for boxes and for notes; those of walls that are gone are used again.</summary>
+    internal (int Boxes, int Notes) Room => (_boxes.Length, _notes.Length);
+
     internal void Add(int piece, WallBox wall)
     {
         int box = _freeBoxes.Count > 0 ? _freeBoxes.Pop() : _usedBoxes++;

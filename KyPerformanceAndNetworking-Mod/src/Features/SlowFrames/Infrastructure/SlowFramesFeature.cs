@@ -17,7 +17,7 @@ internal sealed class SlowFramesFeature : IFeature
 
     internal SlowFramesFeature()
     {
-        _group = new FeatureGroup(FeatureId, () => ModSettings.SlowMotionInsteadOfFreezes, Brake);
+        _group = new FeatureGroup(FeatureId, () => GameplaySettings.SlowMotionInsteadOfFreezes, Brake);
         ModLog.Verbose($"SlowFramesFeature: made, id={Id}");
     }
 

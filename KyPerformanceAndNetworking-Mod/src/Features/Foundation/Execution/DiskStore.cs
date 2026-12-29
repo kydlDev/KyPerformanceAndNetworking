@@ -24,13 +24,11 @@ internal sealed class DiskStore : IByteStore, IDisposable
 
     private readonly Func<DateTime> _clock;
     private readonly string _folder;
-    private readonly HashSet<string> _known = new();
     private readonly long _most;
-    private readonly Queue<(string Key, byte[] Content)> _queue = new();
+    private readonly WriteQueue _queue = new(MostWaiting);
     private readonly Thread _writer;
     private long _bytes;
     private bool _ends;
-    private long _waiting;
 
     /// <param name="folder">Only for this store.</param>
     /// <param name="most">Bytes of all files together.</param>
@@ -44,6 +42,9 @@ internal sealed class DiskStore : IByteStore, IDisposable
         _writer.Start();
         RuleLog.Verbose($"DiskStore: at most {most} bytes");
     }
+
+    /// <summary>Is its thread there?</summary>
+    internal bool Works => _writer.IsAlive;
 
     public byte[] Read(string key)
     {
@@ -82,13 +83,8 @@ internal sealed class DiskStore : IByteStore, IDisposable
         bool takes;
         lock (_queue)
         {
-            takes = !_ends && _waiting + content.Length <= MostWaiting && _known.Add(key);
-            if (takes)
-            {
-                _waiting += content.Length;
-                _queue.Enqueue((key, content));
-                Monitor.PulseAll(_queue);
-            }
+            takes = _queue.Add(key, content);
+            Monitor.PulseAll(_queue);
         }
 
         if (RuleLog.Take("DiskStore.Write", RuleLog.DetailSeconds))
@@ -136,13 +132,12 @@ internal sealed class DiskStore : IByteStore, IDisposable
     {
         lock (_queue)
         {
-            while (_queue.Count == 0 && !_ends)
+            while (_queue.IsEmpty && !_ends)
             {
                 Monitor.Wait(_queue);
             }
 
-            next = _queue.Count > 0 ? _queue.Dequeue() : default;
-            _waiting -= next.Content?.Length ?? 0;
+            next = _queue.Next();
             return next.Key != null;
         }
     }

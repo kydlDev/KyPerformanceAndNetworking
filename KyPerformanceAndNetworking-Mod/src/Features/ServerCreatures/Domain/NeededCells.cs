@@ -34,7 +34,7 @@ internal sealed class NeededCells
             }
         }
 
-        RuleLog.Decision("NeededCells.Add", _cells.Count);
+        RuleLog.Verbose($"NeededCells.Add: {_cells.Count} cell(s)");
     }
 
     internal bool Has(float x, float z)
@@ -44,7 +44,7 @@ internal sealed class NeededCells
 
     internal void Clear()
     {
-        RuleLog.Decision("NeededCells.Clear", _cells.Count);
+        RuleLog.Verbose($"NeededCells.Clear: {_cells.Count} cell(s)");
         _cells.Clear();
     }
 

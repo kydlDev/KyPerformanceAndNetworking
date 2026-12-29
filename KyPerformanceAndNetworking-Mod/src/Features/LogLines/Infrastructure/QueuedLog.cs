@@ -27,6 +27,8 @@ internal sealed class QueuedLog : ILogListener
     private readonly AutoResetEvent _wake = new(false);
     private readonly object _writing = new();
     private volatile bool _ends;
+    private string _fault;
+    private int _lost;
 
     private QueuedLog(DiskLogListener file)
     {
@@ -98,14 +100,28 @@ internal sealed class QueuedLog : ILogListener
             List<string> lines = _lines.Take();
             try
             {
+                WriteFault();
                 lines.ForEach(_file.LogWriter.WriteLine);
                 _file.LogWriter.Flush();
                 Written += lines.Count;
             }
-            catch (Exception)
+            catch (Exception e)
             {
-                // the disk is full or the file is closed: the game itself must go on
+                // the disk is full or the file is closed: the game goes on, and the next line that can be written tells
+                // it
+                _fault = $"{e.GetType().FullName}: {e.Message}";
+                _lost += lines.Count;
             }
+        }
+    }
+
+    private void WriteFault()
+    {
+        if (_fault != null)
+        {
+            _file.LogWriter.WriteLine($"[Warning:KyPerformanceAndNetworking] {_lost} line(s) not written: {_fault}");
+            _fault = null;
+            _lost = 0;
         }
     }
 }

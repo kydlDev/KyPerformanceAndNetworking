@@ -53,20 +53,20 @@ internal sealed class GameplayFeature : IFeature
         ThingUnits.Ground.EnterWorld = HighGround.Begin;
         IFeature[] all =
         {
-            new GameplayFeature("love-potion", () => ModSettings.LovePotionAttracts, PlayUnits.Potion),
-            new GameplayFeature("fish-at-the-edge", () => ModSettings.NoFishBeyondEdge, PlayUnits.Fish),
-            new GameplayFeature("tame-home", () => ModSettings.TamesForgetHome, PlayUnits.Home),
-            new GameplayFeature("harvest", () => ModSettings.HarvestIntoInventory, PlayUnits.Harvest),
-            new GameplayFeature("faster-ships", () => ModSettings.FasterShips, PlayUnits.Ships),
-            new GameplayFeature("raids", () => ModSettings.RaidsEndOnTime, PlayUnits.Raids),
-            new GameplayFeature("item-piles", () => ModSettings.MergeDroppedItems, ThingUnits.Piles),
-            new GameplayFeature("far-marks", () => ModSettings.CorrectFarMarks, ThingUnits.Marks),
-            new GameplayFeature("smoke-and-dust", () => ModSettings.LessSmokeAndDust, ThingUnits.Dust),
-            new GameplayFeature("plant-light", () => ModSettings.PlantsGiveNoLight, ThingUnits.Glow),
-            new GameplayFeature("bees", () => ModSettings.FewerBees, ThingUnits.Bees),
-            new GameplayFeature("fair-defence", () => ModSettings.FairDefence, PlayUnits.Defence),
-            new GameplayFeature("magic-shields", () => ModSettings.FairShields, PlayUnits.Shields),
-            new GameplayFeature("high-ground", () => ModSettings.KeepHighGround, ThingUnits.Ground)
+            new GameplayFeature("love-potion", () => GameplaySettings.LovePotionAttracts, PlayUnits.Potion),
+            new GameplayFeature("fish-at-the-edge", () => GameplaySettings.NoFishBeyondEdge, PlayUnits.Fish),
+            new GameplayFeature("tame-home", () => GameplaySettings.TamesForgetHome, PlayUnits.Home),
+            new GameplayFeature("harvest", () => GameplaySettings.HarvestIntoInventory, PlayUnits.Harvest),
+            new GameplayFeature("faster-ships", () => GameplaySettings.FasterShips, PlayUnits.Ships),
+            new GameplayFeature("raids", () => GameplaySettings.RaidsEndOnTime, PlayUnits.Raids),
+            new GameplayFeature("item-piles", () => GameplaySettings.MergeDroppedItems, ThingUnits.Piles),
+            new GameplayFeature("far-marks", () => GameplaySettings.CorrectFarMarks, ThingUnits.Marks),
+            new GameplayFeature("smoke-and-dust", () => GameplaySettings.LessSmokeAndDust, ThingUnits.Dust),
+            new GameplayFeature("plant-light", () => GameplaySettings.PlantsGiveNoLight, ThingUnits.Glow),
+            new GameplayFeature("bees", () => GameplaySettings.FewerBees, ThingUnits.Bees),
+            new GameplayFeature("fair-defence", () => GameplaySettings.FairDefence, PlayUnits.Defence),
+            new GameplayFeature("magic-shields", () => GameplaySettings.FairShields, PlayUnits.Shields),
+            new GameplayFeature("high-ground", () => GameplaySettings.KeepHighGround, ThingUnits.Ground)
         };
         ModLog.Verbose($"GameplayFeature.All: returns {all.Length} feature(s)");
         return all;
