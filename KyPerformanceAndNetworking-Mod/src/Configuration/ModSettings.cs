@@ -63,6 +63,7 @@ internal static class ModSettings
     internal static ConfigEntry<int> UploadLimit { get; private set; }
 
     internal static ConfigEntry<bool> BestPlayerRunsCreatures { get; private set; }
+    internal static ConfigEntry<bool> GroundFromServer { get; private set; }
     internal static ConfigEntry<bool> ServerRunsCreatures { get; private set; }
     internal static ConfigEntry<bool> LeanPackets { get; private set; }
     internal static ConfigEntry<bool> SmallMessagesFirst { get; private set; }
@@ -79,6 +80,8 @@ internal static class ModSettings
     internal static ConfigEntry<bool> KeepWorldMaps { get; private set; }
     internal static ConfigEntry<bool> FasterOwnFields { get; private set; }
     internal static ConfigEntry<bool> LampsByTravel { get; private set; }
+    internal static ConfigEntry<bool> WatchFilesLessOften { get; private set; }
+    internal static ConfigEntry<bool> SmallGrassLists { get; private set; }
     internal static ConfigEntry<bool> LogOnAnotherCore { get; private set; }
     internal static ConfigEntry<bool> FasterShips { get; private set; }
 
@@ -317,6 +320,16 @@ internal static class ModSettings
             "only when you went far enough to change the answer. Lamps fade in and out as before. Works while the " +
             "graphics settings do not limit the number of lamps. Not proven yet.",
             "less work in bases with many lamps, most of all while you stand still."));
+        WatchFilesLessOften = c.Bind("General", "Check Settings Files Less Often", false, SettingText.Of(
+            "Many mods watch their settings file for changes, and each of these folders is listed more than once a " +
+            "second. With this on every five seconds. A change that you make in a settings file while the game runs " +
+            "counts up to five seconds later. Not proven yet.",
+            "less garbage with many mods."));
+        SmallGrassLists = c.Bind("General", "Smaller Lists Of Grass", false, SettingText.Of(
+            "Every kind of grass in every small patch of land has a list with room for 1,024 plants, 64 KB each. " +
+            "With this on a list begins with room for 64 and grows when it is needed. The grass is the same. Not " +
+            "proven yet.",
+            "less memory in meadows and forests."));
         LogOnAnotherCore = c.Bind("General", "Write The Log On Another Core", false, SettingText.Of(
             "Ordinary lines of LogOutput.log are written every two seconds by another processor core instead of at " +
             "once by the game. Warnings and errors are still written at once. After a crash the last two seconds of " +
@@ -355,6 +368,11 @@ internal static class ModSettings
             "needs the mod; with players who have it too it can also move creatures in a fight. Not tried in large " +
             "fights yet.",
             "creatures lag less for the group when one player has a slow PC or a bad connection."));
+        GroundFromServer = c.Bind("Multiplayer", "Ground From The Server", false, SettingText.Of(
+            "The server builds the land ahead of a travelling player and sends it to him. Needs the mod and this " +
+            "setting on both sides. It costs traffic, so this is a trial. The first tiles are compared with your own " +
+            "calculation, and after any difference nothing more is taken. Not proven yet.",
+            "less waiting for new land on a PC with a slow processor."));
         ServerRunsCreatures = c.Bind("Multiplayer", "Server Runs Calm Creatures", false, SettingText.Of(
             "Only for a dedicated server. It calculates wild creatures that hunt nobody, and the ground and walls " +
             "around them. A creature that hunts a player is given to him at once. Tames, bosses, ships and spawners " +

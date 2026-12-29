@@ -9,37 +9,48 @@ namespace KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 internal sealed class CopyDraw
 {
     private const int MostInOneOrder = 511;
-    private readonly Dictionary<(Mesh, int, Material), (Renderer Like, List<Matrix4x4> Places)> _groups = new();
-    private readonly MaterialPropertyBlock _values = new();
 
-    internal void Add(Mesh mesh, Renderer like, Matrix4x4 at)
+    private readonly Dictionary<(Mesh, int, Material), (FigureLook.Part Like, List<Matrix4x4> Places)> _groups = new();
+
+    // lists of the frame before, so a crowd makes no garbage
+    private readonly Stack<List<Matrix4x4>> _spare = new();
+
+    internal void Add(PoseSet.Part[] pose, FigureLook look, Matrix4x4 at)
     {
-        Material[] materials = like.sharedMaterials;
-        for (int i = 0; i < Mathf.Min(mesh.subMeshCount, materials.Length); i++)
+        int count = Mathf.Min(pose.Length, look.Parts.Length);
+        for (int i = 0; i < count; i++)
         {
-            if (materials[i] != null)
+            FigureLook.Part like = look.Parts[i];
+            for (int sub = 0; sub < Mathf.Min(pose[i].Mesh.subMeshCount, like.Materials.Length); sub++)
             {
-                Place(mesh, i, materials[i], like, at);
+                if (like.Materials[sub] != null)
+                {
+                    Place(pose[i].Mesh, sub, like, at * pose[i].At);
+                }
             }
         }
 
-        RuleLog.Decision("CopyDraw.Add", materials.Length);
+        RuleLog.Decision("CopyDraw.Add", count);
     }
 
     /// <summary>Draws all of them and forgets them. Returns the number of orders.</summary>
     internal int Draw()
     {
         int orders = 0;
-        foreach (KeyValuePair<(Mesh Mesh, int Sub, Material Material), (Renderer Like, List<Matrix4x4> Places)> one in
-                 _groups)
+        foreach (KeyValuePair<(Mesh Mesh, int Sub, Material Material), (FigureLook.Part Like, List<Matrix4x4> Places)>
+                     one in _groups)
         {
-            for (int from = 0; from < one.Value.Places.Count; from += MostInOneOrder)
+            List<Matrix4x4> places = one.Value.Places;
+            for (int from = 0; from < places.Count; from += MostInOneOrder)
             {
-                int count = Mathf.Min(MostInOneOrder, one.Value.Places.Count - from);
                 Graphics.RenderMeshInstanced(LookOf(one.Key.Material, one.Value.Like), one.Key.Mesh, one.Key.Sub,
-                    one.Value.Places, count, from);
+                    places,
+                    Mathf.Min(MostInOneOrder, places.Count - from), from);
                 orders++;
             }
+
+            places.Clear();
+            _spare.Push(places);
         }
 
         _groups.Clear();
@@ -47,39 +58,37 @@ internal sealed class CopyDraw
     }
 
     // a figure with colours of its own, or a material that cannot draw copies, is drawn alone
-    private void Place(Mesh mesh, int sub, Material material, Renderer like, Matrix4x4 at)
+    private void Place(Mesh mesh, int sub, FigureLook.Part like, Matrix4x4 at)
     {
-        bool together = material.enableInstancing && !like.HasPropertyBlock();
+        Material material = like.Materials[sub];
+        bool together = material.enableInstancing && like.Values == null;
         if (!together)
         {
             RenderParams look = LookOf(material, like);
-            if (like.HasPropertyBlock())
-            {
-                like.GetPropertyBlock(_values);
-                look.matProps = _values;
-            }
-
+            look.matProps = like.Values;
             Graphics.RenderMesh(look, mesh, sub, at);
         }
-        else if (_groups.TryGetValue((mesh, sub, material), out (Renderer Like, List<Matrix4x4> Places) group))
+        else if (_groups.TryGetValue((mesh, sub, material), out (FigureLook.Part Like, List<Matrix4x4> Places) group))
         {
             group.Places.Add(at);
         }
         else
         {
-            _groups[(mesh, sub, material)] = (like, new List<Matrix4x4> { at });
+            List<Matrix4x4> places = _spare.Count > 0 ? _spare.Pop() : new List<Matrix4x4>();
+            places.Add(at);
+            _groups[(mesh, sub, material)] = (like, places);
         }
 
         RuleLog.Decision("CopyDraw.Place", together);
     }
 
-    private static RenderParams LookOf(Material material, Renderer like)
+    private static RenderParams LookOf(Material material, FigureLook.Part like)
     {
         return RuleLog.Decision("CopyDraw.LookOf", new RenderParams(material)
         {
-            layer = like.gameObject.layer,
-            shadowCastingMode = like.shadowCastingMode,
-            receiveShadows = like.receiveShadows,
+            layer = like.Layer,
+            shadowCastingMode = like.Shadows,
+            receiveShadows = like.Receives,
             worldBounds = new Bounds(Vector3.zero, Vector3.one * 100000f)
         });
     }

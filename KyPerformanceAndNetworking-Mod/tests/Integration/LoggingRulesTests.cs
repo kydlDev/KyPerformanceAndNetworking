@@ -81,6 +81,7 @@ public class LoggingRulesTests
         "FullTextures.cs: ToString",
         "LineQueue.cs: Add",
         "LineQueue.cs: Take",
+        "WatchTurns.cs: IsDue",
         "JoinFile.cs: NameOf",
         "JoinFile.cs: KeyOf",
         "JoinFile.cs: Save",

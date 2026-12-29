@@ -44,6 +44,8 @@ internal static class DrawingSettings
     internal static ConfigEntry<bool> FewerSmallLampShadows { get; private set; }
     internal static ConfigEntry<bool> FarTreesAndBuildings { get; private set; }
     internal static ConfigEntry<bool> CardChoosesPieces { get; private set; }
+    internal static ConfigEntry<bool> DistantPlayersDrawnOnly { get; private set; }
+    internal static ConfigEntry<bool> FarChangedGround { get; private set; }
     internal static ConfigEntry<bool> KeepBlocksOnDisk { get; private set; }
 
     internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
@@ -187,6 +189,17 @@ internal static class DrawingSettings
             "them you see. It uses a shader of this mod, so pieces can look a little different. Not proven yet, and " +
             "nobody has looked at it.",
             "more FPS in very large bases, most of all with a slow processor."));
+        DistantPlayersDrawnOnly = c.Bind("Drawing", "Very Far Players Without An Object", false, SettingText.Of(
+            "Only together with Draw Far Figures From Ready Poses. Players further away than about 130 m are only " +
+            "drawn; the game does not make an object for them. How somebody looks is learned while he is nearer. " +
+            "Everything that counts players looks at most 100 m far and stays right. Not proven yet, and nobody has " +
+            "looked at it yet.",
+            "more FPS in very large groups that are spread over the land."));
+        FarChangedGround = c.Bind("Drawing", "Show Dug And Raised Ground From Afar", false, SettingText.Of(
+            "Hills, walls of earth and pits that somebody made are seen in the far land, too, as far as this PC " +
+            "knows them: a host knows the whole visited world, a guest what he has seen since he joined. Not proven " +
+            "yet, and nobody has looked at it yet.",
+            "raised ground no longer appears out of nothing."));
         SoftenManyFires = c.Bind("Drawing", "Soften Many Fires", false, SettingText.Of(
             "With more than ten fires, torches and lamps around you each of them shines a little weaker, the more " +
             "there are; the nearest ones keep most of their light. From 40 m on their glow fades, and from 150 m on " +

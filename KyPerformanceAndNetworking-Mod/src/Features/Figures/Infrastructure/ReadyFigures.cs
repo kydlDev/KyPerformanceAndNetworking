@@ -2,6 +2,7 @@
 
 // kydl:read-only-observer - only the picture is another one; the creature lives, eats and is hit as in the game.
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
@@ -32,6 +33,12 @@ internal static class ReadyFigures
     internal static string Text => $"{Known.Values.Count(one => one.Drawn)} of {Known.Count} figure(s) from ready " +
                                    $"poses, {Sets.Count} look(s), {Sets.Values.Sum(one => one.Models)} model(s)";
 
+    /// <summary>A figure has this look now; the poses are filled little by little.</summary>
+    internal static event Action<GameObject, PoseSet, FigureLook> Dressed;
+
+    /// <summary>Somebody else wants figures in the same picture.</summary>
+    internal static event Action<CopyDraw> More;
+
     internal static void Round(float now)
     {
         Camera camera = Utils.GetMainCamera();
@@ -52,6 +59,7 @@ internal static class ReadyFigures
             }
         }
 
+        More?.Invoke(Copies);
         int orders = Copies.Draw();
         ReadyFiguresFeature.Poses.Counter.Count(orders > 0);
         if (RuleLog.Due("ReadyFigures.Round", RuleLog.DetailSeconds))
@@ -135,6 +143,12 @@ internal static class ReadyFigures
             Sets[look] = set = new PoseSet();
         }
 
+        if (figure.Set != set || figure.Look == null)
+        {
+            figure.Look = new FigureLook(figure.Models);
+            Dressed?.Invoke(figure.Root.gameObject, set, figure.Look);
+        }
+
         figure.Set = set;
         RuleLog.Decision("ReadyFigures.Dress", look);
     }
@@ -163,17 +177,8 @@ internal static class ReadyFigures
     {
         figure.Phase += Time.deltaTime / Mathf.Max(0.1f, figure.Set.Seconds(figure.Gait));
         PoseSet.Part[] parts = figure.Set.Of(figure.Gait, PoseRules.At(figure.Phase));
-        Matrix4x4 at = one.transform.localToWorldMatrix;
-        int count = Mathf.Min(parts.Length, figure.Models.Count);
-        for (int i = 0; i < count; i++)
-        {
-            if (figure.Models[i] != null)
-            {
-                Copies.Add(parts[i].Mesh, figure.Models[i], at * parts[i].At);
-            }
-        }
-
-        RuleLog.Decision("ReadyFigures.Draw", count);
+        Copies.Add(parts, figure.Look, one.transform.localToWorldMatrix);
+        RuleLog.Decision("ReadyFigures.Draw", parts.Length);
     }
 
     // the renderers themselves stay switched on, so nobody else notices
@@ -197,6 +202,7 @@ internal static class ReadyFigures
         internal bool Drawn;
         internal bool Far;
         internal Gait Gait;
+        internal FigureLook Look;
         internal List<Renderer> Models = new();
         internal double Phase;
         internal Transform Root;

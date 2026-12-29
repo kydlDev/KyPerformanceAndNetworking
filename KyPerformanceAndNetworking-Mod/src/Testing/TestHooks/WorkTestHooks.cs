@@ -1,6 +1,7 @@
 // WorkTestHooks.cs - the DrakesTestLab hooks that tell how often a part worked and how often it left work out.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
@@ -17,7 +18,37 @@ namespace KyPerformanceAndNetworking.Testing.TestHooks;
 internal static class WorkTestHooks
 {
     private static (long Done, long Skipped) _before;
+    private static readonly Dictionary<string, (long Done, long Skipped)> AllBefore = new();
     private static string _id;
+
+    /// From now on the work of all parts is counted, see partsIdle. Returns how many parts there are.
+    [TestHook("KyPerformanceAndNetworking.partsBegin")]
+    private static int PartsBegin()
+    {
+        AllBefore.Clear();
+        foreach (FeatureUnit unit in FeatureBook.All)
+        {
+            AllBefore[unit.Id] = unit.Counter.Ever;
+        }
+
+        return AllBefore.Count;
+    }
+
+    /// Which of these parts (their names with blanks between them) did nothing since partsBegin: neither work nor
+    /// leaving work out. Returns "none" when all of them acted.
+    [TestHook("KyPerformanceAndNetworking.partsIdle")]
+    private static string PartsIdle(string ids)
+    {
+        string[] wanted = ids.Split(' ');
+        var idle = wanted.Where(id =>
+        {
+            FeatureUnit unit = FeatureBook.All.FirstOrDefault(one => one.Id == id);
+            return unit == null || (AllBefore.TryGetValue(id, out (long, long) before) && unit.Counter.Ever == before);
+        }).ToList();
+        string result = idle.Count == 0 ? "none" : string.Join(" ", idle);
+        ModLog.Info($"WorkTestHooks.PartsIdle: {wanted.Length} part(s), idle: {result}");
+        return result;
+    }
 
     /// From now on the work of this part is counted. Returns its state.
     [TestHook("KyPerformanceAndNetworking.workBegin")]

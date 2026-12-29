@@ -1,0 +1,545 @@
+{
+  "name": "new-parts-on-and-off",
+  "description": "Each part of 29 December, one after the other: switched on in a base with animals and lamps, no error, and off again",
+  "timeout": 420,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.buildBase",
+      "args": {
+        "towers": 36,
+        "storeys": 2
+      },
+      "expect": 144,
+      "stop": true,
+      "label": "36 towers of 2 storeys"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.torches",
+      "args": {
+        "count": 20
+      },
+      "expect": 20,
+      "label": "20 torches"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdHere",
+      "args": {
+        "prefab": "Boar",
+        "count": 20
+      },
+      "expect": 20,
+      "label": "20 tame boars"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Share The Material Of Equal Water": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-25"
+      },
+      "contains": "REN-25 On",
+      "label": "REN-25 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Share The Material Of Equal Water": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-25"
+      },
+      "contains": "REN-25 Off",
+      "label": "REN-25 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Draw Textures Without Holes As Solid": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-24"
+      },
+      "contains": "REN-24 On",
+      "label": "REN-24 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Draw Textures Without Holes As Solid": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-24"
+      },
+      "contains": "REN-24 Off",
+      "label": "REN-24 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Far Buildings As Meshes Only": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-17"
+      },
+      "contains": "REN-17 On",
+      "label": "REN-17 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Far Buildings As Meshes Only": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-17"
+      },
+      "contains": "REN-17 Off",
+      "label": "REN-17 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Draw Heavy Equal Pieces As Copies": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-22"
+      },
+      "contains": "REN-22 On",
+      "label": "REN-22 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Draw Heavy Equal Pieces As Copies": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-22"
+      },
+      "contains": "REN-22 Off",
+      "label": "REN-22 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Show Single Pieces While Building": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-16"
+      },
+      "contains": "REN-16 On",
+      "label": "REN-16 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Show Single Pieces While Building": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-16"
+      },
+      "contains": "REN-16 Off",
+      "label": "REN-16 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Draw Far Figures From Ready Poses": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "CRW-03"
+      },
+      "contains": "CRW-03 On",
+      "label": "CRW-03 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Draw Far Figures From Ready Poses": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "CRW-03"
+      },
+      "contains": "CRW-03 Off",
+      "label": "CRW-03 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Small Shadows Only From Near Lamps": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-39"
+      },
+      "contains": "REN-39 On",
+      "label": "REN-39 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Small Shadows Only From Near Lamps": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-39"
+      },
+      "contains": "REN-39 Off",
+      "label": "REN-39 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Show Far Trees And Buildings": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-18"
+      },
+      "contains": "REN-18 On",
+      "label": "REN-18 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Show Far Trees And Buildings": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-18"
+      },
+      "contains": "REN-18 Off",
+      "label": "REN-18 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Check Lamps Only When You Move": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "FND-17"
+      },
+      "contains": "FND-17 On",
+      "label": "FND-17 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Check Lamps Only When You Move": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "FND-17"
+      },
+      "contains": "FND-17 Off",
+      "label": "FND-17 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Write The Log On Another Core": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "FND-14"
+      },
+      "contains": "FND-14 On",
+      "label": "FND-14 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Write The Log On Another Core": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "FND-14"
+      },
+      "contains": "FND-14 Off",
+      "label": "FND-14 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Read Changed Objects Faster": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "C09-fields"
+      },
+      "contains": "C09-fields On",
+      "label": "C09-fields runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Read Changed Objects Faster": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "C09-fields"
+      },
+      "contains": "C09-fields Off",
+      "label": "C09-fields is off again"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.standing",
+      "min": 144,
+      "label": "all pieces are still there"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

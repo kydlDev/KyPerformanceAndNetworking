@@ -152,6 +152,20 @@
     {
       "do": "switchSetting",
       "section": "General",
+      "key": "Check Settings Files Less Often",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
+      "key": "Smaller Lists Of Grass",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
       "key": "Let Still Animals Rest",
       "other": true,
       "usual": false
@@ -188,6 +202,13 @@
       "do": "switchSetting",
       "section": "Multiplayer",
       "key": "Cheaper Receiving",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Multiplayer",
+      "key": "Ground From The Server",
       "other": true,
       "usual": false
     },
@@ -412,6 +433,20 @@
       "do": "switchSetting",
       "section": "Drawing",
       "key": "Let The Graphics Card Choose Pieces",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Very Far Players Without An Object",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Show Dug And Raised Ground From Afar",
       "other": true,
       "usual": false
     },

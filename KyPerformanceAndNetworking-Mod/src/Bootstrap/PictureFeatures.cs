@@ -45,6 +45,8 @@ internal static class PictureFeatures
             new LampShadowsFeature(),
             new FarViewFeature(),
             new CardCopiesFeature(),
+            new DistantPlayersFeature(),
+            new FarGroundFeature(),
             new CrowdedFiresFeature(),
             new FastLaneFeature(),
             new FarParticlesFeature(),

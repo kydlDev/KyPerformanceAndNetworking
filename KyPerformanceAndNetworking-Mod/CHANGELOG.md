@@ -36,6 +36,11 @@
 - New and off by default until it is proven: "Check Lamps Only When You Move". Lamps ask how far away you are only when you move.
 - Fix, not tried in the game yet: letters that a font does not have come from another font of the game instead of being shown as boxes.
 - New and off by default until it is proven: "Let The Graphics Card Choose Pieces". The graphics card finds out by itself which building pieces are in view.
+- New and off by default until it is proven: "Very Far Players Without An Object". Very far players are only drawn.
+- New and off by default until it is proven: "Show Dug And Raised Ground From Afar". Raised and dug ground is seen in the far land.
+- New trial, off by default: "Ground From The Server".
+- New and off by default until it is proven: "Check Settings Files Less Often". Settings files of mods are looked at every five seconds.
+- New and off by default until it is proven: "Smaller Lists Of Grass". Lists of grass take less memory.
 - For makers of other mods: `PerformanceApi` with `LeaveAlone(prefabName)` and `IsAreaReady(place)`.
 - New and off by default, an experiment for servers: "Group Changes Of Far Buildings".
 - New and off by default until it is proven: "Make New Land Step By Step". Trees, bushes and stones of land nobody has been to come over several frames instead of one.
