@@ -54,8 +54,9 @@ internal static class LampTestHooks
 
         (_distances, _size) = (_lamp.layerShadowCullDistances, _lamp.shadowCustomResolution);
         _lamp.shadowCustomResolution = Side;
-        _kept = new RenderTexture(new RenderTextureDescriptor(Side, Side, RenderTextureFormat.Shadowmap, DepthBits)
-            { dimension = TextureDimension.Cube });
+        var form = new RenderTextureDescriptor(Side, Side, RenderTextureFormat.Shadowmap, DepthBits);
+        form.dimension = TextureDimension.Cube;
+        _kept = new RenderTexture(form);
         bool made = _kept.Create();
         Order(LightEvent.AfterShadowMapPass, (orders, face) =>
             orders.CopyTexture(BuiltinRenderTextureType.CurrentActive, face, 0, _kept, face, 0));

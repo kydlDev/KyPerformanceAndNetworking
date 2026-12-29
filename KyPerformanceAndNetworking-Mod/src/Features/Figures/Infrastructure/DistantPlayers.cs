@@ -99,8 +99,10 @@ internal static class DistantPlayers
         bool keeps = DistantRules.IsDistant(Known.ContainsKey(record.m_uid), Metres(record), known);
         if (keeps && !Known.ContainsKey(record.m_uid))
         {
-            Known[record.m_uid] = new Figure
-                { Record = record, Place = record.GetPosition(), Turn = record.GetRotation() };
+            var figure = new Figure { Record = record };
+            figure.Place = record.GetPosition();
+            figure.Turn = record.GetRotation();
+            Known[record.m_uid] = figure;
         }
 
         return RuleLog.Decision("DistantPlayers.Keeps", keeps);
