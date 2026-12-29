@@ -91,8 +91,9 @@ public class WriteLessTests
         int stores = 0;
         int looks = 0;
         bool lit = true;
-        for (long now = 0L; gameFuel > 0d && looks < 5000; now += TimeSpan.TicksPerSecond * 2L)
+        while (gameFuel > 0d && looks < 5000)
         {
+            long now = looks * TimeSpan.TicksPerSecond * 2L;
             looks++;
             lit = random.Next(40) == 0 ? !lit : lit;
             bool burns = lit && fuel > 0d;

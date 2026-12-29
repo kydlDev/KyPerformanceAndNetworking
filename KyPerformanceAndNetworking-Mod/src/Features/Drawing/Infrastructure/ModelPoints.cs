@@ -48,9 +48,9 @@ internal static class ModelPoints
     {
         bool result = mesh.GetTopology(part) == MeshTopology.Triangles &&
                       mesh.GetVertexAttributeDimension(VertexAttribute.TexCoord0) <= Usual &&
-                      mesh.GetVertexAttributeDimension(VertexAttribute.TexCoord1) <= Usual &&
-                      !mesh.HasVertexAttribute(VertexAttribute.TexCoord2) &&
-                      !mesh.HasVertexAttribute(VertexAttribute.TexCoord3);
+                      mesh.GetVertexAttributeDimension(VertexAttribute.TexCoord1) <= Usual;
+        result = result && !mesh.HasVertexAttribute(VertexAttribute.TexCoord2) &&
+                 !mesh.HasVertexAttribute(VertexAttribute.TexCoord3);
         return RuleLog.Decision("ModelPoints.IsUsual", result);
     }
 

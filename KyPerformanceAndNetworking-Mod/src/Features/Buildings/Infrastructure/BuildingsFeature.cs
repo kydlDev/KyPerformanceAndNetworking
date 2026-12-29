@@ -42,9 +42,9 @@ internal sealed class BuildingsFeature : IFeature
 
     /// <summary>NET-42: support is stored when it has settled; works inside a patch of SIM-01.</summary>
     internal static FeatureUnit Settled { get; } = FeatureUnits.Make("NET-42", SettledSupport.Finish,
-        new ListenerPart("SettledSupport", () => FeatureBook.Ticked += SettledSupport.Round, () =>
+        new ListenerPart("SettledSupport", () => FeatureBook.Listen(SettledSupport.Round), () =>
         {
-            FeatureBook.Ticked -= SettledSupport.Round;
+            FeatureBook.Quit(SettledSupport.Round);
             SettledSupport.Finish();
         }));
 

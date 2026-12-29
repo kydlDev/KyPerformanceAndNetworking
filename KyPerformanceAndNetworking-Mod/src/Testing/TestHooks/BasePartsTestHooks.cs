@@ -16,6 +16,7 @@ namespace KyPerformanceAndNetworking.Testing.TestHooks;
 /// </summary>
 internal static class BasePartsTestHooks
 {
+    private const int MostKinds = 70;
     private static readonly List<Action> Undo = new();
 
     /// Switches one part off and everything else on again. "nothing" switches all of it on. Returns what was changed.
@@ -89,7 +90,7 @@ internal static class BasePartsTestHooks
 
         foreach (IGrouping<(string Kind, string Why), (string Kind, string Why, bool Plain, List<Renderer> Parts)> kind
                  in single.GroupBy(one => (one.Kind, one.Why))
-                     .OrderByDescending(one => one.Sum(piece => piece.Parts.Count)).Take(70))
+                     .OrderByDescending(one => one.Sum(piece => piece.Parts.Count)).Take(MostKinds))
         {
             ModLog.Info($"DrawnSingly kind: {kind.Key.Kind}, {kind.Key.Why}, plain={kind.First().Plain}: " +
                         $"{kind.Count()} piece(s), {kind.Sum(one => one.Parts.Count)} part(s), " +

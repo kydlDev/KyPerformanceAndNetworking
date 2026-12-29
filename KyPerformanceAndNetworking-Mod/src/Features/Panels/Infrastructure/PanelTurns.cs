@@ -12,7 +12,7 @@ internal static class PanelTurns
     private static readonly PanelPace Build = new();
     private static readonly PanelPace Crosshair = new();
     private static readonly PanelPace Icons = new();
-    private static readonly PanelPace Recipe = new();
+    private static readonly PanelPace RecipePanel = new();
     private static readonly PanelPace Tooltip = new();
 
     /// <summary>The chosen piece and what it costs. In every frame while the menu with all pieces is open.</summary>
@@ -79,7 +79,7 @@ internal static class PanelTurns
     {
         bool many = touchMany || ZInput.GetButton("AltPlace") || ZInput.GetButton("JoyLStick");
         int key = PanelPace.Mix(PanelPace.Mix(Number(player.GetCurrentCraftingStation()), variant), many);
-        bool must = Recipe.Due(PanelPace.Mix(key, craftTimer < 0f), Time.unscaledTime) || craftTimer >= 0f;
+        bool must = RecipePanel.Due(PanelPace.Mix(key, craftTimer < 0f), Time.unscaledTime) || craftTimer >= 0f;
         PanelsFeature.Recipe.Counter.Count(must);
         if (RuleLog.Due("PanelTurns.MustRecipe", RuleLog.DetailSeconds))
         {
@@ -93,7 +93,7 @@ internal static class PanelTurns
     /// <summary>Another recipe was chosen, or the list was made again.</summary>
     internal static void RecipeChosen()
     {
-        Recipe.Void();
+        RecipePanel.Void();
 
         if (RuleLog.Due("PanelTurns.RecipeChosen", RuleLog.DetailSeconds))
         {

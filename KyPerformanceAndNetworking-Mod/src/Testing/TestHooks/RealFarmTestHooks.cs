@@ -12,12 +12,14 @@ namespace KyPerformanceAndNetworking.Testing.TestHooks;
 /// </summary>
 internal static class RealFarmTestHooks
 {
+    private const float AboveGround = 2f;
+
     /// Through a portal to a place of the world, looking north. Returns whether the way there began.
     [TestHook("KyPerformanceAndNetworking.goTo")]
     private static bool GoTo(float x, float z)
     {
         var at = new Vector3(x, 0f, z);
-        at.y = WorldGenerator.instance.GetHeight(x, z) + 2f;
+        at.y = WorldGenerator.instance.GetHeight(x, z) + AboveGround;
         bool goes = Player.m_localPlayer.TeleportTo(at, Quaternion.identity, true);
         ModLog.Info($"RealFarmTestHooks.GoTo: {at}, returns {goes}");
         return goes;

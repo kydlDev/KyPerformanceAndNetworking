@@ -27,10 +27,8 @@ internal static class PickOwners
         {
             foreach (ZDO record in Near(man))
             {
-                taken += record.HasOwner() && record.GetOwner() != player && IsPickable(record.GetPrefab()) &&
-                         TakesOver(record, place, player)
-                    ? 1
-                    : 0;
+                bool others = record.HasOwner() && record.GetOwner() != player && IsPickable(record.GetPrefab());
+                taken += others && TakesOver(record, place, player) ? 1 : 0;
             }
         }
 

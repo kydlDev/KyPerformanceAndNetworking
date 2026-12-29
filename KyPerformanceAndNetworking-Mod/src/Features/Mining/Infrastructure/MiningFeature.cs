@@ -24,15 +24,15 @@ internal sealed class MiningFeature : IFeature
 
     /// <summary>EXT-01: one new shape per frame.</summary>
     internal static FeatureUnit Shapes { get; } = FeatureUnits.Make("EXT-01a", DepositShapes.Finish,
-        new ListenerPart("DepositShapes", () => FeatureBook.Ticked += DepositShapes.Round,
-            () => FeatureBook.Ticked -= DepositShapes.Round),
+        new ListenerPart("DepositShapes", () => FeatureBook.Listen(DepositShapes.Round),
+            () => FeatureBook.Quit(DepositShapes.Round)),
         new HarmonyPatchPart("EXT-01a", typeof(DepositPartPatch), "a deposit is built again for every part",
             "MineRock5.RPC_SetAreaHealth"));
 
     /// <summary>EXT-01 and CRW-07: one look for support per frame, and a fall over several frames.</summary>
     internal static FeatureUnit Falls { get; } = FeatureUnits.Make("EXT-01b", DepositFalls.Finish,
-        new ListenerPart("DepositFalls", () => FeatureBook.Ticked += DepositFalls.Round,
-            () => FeatureBook.Ticked -= DepositFalls.Round),
+        new ListenerPart("DepositFalls", () => FeatureBook.Listen(DepositFalls.Round),
+            () => FeatureBook.Quit(DepositFalls.Round)),
         new HarmonyPatchPart("EXT-01b", typeof(DepositLookPatch), "a deposit breaks in one frame",
             "MineRock5.CheckSupport"),
         new HarmonyPatchPart("EXT-01b", typeof(DepositBreakPatch), "a deposit breaks in one frame",

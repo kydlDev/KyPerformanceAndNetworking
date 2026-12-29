@@ -25,11 +25,11 @@ internal sealed class PortalFeature : IFeature
     internal static FeatureUnit Ahead { get; } = FeatureUnits.Make("STR-15", PortalAhead.Forget,
         new ListenerPart("PortalAhead", () =>
         {
-            FeatureBook.Ticked += PortalAhead.Round;
+            FeatureBook.Listen(PortalAhead.Round);
             SendTurns.NextPlace = PortalAhead.GoalOf;
         }, () =>
         {
-            FeatureBook.Ticked -= PortalAhead.Round;
+            FeatureBook.Quit(PortalAhead.Round);
             SendTurns.NextPlace = null;
         }));
 

@@ -20,6 +20,7 @@ internal static class MissingTestHooks
 {
     private const float Every = 0.5f;
     private const float Reach = 96f;
+    private const float InView = 0.55f;
 
     private static readonly AccessTools.FieldRef<ZDOMan, List<ZDO>[]> Sectors =
         AccessTools.FieldRefAccess<ZDOMan, List<ZDO>[]>("m_objectsBySector");
@@ -102,7 +103,7 @@ internal static class MissingTestHooks
         float away = missing ? Vector3.Distance(record.GetPosition(), here) : Reach;
         bool counts = away < Reach && record.IsValid() && ZNetScene.instance.IsPrefabZDOValid(record);
         Transform eye = Utils.GetMainCamera().transform;
-        if (counts && Vector3.Dot(eye.forward, (record.GetPosition() - eye.position).normalized) > 0.55f)
+        if (counts && Vector3.Dot(eye.forward, (record.GetPosition() - eye.position).normalized) > InView)
         {
             _nearestSeen = Mathf.Min(_nearestSeen, away);
         }

@@ -131,7 +131,7 @@ internal sealed class NearestFew<T>
         (_heap[a], _heap[b]) = (_heap[b], _heap[a]);
     }
 
-    private readonly struct Entry
+    private readonly record struct Entry
     {
         private readonly int _place;
         private readonly float _value;

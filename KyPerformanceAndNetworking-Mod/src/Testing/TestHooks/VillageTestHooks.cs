@@ -21,6 +21,8 @@ internal static class VillageTestHooks
 {
     private const int Columns = 4, Rows = 4, PerLevel = 9;
     private const float Step = 2.05f, Field = 9f, Level = 9.5f;
+    private const float FirstLevel = 3f, Storey = 2.1f, HalfBroken = 0.5f, Worn = 0.8f;
+    private const int WornColumn = 2;
 
     private static float _usualBias;
 
@@ -46,7 +48,8 @@ internal static class VillageTestHooks
             if (ZNetScene.instance.GetPrefab(Kinds[kind]) != null)
             {
                 float left = (kind % PerLevel - PerLevel / 2f) * Field;
-                Fill(Kinds[kind], from + new Vector3(left, 0f, distance), ground + 3f + kind / PerLevel * Level);
+                Fill(Kinds[kind], from + new Vector3(left, 0f, distance),
+                    ground + FirstLevel + kind / PerLevel * Level);
                 made.Add(Kinds[kind]);
             }
         }
@@ -161,7 +164,7 @@ internal static class VillageTestHooks
     private static bool OnRoof(int side, int storeys)
     {
         Vector3 at = Player.m_localPlayer.transform.position + new Vector3(0f, 0f, 8f + side);
-        at.y = ZoneSystem.instance.GetGroundHeight(at) + storeys * 2.1f + 1f;
+        at.y = ZoneSystem.instance.GetGroundHeight(at) + storeys * Storey + 1f;
         return Player.m_localPlayer.TeleportTo(at, Quaternion.identity, false);
     }
 
@@ -192,9 +195,9 @@ internal static class VillageTestHooks
 
             // nothing carries it
             wear.m_noSupportWear = false;
-            if (column >= 2)
+            if (column >= WornColumn)
             {
-                wear.ApplyDamage(wear.m_health * (column == 2 ? 0.5f : 0.8f));
+                wear.ApplyDamage(wear.m_health * (column == WornColumn ? HalfBroken : Worn));
             }
         }
     }

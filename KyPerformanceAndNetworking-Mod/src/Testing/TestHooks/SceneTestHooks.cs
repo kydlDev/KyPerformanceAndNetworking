@@ -19,6 +19,9 @@ namespace KyPerformanceAndNetworking.Testing.TestHooks;
 internal static class SceneTestHooks
 {
     private const float Storey = 2.1f;
+    private const float FloorHeight = 2.05f;
+    private const int PerStorey = 2;
+    private const float AboveGround = 0.5f;
     private const float Spacing = 3f;
     private const float FirstRow = 5f;
     private const float Reach = 80f;
@@ -49,8 +52,8 @@ internal static class SceneTestHooks
             for (int storey = 0; storey < storeys; storey++)
             {
                 Put("wood_pole2", at, ground + storey * Storey + 1f, storey + 1, tower + 1);
-                Put("wood_floor", at, ground + storey * Storey + 2.05f, storey + 1, tower + 1);
-                built += 2;
+                Put("wood_floor", at, ground + storey * Storey + FloorHeight, storey + 1, tower + 1);
+                built += PerStorey;
             }
         }
 
@@ -201,7 +204,7 @@ internal static class SceneTestHooks
         to.y = WorldGenerator.instance.GetHeight(to.x, to.z) + 1f;
         if (dx.Equals(0f) && dz.Equals(0f))
         {
-            to.y = _place.y + 0.5f;
+            to.y = _place.y + AboveGround;
         }
 
         bool goes = Player.m_localPlayer.TeleportTo(to, Quaternion.identity, true);

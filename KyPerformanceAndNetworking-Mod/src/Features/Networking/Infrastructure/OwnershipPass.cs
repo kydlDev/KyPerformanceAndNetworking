@@ -38,7 +38,7 @@ internal static class OwnershipPass
     /// <summary>
     ///     The game has just gone through everything around a player: its list, valid only for this call.
     /// </summary>
-    internal static event Action<List<ZDO>> WentThrough;
+    internal static Action<List<ZDO>> WentThrough { get; set; }
 
     internal static void Run(ZDOMan man, float seconds)
     {
@@ -131,7 +131,7 @@ internal static class OwnershipPass
     }
 
     // the places of all players are taken when the round starts, so every turn of a round sees the same picture
-    private readonly struct Turn
+    private readonly record struct Turn
     {
         /// <param name="peer">The player; null stands for the server itself.</param>
         internal Turn(ZDOMan.ZDOPeer peer)

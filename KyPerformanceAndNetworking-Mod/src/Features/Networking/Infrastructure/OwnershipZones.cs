@@ -151,7 +151,7 @@ internal static class OwnershipZones
         }
     }
 
-    private readonly struct Step
+    private readonly record struct Step
     {
         internal Step(uint zone, bool near, Vector3 place, long player)
         {

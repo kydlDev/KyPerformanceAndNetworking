@@ -42,8 +42,8 @@ internal static class QuietRules
     /// <param name="toldSpeed">The speed the others know.</param>
     internal static bool TellsCreature(bool busy, float moved, float turned, float speed, float toldSpeed)
     {
-        bool result = busy || moved >= SmallStep || turned >= SmallTurn || speed >= StillSpeed ||
-                      toldSpeed >= StillSpeed;
+        bool runs = speed >= StillSpeed || toldSpeed >= StillSpeed;
+        bool result = busy || runs || moved >= SmallStep || turned >= SmallTurn;
         return RuleLog.Decision("QuietRules.TellsCreature", result);
     }
 

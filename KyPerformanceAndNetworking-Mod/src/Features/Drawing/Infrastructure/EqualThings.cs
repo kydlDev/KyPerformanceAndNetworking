@@ -1,6 +1,7 @@
 // EqualThings.cs - Equal trees, rocks and bushes are drawn in one go (REN-03).
 // kydl:read-only-observer - only asks whether a prefab is a creature, to leave it out
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
@@ -18,6 +19,12 @@ internal static class EqualThings
 {
     private const string Together = "INSTANCING_ON";
     private static readonly HashSet<Material> Switched = new();
+
+    private static readonly Type[] Nature =
+    {
+        typeof(TreeBase), typeof(TreeLog), typeof(Destructible), typeof(Pickable), typeof(MineRock), typeof(MineRock5),
+        typeof(StaticPhysics)
+    };
 
     /// <summary>Once in every world: looks at everything that grows or lies around.</summary>
     internal static void Allow()
@@ -62,12 +69,9 @@ internal static class EqualThings
 
     private static bool IsNature(GameObject thing)
     {
-        bool nature = thing != null && thing.GetComponent<Piece>() == null && thing.GetComponent<Character>() == null &&
-                      thing.GetComponent<ItemDrop>() == null &&
-                      (thing.GetComponent<TreeBase>() != null || thing.GetComponent<TreeLog>() != null ||
-                       thing.GetComponent<Destructible>() != null || thing.GetComponent<Pickable>() != null ||
-                       thing.GetComponent<MineRock>() != null || thing.GetComponent<MineRock5>() != null ||
-                       thing.GetComponent<StaticPhysics>() != null);
+        bool other = thing == null || thing.GetComponent<Piece>() != null || thing.GetComponent<Character>() != null ||
+                     thing.GetComponent<ItemDrop>() != null;
+        bool nature = !other && Array.Exists(Nature, kind => thing.GetComponent(kind) != null);
         if (RuleLog.Due("EqualThings.IsNature", RuleLog.DetailSeconds))
         {
             RuleLog.Every("EqualThings.IsNature", RuleLog.DetailSeconds, $"EqualThings.IsNature: returns {nature}");

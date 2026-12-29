@@ -134,8 +134,8 @@ internal static class FarFigures
     private static bool MustBeFull(Character one, Figure figure)
     {
         BaseAI mind = one.GetBaseAI();
-        bool fights = one.IsBoss() || one.InAttack() || one.IsStaggering() || one.IsDead() || one.IsAttached() ||
-                      (mind != null && mind.IsAlerted());
+        bool fights = one.IsBoss() || one.InAttack() || one.IsStaggering() || one.IsDead();
+        fights = fights || one.IsAttached() || (mind != null && mind.IsAlerted());
         bool left = figure.Body == null || (figure.Body.cullingMode != AnimatorCullingMode.AlwaysAnimate &&
                                             !figure.Skins.Any(skin => skin != null && skin.isVisible));
         return RuleLog.Decision("FarFigures.MustBeFull", fights || left);

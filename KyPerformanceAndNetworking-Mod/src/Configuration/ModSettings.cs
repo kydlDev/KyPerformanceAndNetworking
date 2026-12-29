@@ -139,9 +139,11 @@ internal static class ModSettings
     /// time, never cached, so a config change applies at once.
     internal static bool FeatureOn(ConfigEntry<bool> ownEnable)
     {
-        bool on = On && (ownEnable == null || (ownEnable.Value &&
-                                               (ownEnable.Definition.Section != GameplayChanges ||
-                                                GameplayConsent.Allows(ownEnable))));
+        bool on = On && (ownEnable == null || ownEnable.Value);
+        if (on && ownEnable != null && ownEnable.Definition.Section == GameplayChanges)
+        {
+            on = GameplayConsent.Allows(ownEnable);
+        }
         if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.FeatureOn", RuleLog.DetailSeconds))
         {
             ModLog.Every("ModSettings.FeatureOn", RuleLog.DetailSeconds,

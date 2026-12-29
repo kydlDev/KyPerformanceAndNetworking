@@ -6,7 +6,7 @@ using KyPerformanceAndNetworking.Features.Foundation.Domain;
 namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 
 /// <summary>One closed part of a wall, floor or roof: a box that may be turned (REN-05).</summary>
-internal readonly struct WallBox
+internal readonly record struct WallBox
 {
     internal const float Missed = -1f;
     private const float Along = 1e-6f;

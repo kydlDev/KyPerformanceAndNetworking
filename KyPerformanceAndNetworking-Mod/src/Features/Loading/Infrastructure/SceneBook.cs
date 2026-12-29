@@ -118,7 +118,8 @@ internal static class SceneBook
     /// <summary>Expected outcome: false when one of the parts it needs is off.</summary>
     internal static bool MayRun()
     {
-        return RuleLog.Decision("SceneBook.MayRun", (WhileLoading || !SpareTime.Loading) && !CheckMode.On &&
+        bool now = (WhileLoading || !SpareTime.Loading) && !CheckMode.On;
+        return RuleLog.Decision("SceneBook.MayRun", now &&
                                                     LifecycleRules.IsAttached(LoadingFeature.Removal.State) &&
                                                     LifecycleRules.IsAttached(LoadingFeature.Creation.State));
     }
@@ -342,8 +343,8 @@ internal static class SceneBook
     private static void Sort(ZNetScene scene, ZDO record, Vector3 player)
     {
         bool here = record.IsValid() && Reaches(record);
-        bool waits = here && !record.Created && (ZNet.instance.IsServer() || scene.IsPrefabZDOValid(record)) &&
-                     !IsQuiet(record);
+        bool waits = here && !record.Created && (ZNet.instance.IsServer() || scene.IsPrefabZDOValid(record));
+        waits = waits && !IsQuiet(record);
         if (waits && Listed.Add(record))
         {
             _liftDue = _liftDue || _zones[record.GetSectorIndex().Sector];

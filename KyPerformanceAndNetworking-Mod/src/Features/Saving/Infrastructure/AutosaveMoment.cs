@@ -62,8 +62,8 @@ internal static class AutosaveMoment
         }
 
         bool fight = player.IsTargeted() || (MusicMan.instance != null && FightTime(MusicMan.instance) > 0f);
-        bool busyHands = Menu.IsVisible() || Minimap.IsOpen() || InventoryGui.IsVisible() ||
-                         (player.IsAttached() && !player.IsAttachedToShip());
+        bool window = Menu.IsVisible() || Minimap.IsOpen() || InventoryGui.IsVisible();
+        bool busyHands = window || (player.IsAttached() && !player.IsAttachedToShip());
         bool calm = CalmMoment.Saves(Time.time - _dueSince, fight, busyHands, Time.time - _movedAt);
         if (RuleLog.Due("AutosaveMoment.IsCalm", RuleLog.DetailSeconds))
         {

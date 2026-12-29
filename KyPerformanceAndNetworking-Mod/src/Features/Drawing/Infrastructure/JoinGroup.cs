@@ -62,7 +62,9 @@ internal sealed class JoinGroup
 
     /// <summary>How many numbers of 32 bits a point takes.</summary>
     internal int Words => PlaceWords + (HasNormals ? NormalWords : 0) + (HasSides ? 1 : 0) + (HasColors ? 1 : 0) +
-                          (HasLooks ? LookWords : 0) + (HasOthers ? LookWords : 0);
+                          TextureWords;
+
+    private int TextureWords => (HasLooks ? LookWords : 0) + (HasOthers ? LookWords : 0);
 
     internal long Bytes => (long)Points * Words * BytesPerWord + (long)Corners * (IsLarge ? LargeCorner : SmallCorner);
 

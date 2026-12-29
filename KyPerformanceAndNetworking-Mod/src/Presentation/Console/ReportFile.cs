@@ -20,16 +20,17 @@ internal static class ReportFile
     /// <summary>Expected outcome: the full path of the new file.</summary>
     internal static string Write()
     {
+        DateTimeOffset now = KyClock.UtcNow.ToLocalTime();
         string game = Version.CurrentVersion.ToString();
         IEnumerable<string> lines = new[]
             {
-                $"{Plugin.ModName} {Plugin.ModVersion}, {DateTime.Now:yyyy-MM-dd HH:mm}, game {game}",
+                $"{Plugin.ModName} {Plugin.ModVersion}, {now:yyyy-MM-dd HH:mm}, game {game}",
                 "", "Features"
             }
             .Concat(FeatureBook.Status())
             .Concat(new[] { "", "Connections" }).Concat(LineReport.Lines())
             .Concat(new[] { "", "Last minutes" }).Concat(FeatureBook.LastMinutes);
-        string path = ModCache.File(Plugin.ModName, $"report-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
+        string path = ModCache.File(Plugin.ModName, $"report-{now:yyyyMMdd-HHmmss}.txt");
         File.WriteAllLines(path, lines);
         ModLog.Info($"Report written: {path}");
         return path;

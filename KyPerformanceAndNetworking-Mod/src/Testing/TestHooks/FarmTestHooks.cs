@@ -17,6 +17,10 @@ internal static class FarmTestHooks
     private const float StepSeconds = 0.05f;
     private const float Circle = 1f;
     private const float GoldenTurn = 2.39996f;
+    private const int LoxesPerRow = 8;
+    private const float WolfMetres = 3f;
+    private const int WolfEvery = 3;
+    private const int PerSlot = 20;
 
     // what fills the chests: one kind for each slot
     private static readonly string[] Goods =
@@ -31,8 +35,8 @@ internal static class FarmTestHooks
     {
         FarHerdTestHooks.HerdEnds();
         Vector3 from = SceneTestHooks.PlaceHere();
-        InPen("Lox", loxes, 8, 4f, from + new Vector3(44f, 0f, 10f));
-        InPen("Wolf", wolves, 5, 3f, from + new Vector3(-38f, 0f, 10f));
+        InPen("Lox", loxes, LoxesPerRow, 4f, from + new Vector3(44f, 0f, 10f));
+        InPen("Wolf", wolves, 5, WolfMetres, from + new Vector3(-38f, 0f, 10f));
         return Feed();
     }
 
@@ -47,8 +51,8 @@ internal static class FarmTestHooks
             float turn = i * GoldenTurn;
             float away = Mathf.Lerp(36f, 60f, (float)i / (loxes + wolves));
             Vector3 at = middle + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * away;
-            at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.5f;
-            FarHerdTestHooks.AddTame(i % 3 > 1 && i / 3 < wolves ? "Wolf" : "Lox", at);
+            at.y = ZoneSystem.instance.GetGroundHeight(at) + FarHerdTestHooks.AboveGround;
+            FarHerdTestHooks.AddTame(i % WolfEvery > 1 && i / WolfEvery < wolves ? "Wolf" : "Lox", at);
         }
 
         return Feed();
@@ -68,7 +72,7 @@ internal static class FarmTestHooks
             Inventory goods = chest.GetComponent<Container>().GetInventory();
             foreach (string one in Goods)
             {
-                goods.AddItem(ZNetScene.instance.GetPrefab(one), 20);
+                goods.AddItem(ZNetScene.instance.GetPrefab(one), PerSlot);
             }
 
             full += goods.NrOfItems();
@@ -89,7 +93,7 @@ internal static class FarmTestHooks
     private static bool View(float metres)
     {
         Vector3 at = Player.m_localPlayer.transform.position + Vector3.back * metres;
-        at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.5f;
+        at.y = ZoneSystem.instance.GetGroundHeight(at) + FarHerdTestHooks.AboveGround;
         return Player.m_localPlayer.TeleportTo(at, Quaternion.identity, false);
     }
 
@@ -120,12 +124,12 @@ internal static class FarmTestHooks
         for (int i = 0; i < count; i++)
         {
             Vector3 at = first + new Vector3((i % perRow - (perRow - 1) / 2f) * side, 0f, i / perRow * side);
-            at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.5f;
+            at.y = ZoneSystem.instance.GetGroundHeight(at) + FarHerdTestHooks.AboveGround;
             FarHerdTestHooks.AddTame(prefab, at);
         }
 
-        FarHerdTestHooks.Pen(first + new Vector3(0f, 0f, (rows - 1) * side / 2f), perRow * side / 2f + 2f,
-            rows * side / 2f + 2f);
+        FarHerdTestHooks.Pen(first + new Vector3(0f, 0f, (rows - 1) * side / 2f),
+            perRow * side / 2f + FarHerdTestHooks.WallMetres, rows * side / 2f + FarHerdTestHooks.WallMetres);
     }
 
     // they have eaten so late that they stay fed for the whole test

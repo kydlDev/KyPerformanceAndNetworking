@@ -24,8 +24,8 @@ internal sealed class SlowCausesFeature : IFeature
     /// <summary>OWN-10: which mod, or what else, made a slow frame.</summary>
     internal static FeatureUnit Causes { get; } = FeatureUnits.Make("OWN-10b", SlowCauses.Forget,
         new ForeignTimesPart(),
-        new ListenerPart("SlowCauses", () => FeatureBook.Ticked += SlowCauses.Round,
-            () => FeatureBook.Ticked -= SlowCauses.Round));
+        new ListenerPart("SlowCauses", () => FeatureBook.Listen(SlowCauses.Round),
+            () => FeatureBook.Quit(SlowCauses.Round)));
 
     public string Id => FeatureId;
 

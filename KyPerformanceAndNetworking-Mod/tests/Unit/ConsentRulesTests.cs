@@ -1,5 +1,6 @@
 // ConsentRulesTests.cs - whose checkbox counts for a change of the gameplay (D-020).
 
+using System.Linq;
 using KyPerformanceAndNetworking.Features.Gameplay.Domain;
 
 namespace KyPerformanceAndNetworking.Tests.Unit;
@@ -36,7 +37,7 @@ public class ConsentRulesTests
     public void TheServerIsTold_OnlyWhenAnAdminWhoSaidYesSwitchesAChangeOn([Values] bool switchedOn,
         [Values] bool ownWorld, [Values] bool admin, [Values] bool own, [Values] bool server)
     {
-        bool expected = switchedOn && !ownWorld && admin && own && !server;
+        bool expected = new[] { switchedOn, !ownWorld, admin, own, !server }.All(one => one);
 
         Assert.That(ConsentRules.TellsServer(switchedOn, ownWorld, admin, own, server), Is.EqualTo(expected));
     }

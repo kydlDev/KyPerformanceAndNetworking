@@ -23,7 +23,8 @@ internal static class VisitRules
     /// <summary>Expected outcome: true when the time that passed may wait for a later visit.</summary>
     internal static bool Rests(double since, bool idle, bool far)
     {
-        return RuleLog.Decision("VisitRules.Rests", since >= 0d && ((idle && since < Idle) || (far && since < Far)));
+        bool soon = (idle && since < Idle) || (far && since < Far);
+        return RuleLog.Decision("VisitRules.Rests", soon && since >= 0d);
     }
 
     /// <summary>

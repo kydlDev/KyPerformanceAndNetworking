@@ -21,8 +21,10 @@ internal static class ZonesAroundPlayer
             {
                 bool isNear = ring <= near &&
                               (distance.IsClassic || ZoneSystem.instance.ZonesWithinRadius(zone, other, near));
-                bool isFar = !isNear && ring <= far && (!distance.IsClassic || ring > near) &&
-                             (distance.IsClassic || ZoneSystem.instance.ZonesWithinRadius(zone, other, far, true));
+                bool isFar = distance.IsClassic
+                    ? ring > near
+                    : ZoneSystem.instance.ZonesWithinRadius(zone, other, far, true);
+                isFar = isFar && !isNear && ring <= far;
                 uint index = ZoneSystem.SectorToIndex(other).Sector;
                 if ((isNear || isFar) && !(zones.TryGetValue(index, out bool known) && known))
                 {

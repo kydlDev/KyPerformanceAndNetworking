@@ -38,9 +38,9 @@ internal sealed class OpenSky
     internal bool IsStillOpen(WearNTear piece)
     {
         Vector3 place = piece.transform.position;
-        bool open = NewPieces.Works &&
-                    _open.TryGetValue(piece.GetInstanceID(), out (int Added, Vector3 Place, float Until) last) &&
-                    last.Until > Time.time && last.Added == NewPieces.NumberAt(place) && last.Place == place;
+        bool open = _open.TryGetValue(piece.GetInstanceID(), out (int Added, Vector3 Place, float Until) last) &&
+                    NewPieces.Works && last.Until > Time.time;
+        open = open && last.Added == NewPieces.NumberAt(place) && last.Place == place;
         BuildingsFeature.Roofs.Counter.Count(!open);
         if (RuleLog.Due("OpenSky.IsStillOpen", RuleLog.DetailSeconds))
         {

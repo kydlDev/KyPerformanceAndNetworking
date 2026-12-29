@@ -21,6 +21,13 @@ internal static class StreamSearch
     private const int Batch = 32;
     private const int Proofs = 5;
     private const float Edge = 10000f;
+
+    // the places of the values in the arguments of the game's two methods
+    private const int Lowest = 1;
+    private const int Highest = 2;
+    private const int BeginPlace = 3;
+    private const int BeginHeight = 4;
+    private const int EndPlace = 6;
     private static readonly float[] Heights = new float[Batch];
     private static readonly Vector2[] Places = new Vector2[Batch];
     private static Random.State _dice;
@@ -39,7 +46,7 @@ internal static class StreamSearch
         if (LandFormulas.AreTheGames(land))
         {
             Meet(land);
-            (float low, float high) = ((float)arguments[1], (float)arguments[2]);
+            (float low, float high) = ((float)arguments[Lowest], (float)arguments[Highest]);
             bool rivers = (bool)arguments[5];
             Random.State before = Random.state;
             int hit = FirstHit.Find((int)arguments[0], Batch, count =>
@@ -57,7 +64,7 @@ internal static class StreamSearch
             done = Settle(hit, _done.Starts, before);
             if (done)
             {
-                (found, arguments[3], arguments[4]) = (_ours.Found, _ours.Place, _ours.Height);
+                (found, arguments[BeginPlace], arguments[BeginHeight]) = (_ours.Found, _ours.Place, _ours.Height);
             }
         }
 
@@ -72,7 +79,7 @@ internal static class StreamSearch
         {
             Meet(land);
             int tries = (int)arguments[0];
-            (float low, float high) = ((float)arguments[1], (float)arguments[2]);
+            (float low, float high) = ((float)arguments[Lowest], (float)arguments[Highest]);
             var start = (Vector2)arguments[3];
             float far = (float)arguments[5];
             float step = (float)(((double)far - (float)arguments[4]) / tries);
@@ -94,7 +101,7 @@ internal static class StreamSearch
             done = Settle(hit, _done.Ends, before);
             if (done)
             {
-                (found, arguments[6]) = (_ours.Found, _ours.Place);
+                (found, arguments[EndPlace]) = (_ours.Found, _ours.Place);
             }
         }
 

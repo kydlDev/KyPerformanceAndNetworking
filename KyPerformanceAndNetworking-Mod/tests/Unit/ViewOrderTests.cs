@@ -1,5 +1,6 @@
 // ViewOrderTests.cs - unit tests: around the player first, then what he looks at, then the rest (STR-30).
 
+using System.Collections.Generic;
 using System.Linq;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 
@@ -82,21 +83,21 @@ public class ViewOrderTests
         Assert.That(_order.Ring((0, 700)), Is.GreaterThan(300), "a teleport is no running");
     }
 
+    private static IEnumerable<(int East, int North)> Square(int first, int count)
+    {
+        return Enumerable.Range(first, count)
+            .SelectMany(_ => Enumerable.Range(first, count), (east, north) => (east, north));
+    }
+
     [Test]
     public void NothingStandsThere_BeforeAnyFloorBesideIt()
     {
-        foreach (int east in Enumerable.Range(-14, 29))
+        foreach ((int east, int north) in Square(-14, 29))
         {
-            foreach (int north in Enumerable.Range(-14, 29))
+            int animal = _order.Rank(Animal, (east, north));
+            foreach ((int x, int z) in Square(-1, 3))
             {
-                int animal = _order.Rank(Animal, (east, north));
-                foreach (int x in Enumerable.Range(-1, 3))
-                {
-                    foreach (int z in Enumerable.Range(-1, 3))
-                    {
-                        Assert.That(animal, Is.LessThan(_order.Rank(Solid, (east + x, north + z))));
-                    }
-                }
+                Assert.That(animal, Is.LessThan(_order.Rank(Solid, (east + x, north + z))));
             }
         }
     }

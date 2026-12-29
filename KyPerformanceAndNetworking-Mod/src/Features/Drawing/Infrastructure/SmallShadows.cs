@@ -141,9 +141,9 @@ internal static class SmallShadows
     {
         Renderer[] parts = thing.GetComponentsInChildren<Renderer>();
         bool small = parts.Length > 0 && thing.GetComponent<Piece>() == null &&
-                     thing.GetComponent<Character>() == null && thing.GetComponent<Projectile>() == null &&
-                     thing.GetComponent<Ragdoll>() == null &&
-                     parts.All(part => part.bounds.size.magnitude < Small);
+                     thing.GetComponent<Character>() == null && thing.GetComponent<Projectile>() == null;
+        small = small && thing.GetComponent<Ragdoll>() == null &&
+                parts.All(part => part.bounds.size.magnitude < Small);
         return RuleLog.Decision("SmallShadows.IsSmall", small);
     }
 }

@@ -98,10 +98,10 @@ internal sealed class KindLook
         Material[] materials = model.sharedMaterials;
         RandomPieceRotation[] turns = model.GetComponentsInParent<RandomPieceRotation>(true);
         RandomMaterialValues[] moved = model.GetComponentsInParent<RandomMaterialValues>(true);
-        bool can = mesh != null && model.additionalVertexStreams == null && turns.Length < 2 && moved.Length < 2 &&
-                   materials.All(PieceParts.IsPieceMaterial) && materials.Length > 0 &&
-                   turns.All(one => one.transform != Wear.transform) &&
-                   moved.All(one => OnlyMoves(one) && materials.All(TextureShift.IsPlain));
+        bool can = mesh != null && model.additionalVertexStreams == null && turns.Length < 2 && moved.Length < 2;
+        can = can && materials.All(PieceParts.IsPieceMaterial) && materials.Length > 0;
+        can = can && turns.All(one => one.transform != Wear.transform) &&
+              moved.All(one => OnlyMoves(one) && materials.All(TextureShift.IsPlain));
         if (can)
         {
             Transform to = turns.Length > 0 ? turns[0].transform : model.transform;

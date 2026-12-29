@@ -3,7 +3,7 @@
 namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 
 /// <summary>The place and the directions of the camera, for the storm in a house (REN-28).</summary>
-internal readonly struct StormView
+internal readonly record struct StormView
 {
     private readonly (float X, float Y, float Z) _place;
     private readonly (float X, float Y, float Z) _ahead;

@@ -42,10 +42,10 @@ internal static class NeighbourSupport
     internal static bool Holds(WearNTear piece, float support, int groundRevision)
     {
         Vector3 place = piece.transform.position;
-        bool holds = NewPieces.Works && Stamps.TryGetValue(piece.GetInstanceID(), out Stamp stamp) &&
-                     stamp.Until > Time.time && Exactly.Same(stamp.Support, support) && stamp.Place == place &&
-                     stamp.GroundRevision == groundRevision && stamp.Added == NewPieces.NumberAt(place) &&
-                     Array.TrueForAll(stamp.Touches, Same);
+        bool holds = Stamps.TryGetValue(piece.GetInstanceID(), out Stamp stamp) && NewPieces.Works &&
+                     stamp.Until > Time.time && Exactly.Same(stamp.Support, support);
+        holds = holds && stamp.Place == place && stamp.GroundRevision == groundRevision;
+        holds = holds && stamp.Added == NewPieces.NumberAt(place) && Array.TrueForAll(stamp.Touches, Same);
         if (RuleLog.Due("NeighbourSupport.Holds", RuleLog.DetailSeconds))
         {
             RuleLog.Every("NeighbourSupport.Holds", RuleLog.DetailSeconds, $"NeighbourSupport.Holds: {piece.name} -> " +
@@ -219,8 +219,9 @@ internal static class NeighbourSupport
 
     private static bool IsSame(Touch touch)
     {
-        bool result = touch.Thing != null && touch.Thing.enabled && touch.Thing.gameObject.activeInHierarchy &&
-                      touch.Thing.transform.position == touch.Place && (!touch.IsPiece || IsSamePiece(touch));
+        bool stands = touch.Thing != null && touch.Thing.enabled && touch.Thing.gameObject.activeInHierarchy &&
+                      touch.Thing.transform.position == touch.Place;
+        bool result = stands && (!touch.IsPiece || IsSamePiece(touch));
         return RuleLog.Decision("NeighbourSupport.IsSame", result);
     }
 
@@ -241,7 +242,7 @@ internal static class NeighbourSupport
         internal float Until { get; set; }
     }
 
-    private struct Touch
+    private record struct Touch
     {
         internal bool IsPiece;
         internal WearNTear Piece;

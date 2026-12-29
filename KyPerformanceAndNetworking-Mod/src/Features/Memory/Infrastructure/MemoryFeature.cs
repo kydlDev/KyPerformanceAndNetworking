@@ -28,25 +28,25 @@ internal sealed class MemoryFeature : IFeature
     internal static FeatureUnit Collecting { get; } = FeatureUnits.Make("SAV-12", Garbage.Forget,
         new ListenerPart("Garbage", () =>
         {
-            FeatureBook.Ticked += Garbage.Round;
+            FeatureBook.Listen(Garbage.Round);
             Arrival.Ready += Garbage.ScreenEnds;
         }, () =>
         {
-            FeatureBook.Ticked -= Garbage.Round;
+            FeatureBook.Quit(Garbage.Round);
             Arrival.Ready -= Garbage.ScreenEnds;
         }));
 
     /// <summary>SAV-11: the hourly cleanup waits for a good moment.</summary>
     internal static FeatureUnit Unloading { get; } = FeatureUnits.Make("SAV-11", UnusedThings.Forget,
-        new ListenerPart("UnusedThings", () => FeatureBook.Ticked += UnusedThings.Round,
-            () => FeatureBook.Ticked -= UnusedThings.Round),
+        new ListenerPart("UnusedThings", () => FeatureBook.Listen(UnusedThings.Round),
+            () => FeatureBook.Quit(UnusedThings.Round)),
         new HarmonyPatchPart("SAV-11", typeof(HourlyCleanupPatch), "the game freezes for a moment every hour",
             "Game.CollectResourcesCheckPeriodic"));
 
     /// <summary>SAV-09: the server's list of deleted objects.</summary>
     internal static FeatureUnit Deleted { get; } = FeatureUnits.Make("SAV-09", DeletedObjects.Forget,
-        new ListenerPart("DeletedObjects", () => FeatureBook.Ticked += DeletedObjects.Round,
-            () => FeatureBook.Ticked -= DeletedObjects.Round));
+        new ListenerPart("DeletedObjects", () => FeatureBook.Listen(DeletedObjects.Round),
+            () => FeatureBook.Quit(DeletedObjects.Round)));
 
     /// <summary>SAV-08: what stays of a world that was left.</summary>
     internal static FeatureUnit Leaving { get; } = FeatureUnits.Make("SAV-08", () => { },

@@ -45,8 +45,8 @@ internal sealed class AmbienceFeature : IFeature
 
     /// <summary>SIM-20: sounds out of hearing.</summary>
     internal static FeatureUnit Sounds { get; } = FeatureUnits.Make("SIM-20", FarSounds.Forget,
-        new ListenerPart("FarSounds", () => FeatureBook.Ticked += FarSounds.Look,
-            () => FeatureBook.Ticked -= FarSounds.Look));
+        new ListenerPart("FarSounds", () => FeatureBook.Listen(FarSounds.Look),
+            () => FeatureBook.Quit(FarSounds.Look)));
 
     /// <summary>REN-11: the places of mist sources are read once per round.</summary>
     internal static FeatureUnit Mist { get; } = FeatureUnits.Make("REN-11", MistPlaces.Forget,

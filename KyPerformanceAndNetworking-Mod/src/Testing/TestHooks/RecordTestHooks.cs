@@ -16,6 +16,7 @@ internal static class RecordTestHooks
 {
     private const float Close = 0.002f;
     private const int Shown = 30;
+    private const int MatrixNumbers = 16;
 
     /// Call it while no block is drawn as one (blockMemory -1). Returns how many pieces are the same, differ, or are
     /// not told by their record; the log has the kinds.
@@ -110,7 +111,7 @@ internal static class RecordTestHooks
 
     private static float Away(Matrix4x4 one, Matrix4x4 other)
     {
-        return Enumerable.Range(0, 16).Max(i => Mathf.Abs(one[i] - other[i]));
+        return Enumerable.Range(0, MatrixNumbers).Max(i => Mathf.Abs(one[i] - other[i]));
     }
 
     private enum Answer

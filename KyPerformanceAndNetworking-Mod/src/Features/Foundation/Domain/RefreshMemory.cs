@@ -67,7 +67,7 @@ internal sealed class RefreshMemory
         _seen.Clear();
     }
 
-    private readonly struct Entry
+    private readonly record struct Entry
     {
         internal Entry(uint revision, double settledAt, double fullAt)
         {

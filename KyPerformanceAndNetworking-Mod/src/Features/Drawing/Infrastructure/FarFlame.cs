@@ -51,15 +51,27 @@ internal sealed class FarFlame
     internal static bool CanShare(ParticleSystem one, Transform piece)
     {
         Vector3 scale = one.transform.localScale;
-        bool result = one.main.loop && !one.trails.enabled && !one.lights.enabled && !one.subEmitters.enabled &&
-                      !one.collision.enabled && !one.trigger.enabled &&
-                      Vector3.Dot(piece.up, Vector3.up) > Straight &&
-                      Mathf.Abs(scale.x - scale.y) < SameSize && Mathf.Abs(scale.x - scale.z) < SameSize &&
-                      one.TryGetComponent(out ParticleSystemRenderer drawn) && drawn.enabled &&
-                      drawn.alignment == ParticleSystemRenderSpace.View && drawn.sharedMaterial != null &&
-                      (drawn.renderMode == ParticleSystemRenderMode.Billboard ||
-                       drawn.renderMode == ParticleSystemRenderMode.VerticalBillboard);
+        bool straight = Vector3.Dot(piece.up, Vector3.up) > Straight && Mathf.Abs(scale.x - scale.y) < SameSize &&
+                        Mathf.Abs(scale.x - scale.z) < SameSize;
+        bool result = straight && IsPlain(one) && one.TryGetComponent(out ParticleSystemRenderer drawn) &&
+                      FacesTheEye(drawn);
         return RuleLog.Decision("FarFlame.CanShare", result);
+    }
+
+    private static bool IsPlain(ParticleSystem one)
+    {
+        bool plain = one.main.loop && !one.trails.enabled && !one.lights.enabled && !one.subEmitters.enabled;
+        plain = plain && !one.collision.enabled && !one.trigger.enabled;
+        return RuleLog.Decision("FarFlame.IsPlain", plain);
+    }
+
+    private static bool FacesTheEye(ParticleSystemRenderer drawn)
+    {
+        bool faces = drawn.renderMode is ParticleSystemRenderMode.Billboard
+            or ParticleSystemRenderMode.VerticalBillboard;
+        faces = faces && drawn.enabled && drawn.alignment == ParticleSystemRenderSpace.View &&
+                drawn.sharedMaterial != null;
+        return RuleLog.Decision("FarFlame.FacesTheEye", faces);
     }
 
     /// <summary>Is it far enough away and burning, so it takes part?</summary>

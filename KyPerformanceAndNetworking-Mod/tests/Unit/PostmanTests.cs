@@ -157,26 +157,35 @@ public class PostmanTests
         {
             for (double end = Now + seconds; Now < end; Now += Step)
             {
-                foreach (Queue<(double At, Action Do)> line in _lines)
-                {
-                    while (line.Count > 0 && line.Peek().At <= Now)
-                    {
-                        line.Dequeue().Do();
-                    }
-                }
-
+                Arrive();
                 foreach (Pc pc in _pcs.Where(pc => HasMod(pc.Self)))
                 {
                     pc.Postman.Round(Now);
                 }
 
-                // somebody always takes care in the end: the game looks every two seconds
-                for (int thing = 0; thing < Objects && !NoOwners; thing++)
+                FindOwners();
+            }
+        }
+
+        private void Arrive()
+        {
+            foreach (Queue<(double At, Action Do)> line in _lines)
+            {
+                while (line.Count > 0 && line.Peek().At <= Now)
                 {
-                    if (ServerPc.Owners[thing] == 0L && _random.Next(100) == 0)
-                    {
-                        Give(thing, Server + _random.Next(Players + 1));
-                    }
+                    line.Dequeue().Do();
+                }
+            }
+        }
+
+        // somebody always takes care in the end: the game looks every two seconds
+        private void FindOwners()
+        {
+            for (int thing = 0; thing < Objects && !NoOwners; thing++)
+            {
+                if (ServerPc.Owners[thing] == 0L && _random.Next(100) == 0)
+                {
+                    Give(thing, Server + _random.Next(Players + 1));
                 }
             }
         }

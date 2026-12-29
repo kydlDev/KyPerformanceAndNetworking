@@ -117,14 +117,14 @@ internal static class MistPlaces
         return RuleLog.Decision("MistPlaces.InOtherLight", inside);
     }
 
-    private struct Source
+    private record struct Source
     {
         internal Mister Who;
         internal Vector3 Place;
         internal float Radius, Top;
     }
 
-    private struct Clear
+    private record struct Clear
     {
         internal Demister Who;
         internal Vector3 Place;

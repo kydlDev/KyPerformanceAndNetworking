@@ -44,12 +44,21 @@ internal static class SettlingSnowPatch
         return code;
     }
 
+    // the name of the value and a number
+    private static bool TakesNumber(MethodInfo found)
+    {
+        ParameterInfo[] parameters = found.GetParameters();
+        bool takes = parameters.Length == 2 && parameters[1].ParameterType == typeof(float);
+        return RuleLog.Decision("SettlingSnowPatch.TakesNumber", takes);
+    }
+
     // the next call after the name of the value is the one that stores or reads it
     private static void Replace(List<CodeInstruction> code, int name, string method, MethodInfo ours)
     {
         int call = code.FindIndex(name, line => line.opcode == OpCodes.Callvirt || line.opcode == OpCodes.Call);
-        if (!(code[call].operand is MethodInfo found) || found.DeclaringType != typeof(ZDO) || found.Name != method ||
-            found.GetParameters().Length != 2 || found.GetParameters()[1].ParameterType != typeof(float))
+        bool right = code[call].operand is MethodInfo found && found.DeclaringType == typeof(ZDO) &&
+                     found.Name == method && TakesNumber(found);
+        if (!right)
         {
             throw new InvalidOperationException($"expected ZDO.{method} there, found {code[call].operand}");
         }

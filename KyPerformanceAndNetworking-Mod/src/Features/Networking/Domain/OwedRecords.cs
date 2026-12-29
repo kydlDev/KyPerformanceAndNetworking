@@ -255,8 +255,9 @@ internal sealed class OwedRecords<T>
 
     private bool StillOwed(T record, bool near, IRecordView<T> view)
     {
-        bool result = view.Owes(record) && _zones.TryGetValue(view.ZoneOf(record), out Zone zone) &&
-                      zone.Near == near && (near || view.IsSeenFromFar(record));
+        bool inPlace = view.Owes(record) && _zones.TryGetValue(view.ZoneOf(record), out Zone zone) &&
+                       zone.Near == near;
+        bool result = inPlace && (near || view.IsSeenFromFar(record));
         return RuleLog.Decision("OwedRecords.StillOwed", result);
     }
 

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -18,6 +19,8 @@ internal static class StationTestHooks
 {
     private const float RowMetres = 60f;
     private const float LongAgo = 20000f;
+    private const float PlantMetres = 1.25f;
+    private const float FireMetres = 2.5f;
 
     private static readonly List<GameObject> Loose = new();
 
@@ -108,21 +111,21 @@ internal static class StationTestHooks
     [TestHook("KyPerformanceAndNetworking.windNow")]
     private static int WindNow()
     {
-        return Mathf.RoundToInt(EnvMan.instance.GetWindIntensity() * 100f);
+        return Mathf.RoundToInt(EnvMan.instance.GetWindIntensity() * Units.Percent);
     }
 
     /// The least power of all windmills of the scene, in hundredths: walls around one slow it down.
     [TestHook("KyPerformanceAndNetworking.millPower")]
     private static int MillPower()
     {
-        return AllOf("windmill").Min(mill => Mathf.RoundToInt(mill.m_windmill.GetPowerOutput() * 100f));
+        return AllOf("windmill").Min(mill => Mathf.RoundToInt(mill.m_windmill.GetPowerOutput() * Units.Percent));
     }
 
     /// Things that can be picked, side by side. Returns how many were placed.
     [TestHook("KyPerformanceAndNetworking.pickableField")]
     private static int PickableField(string prefab, int count, float first)
     {
-        foreach (Vector3 at in Places(count, 1.25f, first, 20))
+        foreach (Vector3 at in Places(count, PlantMetres, first, 20))
         {
             Loose.Add(Object.Instantiate(ZNetScene.instance.GetPrefab(prefab), at, Quaternion.identity));
         }
@@ -160,7 +163,7 @@ internal static class StationTestHooks
     private static int RipeField(string sapling, int count)
     {
         long since = Ago(LongAgo);
-        foreach (Vector3 at in Places(count, 1.25f, 5f, 20))
+        foreach (Vector3 at in Places(count, PlantMetres, 5f, 20))
         {
             GameObject made = SceneTestHooks.Put(sapling, at, at.y, 1, 0);
             made.GetComponent<Plant>().m_needCultivatedGround = false;
@@ -196,7 +199,7 @@ internal static class StationTestHooks
     [TestHook("KyPerformanceAndNetworking.fires")]
     private static int Fires(string prefab, int count)
     {
-        foreach (Vector3 at in Places(count, 2.5f, 5f, 10))
+        foreach (Vector3 at in Places(count, FireMetres, 5f, 10))
         {
             // the ones of the Mistlands burn without wood
             if (SceneTestHooks.Put(prefab, at, at.y, 1, 0).TryGetComponent(out Fireplace fire))

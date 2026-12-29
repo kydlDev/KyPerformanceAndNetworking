@@ -229,8 +229,8 @@ internal static class HiddenThings
         }
 
         bool done = _told >= _watch.News.Count && IsDone(GoneWalls, piece => _watch.Walls.Remove(piece), end) &&
-                    IsDone(NewWalls, wall => _watch.Walls.Add(wall.Piece, wall.Box), end) &&
-                    IsDone(Measured, Place, end) && IsDone(Gone, TakeOut, end);
+                    IsDone(NewWalls, wall => _watch.Walls.Add(wall.Piece, wall.Box), end);
+        done = done && IsDone(Measured, Place, end) && IsDone(Gone, TakeOut, end);
         if (done)
         {
             DrawingFeature.BehindWalls.Counter.Count(_watch.News.Count > 0);

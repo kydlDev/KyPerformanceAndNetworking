@@ -17,6 +17,7 @@ namespace KyPerformanceAndNetworking.Testing.TestHooks;
 /// <summary>DrakesTestLab hooks of signs and of the list of plants and rocks the world is made from.</summary>
 internal static class LookTestHooks
 {
+    private const int FramesPerPhoto = 3;
     /// Signs in a row away from the player, one every five metres. Returns how many.
     [TestHook("KyPerformanceAndNetworking.signs")]
     private static int Signs(int count)
@@ -146,7 +147,7 @@ internal static class LookTestHooks
         for (int i = 0; i < count; i++)
         {
             Photo($"{name}-{i}");
-            for (int frame = 0; frame < 3; frame++)
+            for (int frame = 0; frame < FramesPerPhoto; frame++)
             {
                 yield return null;
             }

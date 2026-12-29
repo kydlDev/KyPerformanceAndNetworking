@@ -49,10 +49,11 @@ internal static class SleepingPieces
     ///     Can it tell when something falls or is placed, and does no other mod wait for the checks we leave out?
     /// </summary>
     internal static bool Works => LifecycleRules.IsAttached(BuildingsFeature.Sleep.State) && NewPieces.Works &&
-                                  LifecycleRules.IsAttached(Changes.Pieces.State) &&
-                                  !OtherMods.Use(typeof(WearNTear), "UpdateWear") &&
-                                  !OtherMods.Use(typeof(WearNTear), "UpdateSupport") &&
-                                  !OtherMods.Use(typeof(WearNTear), "UpdateCover");
+                                  LifecycleRules.IsAttached(Changes.Pieces.State) && !OthersWait;
+
+    private static bool OthersWait => OtherMods.Use(typeof(WearNTear), "UpdateWear") ||
+                                      OtherMods.Use(typeof(WearNTear), "UpdateSupport") ||
+                                      OtherMods.Use(typeof(WearNTear), "UpdateCover");
 
     /// <summary>Rain begins or ends: everybody wakes up.</summary>
     internal static void Look()
@@ -216,9 +217,9 @@ internal static class SleepingPieces
     private static bool Wears(WearNTear piece)
     {
         Heightmap.Biome land = LandOf(piece);
-        bool result = InRainSince(piece) > 0f || InAsh(piece) > 0f || InFire(piece) > 0f || InLava(piece) > 0f ||
-                      land is Heightmap.Biome.DeepNorth or Heightmap.Biome.AshLands ||
-                      !string.IsNullOrEmpty(piece.m_requiredPersistentEvent);
+        bool result = InRainSince(piece) > 0f || InAsh(piece) > 0f || InFire(piece) > 0f || InLava(piece) > 0f;
+        result = result || land is Heightmap.Biome.DeepNorth or Heightmap.Biome.AshLands ||
+                 !string.IsNullOrEmpty(piece.m_requiredPersistentEvent);
         return RuleLog.Decision("SleepingPieces.Wears", result);
     }
 
@@ -228,7 +229,7 @@ internal static class SleepingPieces
         return AccessTools.FieldRefAccess<WearNTear, float>(field);
     }
 
-    private struct Rest
+    private record struct Rest
     {
         internal int Ground;
         internal Vector3 Place;

@@ -87,8 +87,8 @@ internal static class MeasureTestHooks
         int collections)
     {
         string line = string.Format(CultureInfo.InvariantCulture,
-            "{0:yyyy-MM-dd HH:mm:ss},{1},{2},{3},{4:0.000},{5:0.000},{6:0.000},{7}", DateTime.Now, scene, side, frames,
-            ms.Usual, ms.Hundredth, ms.Worst, collections);
+            "{0:yyyy-MM-dd HH:mm:ss},{1},{2},{3},{4:0.000},{5:0.000},{6:0.000},{7}", KyClock.UtcNow.ToLocalTime(),
+            scene, side, frames, ms.Usual, ms.Hundredth, ms.Worst, collections);
         string folder = Path.Combine(Paths.CachePath, Plugin.ModName);
         Directory.CreateDirectory(folder);
         File.AppendAllText(Path.Combine(folder, "compare.csv"), line + Environment.NewLine);

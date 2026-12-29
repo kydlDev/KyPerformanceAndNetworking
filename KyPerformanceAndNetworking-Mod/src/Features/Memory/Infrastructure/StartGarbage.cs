@@ -29,7 +29,7 @@ internal static class StartGarbage
     internal static void Begin(double now)
     {
         long free = FreeMemory.Megabytes();
-        _limit = StartHold.Limit(free, SystemInfo.systemMemorySize) << 20;
+        _limit = StartHold.Limit(free, SystemInfo.systemMemorySize) << Units.MegabyteBits;
         _before = GC.CollectionCount(0);
         _hold = new StartHold(now);
         _holds = _limit > 0L;
@@ -40,8 +40,8 @@ internal static class StartGarbage
             watch.Start();
         }
 
-        ModLog.Verbose($"StartGarbage.Begin: holds={_holds}, {free} MB free, up to {_limit >> 20} MB, {_before} " +
-                       $"cleanup(s) before");
+        ModLog.Verbose($"StartGarbage.Begin: holds={_holds}, {free} MB free, up to {_limit >> Units.MegabyteBits} " +
+                       $"MB, {_before} cleanup(s) before");
     }
 
     /// <summary>In every frame. Expected outcome: true when it is over, and then memory is as in the game.</summary>
@@ -63,7 +63,7 @@ internal static class StartGarbage
             _holds = false;
             GarbageCollector.GCMode = GarbageCollector.Mode.Enabled;
             ModLog.Info($"Early start: {GC.CollectionCount(0) - _before} memory cleanup(s) while the mods started, " +
-                        $"{GC.GetTotalMemory(false) >> 20} MB in use now ({why})");
+                        $"{GC.GetTotalMemory(false) >> Units.MegabyteBits} MB in use now ({why})");
         }
 
         ModLog.Verbose($"StartGarbage.End: holds={_holds}, {why}");
@@ -88,7 +88,7 @@ internal static class StartGarbage
                 Thread.Sleep(LookMilliseconds);
             }
 
-            ThreadNotes.Verbose($"StartGarbage.Watch: ends, at least {least >> 20} MB were in use");
+            ThreadNotes.Verbose($"StartGarbage.Watch: ends, at least {least >> Units.MegabyteBits} MB were in use");
         }
         catch (Exception ex)
         {

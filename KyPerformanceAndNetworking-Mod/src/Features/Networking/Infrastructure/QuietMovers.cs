@@ -59,8 +59,8 @@ internal static class QuietMovers
     private static bool IsBusy(Character creature)
     {
         BaseAI mind = creature.GetBaseAI();
-        bool busy = mind == null || mind.IsAlerted() || mind.HaveTarget() || creature.InAttack() ||
-                    creature.IsStaggering() || creature.GetStandingOnShip() != null;
+        bool busy = mind == null || mind.IsAlerted() || mind.HaveTarget() || creature.InAttack();
+        busy = busy || creature.IsStaggering() || creature.GetStandingOnShip() != null;
         if (RuleLog.Due("QuietMovers.IsBusy", RuleLog.DetailSeconds))
         {
             RuleLog.Every("QuietMovers.IsBusy", RuleLog.DetailSeconds, $"QuietMovers.IsBusy: {creature.name}, " +
@@ -74,8 +74,8 @@ internal static class QuietMovers
     {
         Character creature = thing.GetComponent<Character>();
         bool carries = thing.GetComponent<Container>() != null || thing.GetComponent<Ship>() != null ||
-                       thing.GetComponent<Vagon>() != null || thing.GetComponent<Projectile>() != null ||
-                       thing.GetComponentInChildren<Sadle>(true) != null;
+                       thing.GetComponent<Vagon>() != null || thing.GetComponent<Projectile>() != null;
+        carries = carries || thing.GetComponentInChildren<Sadle>(true) != null;
         Kind kind = Kind.Other;
         if (!carries && creature != null && !creature.IsPlayer())
         {

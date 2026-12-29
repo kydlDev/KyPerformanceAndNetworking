@@ -40,11 +40,11 @@ internal sealed class LoadingFeature : IFeature
         new ListenerPart("Arrival", () =>
         {
             Changes.ZoneChanges += Arrival.Moved;
-            FeatureBook.Ticked += ArrivalDesk.Round;
+            FeatureBook.Listen(ArrivalDesk.Round);
         }, () =>
         {
             Changes.ZoneChanges -= Arrival.Moved;
-            FeatureBook.Ticked -= ArrivalDesk.Round;
+            FeatureBook.Quit(ArrivalDesk.Round);
         }),
         new HarmonyPatchPart("STR-17", typeof(TeleportEndPatch), "every portal takes at least eight seconds",
             "Player.UpdateTeleport"),
@@ -55,8 +55,8 @@ internal sealed class LoadingFeature : IFeature
 
     /// <summary>STR-14: the rooms of a dungeon over several frames.</summary>
     internal static FeatureUnit Dungeons { get; } = FeatureUnits.Make("STR-14", RoomsByTime.Finish,
-        new ListenerPart("RoomsByTime", () => FeatureBook.Ticked += RoomsByTime.Round,
-            () => FeatureBook.Ticked -= RoomsByTime.Round),
+        new ListenerPart("RoomsByTime", () => FeatureBook.Listen(RoomsByTime.Round),
+            () => FeatureBook.Quit(RoomsByTime.Round)),
         new HarmonyPatchPart("STR-14", typeof(DungeonRoomsPatch), "a dungeon is put together in one frame",
             "DungeonGenerator.Spawn"),
         new HarmonyPatchPart("STR-14", typeof(DungeonModelsPatch), "a dungeon is put together in one frame",
@@ -98,8 +98,8 @@ internal sealed class LoadingFeature : IFeature
 
     /// <summary>STR-09 and STR-11: ground is built again when its heights changed, far pictures by time.</summary>
     internal static FeatureUnit Shapes { get; } = FeatureUnits.Make("STR-09", GroundShapes.Finish,
-        new ListenerPart("GroundShapes", () => FeatureBook.Ticked += GroundShapes.Round,
-            () => FeatureBook.Ticked -= GroundShapes.Round),
+        new ListenerPart("GroundShapes", () => FeatureBook.Listen(GroundShapes.Round),
+            () => FeatureBook.Quit(GroundShapes.Round)),
         new HarmonyPatchPart("STR-09", typeof(GroundShapePatch), "ground is built again when only its paint changed",
             "Heightmap.RebuildCollisionMesh"),
         new HarmonyPatchPart("STR-09", typeof(GroundPicturePatch), "changed ground is drawn anew in one frame",
@@ -118,12 +118,12 @@ internal sealed class LoadingFeature : IFeature
         },
         new ListenerPart("FullPower", () =>
         {
-            FeatureBook.Ticked += FullPower.Round;
-            FeatureBook.Ticked += BlackPicture.Round;
+            FeatureBook.Listen(FullPower.Round);
+            FeatureBook.Listen(BlackPicture.Round);
         }, () =>
         {
-            FeatureBook.Ticked -= FullPower.Round;
-            FeatureBook.Ticked -= BlackPicture.Round;
+            FeatureBook.Quit(FullPower.Round);
+            FeatureBook.Quit(BlackPicture.Round);
         }));
 
     /// <summary>STR-12: two records with changes of the same ground.</summary>

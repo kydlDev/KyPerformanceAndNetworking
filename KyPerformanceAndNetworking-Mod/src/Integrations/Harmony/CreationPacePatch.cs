@@ -79,14 +79,19 @@ internal static class CreationPacePatch
 
         // created >= number: the number is replaced by one that ends the run when its time is over
         int number = Only(code, "the number of a run",
-            i => i > sort && i + 1 < code.Count && code[i].IsLdloc() && code[i - 1].opcode == OpCodes.Ldind_I4 &&
-                 code[i + 1].Branches(out _));
+            i => i > sort && i + 1 < code.Count && EndsTheRun(code, i));
         code.Insert(number + 1,
             new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(CreationPacePatch), nameof(MostNow))));
         code.Insert(number + 1, new CodeInstruction(OpCodes.Ldind_I4));
         code.Insert(number + 1, new CodeInstruction(OpCodes.Ldarg_3));
         ModLog.Verbose($"CreationPacePatch.Transpiler: sorts at {sort}, counts at {number} of {code.Count}");
         return code;
+    }
+
+    private static bool EndsTheRun(List<CodeInstruction> code, int i)
+    {
+        bool ends = code[i].IsLdloc() && code[i - 1].opcode == OpCodes.Ldind_I4 && code[i + 1].Branches(out _);
+        return RuleLog.Decision("CreationPacePatch.EndsTheRun", ends);
     }
 
     internal static void SortFirst(List<ZDO> waiting, Comparison<ZDO> compare)

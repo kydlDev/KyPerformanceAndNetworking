@@ -69,7 +69,8 @@ internal static class GroundShapes
         BuiltShape shape = ShapeOf(ground);
         bool old = picture != null && picture.vertexCount > 0;
         bool done = NoScreen || (shape.Drawn && old);
-        bool later = !done && !_drawing && old && !ground.IsDistantLod && !SpareTime.Loading && IsFar(ground);
+        bool later = !done && !_drawing && old && !ground.IsDistantLod;
+        later = later && !SpareTime.Loading && IsFar(ground);
         if (later && !Waiting.ContainsKey(ground))
         {
             Waiting[ground] = Time.time;

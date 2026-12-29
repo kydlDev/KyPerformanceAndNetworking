@@ -69,8 +69,8 @@ internal static class CellRules
     /// <summary>Is the player so near that a block needs finer models than it has?</summary>
     internal static bool NeedsFiner(BlockDetail now, float distance)
     {
-        bool result = (now == BlockDetail.Coarse && distance < Coarse - Between) ||
-                      (now == BlockDetail.Middle && NearToo && distance < Far);
+        bool fromMiddle = now == BlockDetail.Middle && NearToo && distance < Far;
+        bool result = fromMiddle || (now == BlockDetail.Coarse && distance < Coarse - Between);
         return RuleLog.Decision("CellRules.NeedsFiner", result);
     }
 

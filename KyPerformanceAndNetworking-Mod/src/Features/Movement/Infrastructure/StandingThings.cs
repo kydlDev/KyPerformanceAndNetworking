@@ -23,10 +23,10 @@ internal static class StandingThings
 
     internal static bool Stands(StaticPhysics thing)
     {
-        bool stands = !thing.m_checkSolids && Works &&
-                      Standing.TryGetValue(thing.GetInstanceID(), out (int Ground, Vector3 Place) last) &&
-                      last.Ground == GroundSupport.RevisionAt(last.Place) &&
-                      last.Place.Equals(thing.transform.position);
+        bool stands = Standing.TryGetValue(thing.GetInstanceID(), out (int Ground, Vector3 Place) last) &&
+                      !thing.m_checkSolids && Works;
+        stands = stands && last.Ground == GroundSupport.RevisionAt(last.Place) &&
+                 last.Place.Equals(thing.transform.position);
         MovementFeature.Standing.Counter.Count(!stands);
         if (RuleLog.Due("StandingThings.Stands", RuleLog.DetailSeconds))
         {

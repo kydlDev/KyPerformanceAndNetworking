@@ -25,13 +25,13 @@ internal static class LogReport
         ModLog.Verbose($"LogReport.Begin: {LeftOut} line(s) left out so far");
         RepeatedLog.Begin();
         _next = 0f;
-        FeatureBook.Ticked += Round;
+        FeatureBook.Listen(Round);
     }
 
     internal static void End()
     {
         ModLog.Verbose($"LogReport.End: {LeftOut} line(s) left out so far");
-        FeatureBook.Ticked -= Round;
+        FeatureBook.Quit(Round);
         Write();
     }
 

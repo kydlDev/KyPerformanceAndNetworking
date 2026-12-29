@@ -245,8 +245,8 @@ internal static class ChangedBytes
         int front = ReadNumber(from);
         int back = ReadNumber(from);
         int middle = ReadNumber(from);
-        bool right = front >= 0 && back >= 0 && middle >= 0 && front + (long)back <= old.Length &&
-                     front + (long)back + middle <= most;
+        bool right = front >= 0 && back >= 0 && middle >= 0;
+        right = right && front + (long)back <= old.Length && front + (long)back + middle <= most;
         data = null;
         if (right)
         {

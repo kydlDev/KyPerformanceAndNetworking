@@ -36,8 +36,9 @@ internal static class RestingDoors
     internal static void Before(Door door)
     {
         Animator animator = Movement(door);
-        bool wakes = animator != null && !animator.enabled && View(door).IsValid() &&
-                     View(door).GetZDO().DataRevision != Seen(door) && Resting.Remove(animator);
+        bool changed = animator != null && !animator.enabled && View(door).IsValid() &&
+                       View(door).GetZDO().DataRevision != Seen(door);
+        bool wakes = changed && Resting.Remove(animator);
         if (wakes)
         {
             animator.enabled = true;
@@ -54,7 +55,8 @@ internal static class RestingDoors
     internal static void After(Door door)
     {
         Animator animator = Movement(door);
-        bool rests = !_forgets && animator != null && animator.enabled && View(door).IsValid() && Still(door, animator);
+        bool moves = !_forgets && animator != null && animator.enabled;
+        bool rests = moves && View(door).IsValid() && Still(door, animator);
         if (rests)
         {
             Rest(door, animator);

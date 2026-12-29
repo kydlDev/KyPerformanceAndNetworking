@@ -47,7 +47,7 @@ internal static class FreeMemory
 
     // the layout is that of Windows
     [StructLayout(LayoutKind.Sequential)]
-    private struct MemoryStatus
+    private record struct MemoryStatus
     {
         internal uint Length;
         internal readonly uint Load;

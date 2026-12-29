@@ -123,8 +123,8 @@ internal static class Broadcasts
         bool jumped = Places.CameFrom(peer.m_uid, here.x, here.y, Time.realtimeSinceStartupAsDouble, out int oldX,
             out int oldY);
         bool can = BroadcastReach.Matters(here.x - zone.x, here.y - zone.y, view) ||
-                   (jumped && BroadcastReach.Matters(oldX - zone.x, oldY - zone.y, view)) ||
-                   (character != null && Near(character.GetPosition(), zone, view));
+                   (jumped && BroadcastReach.Matters(oldX - zone.x, oldY - zone.y, view));
+        can = can || (character != null && Near(character.GetPosition(), zone, view));
         if (RuleLog.Due("Broadcasts.CanHave", RuleLog.DetailSeconds))
         {
             RuleLog.Every("Broadcasts.CanHave", RuleLog.DetailSeconds,

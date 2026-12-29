@@ -33,6 +33,7 @@ internal static class ConsentRules
     /// </summary>
     internal static bool TellsServer(bool switchedOn, bool ownWorld, bool admin, bool own, bool server)
     {
-        return RuleLog.Decision("ConsentRules.TellsServer", switchedOn && !ownWorld && admin && own && !server);
+        bool mayTell = !ownWorld && admin && own;
+        return RuleLog.Decision("ConsentRules.TellsServer", switchedOn && mayTell && !server);
     }
 }

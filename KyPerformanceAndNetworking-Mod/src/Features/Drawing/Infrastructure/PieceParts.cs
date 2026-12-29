@@ -245,11 +245,11 @@ internal static class PieceParts
         Matrix4x4 at = part.transform.localToWorldMatrix;
         Vector3 scale = part.transform.lossyScale;
         bool joined = TextureShift.IsAll(part, out Vector2 shift) &&
-                      (shift == Vector2.zero || Now.TrueForAll(StaysPlain)) &&
-                      part.additionalVertexStreams == null && at.determinant > 0f &&
-                      Mathf.Min(scale.x, scale.y, scale.z) > LeastScale &&
-                      part.TryGetComponent(out MeshFilter filter) && filter.sharedMesh != null &&
-                      Now.TrueForAll(Fits);
+                      (shift == Vector2.zero || Now.TrueForAll(StaysPlain));
+        joined = joined && part.additionalVertexStreams == null && at.determinant > 0f &&
+                 Mathf.Min(scale.x, scale.y, scale.z) > LeastScale;
+        joined = joined && part.TryGetComponent(out MeshFilter filter) && filter.sharedMesh != null &&
+                 Now.TrueForAll(Fits);
         if (RuleLog.Due("PieceParts.MayBeJoined", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PieceParts.MayBeJoined", RuleLog.DetailSeconds, $"PieceParts.MayBeJoined: {part.name}, " +
@@ -422,9 +422,9 @@ internal static class PieceParts
         internal bool IsSame()
         {
             Now.Clear();
-            bool same = Renderer != null && (AsleepToo || Renderer.gameObject.activeInHierarchy) &&
-                        TextureShift.IsAll(Renderer, out Vector2 shift) && shift == Shift &&
-                        Renderer.transform.localToWorldMatrix.Equals(At);
+            bool same = Renderer != null && (AsleepToo || Renderer.gameObject.activeInHierarchy);
+            same = same && TextureShift.IsAll(Renderer, out Vector2 shift) && shift == Shift &&
+                   Renderer.transform.localToWorldMatrix.Equals(At);
             if (same)
             {
                 Renderer.GetSharedMaterials(Now);

@@ -17,6 +17,8 @@ internal static class BigBaseTestHooks
 {
     private const float Cell = 2f, Storey = 2.1f, First = 8f;
     private const int PerFrame = 150;
+    private const int GonePerFrame = 600;
+    private const int WallEvery = 3;
     private const int CellsPerThing = 30;
 
     // post, floor and wall of each kind of house
@@ -140,7 +142,7 @@ internal static class BigBaseTestHooks
                 var at = new Vector3(from.x + (column - side / 2) * Cell, 0f, from.z + First + row * Cell);
                 plan.Add(("wood_pole2", at, storey));
                 plan.Add(("wood_floor", at, storey));
-                if ((column + row) % 3 == 0)
+                if ((column + row) % WallEvery == 0)
                 {
                     plan.Add(("woodwall", at, storey));
                 }
@@ -187,7 +189,7 @@ internal static class BigBaseTestHooks
     {
         while (Pieces.Count > 0)
         {
-            foreach (ZDOID id in Pieces.Skip(Mathf.Max(0, Pieces.Count - PerFrame * 4)).ToList())
+            foreach (ZDOID id in Pieces.Skip(Mathf.Max(0, Pieces.Count - GonePerFrame)).ToList())
             {
                 ZDO record = ZDOMan.instance.GetZDO(id);
                 GameObject piece = ZNetScene.instance.FindInstance(id);
@@ -206,7 +208,7 @@ internal static class BigBaseTestHooks
                 }
             }
 
-            Pieces.RemoveRange(Mathf.Max(0, Pieces.Count - PerFrame * 4), Mathf.Min(PerFrame * 4, Pieces.Count));
+            Pieces.RemoveRange(Mathf.Max(0, Pieces.Count - GonePerFrame), Mathf.Min(GonePerFrame, Pieces.Count));
             yield return null;
         }
     }

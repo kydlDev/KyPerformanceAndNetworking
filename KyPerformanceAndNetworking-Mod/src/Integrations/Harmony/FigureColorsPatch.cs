@@ -75,7 +75,7 @@ internal static class FigureColorsPatch
         return due;
     }
 
-    private readonly struct Colours
+    private readonly record struct Colours
     {
         private readonly Vector3 _skin;
         private readonly Vector3 _hair;

@@ -20,6 +20,7 @@ namespace KyPerformanceAndNetworking.Testing.TestHooks;
 internal static class LightPartsTestHooks
 {
     private const float Together = 5f;
+    private const float FurtherForAll = 1.3f;
     private static readonly List<Action> Undo = new();
 
     private static readonly AccessTools.FieldRef<LightLod, float> FullReach =
@@ -177,7 +178,7 @@ internal static class LightPartsTestHooks
             lights.RemoveAll(near.Contains);
             Off(near.Skip(1).ToList());
             (float range, float bright) = (first.range, first.intensity);
-            first.range = range * (near.Count > 1 ? 1.3f : 1f);
+            first.range = range * (near.Count > 1 ? FurtherForAll : 1f);
             first.intensity = bright * Mathf.Sqrt(near.Count);
             Undo.Add(() => (first.range, first.intensity) = (range, bright));
             gone += near.Count - 1;

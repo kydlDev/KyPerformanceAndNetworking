@@ -133,7 +133,7 @@ internal static class FootContacts
     }
 
     /// <summary>What a creature stands on, as the game notes it.</summary>
-    internal struct Footing
+    internal record struct Footing
     {
         internal bool OnGround;
         internal Vector3 Slope, Place;
@@ -169,8 +169,8 @@ internal static class FootContacts
         internal readonly bool Same(Footing other)
         {
             bool same = OnGround == other.OnGround && Slope.Equals(other.Slope) && Place.Equals(other.Place) &&
-                        ReferenceEquals(Under, other.Under) && Exactly.Same(GetsUp, other.GetsUp) &&
-                        Exactly.Same(SinceWorld, other.SinceWorld);
+                        ReferenceEquals(Under, other.Under);
+            same = same && Exactly.Same(GetsUp, other.GetsUp) && Exactly.Same(SinceWorld, other.SinceWorld);
             return RuleLog.Decision("Footing.Same", same);
         }
     }

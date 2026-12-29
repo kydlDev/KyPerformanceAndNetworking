@@ -272,6 +272,10 @@ public class HeldEditsTests
             {
                 Finish();
             }
+            else
+            {
+                // nothing is held, or the answer is still on its way
+            }
         }
 
         private void Finish()

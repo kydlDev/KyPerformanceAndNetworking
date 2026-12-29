@@ -119,7 +119,8 @@ internal static class FarSounds
         bool silenced = loops && SilentRest && HearingRules.IsSilenced(TurnedDown(sound), LeftVolume(sound));
         bool far = fits && HearingRules.Pauses(Vector3.Distance(sound.transform.position, ear), source.maxDistance,
             paused);
-        bool pauses = loops && (paused || source.isPlaying) && (silenced || far || EqualSounds.Has(sound));
+        bool runs = loops && (paused || source.isPlaying);
+        bool pauses = runs && (silenced || far || EqualSounds.Has(sound));
         if (pauses && silenced)
         {
             Silenced.Add(sound);

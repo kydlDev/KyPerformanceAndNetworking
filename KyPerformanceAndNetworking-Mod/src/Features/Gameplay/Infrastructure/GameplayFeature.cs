@@ -63,8 +63,8 @@ internal sealed class GameplayFeature : IFeature
 
     /// <summary>FIX-30: objects that are wrongly marked as visible from afar. Changes the saved world.</summary>
     internal static FeatureUnit Marks { get; } = FeatureUnits.Make("FIX-30", FarMarks.Forget,
-        new ListenerPart("FarMarks", () => FeatureBook.Ticked += FarMarks.Round,
-            () => FeatureBook.Ticked -= FarMarks.Round));
+        new ListenerPart("FarMarks", () => FeatureBook.Listen(FarMarks.Round),
+            () => FeatureBook.Quit(FarMarks.Round)));
 
     /// <summary>OPT-06: less smoke in the open, less dust from building.</summary>
     internal static FeatureUnit Dust { get; } = FeatureUnits.Make("OPT-06", BuildingDust.Forget,
@@ -105,8 +105,8 @@ internal sealed class GameplayFeature : IFeature
         {
             WorksBesideOthers = true
         },
-        new ListenerPart("HighGround", () => FeatureBook.Ticked += HighGround.Round,
-            () => FeatureBook.Ticked -= HighGround.Round));
+        new ListenerPart("HighGround", () => FeatureBook.Listen(HighGround.Round),
+            () => FeatureBook.Quit(HighGround.Round)));
 
     public string Id { get; }
 

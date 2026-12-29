@@ -41,8 +41,8 @@ internal sealed class FiguresFeature : IFeature
 
     /// <summary>CRW-02: far figures of a crowd are animated less often; has a switch of its own.</summary>
     internal static FeatureUnit Far { get; } = FeatureUnits.Make("CRW-02", FarFigures.Forget,
-        new ListenerPart("FarFigures", () => FeatureBook.Ticked += FarFigures.Round,
-            () => FeatureBook.Ticked -= FarFigures.Round));
+        new ListenerPart("FarFigures", () => FeatureBook.Listen(FarFigures.Round),
+            () => FeatureBook.Quit(FarFigures.Round)));
 
     public string Id => FeatureId;
 

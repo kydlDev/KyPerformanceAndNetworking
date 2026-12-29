@@ -63,8 +63,8 @@ internal sealed class Postman<T, TKey>
     internal bool Passes(Letter<T, TKey> letter, long target, double now)
     {
         long owner = _post.OwnerOf(letter.About);
-        bool right = owner != 0L && owner == target &&
-                     (owner == _post.Self || _post.OwnerKnows(letter.About, owner)) && !Waits(letter.About);
+        bool right = owner != 0L && owner == target && !Waits(letter.About);
+        right = right && (owner == _post.Self || _post.OwnerKnows(letter.About, owner));
         if (!right)
         {
             Hold(letter, now);

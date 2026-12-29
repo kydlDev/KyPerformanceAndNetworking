@@ -104,8 +104,9 @@ internal static class SharedFlames
             Piece piece = all[_next];
 
             // ships and carts move, and a new piece that is not placed yet has no record
-            if (piece.TryGetComponent(out Fireplace _) && piece.TryGetComponent(out ZNetView view) && view.IsValid() &&
-                piece.GetComponentInParent<Rigidbody>() == null && Known.Add(piece.GetInstanceID()))
+            bool stands = piece.TryGetComponent(out Fireplace _) && piece.TryGetComponent(out ZNetView view) &&
+                          view.IsValid() && piece.GetComponentInParent<Rigidbody>() == null;
+            if (stands && Known.Add(piece.GetInstanceID()))
             {
                 Add(piece);
             }

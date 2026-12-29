@@ -19,6 +19,8 @@ namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 /// </summary>
 internal static class DistantGround
 {
+    private const int RedBits = 24;
+    private const int GreenBits = 16;
     private const int BlueBits = 8;
     private static readonly Type Region = AccessTools.Inner(typeof(TerrainLod), "HeightmapWithOffset");
 
@@ -109,10 +111,10 @@ internal static class DistantGround
         if (known)
         {
             Mesh game = Picture(ground);
-            bool same = game.vertices.SequenceEqual(ready.Mesh.vertices) && game.triangles.SequenceEqual(
-                            ready.Mesh.triangles) && game.uv.SequenceEqual(ready.Mesh.uv) &&
-                        game.colors32.Select(Number).SequenceEqual(ready.Mesh.colors32.Select(Number)) &&
-                        game.normals.SequenceEqual(ready.Mesh.normals);
+            bool same = game.vertices.SequenceEqual(ready.Mesh.vertices) &&
+                        game.triangles.SequenceEqual(ready.Mesh.triangles) && game.uv.SequenceEqual(ready.Mesh.uv);
+            same = same && game.colors32.Select(Number).SequenceEqual(ready.Mesh.colors32.Select(Number)) &&
+                   game.normals.SequenceEqual(ready.Mesh.normals);
             LoadingFeature.FarLand.Compare(same, $"far land at {ready.Place}");
             Ready.Remove(ground);
             Object.Destroy(ready.Mesh);
@@ -137,8 +139,8 @@ internal static class DistantGround
 
     private static int Number(Color32 color)
     {
-        return RuleLog.Decision("DistantGround.Numbe" +
-                                "r", (color.r << 24) | (color.g << 16) | (color.b << BlueBits) | color.a);
+        return RuleLog.Decision("DistantGround.Number",
+            (color.r << RedBits) | (color.g << GreenBits) | (color.b << BlueBits) | color.a);
     }
 
     private static bool Has(Heightmap ground, Vector3 place)

@@ -154,8 +154,8 @@ internal static class PathMaps
         if (!Kinds.TryGetValue(prefab, out bool counts))
         {
             counts = thing.GetComponent<Character>() == null && thing.GetComponent<ItemDrop>() == null &&
-                     thing.GetComponent<Projectile>() == null && thing.GetComponent<Fish>() == null &&
-                     thing.GetComponentInChildren<Collider>(true) != null;
+                     thing.GetComponent<Projectile>() == null && thing.GetComponent<Fish>() == null;
+            counts = counts && thing.GetComponentInChildren<Collider>(true) != null;
             Kinds[prefab] = counts;
         }
 

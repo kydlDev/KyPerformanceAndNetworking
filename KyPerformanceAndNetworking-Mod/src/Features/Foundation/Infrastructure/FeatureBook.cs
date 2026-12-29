@@ -39,18 +39,17 @@ internal static class FeatureBook
     ///     Once a frame in a world, with the time since the start of the game. An error in one of them ends only the
     ///     feature it belongs to.
     /// </summary>
-    internal static event Action<float> Ticked
+    internal static void Listen(Action<float> run)
     {
-        add
-        {
-            _rounds = _rounds.Append((value, Listening)).ToArray();
-            ModLog.Verbose($"FeatureBook.Ticked: {_rounds.Length} round(s), the new one for {Listening?.Id}");
-        }
-        remove
-        {
-            _rounds = _rounds.Where(round => round.Run != value).ToArray();
-            ModLog.Verbose($"FeatureBook.Ticked: {_rounds.Length} round(s) left");
-        }
+        _rounds = _rounds.Append((run, Listening)).ToArray();
+        ModLog.Verbose($"FeatureBook.Listen: {_rounds.Length} round(s), the new one for {Listening?.Id}");
+    }
+
+    /// <summary>The end of <see cref="Listen" />.</summary>
+    internal static void Quit(Action<float> run)
+    {
+        _rounds = _rounds.Where(round => round.Run != run).ToArray();
+        ModLog.Verbose($"FeatureBook.Quit: {_rounds.Length} round(s) left");
     }
 
     internal static FeatureUnit Add(FeatureUnit unit)
@@ -224,7 +223,7 @@ internal static class FeatureBook
             {
                 ModLog.Warn($"FeatureBook.RunRounds: {run.Method.DeclaringType?.Name} - {ex.GetType().FullName}: " +
                             $"{ex.Message}");
-                Ticked -= run;
+                Quit(run);
                 if (owner != null)
                 {
                     Fail(owner, ex);
@@ -262,7 +261,7 @@ internal static class FeatureBook
             string line = $"Last {ReportSeconds:0} s: {frames} frames, usual {usual:0.0} ms, worst hundredth from " +
                           $"{bad:0.0} ms, longest {worst:0} ms; {FrameWatch.Text()}; {MemoryWatch.Text()}; " +
                           $"{(work.Length == 0 ? "no feature is on" : work)}";
-            Minutes.Add($"{DateTime.Now:HH:mm} {line}");
+            Minutes.Add($"{KyClock.UtcNow.ToLocalTime():HH:mm} {line}");
             ModLog.Info(line);
         }
     }

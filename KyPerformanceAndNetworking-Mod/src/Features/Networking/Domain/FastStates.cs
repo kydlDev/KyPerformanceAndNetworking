@@ -27,8 +27,8 @@ internal sealed class FastStates<TId, TState>
     internal bool Take(TId id, (ushort Owner, uint Data) state, (ushort Owner, uint Data) record, TState value,
         double now)
     {
-        bool newer = state.Owner == record.Owner && state.Data > record.Data &&
-                     (!_known.TryGetValue(id, out Entry last) || last.Owner != state.Owner || state.Data > last.Data);
+        bool newer = !_known.TryGetValue(id, out Entry last) || last.Owner != state.Owner || state.Data > last.Data;
+        newer = newer && state.Owner == record.Owner && state.Data > record.Data;
         if (newer)
         {
             _known[id] = new Entry
@@ -67,7 +67,7 @@ internal sealed class FastStates<TId, TState>
         _known.Clear();
     }
 
-    internal struct Entry
+    internal record struct Entry
     {
         internal ushort Owner;
         internal uint Data;

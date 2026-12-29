@@ -34,9 +34,9 @@ internal static class LivingParts
         piece.GetComponentsInChildren(true, Found);
         bool result = Found.TrueForAll(IsOfTheGame) &&
                       piece.GetComponent<Animator>() == null &&
-                      piece.GetComponent<Animation>() == null &&
-                      piece.GetComponentInChildren<Rigidbody>(true) == null &&
-                      piece.GetComponentInChildren<ZSyncTransform>(true) == null;
+                      piece.GetComponent<Animation>() == null;
+        result = result && piece.GetComponentInChildren<Rigidbody>(true) == null &&
+                 piece.GetComponentInChildren<ZSyncTransform>(true) == null;
         Found.Clear();
         return RuleLog.Decision("LivingParts.StandsStill", result);
     }
@@ -87,12 +87,16 @@ internal static class LivingParts
         Found.Clear();
     }
 
+    private static bool IsOfTheEngine(Component one)
+    {
+        string name = one.GetType().Assembly.GetName().Name;
+        return RuleLog.Decision("LivingParts.IsOfTheEngine", name.StartsWith("Unity", StringComparison.Ordinal));
+    }
+
     private static bool IsOfTheGame(Component one)
     {
-        bool result = one != null && (one is not MonoBehaviour || one.GetType().Assembly == typeof(Piece).Assembly ||
-                                      one.GetType().Assembly.GetName().Name.StartsWith("Unit" +
-                                          "y", StringComparison.Ordinal) ||
-                                      PieceParts.IsKnown(one));
+        bool result = one != null && (one is not MonoBehaviour || one.GetType().Assembly == typeof(Piece).Assembly);
+        result = result || (one != null && (IsOfTheEngine(one) || PieceParts.IsKnown(one)));
         return RuleLog.Decision("LivingParts.IsOfTheGame", result);
     }
 
@@ -147,6 +151,9 @@ internal static class LivingParts
                     Add(living, one);
                 }
 
+                break;
+            default:
+                // a number, a text or something destroyed moves nothing
                 break;
         }
 

@@ -46,7 +46,8 @@ internal static class MassActions
         // what an action that waited causes itself is counted like any other: a rock that breaks into a deposit hits
         // all of its parts
         bool now = ReferenceEquals(message, _current) || !Kinds.Contains(message.m_methodHash) || !view.IsValid() ||
-                   !view.IsOwner() || view.TryGetComponent(out Character _) || Turns.MayNow(Time.frameCount, view);
+                   !view.IsOwner();
+        now = now || view.TryGetComponent(out Character _) || Turns.MayNow(Time.frameCount, view);
         if (!now)
         {
             Turns.Wait(view, message);

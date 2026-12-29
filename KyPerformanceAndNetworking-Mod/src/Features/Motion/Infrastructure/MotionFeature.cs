@@ -23,8 +23,8 @@ internal sealed class MotionFeature : IFeature
 
     /// <summary>MOT-02: figures of others, drawn between known places. SIM-26 asks it for every figure.</summary>
     internal static FeatureUnit Figures { get; } = FeatureUnits.Make("MOT-02", SmoothFigures.Forget,
-        new ListenerPart("SmoothFigures", () => FeatureBook.Ticked += SmoothFigures.Round,
-            () => FeatureBook.Ticked -= SmoothFigures.Round),
+        new ListenerPart("SmoothFigures", () => FeatureBook.Listen(SmoothFigures.Round),
+            () => FeatureBook.Quit(SmoothFigures.Round)),
         new HarmonyPatchPart("MOT-02", typeof(LateActionPatch), "other players move as in the game",
             "ZSyncAnimation.RPC_SetTrigger"));
 

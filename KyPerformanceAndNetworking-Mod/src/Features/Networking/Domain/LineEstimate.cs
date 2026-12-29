@@ -176,7 +176,8 @@ internal sealed class LineEstimate
 
     private int Direction(double queueMs)
     {
-        int up = Wanted && (Carries || _empty) && _rise <= UsualMs && queueMs < ShortWait ? 1 : 0;
+        bool more = Wanted && (Carries || _empty);
+        int up = more && _rise <= UsualMs && queueMs < ShortWait ? 1 : 0;
         int direction = Trouble || _rise > UsualMs ? -1 : up;
         if (RuleLog.Due("LineEstimate.Direction", RuleLog.DetailSeconds))
         {

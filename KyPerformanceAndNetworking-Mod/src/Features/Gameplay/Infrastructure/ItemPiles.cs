@@ -77,18 +77,19 @@ internal static class ItemPiles
     // lies on the ground, and this PC takes care of it
     private static bool IsLoose(ItemDrop item, ZNetView view)
     {
-        bool result = view != null && view.IsValid() && view.IsOwner() && item.m_itemData.m_stack > 0 &&
-                      item.m_itemData.m_shared.m_autoStack && !item.IsPiece();
+        bool ours = view != null && view.IsValid() && view.IsOwner();
+        bool result = ours && item.m_itemData.m_stack > 0 && item.m_itemData.m_shared.m_autoStack && !item.IsPiece();
         return RuleLog.Decision("ItemPiles.IsLoose", result);
     }
 
     private static bool IsSame(ItemDrop.ItemData here, ItemDrop.ItemData there)
     {
         bool result = here.m_shared.m_name == there.m_shared.m_name && here.m_quality == there.m_quality &&
-                      here.m_variant == there.m_variant && here.m_worldLevel == there.m_worldLevel &&
-                      here.m_cheated == there.m_cheated && here.m_crafterID == there.m_crafterID &&
-                      here.m_dropPrefab == there.m_dropPrefab && Exactly.Same(here.m_durability, there.m_durability) &&
-                      PileRules.SameNotes(here.m_customData, there.m_customData);
+                      here.m_variant == there.m_variant && here.m_worldLevel == there.m_worldLevel;
+        result = result && here.m_cheated == there.m_cheated && here.m_crafterID == there.m_crafterID &&
+                 here.m_dropPrefab == there.m_dropPrefab;
+        result = result && Exactly.Same(here.m_durability, there.m_durability) &&
+                 PileRules.SameNotes(here.m_customData, there.m_customData);
         return RuleLog.Decision("ItemPiles.IsSame", result);
     }
 }

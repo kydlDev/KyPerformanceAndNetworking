@@ -36,8 +36,8 @@ internal static class TextureShift
             part.GetPropertyBlock(_values);
             bool moved = _values.HasVector(Moved);
             bool ash = _values.HasFloat(Ash);
-            all = (moved || ash) && (!ash || _values.GetFloat(Ash) <= 0f) &&
-                  !Array.Exists(Others, id => _values.HasProperty(id));
+            all = ash ? _values.GetFloat(Ash) <= 0f : moved;
+            all = all && !Array.Exists(Others, id => _values.HasProperty(id));
             if (all && moved)
             {
                 shift = _values.GetVector(Moved);

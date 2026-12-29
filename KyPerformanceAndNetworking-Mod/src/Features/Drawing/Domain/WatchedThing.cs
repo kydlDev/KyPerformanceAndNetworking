@@ -5,7 +5,7 @@ using KyPerformanceAndNetworking.Features.Foundation.Domain;
 namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 
 /// <summary>What the search behind walls knows of one thing (REN-05).</summary>
-internal struct WatchedThing
+internal record struct WatchedThing
 {
     internal ThingBox Box;
     internal bool Hidden;

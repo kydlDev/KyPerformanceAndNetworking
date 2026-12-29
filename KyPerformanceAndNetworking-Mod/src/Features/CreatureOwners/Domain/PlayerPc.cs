@@ -3,7 +3,7 @@
 namespace KyPerformanceAndNetworking.Features.CreatureOwners.Domain;
 
 /// <summary>One player's PC as the choice of an owner sees it (OWN-01).</summary>
-internal readonly struct PlayerPc
+internal readonly record struct PlayerPc
 {
     /// <param name="id">The player.</param>
     /// <param name="delay">The lowest delay to the server and back, in milliseconds.</param>

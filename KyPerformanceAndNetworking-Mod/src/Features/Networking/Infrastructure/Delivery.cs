@@ -31,14 +31,16 @@ internal static class Delivery
         bool taken = false;
         if (record != null && OwnerMessages.All.TryGetValue(method, out double patience) && MayWait(record))
         {
+            ref int number = ref NextNumber(ZRoutedRpc.instance);
             var message = new ZRoutedRpc.RoutedRPCData
             {
-                m_msgID = ZDOMan.GetSessionID() + NextNumber(ZRoutedRpc.instance)++,
+                m_msgID = ZDOMan.GetSessionID() + number,
                 m_senderPeerID = ZDOMan.GetSessionID(),
                 m_targetPeerID = record.GetOwner(),
                 m_targetZDO = record.m_uid,
                 m_methodHash = method.GetStableHashCode()
             };
+            number++;
             ZRpc.Serialize(parameters, ref message.m_parameters);
             taken = Post.Leaves(LetterOf(message, patience), Now);
         }

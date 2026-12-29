@@ -32,22 +32,22 @@ internal sealed class CreatureOwnersFeature : IFeature
         },
         new ListenerPart("OwnerChoice", () =>
         {
-            FeatureBook.Ticked += OwnerChoice.Round;
-            FeatureBook.Ticked += PcReports.Round;
+            FeatureBook.Listen(OwnerChoice.Round);
+            FeatureBook.Listen(PcReports.Round);
             OwnershipPass.WentThrough += OwnerChoice.See;
             HandOver.Passed += OwnerChoice.Moved;
         }, () =>
         {
-            FeatureBook.Ticked -= OwnerChoice.Round;
-            FeatureBook.Ticked -= PcReports.Round;
+            FeatureBook.Quit(OwnerChoice.Round);
+            FeatureBook.Quit(PcReports.Round);
             OwnershipPass.WentThrough -= OwnerChoice.See;
             HandOver.Passed -= OwnerChoice.Moved;
         }));
 
     /// <summary>OWN-04, 05: the steps of a move.</summary>
     internal static FeatureUnit Moves { get; } = FeatureUnits.Make("OWN-04", HandOver.Forget,
-        new ListenerPart("HandOver", () => FeatureBook.Ticked += HandOver.Round,
-            () => FeatureBook.Ticked -= HandOver.Round));
+        new ListenerPart("HandOver", () => FeatureBook.Listen(HandOver.Round),
+            () => FeatureBook.Quit(HandOver.Round)));
 
     public string Id => FeatureId;
 

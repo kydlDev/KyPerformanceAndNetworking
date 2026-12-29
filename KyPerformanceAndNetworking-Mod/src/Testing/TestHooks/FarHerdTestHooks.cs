@@ -21,6 +21,14 @@ internal static class FarHerdTestHooks
 {
     private const float SeaLevel = 30f;
     private const int Directions = 16;
+    private const int ZonesPerSide = 3;
+    private const float QuarterTurn = 90f;
+
+    /// <summary>A stake wall is so many metres wide, and a pen reaches so far beyond its animals.</summary>
+    internal const float WallMetres = 2f;
+
+    /// <summary>Animals are put so far above the ground, so that they never stand in it.</summary>
+    internal const float AboveGround = 0.5f;
 
     private static readonly Action<ZDOMan, Vector2s, List<ZDO>, HashSet<ZoneSystem.SectorIndex>> FindObjects =
         AccessTools.MethodDelegate<Action<ZDOMan, Vector2s, List<ZDO>, HashSet<ZoneSystem.SectorIndex>>>(
@@ -66,7 +74,7 @@ internal static class FarHerdTestHooks
         {
             float turn = i * Mathf.PI * 2f / count;
             Vector3 at = _centre + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * 8f;
-            at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.5f;
+            at.y = ZoneSystem.instance.GetGroundHeight(at) + AboveGround;
             AddTame(prefab, at);
         }
 
@@ -83,11 +91,12 @@ internal static class FarHerdTestHooks
         for (int i = 0; i < count; i++)
         {
             Vector3 at = from + new Vector3((i % perRow - (perRow - 1) / 2f) * side, 0f, first + i / perRow * side);
-            at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.5f;
+            at.y = ZoneSystem.instance.GetGroundHeight(at) + AboveGround;
             AddTame(prefab, at);
         }
 
-        Pen(from + new Vector3(0f, 0f, first + (rows - 1) * side / 2f), perRow * side / 2f + 2f, rows * side / 2f + 2f);
+        Pen(from + new Vector3(0f, 0f, first + (rows - 1) * side / 2f), perRow * side / 2f + WallMetres,
+            rows * side / 2f + WallMetres);
         return Herd.Count;
     }
 
@@ -118,8 +127,8 @@ internal static class FarHerdTestHooks
     {
         Vector2s middle = ZoneSystem.GetZone(_centre);
         Zones.Clear();
-        Zones.AddRange(from x in Enumerable.Range(-1, 3)
-                       from y in Enumerable.Range(-1, 3)
+        Zones.AddRange(from x in Enumerable.Range(-1, ZonesPerSide)
+                       from y in Enumerable.Range(-1, ZonesPerSide)
                        select new Vector2s(middle.x + x, middle.y + y));
         FarZonesTestHook.Attach(AddFarObjects);
         return Zones.Count;
@@ -182,19 +191,18 @@ internal static class FarHerdTestHooks
         Herd.Add((made.GetComponent<ZNetView>().GetZDO().m_uid, at));
     }
 
-    // a stake wall is two metres wide
     internal static void Pen(Vector3 middle, float halfWidth, float halfDepth)
     {
-        for (float x = -halfWidth + 1f; x < halfWidth; x += 2f)
+        for (float x = -halfWidth + 1f; x < halfWidth; x += WallMetres)
         {
             Wall(middle + new Vector3(x, 0f, -halfDepth), 0f);
             Wall(middle + new Vector3(x, 0f, halfDepth), 0f);
         }
 
-        for (float z = -halfDepth + 1f; z < halfDepth; z += 2f)
+        for (float z = -halfDepth + 1f; z < halfDepth; z += WallMetres)
         {
-            Wall(middle + new Vector3(-halfWidth, 0f, z), 90f);
-            Wall(middle + new Vector3(halfWidth, 0f, z), 90f);
+            Wall(middle + new Vector3(-halfWidth, 0f, z), QuarterTurn);
+            Wall(middle + new Vector3(halfWidth, 0f, z), QuarterTurn);
         }
     }
 

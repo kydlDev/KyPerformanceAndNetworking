@@ -31,16 +31,16 @@ internal static class Changes
             "WearNTear.OnDestroy"));
 
     /// <summary>A building piece fell, was taken down, or is out of reach; it is still there in this moment.</summary>
-    internal static event Action<WearNTear> PieceGone;
+    internal static Action<WearNTear> PieceGone { get; set; }
 
     /// <summary>Another PC takes care of the record now; the owner of before is still in it.</summary>
-    internal static event Action<ZDO> OwnerChanges;
+    internal static Action<ZDO> OwnerChanges { get; set; }
 
     /// <summary>The record is new, or in another zone since now.</summary>
-    internal static event Action<ZDO> ZoneChanges;
+    internal static Action<ZDO> ZoneChanges { get; set; }
 
     /// <summary>New values of the record came from another PC.</summary>
-    internal static event Action<ZDO> Received;
+    internal static Action<ZDO> Received { get; set; }
 
     /// <summary>The record is in this zone since now: made, moved, or come from another PC.</summary>
     internal static void Entered(ZDO record, uint zone)

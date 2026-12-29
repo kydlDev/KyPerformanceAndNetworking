@@ -6,7 +6,7 @@ using KyPerformanceAndNetworking.Features.Foundation.Domain;
 namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 
 /// <summary>The room a thing takes, along the directions of the world (REN-05).</summary>
-internal readonly struct ThingBox
+internal readonly record struct ThingBox
 {
     private readonly Spot _center;
     private readonly Spot _half;

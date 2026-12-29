@@ -57,7 +57,7 @@ internal static class Arrival
     internal static Func<bool> LacksPicture { get; set; }
 
     /// <summary>The loading screen is about to go away.</summary>
-    internal static event Action Ready;
+    internal static Action Ready { get; set; }
 
     /// <summary>A loading screen is up for this place. Expected outcome: true when it may end now.</summary>
     internal static bool IsReady(Vector3 target, double waited)
@@ -164,8 +164,8 @@ internal static class Arrival
     /// </summary>
     internal static bool WaitsForServer(Vector3 place)
     {
-        bool waits = SpareTime.Loading && _asked && !_answered && Vector3.Distance(place, _target) < 1f &&
-                     Now - _began < ArrivalRules.ServerPatience;
+        bool open = SpareTime.Loading && _asked && !_answered;
+        bool waits = open && Vector3.Distance(place, _target) < 1f && Now - _began < ArrivalRules.ServerPatience;
         return RuleLog.Decision("Arrival.WaitsForServer", waits);
     }
 
@@ -174,9 +174,9 @@ internal static class Arrival
     /// </summary>
     internal static bool NearIsThere(Vector3 place)
     {
-        bool rings = SpareTime.Loading && Vector3.Distance(place, _target) < 1f && ZNet.instance != null &&
-                     Vector3.Distance(place, ZNet.instance.GetReferencePosition()) < NearTarget &&
-                     SceneBook.NearIsThere(Times.Objects);
+        bool rings = SpareTime.Loading && Vector3.Distance(place, _target) < 1f && ZNet.instance != null;
+        rings = rings && Vector3.Distance(place, ZNet.instance.GetReferencePosition()) < NearTarget &&
+                SceneBook.NearIsThere(Times.Objects);
         bool animals = rings && (WaitingAnimals.AllThere(Reach) || Now - _began > ArrivalRules.AnimalPatience);
         if (rings)
         {

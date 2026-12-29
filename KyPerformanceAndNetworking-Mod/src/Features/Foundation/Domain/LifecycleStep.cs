@@ -3,7 +3,7 @@
 namespace KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 /// <summary>One decision of the life cycle: the next state, what to do and why (FND-04).</summary>
-internal readonly struct LifecycleStep
+internal readonly record struct LifecycleStep
 {
     internal LifecycleStep(FeatureState state, LifecycleAction action, string reason)
     {

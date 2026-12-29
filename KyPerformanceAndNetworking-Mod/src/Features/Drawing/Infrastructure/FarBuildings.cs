@@ -312,9 +312,9 @@ internal static class FarBuildings
         foreach (BuildingCell cell in InTurn)
         {
             float distance = CellRules.Distance(cell.Place, eye.x, eye.y, eye.z);
-            if (!cell.IsBroken && distance < nearest &&
-                (!cell.IsBuilt || CellRules.NeedsFiner(cell.Detail, distance)) &&
-                CellRules.MayBuild(cell.Count, now - cell.ChangedAt, distance))
+            bool wanted = !cell.IsBroken && distance < nearest &&
+                          (!cell.IsBuilt || CellRules.NeedsFiner(cell.Detail, distance));
+            if (wanted && CellRules.MayBuild(cell.Count, now - cell.ChangedAt, distance))
             {
                 nearest = distance;
                 next = (cell, CellRules.DetailFor(distance));

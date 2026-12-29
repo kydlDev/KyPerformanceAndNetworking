@@ -33,7 +33,8 @@ internal sealed class PathTurns
         _frame = frame;
         double due = goalMoved >= GoalMoved ? AfterMove : InAnyCase;
         bool wants = since >= due;
-        bool waits = wants && !boss && hasWay && _made >= Most && since < due + LongestWait;
+        bool mayWait = !boss && hasWay && since < due + LongestWait;
+        bool waits = wants && mayWait && _made >= Most;
         _made += wants && !waits ? 1 : 0;
         if (RuleLog.Due("PathTurns.Waits", RuleLog.DetailSeconds))
         {

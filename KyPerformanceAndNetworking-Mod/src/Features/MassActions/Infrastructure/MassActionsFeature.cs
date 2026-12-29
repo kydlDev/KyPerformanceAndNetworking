@@ -23,8 +23,8 @@ internal sealed class MassActionsFeature : IFeature
 
     /// <summary>EXT-02: what does not fit into a frame waits for the next ones.</summary>
     internal static FeatureUnit Turns { get; } = FeatureUnits.Make("EXT-02", MassActions.Finish,
-        new ListenerPart("MassActions", () => FeatureBook.Ticked += MassActions.Round,
-            () => FeatureBook.Ticked -= MassActions.Round),
+        new ListenerPart("MassActions", () => FeatureBook.Listen(MassActions.Round),
+            () => FeatureBook.Quit(MassActions.Round)),
         new HarmonyPatchPart("EXT-02", typeof(ObjectMessagePatch), "the game freezes when a mod breaks very much at " +
                                                                    "once",
             "ZNetView.HandleRoutedRPC"),

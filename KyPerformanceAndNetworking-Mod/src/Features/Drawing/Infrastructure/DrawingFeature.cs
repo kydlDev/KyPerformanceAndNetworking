@@ -23,8 +23,8 @@ internal sealed class DrawingFeature : IFeature
 
     /// <summary>REN-02: blocks of buildings.</summary>
     internal static FeatureUnit Far { get; } = FeatureUnits.Make("REN-02", FarBuildings.Forget,
-        new ListenerPart("FarBuildings", () => FeatureBook.Ticked += FarBuildings.Round,
-            () => FeatureBook.Ticked -= FarBuildings.Round),
+        new ListenerPart("FarBuildings", () => FeatureBook.Listen(FarBuildings.Round),
+            () => FeatureBook.Quit(FarBuildings.Round)),
         new ListenerPart("GonePieces", () => Changes.PieceGone += FarBuildings.Gone,
             () => Changes.PieceGone -= FarBuildings.Gone),
         new HarmonyPatchPart("REN-02", typeof(PiecePointedPatch), "buildings are drawn piece by piece",
@@ -41,8 +41,8 @@ internal sealed class DrawingFeature : IFeature
 
     /// <summary>BIO-02: models of a point or two; has a switch of its own.</summary>
     internal static FeatureUnit TinyFar { get; } = FeatureUnits.Make("BIO-02", FarPictures.Tiny.Forget,
-        new ListenerPart("TinyThings", () => FeatureBook.Ticked += FarPictures.Tiny.Round,
-            () => FeatureBook.Ticked -= FarPictures.Tiny.Round));
+        new ListenerPart("TinyThings", () => FeatureBook.Listen(FarPictures.Tiny.Round),
+            () => FeatureBook.Quit(FarPictures.Tiny.Round)));
 
     /// <summary>FIX-28: mist by time; has a switch of its own.</summary>
     internal static FeatureUnit Mist { get; } = FeatureUnits.Make("FIX-28", MistPacePatch.Forget,
@@ -56,60 +56,60 @@ internal sealed class DrawingFeature : IFeature
 
     /// <summary>REN-31: water below the ground, and lamps above water; belongs to the lighter lights.</summary>
     internal static FeatureUnit Water { get; } = FeatureUnits.Make("REN-31", LowWater.Forget,
-        new ListenerPart("LowWater", () => FeatureBook.Ticked += LowWater.Round,
-            () => FeatureBook.Ticked -= LowWater.Round));
+        new ListenerPart("LowWater", () => FeatureBook.Listen(LowWater.Round),
+            () => FeatureBook.Quit(LowWater.Round)));
 
     /// <summary>REN-14: no text on far signs; has a switch of its own.</summary>
     internal static FeatureUnit SignText { get; } = FeatureUnits.Make("REN-14", SignTexts.Forget,
-        new ListenerPart("SignTexts", () => FeatureBook.Ticked += SignTexts.Round,
-            () => FeatureBook.Ticked -= SignTexts.Round));
+        new ListenerPart("SignTexts", () => FeatureBook.Listen(SignTexts.Round),
+            () => FeatureBook.Quit(SignTexts.Round)));
 
     /// <summary>REN-14: far flames share a few running ones; has a switch of its own.</summary>
     internal static FeatureUnit FlamesShared { get; } = FeatureUnits.Make("REN-14b", SharedFlames.Forget,
-        new ListenerPart("SharedFlames", () => FeatureBook.Ticked += SharedFlames.Round,
-            () => FeatureBook.Ticked -= SharedFlames.Round));
+        new ListenerPart("SharedFlames", () => FeatureBook.Listen(SharedFlames.Round),
+            () => FeatureBook.Quit(SharedFlames.Round)));
 
     /// <summary>REN-05: things behind walls; has a switch of its own.</summary>
     internal static FeatureUnit BehindWalls { get; } = FeatureUnits.Make("REN-05", HiddenThings.Forget,
-        new ListenerPart("HiddenThings", () => FeatureBook.Ticked += HiddenThings.Round,
-            () => FeatureBook.Ticked -= HiddenThings.Round),
+        new ListenerPart("HiddenThings", () => FeatureBook.Listen(HiddenThings.Round),
+            () => FeatureBook.Quit(HiddenThings.Round)),
         new ListenerPart("GoneWalls", () => Changes.PieceGone += HiddenThings.WallGone,
             () => Changes.PieceGone -= HiddenThings.WallGone));
 
     /// <summary>REN-08: far glowing plants give no light; has a switch of its own.</summary>
     internal static FeatureUnit PlantGlow { get; } = FeatureUnits.Make("REN-08", FarPlantLights.Forget,
-        new ListenerPart("FarPlantLights", () => FeatureBook.Ticked += FarPlantLights.Round,
-            () => FeatureBook.Ticked -= FarPlantLights.Round));
+        new ListenerPart("FarPlantLights", () => FeatureBook.Listen(FarPlantLights.Round),
+            () => FeatureBook.Quit(FarPlantLights.Round)));
 
     /// <summary>BIO-03: particles that are a small spot; has a switch of its own.</summary>
     internal static FeatureUnit ParticlesFar { get; } = FeatureUnits.Make("BIO-03", FarPictures.Particles.Forget,
-        new ListenerPart("FarParticles", () => FeatureBook.Ticked += FarPictures.Particles.Round,
-            () => FeatureBook.Ticked -= FarPictures.Particles.Round));
+        new ListenerPart("FarParticles", () => FeatureBook.Listen(FarPictures.Particles.Round),
+            () => FeatureBook.Quit(FarPictures.Particles.Round)));
 
     /// <summary>REN-07: shadows of small far things; has a switch of its own.</summary>
     internal static FeatureUnit Small { get; } = FeatureUnits.Make("REN-07", SmallShadows.Forget,
-        new ListenerPart("SmallShadows", () => FeatureBook.Ticked += SmallShadows.Round,
-            () => FeatureBook.Ticked -= SmallShadows.Round));
+        new ListenerPart("SmallShadows", () => FeatureBook.Listen(SmallShadows.Round),
+            () => FeatureBook.Quit(SmallShadows.Round)));
 
     /// <summary>REN-28: no weather under roofs; has a switch of its own.</summary>
     internal static FeatureUnit DryRooms { get; } = FeatureUnits.Make("REN-28", DryHouses.Forget,
-        new ListenerPart("DryHouses", () => FeatureBook.Ticked += DryHouses.Round,
-            () => FeatureBook.Ticked -= DryHouses.Round));
+        new ListenerPart("DryHouses", () => FeatureBook.Listen(DryHouses.Round),
+            () => FeatureBook.Quit(DryHouses.Round)));
 
     /// <summary>REN-27: less rain and snow while the player is in a house; has a switch of its own.</summary>
     internal static FeatureUnit RainInHouses { get; } = FeatureUnits.Make("REN-27", HouseRain.Forget,
-        new ListenerPart("HouseRain", () => FeatureBook.Ticked += HouseRain.Round,
-            () => FeatureBook.Ticked -= HouseRain.Round));
+        new ListenerPart("HouseRain", () => FeatureBook.Listen(HouseRain.Round),
+            () => FeatureBook.Quit(HouseRain.Round)));
 
     /// <summary>REN-34: fewer clouds of storm haze; has a switch of its own.</summary>
     internal static FeatureUnit ThinHaze { get; } = FeatureUnits.Make("REN-34", StormHaze.Forget,
-        new ListenerPart("StormHaze", () => FeatureBook.Ticked += StormHaze.Round,
-            () => FeatureBook.Ticked -= StormHaze.Round));
+        new ListenerPart("StormHaze", () => FeatureBook.Listen(StormHaze.Round),
+            () => FeatureBook.Quit(StormHaze.Round)));
 
     /// <summary>REN-37: nothing is drawn that the fog hides; has a switch of its own.</summary>
     internal static FeatureUnit BehindFog { get; } = FeatureUnits.Make("REN-37", FogEdge.Forget,
-        new ListenerPart("FogEdge", () => FeatureBook.Ticked += FogEdge.Round,
-            () => FeatureBook.Ticked -= FogEdge.Round));
+        new ListenerPart("FogEdge", () => FeatureBook.Listen(FogEdge.Round),
+            () => FeatureBook.Quit(FogEdge.Round)));
 
     /// <summary>REN-29: less haze while the player is in a house; has a switch of its own.</summary>
     internal static FeatureUnit HazeInHouses { get; } = FeatureUnits.Make("REN-29", HouseHaze.Forget,
@@ -121,13 +121,13 @@ internal sealed class DrawingFeature : IFeature
 
     /// <summary>REN-13: the next frame starts early; has a switch of its own.</summary>
     internal static FeatureUnit Early { get; } = FeatureUnits.Make("REN-13", EarlyFrame.Forget,
-        new ListenerPart("EarlyFrame", () => FeatureBook.Ticked += EarlyFrame.Round,
-            () => FeatureBook.Ticked -= EarlyFrame.Round));
+        new ListenerPart("EarlyFrame", () => FeatureBook.Listen(EarlyFrame.Round),
+            () => FeatureBook.Quit(EarlyFrame.Round)));
 
     /// <summary>FND-10: keeps a frame rate; has a switch of its own.</summary>
     internal static FeatureUnit Keeping { get; } = FeatureUnits.Make("FND-10", QualitySteps.Forget,
-        new ListenerPart("QualitySteps", () => FeatureBook.Ticked += QualitySteps.Round,
-            () => FeatureBook.Ticked -= QualitySteps.Round));
+        new ListenerPart("QualitySteps", () => FeatureBook.Listen(QualitySteps.Round),
+            () => FeatureBook.Quit(QualitySteps.Round)));
 
     public string Id => FeatureId;
 

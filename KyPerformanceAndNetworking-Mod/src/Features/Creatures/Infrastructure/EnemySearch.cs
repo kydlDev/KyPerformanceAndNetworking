@@ -68,8 +68,8 @@ internal static class EnemySearch
     // the game's own conditions, in its order
     private static bool IsCandidate(Character self, Character other)
     {
-        bool possible = BaseAI.IsEnemy(self, other) && !other.IsDead() && !other.m_aiSkipTarget &&
-                        !(other == Player.m_localPlayer && CinematicsManager.IsPlaying());
+        bool possible = BaseAI.IsEnemy(self, other) && !other.IsDead() && !other.m_aiSkipTarget;
+        possible = possible && !(other == Player.m_localPlayer && CinematicsManager.IsPlaying());
         BaseAI mind = possible ? other.GetBaseAI() : null;
         bool candidate = possible && (mind == null || !mind.IsSleeping());
         if (RuleLog.Due("EnemySearch.IsCandidate", RuleLog.DetailSeconds))

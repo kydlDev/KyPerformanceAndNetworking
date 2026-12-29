@@ -37,15 +37,15 @@ internal static class HandOver
     private static long Self => ZDOMan.GetSessionID();
 
     /// <summary>A creature has another owner now: which one, and who had it before.</summary>
-    internal static event Action<ZDOID, long> Passed;
+    internal static Action<ZDOID, long> Passed { get; set; }
 
     /// <summary>May the server move it at all? Without the mod on the owner's side only a calm creature.</summary>
     internal static bool CanAsk(ZDO record, long owner)
     {
         bool calm = !record.GetBool(ZDOVars.s_alert) && !record.GetBool(ZDOVars.s_haveTargetHash);
         bool waits = Asked.TryGetValue(record.m_uid, out double at) && Now - at < AnswerSeconds;
-        bool can = !waits && !Watched.ContainsKey(record.m_uid) &&
-                   (owner == Self || calm || Talk.Has(ZNet.instance.GetPeer(owner), Ability));
+        bool can = !waits && !Watched.ContainsKey(record.m_uid);
+        can = can && (owner == Self || calm || Talk.Has(ZNet.instance.GetPeer(owner), Ability));
         if (RuleLog.Due("HandOver.CanAsk", RuleLog.DetailSeconds))
         {
             RuleLog.Every("HandOver.CanAsk", RuleLog.DetailSeconds, $"HandOver.CanAsk: {record.m_uid}, calm={calm}, " +
@@ -150,9 +150,9 @@ internal static class HandOver
         notes = null;
         GameObject body = ZNetScene.instance.FindInstance(record.m_uid);
         Character creature = body == null ? null : body.GetComponent<Character>();
-        bool gives = creature != null && !creature.InAttack() && !creature.IsStaggering() && !creature.IsDead() &&
-                     !creature.IsAttached() && !creature.HaveRider() && !creature.IsTamed() &&
-                     FightNotes.TargetOf(creature) != Player.m_localPlayer;
+        bool gives = creature != null && !creature.InAttack() && !creature.IsStaggering() && !creature.IsDead();
+        gives = gives && !creature.IsAttached() && !creature.HaveRider() && !creature.IsTamed();
+        gives = gives && FightNotes.TargetOf(creature) != Player.m_localPlayer;
         if (gives)
         {
             notes = FightNotes.Write(creature);

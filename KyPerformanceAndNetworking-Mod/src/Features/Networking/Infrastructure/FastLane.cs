@@ -86,8 +86,8 @@ internal static class FastLane
             ZDO record = ZDOMan.instance.GetZDO(id);
 
             // a player can only tell about what his own PC runs
-            bool may = record != null && !record.IsOwner() && spot.Place.sqrMagnitude < WorldEdge &&
-                       (!ZNet.instance.IsServer() || record.GetOwner() == peer.m_uid);
+            bool may = record != null && !record.IsOwner() && spot.Place.sqrMagnitude < WorldEdge;
+            may = may && (!ZNet.instance.IsServer() || record.GetOwner() == peer.m_uid);
             if (may && Heard.Take(id, state, (record.OwnerRevision, record.DataRevision), spot, Now))
             {
                 Show(record, spot);
@@ -267,7 +267,7 @@ internal static class FastLane
         return spot;
     }
 
-    private struct Spot
+    private record struct Spot
     {
         internal Vector3 Place, Turn, Speed;
     }

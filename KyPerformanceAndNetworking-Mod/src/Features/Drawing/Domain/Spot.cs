@@ -5,7 +5,7 @@ using KyPerformanceAndNetworking.Features.Foundation.Domain;
 namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 
 /// <summary>A place or a direction, for code that runs without the engine and on other threads (REN-05).</summary>
-internal readonly struct Spot
+internal readonly record struct Spot
 {
     internal readonly float X;
     internal readonly float Y;

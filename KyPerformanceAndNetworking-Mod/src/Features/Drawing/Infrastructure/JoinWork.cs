@@ -21,6 +21,7 @@ internal sealed class JoinWork
     private const float Most16 = 32767f;
     private const float Most8 = 127f;
     private const int Half = 16;
+    private const int LastByte = 24;
     private const uint Low16 = 0xFFFF;
     private const uint Low8 = 0xFF;
     private const uint AllWhite = 0xFFFFFFFF;
@@ -282,7 +283,7 @@ internal sealed class JoinWork
                 Vector4 side = At(from.Sides, i, new Vector4(1f, 0f, 0f, 1f));
                 Vector3 turned = Turn(x, y, z, side).normalized;
                 words[word++] = In8(turned.x) | (In8(turned.y) << ByteBits) | (In8(turned.z) << Half) |
-                                (In8(side.w) << 24);
+                                (In8(side.w) << LastByte);
             }
 
             if (group.HasColors)
@@ -333,12 +334,12 @@ internal sealed class JoinWork
 
     private static uint In32(Color32 color)
     {
-        return color.r | ((uint)color.g << ByteBits) | ((uint)color.b << Half) | ((uint)color.a << 24);
+        return color.r | ((uint)color.g << ByteBits) | ((uint)color.b << Half) | ((uint)color.a << LastByte);
     }
 
     // the same 32 bits, once as a number with a comma and once without
     [StructLayout(LayoutKind.Explicit)]
-    private struct Bits
+    private record struct Bits
     {
         [FieldOffset(0)] private float _number;
         [FieldOffset(0)] private readonly uint _word;

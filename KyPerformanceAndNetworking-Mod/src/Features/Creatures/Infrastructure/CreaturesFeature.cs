@@ -33,11 +33,11 @@ internal sealed class CreaturesFeature : IFeature
         new ListenerPart("GroundRebuilt", () =>
         {
             GroundSupport.Rebuilt += PathMaps.GroundRebuilt;
-            FeatureBook.Ticked += PathMaps.Round;
+            FeatureBook.Listen(PathMaps.Round);
         }, () =>
         {
             GroundSupport.Rebuilt -= PathMaps.GroundRebuilt;
-            FeatureBook.Ticked -= PathMaps.Round;
+            FeatureBook.Quit(PathMaps.Round);
         }),
         new HarmonyPatchPart("SIM-11", typeof(PathMapPatch), "path maps are built every five seconds",
             "Pathfinding.BuildTile"),
@@ -54,8 +54,8 @@ internal sealed class CreaturesFeature : IFeature
 
     /// <summary>EXT-05: a group appears over several frames.</summary>
     internal static FeatureUnit Turns { get; } = FeatureUnits.Make("EXT-05", SpawnTurns.Finish,
-        new ListenerPart("SpawnTurns", () => FeatureBook.Ticked += SpawnTurns.Round,
-            () => FeatureBook.Ticked -= SpawnTurns.Round),
+        new ListenerPart("SpawnTurns", () => FeatureBook.Listen(SpawnTurns.Round),
+            () => FeatureBook.Quit(SpawnTurns.Round)),
         new HarmonyPatchPart("EXT-05", typeof(SpawnTurnsPatch), "a wave of a raid appears in one frame",
             "SpawnSystem.Spawn"),
         new HarmonyPatchPart("EXT-05", typeof(SpawnExpectedPatch), "a wave of a raid appears in one frame",

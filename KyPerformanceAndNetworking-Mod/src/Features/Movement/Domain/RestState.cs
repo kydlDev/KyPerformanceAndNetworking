@@ -30,7 +30,8 @@ internal sealed class RestState
     internal bool IsStill(uint data, uint owner, (float X, float Y, float Z) place,
         (float X, float Y, float Z, float W) turn)
     {
-        bool still = _still && _data == data && _owner == owner && _place.Equals(place) && _turn.Equals(turn);
+        bool untouched = _still && _data == data && _owner == owner;
+        bool still = untouched && _place.Equals(place) && _turn.Equals(turn);
         return RuleLog.Decision("RestState.IsStill", still);
     }
 

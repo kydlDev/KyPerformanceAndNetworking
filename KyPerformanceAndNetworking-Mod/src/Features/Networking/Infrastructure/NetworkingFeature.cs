@@ -41,7 +41,7 @@ internal sealed class NetworkingFeature : IFeature
             "ZRoutedRpc.AddPeer"),
         new HarmonyPatchPart("NET-22", typeof(PeerLeavesPatch), "what needs the mod on both sides stays off",
             "ZRoutedRpc.RemovePeer"),
-        new ListenerPart("SecondLook", () => FeatureBook.Ticked += Talk.Round, () => FeatureBook.Ticked -= Talk.Round));
+        new ListenerPart("SecondLook", () => FeatureBook.Listen(Talk.Round), () => FeatureBook.Quit(Talk.Round)));
 
     /// <summary>NET-01 and NET-02: a due time per player, and his live position.</summary>
     internal static FeatureUnit Sending { get; } = FeatureUnits.Make("NET-01", SendTurns.Forget,
@@ -162,8 +162,8 @@ internal sealed class NetworkingFeature : IFeature
 
     /// <summary>NET-23: what the server changes on somebody else's object stays changed.</summary>
     internal static FeatureUnit Edits { get; } = FeatureUnits.Make("NET-23", ServerEdits.Forget,
-        new ListenerPart("Rounds", () => FeatureBook.Ticked += ServerEdits.Round,
-            () => FeatureBook.Ticked -= ServerEdits.Round),
+        new ListenerPart("Rounds", () => FeatureBook.Listen(ServerEdits.Round),
+            () => FeatureBook.Quit(ServerEdits.Round)),
         new HarmonyPatchPart("NET-23", typeof(PingSentPatch), "changes of the server can get lost", "ZRpc.Update"),
         new HarmonyPatchPart("NET-23", typeof(PingBackPatch), "changes of the server can get lost", "ZRpc.ReceivePing"),
         new HarmonyPatchPart("NET-23", typeof(ServerSetsFloatPatch), "changes of the server can get lost", "ZDO.Set"),
@@ -177,8 +177,8 @@ internal sealed class NetworkingFeature : IFeature
 
     /// <summary>NET-21: the world's time.</summary>
     internal static FeatureUnit Clock { get; } = FeatureUnits.Make("NET-21", WorldClock.Forget,
-        new ListenerPart("LostTime", () => FeatureBook.Ticked += WorldClock.AddLost,
-            () => FeatureBook.Ticked -= WorldClock.AddLost),
+        new ListenerPart("LostTime", () => FeatureBook.Listen(WorldClock.AddLost),
+            () => FeatureBook.Quit(WorldClock.AddLost)),
         new HarmonyPatchPart("NET-21", typeof(ClockHeardPatch), "waves and ships can jump", "ZNet.RPC_NetTime"),
         new HarmonyPatchPart("NET-21", typeof(ClockStepPatch), "waves and ships can jump", "ZNet.UpdateNetTime"));
 
@@ -224,8 +224,8 @@ internal sealed class NetworkingFeature : IFeature
 
     /// <summary>MOT-01: the own figure says when it was where it is; others may draw it evenly then.</summary>
     internal static FeatureUnit Stamps { get; } = FeatureUnits.Make("MOT-01", () => { },
-        new ListenerPart("SendStamp", () => FeatureBook.Ticked += SendStamp.Round,
-            () => FeatureBook.Ticked -= SendStamp.Round));
+        new ListenerPart("SendStamp", () => FeatureBook.Listen(SendStamp.Round),
+            () => FeatureBook.Quit(SendStamp.Round)));
 
     /// <summary>NET-09: only what changed in a record; works inside the patch of NET-10.</summary>
     internal static FeatureUnit Changed { get; } = FeatureUnits.Make("NET-09", ChangedRecords.Forget,
@@ -239,15 +239,15 @@ internal sealed class NetworkingFeature : IFeature
 
     /// <summary>MOT-08: the markers of other players on the map.</summary>
     internal static FeatureUnit Markers { get; } = FeatureUnits.Make("MOT-08", MapMarkers.Forget,
-        new ListenerPart("MapMarkers", () => FeatureBook.Ticked += MapMarkers.Round,
-            () => FeatureBook.Ticked -= MapMarkers.Round),
+        new ListenerPart("MapMarkers", () => FeatureBook.Listen(MapMarkers.Round),
+            () => FeatureBook.Quit(MapMarkers.Round)),
         new HarmonyPatchPart("MOT-08", typeof(MapMarkersPatch), "players on the map move in jerks",
             "Minimap.UpdatePlayerPins"));
 
     /// <summary>NET-12: places on a fast lane; has a switch of its own.</summary>
     internal static FeatureUnit Fast { get; } = FeatureUnits.Make("NET-12", FastLane.Forget,
-        new ListenerPart("FastLane", () => FeatureBook.Ticked += FastLane.Round,
-            () => FeatureBook.Ticked -= FastLane.Round));
+        new ListenerPart("FastLane", () => FeatureBook.Listen(FastLane.Round),
+            () => FeatureBook.Quit(FastLane.Round)));
 
     /// <summary>CHK-01: the speed of passengers on a ship.</summary>
     internal static FeatureUnit Passengers { get; } = FeatureUnits.Make("CHK-01", () => { },
@@ -268,8 +268,8 @@ internal sealed class NetworkingFeature : IFeature
 
     /// <summary>NET-30: the insides of dungeons wait until somebody comes near; works inside NET-06.</summary>
     internal static FeatureUnit Insides { get; } = FeatureUnits.Make("NET-30", QuietInsides.Forget,
-        new ListenerPart("QuietInsides", () => FeatureBook.Ticked += QuietInsides.Round,
-            () => FeatureBook.Ticked -= QuietInsides.Round));
+        new ListenerPart("QuietInsides", () => FeatureBook.Listen(QuietInsides.Round),
+            () => FeatureBook.Quit(QuietInsides.Round)));
 
     /// <summary>NET-37: all objects of one kind, for the mods of a server that ask for them again and again.</summary>
     internal static FeatureUnit Kinds { get; } = FeatureUnits.Make("NET-37", KindSearch.Forget,
@@ -289,8 +289,8 @@ internal sealed class NetworkingFeature : IFeature
 
     /// <summary>NET-34: a known server is joined without asking whether it is a crossplay one.</summary>
     internal static FeatureUnit SteamJoins { get; } = FeatureUnits.Make("NET-34", SteamServers.Forget,
-        new ListenerPart("SteamServers", () => FeatureBook.Ticked += SteamServers.Round,
-            () => FeatureBook.Ticked -= SteamServers.Round),
+        new ListenerPart("SteamServers", () => FeatureBook.Listen(SteamServers.Round),
+            () => FeatureBook.Quit(SteamServers.Round)),
         new HarmonyPatchPart("NET-34", typeof(CrossplayQuestionPatch), "every join first asks an online service",
             "ZPlayFabMatchmaking.FindHostByIp"));
 
