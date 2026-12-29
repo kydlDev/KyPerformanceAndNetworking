@@ -58,9 +58,14 @@ public sealed class Plugin : BaseUnityPlugin
 
         // the UI kit, its log, the input lock and the F6 hub belong to KydlCore: this mod sets no log sink / owner /
         // lock and has no menu key
-        ModSettings.Bind(Config);
-        // the version check, and every admin-only setting is decided by the server
-        int shared = KyNetwork.ShareAdminOnly(ModSync.Sync, Config);
+        int shared;
+        using (new OneWrite(Config))
+        {
+            ModSettings.Bind(Config);
+            // the version check, and every admin-only setting is decided by the server
+            shared = KyNetwork.ShareAdminOnly(ModSync.Sync, Config);
+        }
+
         // the checkbox above [Gameplay changes]: the server tells every player what its own says (D-020)
         GameplayConsent.Connect(ModSync.Sync);
         // Ui. = KyPerformanceAndNetworking.Ui (the Unity project's views and texts, linked into the mod)
