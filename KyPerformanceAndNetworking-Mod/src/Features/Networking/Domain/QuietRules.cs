@@ -1,5 +1,7 @@
 // QuietRules.cs - May a tiny movement wait before it is told to the others? (NET-07)
 
+using System;
+
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
 /// <summary>
@@ -22,6 +24,15 @@ internal static class QuietRules
 
     /// <summary>Metres to the nearest other player from which a bird or a fish counts as far.</summary>
     internal const float FarMetres = 40f;
+
+    /// <summary>Metres to the nearest other player from which nobody else sees a creature move.</summary>
+    internal const float UnseenMetres = 100f;
+
+    /// <summary>Seconds between two messages about a creature nobody else sees (MOT-09).</summary>
+    internal const double UnseenSeconds = 0.25d;
+
+    // spreads the creatures over the time, so not all of them are told in the same frame
+    private const double Spread = 0.618d;
 
     /// <summary>Degrees a creature leans differently before the others are told.</summary>
     internal const float TiltStep = 1f;
@@ -72,6 +83,19 @@ internal static class QuietRules
     internal static bool TellsTilt(float degrees, bool upright, bool toldUpright)
     {
         return RuleLog.Decision("QuietRules.TellsTilt", degrees >= TiltStep || (upright && !toldUpright));
+    }
+
+    /// <summary>
+    ///     Is it the turn of a creature nobody else sees (MOT-09)? Without any memory, so its place, its speed and how
+    ///     it leans are told in the same moment. Expected outcome: true once in every quarter of a second.
+    /// </summary>
+    /// <param name="now">Seconds.</param>
+    /// <param name="step">Seconds since the last question.</param>
+    /// <param name="number">Any number of its own.</param>
+    internal static bool IsTurn(double now, double step, int number)
+    {
+        double at = now / UnseenSeconds + number * Spread;
+        return RuleLog.Decision("QuietRules.IsTurn", Math.Floor(at) > Math.Floor(at - step / UnseenSeconds));
     }
 
     /// <summary>

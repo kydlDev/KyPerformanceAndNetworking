@@ -5,6 +5,10 @@
 - Networking: that something is gone is only told to players who had it.
 - Networking: how an animal leans on uneven ground is only sent when somebody could see the difference; a herd sent it hundreds of times a second.
 - Networking: birds and fish that are far from every other player are sent a few times a second.
+- New and off by default: "Soften Many Fires". With more than ten fires around you each shines a little weaker, and far ones fade away; only the wood is left from 150 m on.
+- New and off by default, an experiment for servers: "Group Changes Of Far Buildings".
+- Networking: an animal or enemy no other player can see is sent four times a second instead of twenty; your upload shrinks most when you are alone with a herd.
+- Creature owners (off by default): the player a creature hunts runs it when his PC and line are good enough, so his blocks and dodges count without delay.
 - Networking: the idle sounds of animals stay on your PC. In the game every player near an animal makes them and sends them to all others, so they were heard several times.
 - Game bug: a chest reads its content in the moment you open it, take everything or stack into it, so what another player did just before is not overwritten.
 - Networking: every player is sent data at a steady pace, his live position is used, and fast connections with a longer delay are filled better. Total upload has a limit.

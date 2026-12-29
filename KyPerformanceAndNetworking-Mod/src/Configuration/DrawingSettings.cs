@@ -33,6 +33,8 @@ internal static class DrawingSettings
 
     internal static ConfigEntry<int> PlantGlowPercent { get; private set; }
 
+    internal static ConfigEntry<bool> SoftenManyFires { get; private set; }
+
     internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
 
     internal static ConfigEntry<bool> ShareFarFlames { get; private set; }
@@ -116,6 +118,12 @@ internal static class DrawingSettings
                     "game.",
                     "you choose how your garden looks."),
                 new AcceptableValueRange<int>(0, 100)));
+        SoftenManyFires = c.Bind("Drawing", "Soften Many Fires", false, SettingText.Of(
+            "With more than ten fires, torches and lamps around you each of them shines a little weaker, the more " +
+            "there are; the nearest ones keep most of their light. From 40 m on their glow fades, and from 150 m on " +
+            "only the wood is left. Warmth, fuel and smoke stay the same. New: compare how it looks with it on and " +
+            "off.",
+            "no white picture in bases with very many fires, and more FPS there."));
         FewerFarParticles = c.Bind("Drawing", "Fewer Particles Far Away", true, SettingText.Of(
             "Embers, smoke, sparks and drifting snow of far objects rest while they are only a small spot on your " +
             "screen. Fires, torches and lamps more than 12 m away keep their main flame and their glow, but not the " +

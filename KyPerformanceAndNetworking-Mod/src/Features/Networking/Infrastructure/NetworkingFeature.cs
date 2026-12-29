@@ -30,7 +30,7 @@ internal sealed class NetworkingFeature : IFeature
             SendingUnits.Upload, SendingUnits.Encoding, RecordUnits.Movers, RecordUnits.Fires, RecordUnits.Ground,
             OwnerUnits.Delivery, OwnerUnits.Hits, OwnerUnits.Stations, ConnectionUnits.Joining,
             ConnectionUnits.Broadcast, ConnectionUnits.Destroyed, RecordUnits.Tilts,
-            RecordUnits.FarAnimals, RecordUnits.IdleSounds,
+            RecordUnits.FarAnimals, RecordUnits.IdleSounds, RecordUnits.Unseen,
             OwnerUnits.Ownership, OwnerUnits.Leaving,
             PlaceUnits.Passengers,
             RecordUnits.Edits, OwnerUnits.OldNews, ConnectionUnits.Clock, ConnectionUnits.Doors, ConnectionUnits.Leave,

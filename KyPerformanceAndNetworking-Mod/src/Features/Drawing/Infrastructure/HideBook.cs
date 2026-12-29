@@ -7,14 +7,15 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
 /// <summary>
 ///     Who wants a part of the picture left out (REN-05, BIO-02, BIO-03, REN-31)? The engine has one switch for it, and
-///     three of our features use it: too small from here, behind a wall, and below the ground. It is drawn again when
-///     none of them wants it gone.
+///     four of our features use it: too small from here, behind a wall, below the ground, and a far fire. It is drawn
+///     again when none of them wants it gone.
 /// </summary>
 internal static class HideBook
 {
     internal const int TooSmall = 1;
     internal const int BehindWalls = 2;
     internal const int UnderGround = 4;
+    internal const int FarFire = 8;
 
     // by its number: a list of the parts themselves kept 148,000 of them in memory that were long gone
     private static readonly Dictionary<int, int> Reasons = new();

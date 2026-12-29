@@ -1,6 +1,10 @@
 // SendListPatch.cs - The game collects the records for one player (NET-06).
 
+using System;
+using System.Collections.Generic;
 using HarmonyLib;
+using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using UnityEngine;
 
@@ -17,6 +21,24 @@ internal static class SendListPatch
         if (RuleLog.Due("SendListPatch.Prefix", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SendListPatch.Prefix", RuleLog.DetailSeconds, $"SendListPatch.Prefix: {peer.m_peer.m_uid}");
+        }
+    }
+
+    internal static void Postfix(ZDOMan.ZDOPeer peer, List<ZDO> toSync)
+    {
+        try
+        {
+            SendList.Collected?.Invoke(peer, toSync);
+        }
+        catch (Exception ex)
+        {
+            ModLog.Warn($"SendListPatch: everything is sent at once - {ex.GetType().FullName}: {ex.Message}");
+            FeatureBook.Fail(FarChangesFeature.Changes, ex);
+        }
+
+        if (RuleLog.Due("SendListPatch.Postfix", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SendListPatch.Postfix", RuleLog.DetailSeconds, $"SendListPatch.Postfix: {toSync.Count} go");
         }
     }
 

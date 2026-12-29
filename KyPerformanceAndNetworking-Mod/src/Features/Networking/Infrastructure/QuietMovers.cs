@@ -40,6 +40,7 @@ internal static class QuietMovers
                     body.linearVelocity.magnitude, mover.Speed.magnitude),
                 _ => mover.Kind == Kind.Other
             };
+            tells = tells && !(mover.Kind == Kind.Creature && WaitsUnseen(thing.gameObject));
             if (tells)
             {
                 mover.Told(body);
@@ -65,6 +66,19 @@ internal static class QuietMovers
     {
         ModLog.Verbose($"QuietMovers.Forget: tells loose things every {QuietRules.LooseSeconds:0.0}s");
         _movers = new ConditionalWeakTable<ZSyncTransform, Mover>();
+    }
+
+    /// <summary>
+    ///     Does nobody else see this creature, and is it not its turn (MOT-09)? In the game a PC tells the server about
+    ///     its creatures twenty times a second, also when no other player is anywhere near them.
+    /// </summary>
+    internal static bool WaitsUnseen(GameObject creature)
+    {
+        bool waits = LifecycleRules.IsAttached(RecordUnits.Unseen.State) &&
+                     ToNearestOther(creature.transform.position) >= QuietRules.UnseenMetres &&
+                     !QuietRules.IsTurn(Time.timeAsDouble, Time.deltaTime, creature.GetInstanceID());
+        RecordUnits.Unseen.Counter.Count(!waits);
+        return RuleLog.Decision("QuietMovers.WaitsUnseen", waits);
     }
 
     // a bird has no body, so its speed is not known to the others

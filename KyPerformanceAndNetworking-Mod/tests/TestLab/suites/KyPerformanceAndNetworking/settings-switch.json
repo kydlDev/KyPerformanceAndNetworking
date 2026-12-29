@@ -110,6 +110,13 @@
     {
       "do": "switchSetting",
       "section": "Multiplayer",
+      "key": "Group Changes Of Far Buildings",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Multiplayer",
       "key": "Even Movement Of Other Players",
       "other": true,
       "usual": false
@@ -239,6 +246,13 @@
       "key": "No Text On Far Signs",
       "other": false,
       "usual": true
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Soften Many Fires",
+      "other": true,
+      "usual": false
     },
     {
       "do": "switchSetting",

@@ -1,5 +1,6 @@
 // SendList.cs - What the server still has to send to each player, without going through every record (NET-06).
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
@@ -30,6 +31,9 @@ internal static class SendList
     private static readonly List<ZDO> Far = new();
     private static ZDOMan.ZDOPeer _asked;
     private static long _missed;
+
+    /// <summary>The list for a player is complete, and somebody may still take something out.</summary>
+    internal static Action<ZDOMan.ZDOPeer, List<ZDO>> Collected { get; set; }
 
     /// <summary>The game is about to collect the records for this player.</summary>
     internal static void Begin(ZDOMan.ZDOPeer peer)

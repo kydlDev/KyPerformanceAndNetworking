@@ -43,6 +43,8 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> EvenMovement { get; private set; }
 
+    internal static ConfigEntry<bool> FarBuildings { get; private set; }
+
     internal static ConfigEntry<bool> FastLane { get; private set; }
 
     internal static ConfigEntry<bool> LighterMenus { get; private set; }
@@ -301,6 +303,11 @@ internal static class ModSettings
             "between a server and players who all have this mod and this setting on, and not with crossplay. It " +
             "rests while \"Even Movement Of Other Players\" is on.",
             "other players and creatures no longer stop and jump on a bad connection."));
+        FarBuildings = c.Bind("Multiplayer", "Group Changes Of Far Buildings", false, SettingText.Of(
+            "Changes of buildings, chests, doors and fires more than 80 metres from a player wait up to 0.4 seconds, " +
+            "so several of them go to him in one message. Nothing waits when he comes nearer. Only the server needs " +
+            "it. An experiment that is not measured yet.",
+            "less upload while a large base burns or is attacked."));
         PreparePortals = c.Bind("Multiplayer", "Prepare The Other Side Of Portals", false, SettingText.Of(
             "While you stand at a connected portal, your PC prepares the ground of the other side, and a server with " +
             "this on sends its objects as long as nothing around you is waiting. Uses a little more memory and " +

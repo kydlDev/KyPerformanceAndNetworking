@@ -35,15 +35,16 @@ internal static class TiltNoisePatch
         // the first one is for the ground, the second one for players who run along walls
         code[places[0]].opcode = OpCodes.Call;
         code[places[0]].operand = AccessTools.Method(typeof(TiltNoisePatch), nameof(IsTold));
+        code.Insert(places[0], new CodeInstruction(OpCodes.Ldarg_0));
         ModLog.Verbose($"TiltNoisePatch: one place changed, returns {code.Count} line(s)");
         return code;
     }
 
     // expected outcome: true when what the others know is good enough; the game then stores nothing
-    private static bool IsTold(ref Quaternion now, Quaternion told)
+    private static bool IsTold(ref Quaternion now, Quaternion told, Character who)
     {
         bool tells = QuietRules.TellsTilt(Quaternion.Angle(now, told), now.Equals(Quaternion.identity),
-            told.Equals(Quaternion.identity));
+            told.Equals(Quaternion.identity)) && !QuietMovers.WaitsUnseen(who.gameObject);
         RecordUnits.Tilts.Counter.Count(tells);
         return RuleLog.Decision("TiltNoisePatch.IsTold", !tells);
     }

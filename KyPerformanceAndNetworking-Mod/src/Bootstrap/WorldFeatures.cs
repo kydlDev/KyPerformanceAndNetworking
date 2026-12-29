@@ -30,6 +30,7 @@ internal static class WorldFeatures
             new ForeignStepsFeature(),
             new NetworkingFeature(),
             new CreatureOwnersFeature(),
+            new FarChangesFeature(),
             new BuildingsFeature(),
             new CreaturesFeature(),
             new FiguresFeature(),

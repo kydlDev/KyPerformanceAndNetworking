@@ -20,7 +20,7 @@ internal static class SpeedNoisePatch
         {
             Vector3 speed = ___m_body.linearVelocity;
             bool tells = QuietRules.TellsSpeed(speed.magnitude, (speed - ___m_bodyVelocityCached).magnitude,
-                ___m_bodyVelocityCached.magnitude);
+                ___m_bodyVelocityCached.magnitude) && !QuietMovers.WaitsUnseen(__instance.gameObject);
             if (tells)
             {
                 Vector3 stored = speed.magnitude < QuietRules.StillSpeed ? Vector3.zero : speed;

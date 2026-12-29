@@ -125,14 +125,23 @@ internal sealed class GlowingPlant
         return RuleLog.Decision("GlowingPlant.Dim", result);
     }
 
+    /// <summary>The same colours with less alpha; only for one or two colours.</summary>
+    internal static ParticleSystem.MinMaxGradient Fainter(ParticleSystem.MinMaxGradient own, float share)
+    {
+        ParticleSystem.MinMaxGradient result = own.mode == ParticleSystemGradientMode.TwoColors
+            ? new ParticleSystem.MinMaxGradient(Fainter(own.colorMin, share), Fainter(own.colorMax, share))
+            : Fainter(own.color, share);
+        return RuleLog.Decision("GlowingPlant.Fainter", result);
+    }
+
     private static Color Fainter(Color colour, float share)
     {
         colour.a *= share;
         return RuleLog.Decision("GlowingPlant.Fainter", colour);
     }
 
-    // the flare is one spot that stays for ever, so the one that is there changes too
-    private static void Shine(ParticleSystem flare, ParticleSystem.MinMaxGradient own, float share)
+    /// <summary>The flare is one spot that stays for ever, so the one that is there changes too.</summary>
+    internal static void Shine(ParticleSystem flare, ParticleSystem.MinMaxGradient own, float share)
     {
         bool two = own.mode == ParticleSystemGradientMode.TwoColors;
         Color least = Fainter(two ? own.colorMin : own.color, share), most = Fainter(own.colorMax, share);

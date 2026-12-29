@@ -24,6 +24,10 @@ internal static class RecordUnits
     internal static FeatureUnit FarAnimals { get; } = FeatureUnits.Make("NET-45", () => { },
         new ListenerPart("FarAnimals", () => { }, () => { }));
 
+    /// <summary>MOT-09: creatures nobody else sees; works inside the patches of NET-07 and NET-44.</summary>
+    internal static FeatureUnit Unseen { get; } = FeatureUnits.Make("MOT-09", () => { },
+        new ListenerPart("UnseenCreatures", () => { }, () => { }));
+
     /// <summary>NET-46: the idle sounds of animals stay on the PC that makes them.</summary>
     internal static FeatureUnit IdleSounds { get; } = FeatureUnits.Make("NET-46", () => { },
         new HarmonyPatchPart("NET-46", typeof(IdleSoundPatch), "every idle sound of an animal goes to every player",
