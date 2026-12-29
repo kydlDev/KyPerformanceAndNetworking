@@ -46,6 +46,8 @@ internal static class DrawingSettings
     internal static ConfigEntry<bool> CardChoosesPieces { get; private set; }
     internal static ConfigEntry<bool> DistantPlayersDrawnOnly { get; private set; }
     internal static ConfigEntry<bool> FarChangedGround { get; private set; }
+    internal static ConfigEntry<bool> TreesOfUnvisitedLand { get; private set; }
+    internal static ConfigEntry<bool> FarFightsFromPoses { get; private set; }
     internal static ConfigEntry<bool> KeepBlocksOnDisk { get; private set; }
 
     internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
@@ -200,6 +202,16 @@ internal static class DrawingSettings
             "knows them: a host knows the whole visited world, a guest what he has seen since he joined. Not proven " +
             "yet, and nobody has looked at it yet.",
             "raised ground no longer appears out of nothing."));
+        TreesOfUnvisitedLand = c.Bind("Drawing", "Show Trees Of Unvisited Land", false, SettingText.Of(
+            "Woods that nobody has entered yet are seen from afar as well: the number of the world says where the " +
+            "trees will stand. Only for the host and with Show Far Trees And Buildings. A few trees will stand " +
+            "elsewhere when you get there. Not proven yet, and nobody has looked at it yet.",
+            "a new world looks like a world from the first hill on."));
+        FarFightsFromPoses = c.Bind("Drawing", "Draw Far Fights From Ready Poses", false, SettingText.Of(
+            "Players and creatures that fight more than 45 m away are drawn from ready poses too: blows, stumbling " +
+            "and falling. Only with the setting for far figures. Hits, damage and loot are as in the game. Not " +
+            "proven yet, and nobody has looked at it yet.",
+            "more frames when a raid comes from afar."));
         SoftenManyFires = c.Bind("Drawing", "Soften Many Fires", false, SettingText.Of(
             "With more than ten fires, torches and lamps around you each of them shines a little weaker, the more " +
             "there are; the nearest ones keep most of their light. From 40 m on their glow fades, and from 150 m on " +

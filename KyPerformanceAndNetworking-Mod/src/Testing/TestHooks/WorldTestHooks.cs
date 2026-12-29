@@ -8,6 +8,7 @@ using BepInEx;
 using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Bootstrap;
+using KyPerformanceAndNetworking.Features.FarView.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using UnityEngine;
@@ -138,6 +139,60 @@ internal static class WorldTestHooks
 
         ModLog.Info($"WorldTestHooks.BorderStep: {highest:0.0000}m between {tiles.Count} tile(s)");
         return Mathf.RoundToInt(highest * Units.MsPerSecond);
+    }
+
+    /// By how much the paint of the ground at a tile border is stronger than one metre beside it, in thousandths. Snow
+    /// and tilled ground are looked at, near the player.
+    [TestHook("KyPerformanceAndNetworking.borderRidge")]
+    private static int BorderRidge()
+    {
+        Vector3 here = Player.m_localPlayer.transform.position;
+        float highest = 0f;
+        foreach (Heightmap tile in Heightmap.GetAllHeightmaps()
+                     .Where(one => !one.IsDistantLod && one.IsPointInside(here, 10f)))
+        {
+            for (int i = 0; i <= tile.m_width; i++)
+            {
+                highest = Mathf.Max(highest, tile.GetPaintMask(0, i).g - tile.GetPaintMask(1, i).g,
+                    tile.GetPaintMask(i, 0).g - tile.GetPaintMask(i, 1).g);
+            }
+        }
+
+        ModLog.Info($"WorldTestHooks.BorderRidge: {highest:0.0000}");
+        return Mathf.RoundToInt(highest * Units.MsPerSecond);
+    }
+
+    /// How many percent of the trees in the zone of the player and the eight around it were guessed within 2 m
+    /// (REN-18).
+    [TestHook("KyPerformanceAndNetworking.seedForest")]
+    private static int SeedForestHits()
+    {
+        Vector2s middle = ZoneSystem.GetZone(Player.m_localPlayer.transform.position);
+        var guessed = new List<(int Kind, Matrix4x4 At)>();
+        for (int i = 0; i < 9; i++)
+        {
+            var guess = new SeedForest(new Vector2s(middle.x + i % 3 - 1, middle.y + i / 3 - 1));
+            while (guess.Step())
+            {
+                // kind after kind
+            }
+
+            guessed.AddRange(guess.Trees);
+        }
+
+        var trees = Object.FindObjectsByType<TreeBase>(FindObjectsSortMode.None)
+            .Select(one => (Kind: one.GetComponent<ZNetView>().GetZDO().GetPrefab(), At: one.transform.position))
+            .Where(one => FarKinds.Of(one.Kind).Count > 0 && IsBeside(ZoneSystem.GetZone(one.At), middle)).ToList();
+        int hits = trees.Count(tree => guessed.Exists(one =>
+            one.Kind == tree.Kind && (one.At.GetPosition() - tree.At).sqrMagnitude < 4f));
+        ModLog.Info($"WorldTestHooks.SeedForestHits: {hits} of {trees.Count} tree(s), {guessed.Count} guessed");
+        return trees.Count == 0 ? -1 : 100 * hits / trees.Count;
+    }
+
+    private static bool IsBeside(Vector2s one, Vector2s other)
+    {
+        ModLog.Verbose($"WorldTestHooks.IsBeside: {one.x} {one.y}, {other.x} {other.y}");
+        return Mathf.Abs(one.x - other.x) <= 1 && Mathf.Abs(one.y - other.y) <= 1;
     }
 
     private static LineModel Line(float delay, float uneven, float loss, float kilobytes, int seed)

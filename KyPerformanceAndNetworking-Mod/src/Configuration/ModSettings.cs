@@ -82,6 +82,7 @@ internal static class ModSettings
     internal static ConfigEntry<bool> LampsByTravel { get; private set; }
     internal static ConfigEntry<bool> WatchFilesLessOften { get; private set; }
     internal static ConfigEntry<bool> SmallGrassLists { get; private set; }
+    internal static ConfigEntry<bool> EvenTileBorders { get; private set; }
     internal static ConfigEntry<bool> LogOnAnotherCore { get; private set; }
     internal static ConfigEntry<bool> FasterShips { get; private set; }
 
@@ -330,6 +331,10 @@ internal static class ModSettings
             "With this on a list begins with room for 64 and grows when it is needed. The grass is the same. Not " +
             "proven yet.",
             "less memory in meadows and forests."));
+        EvenTileBorders = c.Bind("General", "Even Ground At Tile Borders", false, SettingText.Of(
+            "Hoe and pickaxe treat the points at the border of two pieces of land twice, which leaves a small ridge " +
+            "in snow. With this each point is treated once. Not proven yet.",
+            "no straight lines in dug and cleared ground."));
         LogOnAnotherCore = c.Bind("General", "Write The Log On Another Core", false, SettingText.Of(
             "Ordinary lines of LogOutput.log are written every two seconds by another processor core instead of at " +
             "once by the game. Warnings and errors are still written at once. After a crash the last two seconds of " +

@@ -163,7 +163,7 @@ internal static class DistantPlayers
             float metres = Vector3.Distance(one.Place, to);
             one.Place = metres > JumpMetres ? to : Vector3.Lerp(one.Place, to, Time.deltaTime * 5f);
             one.Turn = Quaternion.Slerp(one.Turn, one.Record.GetRotation(), Time.deltaTime * 5f);
-            Gait gait = PoseRules.Of(Vector3.ProjectOnPlane(speed, Vector3.up).magnitude);
+            int gait = (int)PoseRules.Of(Vector3.ProjectOnPlane(speed, Vector3.up).magnitude);
             if (Looks.TryGetValue(ClothesOf(one.Record), out (PoseSet Set, FigureLook Look) look) &&
                 look.Set.IsWhole(gait))
             {
@@ -179,7 +179,7 @@ internal static class DistantPlayers
     private static bool IsWhole(PoseSet set)
     {
         return RuleLog.Decision("DistantPlayers.IsWhole",
-            set.IsWhole(Gait.Stands) && set.IsWhole(Gait.Walks) && set.IsWhole(Gait.Runs));
+            set.IsWhole((int)Gait.Stands) && set.IsWhole((int)Gait.Walks) && set.IsWhole((int)Gait.Runs));
     }
 
     private static bool IsPlayer(ZDO record)

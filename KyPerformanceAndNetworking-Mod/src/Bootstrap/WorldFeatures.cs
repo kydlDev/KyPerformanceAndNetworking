@@ -9,6 +9,7 @@ using KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.GameStart.Infrastructure;
+using KyPerformanceAndNetworking.Features.Land.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 using KyPerformanceAndNetworking.Features.LogLines.Infrastructure;
 using KyPerformanceAndNetworking.Features.MassActions.Infrastructure;
@@ -35,6 +36,7 @@ internal static class WorldFeatures
             new LampChecksFeature(),
             new FileWatchFeature(),
             new SmallGrassFeature(),
+            new EvenBordersFeature(),
             new GameStartFeature(),
             new ForeignStepsFeature(),
             new NetworkingFeature(),

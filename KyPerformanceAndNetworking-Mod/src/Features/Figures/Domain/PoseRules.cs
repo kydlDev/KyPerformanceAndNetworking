@@ -42,6 +42,18 @@ internal static class PoseRules
         return RuleLog.Decision("PoseRules.At", Math.Min(Poses - 1, (int)(part * Poses)));
     }
 
+    /// <summary>The pose of a movement that happens once, such as a blow; at its end it stays.</summary>
+    internal static int Once(double phase)
+    {
+        return RuleLog.Decision("PoseRules.Once", Math.Min(Poses - 1, (int)(Math.Max(0d, phase) * Poses)));
+    }
+
+    /// <summary>Under which number the poses are kept: the walk, or the state of a fight when there is one.</summary>
+    internal static int Motion(Gait gait, int fight)
+    {
+        return RuleLog.Decision("PoseRules.Motion", fight == 0 ? (int)gait : fight);
+    }
+
     /// <summary>It does not change its kind back and forth at the border.</summary>
     internal static bool IsFar(bool drawn, float metres)
     {

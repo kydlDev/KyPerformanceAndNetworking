@@ -166,6 +166,13 @@
     {
       "do": "switchSetting",
       "section": "General",
+      "key": "Even Ground At Tile Borders",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
       "key": "Let Still Animals Rest",
       "other": true,
       "usual": false
@@ -447,6 +454,20 @@
       "do": "switchSetting",
       "section": "Drawing",
       "key": "Show Dug And Raised Ground From Afar",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Show Trees Of Unvisited Land",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Draw Far Fights From Ready Poses",
       "other": true,
       "usual": false
     },

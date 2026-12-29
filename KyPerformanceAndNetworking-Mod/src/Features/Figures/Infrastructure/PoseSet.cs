@@ -13,37 +13,37 @@ namespace KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 /// </summary>
 internal sealed class PoseSet
 {
-    private readonly Dictionary<(Gait, int), Part[]> _poses = new();
-    private readonly Dictionary<Gait, float> _seconds = new();
+    private readonly Dictionary<(int, int), Part[]> _poses = new();
+    private readonly Dictionary<int, float> _seconds = new();
 
     /// <summary>How many models it holds.</summary>
     internal int Models => _poses.Values.Sum(parts => parts.Count(part => part.IsOurs));
 
-    internal bool Has(Gait gait, int pose)
+    internal bool Has(int motion, int pose)
     {
-        return RuleLog.Decision("PoseSet.Has", _poses.ContainsKey((gait, pose)));
+        return RuleLog.Decision("PoseSet.Has", _poses.ContainsKey((motion, pose)));
     }
 
     /// <summary>Are all poses of this movement there?</summary>
-    internal bool IsWhole(Gait gait)
+    internal bool IsWhole(int motion)
     {
         return RuleLog.Decision("PoseSet.IsWhole",
-            Enumerable.Range(0, PoseRules.Poses).All(pose => _poses.ContainsKey((gait, pose))));
+            Enumerable.Range(0, PoseRules.Poses).All(pose => _poses.ContainsKey((motion, pose))));
     }
 
     /// <summary>How long the movement takes, in seconds.</summary>
-    internal float Seconds(Gait gait)
+    internal float Seconds(int motion)
     {
-        return RuleLog.Decision("PoseSet.Seconds", _seconds.TryGetValue(gait, out float one) ? one : 1f);
+        return RuleLog.Decision("PoseSet.Seconds", _seconds.TryGetValue(motion, out float one) ? one : 1f);
     }
 
-    internal Part[] Of(Gait gait, int pose)
+    internal Part[] Of(int motion, int pose)
     {
-        return RuleLog.Decision("PoseSet.Of", _poses[(gait, pose)]);
+        return RuleLog.Decision("PoseSet.Of", _poses[(motion, pose)]);
     }
 
     /// <summary>Keeps how the figure stands in this moment.</summary>
-    internal void Take(Gait gait, int pose, float seconds, Transform root, IReadOnlyList<Renderer> models)
+    internal void Take(int motion, int pose, float seconds, Transform root, IReadOnlyList<Renderer> models)
     {
         Matrix4x4 toRoot = root.worldToLocalMatrix;
         var parts = new List<Part>();
@@ -70,9 +70,9 @@ internal sealed class PoseSet
             }
         }
 
-        _seconds[gait] = seconds;
-        _poses[(gait, pose)] = parts.ToArray();
-        RuleLog.Verbose($"PoseSet.Take: {gait} {pose}, {parts.Count} part(s)");
+        _seconds[motion] = seconds;
+        _poses[(motion, pose)] = parts.ToArray();
+        RuleLog.Verbose($"PoseSet.Take: {motion} {pose}, {parts.Count} part(s)");
     }
 
     internal void Destroy()

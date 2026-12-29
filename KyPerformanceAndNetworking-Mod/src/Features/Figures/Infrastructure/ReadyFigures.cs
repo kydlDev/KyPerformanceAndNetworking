@@ -52,6 +52,11 @@ internal static class ReadyFigures
         bool taken = false;
         foreach (KeyValuePair<Character, Figure> one in Known.Where(one => one.Key != null))
         {
+            if (FightPoses.IsOn && one.Value.Far)
+            {
+                Watch(one.Key, one.Value);
+            }
+
             taken = taken || (room && one.Value.Far && Take(one.Value));
             if (one.Value.Drawn)
             {
@@ -97,6 +102,7 @@ internal static class ReadyFigures
                 Known[one] = figure = new Figure { Body = BodyOf(one), Root = one.transform };
             }
 
+            figure.Fight = 0;
             figure.Gait = PoseRules.Of(Vector3.ProjectOnPlane(one.GetVelocity(), Vector3.up).magnitude);
             figure.Far = !IsBusy(one) && PoseRules.IsFar(figure.Drawn, Vector3.Distance(one.transform.position, eye));
             if (figure.Far)
@@ -104,7 +110,7 @@ internal static class ReadyFigures
                 Dress(figure);
             }
 
-            Show(figure, figure.Far && figure.Set != null && figure.Set.IsWhole(figure.Gait));
+            Show(figure, figure.Far && figure.Set != null && figure.Set.IsWhole(figure.Motion));
         }
 
         RuleLog.Decision("ReadyFigures.Look", Known.Count);
@@ -116,7 +122,16 @@ internal static class ReadyFigures
         BaseAI mind = one.GetBaseAI();
         bool fights = one.InAttack() || one.IsStaggering() || one.IsDead() || (mind != null && mind.IsAlerted());
         bool other = one.IsAttached() || one.InWater() || one.IsFlying() || !one.IsOnGround();
-        return RuleLog.Decision("ReadyFigures.IsBusy", fights || other);
+        return RuleLog.Decision("ReadyFigures.IsBusy", (fights && !FightPoses.IsOn) || other);
+    }
+
+    // a blow is shorter than the time between two looks, so it is asked in every frame
+    private static void Watch(Character one, Figure figure)
+    {
+        figure.Fight = FightPoses.StateOf(one, figure.Body);
+        Show(figure, figure.Set != null && figure.Set.IsWhole(figure.Motion));
+        FightPosesFeature.Fights.Counter.Count(figure.Drawn && figure.Fight != 0);
+        RuleLog.Decision("ReadyFigures.Watch", figure.Fight);
     }
 
     // the same models with the same materials are the same look; clothes change, so it is asked again
@@ -162,11 +177,12 @@ internal static class ReadyFigures
         if (can)
         {
             AnimatorStateInfo now = figure.Body.GetCurrentAnimatorStateInfo(0);
-            int pose = PoseRules.At(now.normalizedTime);
-            takes = now.loop && !figure.Set.Has(figure.Gait, pose);
+            bool fights = figure.Fight != 0;
+            int pose = fights ? PoseRules.Once(now.normalizedTime) : PoseRules.At(now.normalizedTime);
+            takes = (now.loop || fights) && !figure.Set.Has(figure.Motion, pose);
             if (takes)
             {
-                figure.Set.Take(figure.Gait, pose, now.length, figure.Root, figure.Models);
+                figure.Set.Take(figure.Motion, pose, now.length, figure.Root, figure.Models);
             }
         }
 
@@ -175,8 +191,11 @@ internal static class ReadyFigures
 
     private static void Draw(Character one, Figure figure)
     {
-        figure.Phase += Time.deltaTime / Mathf.Max(0.1f, figure.Set.Seconds(figure.Gait));
-        PoseSet.Part[] parts = figure.Set.Of(figure.Gait, PoseRules.At(figure.Phase));
+        figure.Phase += Time.deltaTime / Mathf.Max(0.1f, figure.Set.Seconds(figure.Motion));
+        int pose = figure.Fight == 0
+            ? PoseRules.At(figure.Phase)
+            : PoseRules.Once(figure.Body.GetCurrentAnimatorStateInfo(0).normalizedTime);
+        PoseSet.Part[] parts = figure.Set.Of(figure.Motion, pose);
         Copies.Add(parts, figure.Look, one.transform.localToWorldMatrix);
         RuleLog.Decision("ReadyFigures.Draw", parts.Length);
     }
@@ -201,11 +220,14 @@ internal static class ReadyFigures
         internal Animator Body;
         internal bool Drawn;
         internal bool Far;
+        internal int Fight;
         internal Gait Gait;
         internal FigureLook Look;
         internal List<Renderer> Models = new();
         internal double Phase;
         internal Transform Root;
         internal PoseSet Set;
+
+        internal int Motion => PoseRules.Motion(Gait, Fight);
     }
 }

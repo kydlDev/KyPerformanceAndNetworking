@@ -41,6 +41,9 @@
 - New trial, off by default: "Ground From The Server".
 - New and off by default until it is proven: "Check Settings Files Less Often". Settings files of mods are looked at every five seconds.
 - New and off by default until it is proven: "Smaller Lists Of Grass". Lists of grass take less memory.
+- New and off by default until it is proven: "Show Trees Of Unvisited Land". Woods of land that nobody has visited are seen from afar.
+- New and off by default until it is proven: "Draw Far Fights From Ready Poses". Far fights are drawn from ready poses.
+- New and off by default until it is proven: "Even Ground At Tile Borders". No ridge at the border of two pieces of land.
 - For makers of other mods: `PerformanceApi` with `LeaveAlone(prefabName)` and `IsAreaReady(place)`.
 - New and off by default, an experiment for servers: "Group Changes Of Far Buildings".
 - New and off by default until it is proven: "Make New Land Step By Step". Trees, bushes and stones of land nobody has been to come over several frames instead of one.

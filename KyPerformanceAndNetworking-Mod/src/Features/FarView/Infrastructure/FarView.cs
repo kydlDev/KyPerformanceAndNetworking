@@ -19,6 +19,7 @@ internal static class FarView
 {
     private const float LookSeconds = 1f;
     private const int MostCopies = 40000;
+    private const double GuessSeconds = 0.0005d;
 
     // eight zones are about half a kilometre
     private const int Outer = 8;
@@ -28,6 +29,7 @@ internal static class FarView
 
     private static readonly Dictionary<Vector2s, FarZone> Zones = new();
     private static readonly Queue<Vector2s> Waiting = new();
+    private static SeedForest _guess;
     private static float _next;
 
     internal static string Text => $"{Zones.Count} far zone(s), {Zones.Values.Sum(one => one.Copies)} copies";
@@ -42,7 +44,11 @@ internal static class FarView
         }
 
         // one zone in a frame: a city has thousands of records
-        if (works && Waiting.Count > 0)
+        if (works && _guess != null)
+        {
+            Guess();
+        }
+        else if (works && Waiting.Count > 0)
         {
             Make(Waiting.Dequeue());
         }
@@ -60,6 +66,7 @@ internal static class FarView
         ModLog.Verbose($"FarView.Forget: {Text}");
         Zones.Clear();
         Waiting.Clear();
+        _guess = null;
         FarKinds.Forget();
         _next = 0f;
     }
@@ -74,9 +81,16 @@ internal static class FarView
             Leave(zone, here, inner);
         }
 
+        foreach (Vector2s zone in Zones.Where(one => set.Contains(one.Key) && one.Value.IsOutdated)
+                     .Select(one => one.Key).ToList())
+        {
+            Zones.Remove(zone);
+        }
+
         Waiting.Clear();
         int copies = Zones.Values.Sum(one => one.Copies);
-        foreach (Vector2s zone in wanted.Where(one => copies < MostCopies && !Zones.ContainsKey(one)))
+        foreach (Vector2s zone in
+                 wanted.Where(one => copies < MostCopies && !Zones.ContainsKey(one) && !IsGuessed(one)))
         {
             Waiting.Enqueue(zone);
         }
@@ -98,10 +112,44 @@ internal static class FarView
         RuleLog.Decision("FarView.Leave", stays);
     }
 
+    private static bool IsGuessed(Vector2s zone)
+    {
+        return RuleLog.Decision("FarView.IsGuessed", _guess != null && _guess.Zone == zone);
+    }
+
+    // half a millisecond in a frame, whole kinds of trees
+    private static void Guess()
+    {
+        double end = Time.realtimeSinceStartupAsDouble + GuessSeconds;
+        bool more = true;
+        while (more && Time.realtimeSinceStartupAsDouble < end)
+        {
+            more = _guess.Step();
+        }
+
+        if (!more)
+        {
+            Zones[_guess.Zone] = new FarZone(_guess);
+            SeedForestFeature.Unvisited.Counter.Count(true);
+            _guess = null;
+        }
+
+        RuleLog.Decision("FarView.Guess", more);
+    }
+
     private static void Make(Vector2s zone)
     {
-        List<ZDO> records = Sectors(ZDOMan.instance)[ZoneSystem.SectorToIndex(zone).Sector];
-        Zones[zone] = new FarZone(ZoneSystem.GetZonePos(zone), records ?? new List<ZDO>());
+        // a guest does not know where somebody has been, so for him nothing is guessed
+        if (SeedForest.IsOn && ZNet.instance.IsServer() && !SeedForest.IsMade(zone))
+        {
+            _guess = new SeedForest(zone);
+        }
+        else
+        {
+            List<ZDO> records = Sectors(ZDOMan.instance)[ZoneSystem.SectorToIndex(zone).Sector];
+            Zones[zone] = new FarZone(ZoneSystem.GetZonePos(zone), records ?? new List<ZDO>());
+        }
+
         RuleLog.Decision("FarView.Make", Zones.Count);
     }
 }

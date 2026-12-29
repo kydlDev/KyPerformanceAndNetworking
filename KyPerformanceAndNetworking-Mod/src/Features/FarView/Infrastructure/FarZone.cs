@@ -14,17 +14,42 @@ internal sealed class FarZone
     private const float ZoneHeight = 400f;
     private readonly Bounds _box;
     private readonly List<(FarKinds.Part Part, Matrix4x4[] Places)> _groups = new();
+    private readonly SeedForest _guess;
     private readonly List<ZDO> _records;
 
     internal FarZone(Vector3 middle, List<ZDO> records)
     {
         _records = records.Where(one => FarKinds.Of(one.GetPrefab()).Count > 0).ToList();
         _box = new Bounds(middle, new Vector3(96f, ZoneHeight, 96f));
+        Copies = Fill(_records.Select(one =>
+            (one.GetPrefab(), Matrix4x4.TRS(one.GetPosition(), one.GetRotation(), ScaleOf(one)))));
+        RuleLog.Verbose($"FarZone: {_records.Count} thing(s), {_groups.Count} model(s)");
+    }
+
+    /// <summary>Land that nobody has visited: its trees are guessed.</summary>
+    internal FarZone(SeedForest guess)
+    {
+        _guess = guess;
+        _records = new List<ZDO>();
+        _box = new Bounds(ZoneSystem.GetZonePos(guess.Zone), new Vector3(96f, ZoneHeight, 96f));
+        Copies = Fill(guess.Trees);
+        RuleLog.Verbose($"FarZone: {guess.Trees.Count} guessed tree(s), {_groups.Count} model(s)");
+    }
+
+    /// <summary>Its trees were guessed, and now somebody was there and the real ones are known.</summary>
+    internal bool IsOutdated => _guess != null && SeedForest.IsMade(_guess.Zone);
+
+    internal int Copies { get; }
+
+    /// <summary>When it came into the reach of the game; negative while it is outside.</summary>
+    internal double Since { get; set; } = -1d;
+
+    private int Fill(IEnumerable<(int Kind, Matrix4x4 At)> things)
+    {
         var places = new Dictionary<FarKinds.Part, List<Matrix4x4>>();
-        foreach (ZDO record in _records)
+        foreach ((int kind, Matrix4x4 at) in things)
         {
-            var at = Matrix4x4.TRS(record.GetPosition(), record.GetRotation(), ScaleOf(record));
-            foreach (FarKinds.Part part in FarKinds.Of(record.GetPrefab()))
+            foreach (FarKinds.Part part in FarKinds.Of(kind))
             {
                 if (!places.TryGetValue(part, out List<Matrix4x4> all))
                 {
@@ -36,19 +61,15 @@ internal sealed class FarZone
         }
 
         _groups.AddRange(places.Select(one => (one.Key, one.Value.ToArray())));
-        Copies = _groups.Sum(one => one.Places.Length);
-        RuleLog.Verbose($"FarZone: {_records.Count} thing(s), {_groups.Count} model(s)");
+        return RuleLog.Decision("FarZone.Fill", _groups.Sum(one => one.Places.Length));
     }
-
-    internal int Copies { get; }
-
-    /// <summary>When it came into the reach of the game; negative while it is outside.</summary>
-    internal double Since { get; set; } = -1d;
 
     /// <summary>Things of it that the game has not made yet.</summary>
     internal int Missing()
     {
-        return RuleLog.Decision("FarZone.Missing", _records.Count(one => one.IsValid() && !one.Created));
+        return RuleLog.Decision("FarZone.Missing", _guess != null && !SeedForest.IsMade(_guess.Zone)
+            ? 1
+            : _records.Count(one => one.IsValid() && !one.Created));
     }
 
     internal int Draw()

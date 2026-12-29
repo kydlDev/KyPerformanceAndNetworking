@@ -47,6 +47,8 @@ internal static class PictureFeatures
             new CardCopiesFeature(),
             new DistantPlayersFeature(),
             new FarGroundFeature(),
+            new SeedForestFeature(),
+            new FightPosesFeature(),
             new CrowdedFiresFeature(),
             new FastLaneFeature(),
             new FarParticlesFeature(),
