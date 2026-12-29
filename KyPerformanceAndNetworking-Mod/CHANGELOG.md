@@ -27,6 +27,10 @@
 - New and off by default until it is proven: "Show Single Pieces While Building". With a building tool in hand everything near you is drawn piece by piece.
 - New and off by default until it is proven: "Write The Log On Another Core".
 - New trial, off by default: "Faster Ships".
+- New and off by default until it is proven: "Packets Without Extra Copies", "Small Messages First" and "Cheaper Receiving" for Steam connections.
+- New and off by default until it is proven: "Draw Far Figures From Ready Poses". Far players and creatures are drawn from poses that they share.
+- New and off by default until it is proven: "Small Shadows Only From Near Lamps". Lamps further away throw no shadows of small things.
+- New and off by default until it is proven: "Show Far Trees And Buildings". Trees and buildings are seen from much further away.
 - For makers of other mods: `PerformanceApi` with `LeaveAlone(prefabName)` and `IsAreaReady(place)`.
 - New and off by default, an experiment for servers: "Group Changes Of Far Buildings".
 - New and off by default until it is proven: "Make New Land Step By Step". Trees, bushes and stones of land nobody has been to come over several frames instead of one.

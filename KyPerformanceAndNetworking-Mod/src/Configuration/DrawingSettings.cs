@@ -40,6 +40,9 @@ internal static class DrawingSettings
     internal static ConfigEntry<bool> FarPiecesAsMeshes { get; private set; }
     internal static ConfigEntry<bool> DrawEqualPiecesTogether { get; private set; }
     internal static ConfigEntry<bool> SinglePiecesWhileBuilding { get; private set; }
+    internal static ConfigEntry<bool> FarFiguresFromPoses { get; private set; }
+    internal static ConfigEntry<bool> FewerSmallLampShadows { get; private set; }
+    internal static ConfigEntry<bool> FarTreesAndBuildings { get; private set; }
     internal static ConfigEntry<bool> KeepBlocksOnDisk { get; private set; }
 
     internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
@@ -162,6 +165,21 @@ internal static class DrawingSettings
             "blocks again when you put it away. Without this only the block you point at changes. Costs frames while " +
             "you build. Not proven yet.",
             "smoother aiming and colours while you build in a large base."));
+        FarFiguresFromPoses = c.Bind("Drawing", "Draw Far Figures From Ready Poses", false, SettingText.Of(
+            "Players and creatures further away than about 45 m that stand, walk or run are drawn from ready poses " +
+            "that all figures with the same look share. Whoever fights, swims or sits is drawn as in the game. Only " +
+            "the picture changes: hits, hunger and breeding stay the same. Not proven yet, and nobody has looked at " +
+            "it yet.",
+            "more FPS with many players or large herds far away."));
+        FewerSmallLampShadows = c.Bind("Drawing", "Small Shadows Only From Near Lamps", false, SettingText.Of(
+            "Only the three lamps or fires nearest to you throw shadows of small things. Walls, players and " +
+            "creatures throw their shadows from every lamp as before. Not proven yet, and nobody has looked at it yet.",
+            "more FPS in houses with many lamps."));
+        FarTreesAndBuildings = c.Bind("Drawing", "Show Far Trees And Buildings", false, SettingText.Of(
+            "Trees and buildings are seen up to about 500 m away, drawn as simple copies without shadows. A host " +
+            "sees the whole visited world, a guest what he has seen since he joined. Costs frames. Not proven yet, " +
+            "and nobody has looked at it yet.",
+            "woods and towns no longer appear out of nothing."));
         SoftenManyFires = c.Bind("Drawing", "Soften Many Fires", false, SettingText.Of(
             "With more than ten fires, torches and lamps around you each of them shines a little weaker, the more " +
             "there are; the nearest ones keep most of their light. From 40 m on their glow fades, and from 150 m on " +

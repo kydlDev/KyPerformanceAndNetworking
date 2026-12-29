@@ -64,6 +64,9 @@ internal static class ModSettings
 
     internal static ConfigEntry<bool> BestPlayerRunsCreatures { get; private set; }
     internal static ConfigEntry<bool> ServerRunsCreatures { get; private set; }
+    internal static ConfigEntry<bool> LeanPackets { get; private set; }
+    internal static ConfigEntry<bool> SmallMessagesFirst { get; private set; }
+    internal static ConfigEntry<bool> CheaperReceiving { get; private set; }
     internal static ConfigEntry<int> ExtraServerAreas { get; private set; }
 
     internal static ConfigEntry<bool> PreparePortals { get; private set; }
@@ -347,6 +350,18 @@ internal static class ModSettings
                 "Creatures there live on while nobody is near, so try it with a copy of your world. 0 = no trial.",
                 "you see whether your server is strong enough for more players."),
             new AcceptableValueRange<int>(0, 10)));
+        LeanPackets = c.Bind("Multiplayer", "Packets Without Extra Copies", false, SettingText.Of(
+            "Only for Steam connections. Packets are handed to Steam and taken from it without a copy in between. " +
+            "What is sent stays the same. Not proven yet.",
+            "a little less work and memory for every packet, most of all on a server."));
+        SmallMessagesFirst = c.Bind("Multiplayer", "Small Messages First", false, SettingText.Of(
+            "Only for Steam connections, and only together with Packets Without Extra Copies. Signs of life and " +
+            "small reports of this mod go before all other data that waits. Not proven yet.",
+            "nobody is thrown out because his sign of life waited behind a lot of data."));
+        CheaperReceiving = c.Bind("Multiplayer", "Cheaper Receiving", false, SettingText.Of(
+            "Messages from others are handed on directly. Together with Packets Without Extra Copies a flood of them " +
+            "is also read over several frames, in the same order. Not proven yet.",
+            "fewer long frames when much data arrives at once."));
         EvenMovement = c.Bind("Multiplayer", "Even Movement Of Other Players", false, SettingText.Of(
             "Other players and the creatures they run move evenly in every frame, instead of being pulled towards a " +
             "guessed place. They are drawn about a tenth of a second late, 0.2 seconds at most when they are near. " +

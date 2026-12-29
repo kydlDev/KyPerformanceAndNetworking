@@ -22,7 +22,7 @@ public class NetworkLayersTests
         ("Line",
             "SteamCalls SteamLine SteamServers KnownServers LineEstimate SendWindow UploadRates UploadShare " +
             "LineReport LastData LeaveWait SendRules Agreement MessageGuard Talk WorldClock ClockEase LostTime " +
-            "SignsOfLife JoinGrace"),
+            "SignsOfLife JoinGrace SteamPost LaneRules ReceiveShare DirectCalls"),
         // how records and places become bytes
         ("Form",
             "Packing PackingPays PackedRecords CrossplayPacking RecordLine RecordMemory ChangedRecords ChangedBytes " +
@@ -47,7 +47,9 @@ public class NetworkLayersTests
     // they only connect the parts with the settings and know all of them
     private static readonly string[] Switches =
     {
-        "NetworkingFeature", "FastLaneFeature", "FarChangesFeature", "SendingUnits",
+        "NetworkingFeature", "LeanPacketsFeature", "SmallLaneFeature", "CheapReceiveFeature", "FastLaneFeature", "Far" +
+        "ChangesFeature",
+        "SendingUnits",
         "RecordUnits", "OwnerUnits", "ConnectionUnits", "PlaceUnits"
     };
 

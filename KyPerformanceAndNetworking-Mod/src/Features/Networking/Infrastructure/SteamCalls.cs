@@ -31,6 +31,8 @@ internal static class SteamCalls
     private static readonly AccessTools.FieldRef<ZSteamSocket, HSteamNetConnection> Handle =
         AccessTools.FieldRefAccess<ZSteamSocket, HSteamNetConnection>("m_con");
 
+    private static readonly IntPtr[] Came = new IntPtr[1];
+
     private static bool Dedicated => ZNet.instance != null && ZNet.instance.IsDedicated();
 
     /// <summary>Gives the line a new reading. Expected outcome: false when Steam says nothing about it.</summary>
@@ -129,6 +131,105 @@ internal static class SteamCalls
 
         return result == EResult.k_EResultOK;
     }
+
+    /// <summary>One packet, straight from the list of the game (NET-11), on this lane (NET-13).</summary>
+    internal static EResult Send(ZSteamSocket socket, byte[] data, int lane)
+    {
+        const int Reliable = 8;
+        EResult result;
+        if (lane != 0)
+        {
+            result = SendOnLane(Handle(socket), data, (ushort)lane, Reliable);
+        }
+        else
+        {
+            var pinned = GCHandle.Alloc(data, GCHandleType.Pinned);
+            try
+            {
+                IntPtr at = pinned.AddrOfPinnedObject();
+                result = Dedicated
+                    ? SteamGameServerNetworkingSockets.SendMessageToConnection(Handle(socket), at, (uint)data.Length,
+                        Reliable, out _)
+                    : SteamNetworkingSockets.SendMessageToConnection(Handle(socket), at, (uint)data.Length, Reliable,
+                        out _);
+            }
+            finally
+            {
+                pinned.Free();
+            }
+        }
+
+        return RuleLog.Decision("SteamCalls.Send", result);
+    }
+
+    /// <summary>The next packet that came in; null when there is none (NET-11).</summary>
+    internal static byte[] Take(ZSteamSocket socket)
+    {
+        // the first two entries of a message of Steam: where the content is, and how long
+        const int SizeAt = 8;
+        int count = Dedicated
+            ? SteamGameServerNetworkingSockets.ReceiveMessagesOnConnection(Handle(socket), Came, 1)
+            : SteamNetworkingSockets.ReceiveMessagesOnConnection(Handle(socket), Came, 1);
+        byte[] content = null;
+        if (count == 1)
+        {
+            content = new byte[Marshal.ReadInt32(Came[0], SizeAt)];
+            Marshal.Copy(Marshal.ReadIntPtr(Came[0]), content, 0, content.Length);
+            SteamNetworkingMessage_t.Release(Came[0]);
+        }
+
+        return RuleLog.Decision("SteamCalls.Take", content);
+    }
+
+    /// <summary>
+    ///     Two lanes on this line: the second one goes first (NET-13). Expected outcome: false when Steam does not know
+    ///     them, then everything goes the usual way.
+    /// </summary>
+    internal static bool MakeLanes(ZSteamSocket socket)
+    {
+        int[] order = { 1, 0 };
+        ushort[] weights = { 1, 1 };
+        EResult result = MakeLanes(Sockets(), Handle(socket).m_HSteamNetConnection, order.Length, order, weights);
+        ModLog.Info($"A line gets two lanes: {result}");
+        return RuleLog.Decision("SteamCalls.MakeLanes", result == EResult.k_EResultOK);
+    }
+
+    // the library of the game hands the messages themselves over where Steam wants their addresses, so it is asked
+    // directly
+    private static EResult SendOnLane(HSteamNetConnection line, byte[] data, ushort lane, int flags)
+    {
+        IntPtr at = Dedicated
+            ? SteamGameServerNetworkingUtils.AllocateMessage(data.Length)
+            : SteamNetworkingUtils.AllocateMessage(data.Length);
+        SteamNetworkingMessage_t message = Marshal.PtrToStructure<SteamNetworkingMessage_t>(at);
+        Marshal.Copy(data, 0, message.m_pData, data.Length);
+        message.m_conn = line;
+        message.m_nFlags = flags;
+        message.m_idxLane = lane;
+        Marshal.StructureToPtr(message, at, false);
+        long[] answers = new long[1];
+        SendMessages(Sockets(), 1, new[] { at }, answers);
+
+        // a number of the message, or an error below zero
+        return RuleLog.Decision("SteamCalls.SendOnLane",
+            answers[0] > 0L ? EResult.k_EResultOK : (EResult)(int)-answers[0]);
+    }
+
+    private static IntPtr Sockets()
+    {
+        string context = Dedicated ? "Steamworks.CSteamGameServerAPIContext" : "Steamworks.CSteamAPIContext";
+        return RuleLog.Decision("SteamCalls.Sockets",
+            (IntPtr)AccessTools.Method(AccessTools.TypeByName(context), "GetSteamNetworkingSocket" +
+                                                                        "s").Invoke(null, null));
+    }
+
+    [DllImport("steam_api64", EntryPoint = "SteamAPI_ISteamNetworkingSockets_ConfigureConnectionLanes",
+        CallingConvention = CallingConvention.Cdecl)]
+    private static extern EResult MakeLanes(IntPtr sockets, uint line, int count, int[] order, ushort[] weights);
+
+    [DllImport("steam_api64", EntryPoint = "SteamAPI_ISteamNetworkingSockets_SendMessages",
+        CallingConvention = CallingConvention.Cdecl)]
+    private static extern void SendMessages(IntPtr sockets, int count, IntPtr[] messages, long[] answers);
 
     // Steam says -1 as long as it does not know
     private static float Known(float quality)

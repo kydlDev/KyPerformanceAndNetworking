@@ -16,7 +16,7 @@ namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 /// </summary>
 internal static class Talk
 {
-    private const string Name = "KyPAN";
+    internal const string Name = "KyPAN";
     private const int Hello = 0;
     private const float AskEvery = 1f;
 

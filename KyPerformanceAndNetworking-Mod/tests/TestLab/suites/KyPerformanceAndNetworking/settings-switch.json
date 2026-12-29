@@ -152,6 +152,27 @@
     {
       "do": "switchSetting",
       "section": "Multiplayer",
+      "key": "Packets Without Extra Copies",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Multiplayer",
+      "key": "Small Messages First",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Multiplayer",
+      "key": "Cheaper Receiving",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Multiplayer",
       "key": "Best Player Runs Each Creature",
       "other": true,
       "usual": false
@@ -342,6 +363,27 @@
       "do": "switchSetting",
       "section": "Drawing",
       "key": "Show Single Pieces While Building",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Draw Far Figures From Ready Poses",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Small Shadows Only From Near Lamps",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Show Far Trees And Buildings",
       "other": true,
       "usual": false
     },

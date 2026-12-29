@@ -3,6 +3,7 @@
 using KydlCore.Common;
 using KydlCore.Core;
 using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
+using KyPerformanceAndNetworking.Features.FarView.Infrastructure;
 using KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
@@ -40,6 +41,9 @@ internal static class PictureFeatures
             new MeshOnlyFeature(),
             new EqualPiecesFeature(),
             new BuildViewFeature(),
+            new ReadyFiguresFeature(),
+            new LampShadowsFeature(),
+            new FarViewFeature(),
             new CrowdedFiresFeature(),
             new FastLaneFeature(),
             new FarParticlesFeature(),
