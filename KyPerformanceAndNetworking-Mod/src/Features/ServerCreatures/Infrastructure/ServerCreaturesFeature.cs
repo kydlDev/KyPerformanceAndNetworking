@@ -9,10 +9,7 @@ using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.ServerCreatures.Infrastructure;
 
-/// <summary>
-///     A dedicated server runs calm wild creatures (OWN-13 to OWN-17). Off by default. Players do not have to be told
-///     about it: only the server gives things to somebody, so nobody takes a creature back by himself.
-/// </summary>
+/// <summary>A dedicated server runs calm wild creatures (OWN-13 to OWN-17). Off by default.</summary>
 internal sealed class ServerCreaturesFeature : IFeature
 {
     internal const string FeatureId = "server-creatures";

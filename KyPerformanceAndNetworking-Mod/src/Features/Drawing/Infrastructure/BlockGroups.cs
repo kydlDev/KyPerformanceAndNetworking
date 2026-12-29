@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -11,6 +12,7 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 /// <summary>The parts of one block, sorted by what can be drawn in one go (REN-02).</summary>
 internal sealed class BlockGroups
 {
+    private readonly Dictionary<(Mesh, int, Material, ShadowCastingMode), CopyGroup> _copies = new();
     private readonly Dictionary<(Material, int, ShadowCastingMode, bool), JoinGroup> _groups = new();
     private JoinGroup _shadow;
 
@@ -19,9 +21,19 @@ internal sealed class BlockGroups
 
     internal int Count => _groups.Count;
 
+    /// <summary>Those that are not joined but drawn as copies (REN-22); known after <see cref="All" />.</summary>
+    internal List<CopyGroup> Copies { get; } = new();
+
     /// <summary>All of them, the common shadow last.</summary>
-    internal List<JoinGroup> All()
+    /// <param name="toBlock">From the world to the middle of the block.</param>
+    internal List<JoinGroup> All(Matrix4x4 toBlock)
     {
+        foreach (CopyGroup group in _copies.Values)
+        {
+            Settle(group, toBlock);
+        }
+
+        _copies.Clear();
         var all = _groups.Values.ToList();
         if (_shadow != null)
         {
@@ -67,21 +79,18 @@ internal sealed class BlockGroups
         ShadowCastingMode shadows = like.shadowCastingMode;
         int layer = like.gameObject.layer;
         bool castsWithOthers = CastsWithOthers(shadows, material);
-        if (part.Drawn)
+        ShadowCastingMode own = castsWithOthers ? ShadowCastingMode.Off : shadows;
+        if (part.Drawn && part.Shift == Vector2.zero && EqualPieces.Fits(material))
         {
-            (Material, int, ShadowCastingMode, bool) key = (material, layer, shadows, like.receiveShadows);
-            if (!_groups.TryGetValue(key, out JoinGroup group))
-            {
-                _groups[key] = group = new JoinGroup
-                {
-                    Material = material,
-                    Layer = layer,
-                    Receives = like.receiveShadows,
-                    Shadows = castsWithOthers ? ShadowCastingMode.Off : shadows
-                };
-            }
-
-            group.Add(points, at, part.Shift);
+            Keep(part, i, own, like);
+        }
+        else if (part.Drawn)
+        {
+            GroupOf(material, layer, own, like.receiveShadows).Add(points, at, part.Shift);
+        }
+        else
+        {
+            // it only throws a shadow from here
         }
 
         if (castsWithOthers && part.Shades)
@@ -102,6 +111,66 @@ internal sealed class BlockGroups
                                                                     $"drawn={part.Drawn}, shades={part.Shades}, with " +
                                                                     $"others={castsWithOthers}");
         }
+    }
+
+    private JoinGroup GroupOf(Material material, int layer, ShadowCastingMode shadows, bool receives)
+    {
+        (Material, int, ShadowCastingMode, bool) key = (material, layer, shadows, receives);
+        if (!_groups.TryGetValue(key, out JoinGroup group))
+        {
+            _groups[key] = group = new JoinGroup
+            {
+                Material = material,
+                Layer = layer,
+                Receives = receives,
+                Shadows = shadows
+            };
+        }
+
+        return RuleLog.Decision("BlockGroups.GroupOf", group);
+    }
+
+    // whether it is worth it is only known when all parts are there
+    private void Keep(PieceParts.Part part, int i, ShadowCastingMode shadows, MeshRenderer like)
+    {
+        (Mesh, int, Material, ShadowCastingMode) key = (part.Mesh, i, part.Materials[i], shadows);
+        if (!_copies.TryGetValue(key, out CopyGroup group))
+        {
+            _copies[key] = group = new CopyGroup
+            {
+                Mesh = part.Mesh,
+                SubMesh = i,
+                Material = part.Materials[i],
+                Layer = like.gameObject.layer,
+                Receives = like.receiveShadows,
+                Shadows = shadows
+            };
+        }
+
+        group.Add(part);
+        RuleLog.Decision("BlockGroups.Keep", _copies.Count);
+    }
+
+    // copies of a heavy model, or joined like everything else
+    private void Settle(CopyGroup group, Matrix4x4 toBlock)
+    {
+        PointSource points = ModelPoints.Of(group.Mesh, group.SubMesh);
+        bool copies = CopyRules.IsWorthIt(points.Places.Length, group.Count);
+        if (copies)
+        {
+            group.Close();
+            Copies.Add(group);
+        }
+        else
+        {
+            JoinGroup joined = GroupOf(group.Material, group.Layer, group.Shadows, group.Receives);
+            foreach (PieceParts.Part part in group.Parts)
+            {
+                joined.Add(points, toBlock * part.At, Vector2.zero);
+            }
+        }
+
+        RuleLog.Decision("BlockGroups.Settle", copies);
     }
 
     private static int CountOf(PieceParts.Part part)

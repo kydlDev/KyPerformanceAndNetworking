@@ -73,6 +73,8 @@ internal static class ModSettings
     internal static ConfigEntry<bool> FasterNewWorlds { get; private set; }
 
     internal static ConfigEntry<bool> StillAnimalsRest { get; private set; }
+    internal static ConfigEntry<bool> LogOnAnotherCore { get; private set; }
+    internal static ConfigEntry<bool> FasterShips { get; private set; }
 
     internal static ConfigEntry<bool> SaveAhead { get; private set; }
 
@@ -294,6 +296,11 @@ internal static class ModSettings
             "the game never uses. With this on they are left out from the third one of a kind on, and the files of " +
             "places on your way are read a minute before you are there. It looks the same. Not proven yet.",
             "shorter freezes at villages and dungeons, and less memory."));
+        LogOnAnotherCore = c.Bind("General", "Write The Log On Another Core", false, SettingText.Of(
+            "Ordinary lines of LogOutput.log are written every two seconds by another processor core instead of at " +
+            "once by the game. Warnings and errors are still written at once. After a crash the last two seconds of " +
+            "ordinary lines can be missing, so leave it off when you want to report a crash. Not proven yet.",
+            "fewer short freezes when mods write many lines or your disk is slow."));
         StillAnimalsRest = c.Bind("General", "Let Still Animals Rest", false, SettingText.Of(
             "With 20 or more creatures around you, those that have stood still for three seconds are looked after 12 " +
             "instead of 50 times a second. They are fully awake when a player comes within 8 metres, and at once " +
@@ -536,6 +543,11 @@ internal static class ModSettings
             "Glowing plants, mushrooms and saplings still glow, but they no longer light up the ground around them.",
             "more FPS where many of them grow.",
             "it is darker around them, so at night and in caves they no longer help you to see."));
+        FasterShips = c.Bind(GameplayChanges, "Faster Ships", false, SettingText.ServerChange(
+            "Sails pull one and a half times as strong. When the land ahead is not there yet, the ship goes on as in " +
+            "the game until it is. This is a trial. Not proven yet.",
+            "shorter journeys over the sea, for everybody on board.",
+            "ships are faster than the game wants them to be, and new land comes in faster, which can cost frames."));
         FewerBees = c.Bind(GameplayChanges, "Fewer Bees Around Beehives", false, SettingText.OwnChange(
             "Shows only a quarter of the bees around a beehive. The honey stays the same.",
             "more FPS near many beehives.",

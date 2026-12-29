@@ -27,6 +27,7 @@ internal static class WorldFeatures
         {
             new FoundationFeature(),
             new LogLinesFeature(),
+            new QueuedLogFeature(),
             new GameStartFeature(),
             new ForeignStepsFeature(),
             new NetworkingFeature(),

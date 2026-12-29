@@ -45,6 +45,11 @@ internal static class ServerRounds
             Changed();
         }
 
+        if (Works)
+        {
+            ServerWord.Tell(_health.Runs, now);
+        }
+
         if (Works && _health.Runs)
         {
             ExtraAreas.Measure(now);

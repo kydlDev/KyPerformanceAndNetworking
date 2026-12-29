@@ -16,6 +16,7 @@
   {"section": "General", "key": "Make New Land Step By Step", "kind": "switch", "mustShow": "new land of the same seed made with and without it: every object the same; the longest frame is shorter", "provenBy": ["land-in-steps"]},
   {"section": "General", "key": "Lighter Villages And Dungeons", "kind": "switch", "mustShow": "the same place made three times: the same visible parts with and without it; objects in the copy: fewer with it", "provenBy": []},
   {"section": "General", "key": "Faster First Visit Of A New World", "kind": "switch", "mustShow": "all places of the same seed found twice: every one at the same spot; seconds with and without", "provenBy": ["new-world-places"]},
+  {"section": "General", "key": "Write The Log On Another Core", "kind": "switch", "mustShow": "1,000 lines a second: longest frame with and without; after a normal exit the file has every line, in order", "provenBy": []},
   {"section": "General", "key": "Let Still Animals Rest", "kind": "switch", "mustShow": "steps of the bodies of 30 still boars a second: about a quarter with it; hunger and breeding the same", "provenBy": ["still-animals"]},
   {"section": "General", "key": "Step Aside For Other Mods", "kind": "switch", "mustShow": "with another mod on the same method: on = our unit stands down, off = it works", "provenBy": []},
   {"section": "Multiplayer", "key": "Upload Limit In KB Per Second", "kind": "number 128-20480", "mustShow": "bytes a second to two pretend players that want everything: never above it; at 128, 512, 1024, 4096, 20480", "provenBy": []},
@@ -49,6 +50,9 @@
   {"section": "Drawing", "key": "Share The Material Of Equal Water", "kind": "switch", "mustShow": "on the open sea and at a coast: ms of a frame with and without; waves, ships and shores look the same", "provenBy": []},
   {"section": "Drawing", "key": "Draw Textures Without Holes As Solid", "kind": "switch", "mustShow": "a wooden base: how many materials are solid, ms on the graphics card with and without; pictures without any difference", "provenBy": []},
   {"section": "Drawing", "key": "Take Mist Heights From The Map", "kind": "switch", "mustShow": "Mistlands: ms of a frame with and without; the lowest height found is the same within a metre", "provenBy": []},
+  {"section": "Drawing", "key": "Far Buildings As Meshes Only", "kind": "switch", "mustShow": "a base of 25,000 pieces: seconds until it is seen, memory, ms of a frame with and without; a bridge stays solid; a hit on a far wall counts", "provenBy": []},
+  {"section": "Drawing", "key": "Draw Heavy Equal Pieces As Copies", "kind": "switch", "mustShow": "base of 100,000 pieces with stones of the Ashlands: memory of the blocks, ms of a frame with and without; pictures side by side", "provenBy": []},
+  {"section": "Drawing", "key": "Show Single Pieces While Building", "kind": "switch", "mustShow": "hammer in hand in a base: ms of a frame with and without, longest frame while pointing along a wall", "provenBy": []},
   {"section": "Drawing", "key": "Soften Many Fires", "kind": "switch", "mustShow": "with 40 fires a middle one has half of its light and glow, with 10 all of it; off: all as in the game", "provenBy": ["fires-soften"]},
   {"section": "Drawing", "key": "Dim Glowing Plants", "kind": "switch", "mustShow": "light of a mushroom beside you: as in the game when off", "provenBy": ["slider-plant-glow"]},
   {"section": "Drawing", "key": "Glow Of Plants In Percent", "kind": "percent 0-100", "mustShow": "light and flare of a mushroom beside you", "provenBy": ["slider-plant-glow"]},
@@ -84,5 +88,6 @@
   {"section": "Gameplay changes", "key": "Correct Objects Loaded From Too Far Away", "kind": "switch", "mustShow": "objects with a wrong mark lose it, right ones keep it", "provenBy": ["far-marks"]},
   {"section": "Gameplay changes", "key": "Less Smoke And Building Dust", "kind": "switch", "mustShow": "puffs a minute of a fire in the open: a third", "provenBy": ["less-smoke"]},
   {"section": "Gameplay changes", "key": "Glowing Plants Give No Light", "kind": "switch", "mustShow": "lights of a field of mushrooms: 0", "provenBy": ["scene-mushroom-light"]},
+  {"section": "Gameplay changes", "key": "Faster Ships", "kind": "switch", "mustShow": "the 3 km route on new and known land: seconds, number of long frames in total with and without", "provenBy": []},
   {"section": "Gameplay changes", "key": "Fewer Bees Around Beehives", "kind": "switch", "mustShow": "bees around ten hives: a quarter", "provenBy": ["fewer-bees"]}
 ]

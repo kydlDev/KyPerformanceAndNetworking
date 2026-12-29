@@ -5,6 +5,7 @@ using KydlCore.Core;
 using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
+using KyPerformanceAndNetworking.Features.ServerCreatures.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 
@@ -24,6 +25,7 @@ internal sealed class NetworkingFeature : IFeature
             ChangedRecords.Take);
         Talk.AlwaysTake(PackedRecords.Ability);
         Talk.AlwaysTake(ChangedRecords.Ability);
+        Talk.Offer(ServerWord.Ability, () => LifecycleRules.IsAttached(ServerWord.Told.State), ServerWord.Take);
         Talk.Offer(MapMarkers.Ability, () => LifecycleRules.IsAttached(PlaceUnits.Markers.State), MapMarkers.Take);
         _group = new FeatureGroup(FeatureId, () => ModSettings.SmootherMultiplayer, ConnectionUnits.Agreements,
             SendingUnits.Sending, SendingUnits.List, SendingUnits.OwnChanges, SendingUnits.Order, SendingUnits.Window,
@@ -37,7 +39,7 @@ internal sealed class NetworkingFeature : IFeature
             OwnerUnits.Belongings, OwnerUnits.Pickup, PlaceUnits.Markers, SendingUnits.Packed, SendingUnits.Changed,
             PlaceUnits.Stamps, ConnectionUnits.Crossplay, ConnectionUnits.Leavers, PlaceUnits.Place,
             PlaceUnits.OpenOnes, RecordUnits.Blocks, RecordUnits.Insides, RecordUnits.Kinds,
-            ConnectionUnits.SteamJoins);
+            ConnectionUnits.SteamJoins, ServerWord.Told);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }
 

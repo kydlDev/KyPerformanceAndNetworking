@@ -27,6 +27,7 @@ internal sealed class BlockModel
     private readonly List<Mesh> _meshes = new();
     private readonly List<PieceParts.Part> _parts = new();
     private int _compared;
+    private List<CopyGroup> _copies = new();
     private HashSet<Renderer> _hidden = new();
     private GameObject _one;
     private JoinWork _work;
@@ -106,6 +107,7 @@ internal sealed class BlockModel
         {
             IsShown = shown;
             _one.SetActive(shown);
+            EqualPieces.Show(_copies, shown);
 
             // the engine would go on choosing between the models of a piece that is not drawn
             foreach (LODGroup detail in _details.Where(detail => detail != null))
@@ -210,7 +212,8 @@ internal sealed class BlockModel
         _one = new GameObject($"KyPAN block {Place}");
         _one.SetActive(false);
         _one.transform.position = center;
-        List<JoinGroup> all = groups.All();
+        List<JoinGroup> all = groups.All(Matrix4x4.Translate(-center));
+        _copies = groups.Copies;
         var work = new JoinWork(all);
         _work = work;
         work.Begin();

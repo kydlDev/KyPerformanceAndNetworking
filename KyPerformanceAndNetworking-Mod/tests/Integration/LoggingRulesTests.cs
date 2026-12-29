@@ -79,6 +79,8 @@ public class LoggingRulesTests
         "SolidRules.cs: Lowest",
         "FullTextures.cs: Tell",
         "FullTextures.cs: ToString",
+        "LineQueue.cs: Add",
+        "LineQueue.cs: Take",
         "JoinFile.cs: NameOf",
         "JoinFile.cs: KeyOf",
         "JoinFile.cs: Save",

@@ -37,6 +37,9 @@ internal static class DrawingSettings
     internal static ConfigEntry<bool> ShareWaterMaterial { get; private set; }
     internal static ConfigEntry<bool> DrawFullTexturesSolid { get; private set; }
     internal static ConfigEntry<bool> MistHeightsFromMap { get; private set; }
+    internal static ConfigEntry<bool> FarPiecesAsMeshes { get; private set; }
+    internal static ConfigEntry<bool> DrawEqualPiecesTogether { get; private set; }
+    internal static ConfigEntry<bool> SinglePiecesWhileBuilding { get; private set; }
     internal static ConfigEntry<bool> KeepBlocksOnDisk { get; private set; }
 
     internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
@@ -143,6 +146,22 @@ internal static class DrawingSettings
             "In the Mistlands the game sends 200 rays a second from the sky to find the lowest ground around you. " +
             "The heights are looked up in the map of the land instead. The mist stays where it is. Not proven yet.",
             "a little less work for the processor in the Mistlands."));
+        FarPiecesAsMeshes = c.Bind("Drawing", "Far Buildings As Meshes Only", false, SettingText.Of(
+            "Building pieces further away than 40 m are drawn, but not created as objects. They become real when " +
+            "you, a creature or a hit comes near. For guests, and for hosts who play alone. In the only trial with a " +
+            "large base the frames did not get faster while standing; it is meant for loading and memory. Not proven " +
+            "yet.",
+            "large bases may load sooner and need less memory."));
+        DrawEqualPiecesTogether = c.Bind("Drawing", "Draw Heavy Equal Pieces As Copies", false, SettingText.Of(
+            "Heavy building pieces, such as stones of the Ashlands, lie in the memory of your graphics card once, " +
+            "and every block of a building draws copies of them. Without this each stone is joined into the model of " +
+            "its block and takes memory again. The look stays the same. Not proven yet.",
+            "large stone bases need less memory of the graphics card, so more of them is drawn as blocks."));
+        SinglePiecesWhileBuilding = c.Bind("Drawing", "Show Single Pieces While Building", false, SettingText.Of(
+            "While you hold a building tool, everything within 24 m is drawn piece by piece as in the game, and as " +
+            "blocks again when you put it away. Without this only the block you point at changes. Costs frames while " +
+            "you build. Not proven yet.",
+            "smoother aiming and colours while you build in a large base."));
         SoftenManyFires = c.Bind("Drawing", "Soften Many Fires", false, SettingText.Of(
             "With more than ten fires, torches and lamps around you each of them shines a little weaker, the more " +
             "there are; the nearest ones keep most of their light. From 40 m on their glow fades, and from 150 m on " +

@@ -51,6 +51,11 @@ internal static class FarBuildings
     /// <summary>A test may give the blocks another limit; 0 is the usual one, -1 allows none.</summary>
     internal static long TestMegabytes { get; set; }
 
+    /// <summary>
+    ///     Nearer blocks show their single pieces, because the player has a building tool in his hand (REN-16).
+    /// </summary>
+    internal static float ToolReach { get; set; }
+
     private static bool HasScreen { get; } = SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
 
     internal static void Round(float now)
@@ -206,8 +211,9 @@ internal static class FarBuildings
 
     private static void Look(BuildingCell cell, Vector3 eye, float now)
     {
-        bool one = now >= cell.TouchedUntil && CellRules.IsOne(cell.Detail, cell.IsOne,
-            CellRules.Distance(cell.Place, eye.x, eye.y, eye.z));
+        float metres = CellRules.Distance(cell.Place, eye.x, eye.y, eye.z);
+        bool one = now >= cell.TouchedUntil && metres >= ToolReach &&
+                   CellRules.IsOne(cell.Detail, cell.IsOne, metres);
 
         // before it is shown; after that see Compare
         bool same = !one || cell.IsOne || cell.IsSame();

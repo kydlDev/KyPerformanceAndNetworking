@@ -26,9 +26,22 @@ internal static class PlayUnits
         new HarmonyPatchPart("OPT-03", typeof(TameHomePatch), "new tames walk back to their old place",
             "MonsterAI.MakeTame"));
 
+    /// <summary>EXT-04: sails pull stronger.</summary>
+    internal static FeatureUnit Ships { get; } = FeatureUnits.Make("EXT-04", FastSails.Forget,
+        new HarmonyPatchPart("EXT-04", typeof(FastSailsPatch), "ships are as fast as in the game", "Ship.GetSailForc" +
+            "e"));
+
     /// <summary>OPT-05: crops go into the inventory.</summary>
     internal static FeatureUnit Harvest { get; } = FeatureUnits.Make("OPT-05", CropPickup.Forget,
-        new HarmonyPatchPart("OPT-05", typeof(HarvestPatch), "crops fall to the ground", "Pickable.RPC_Pick"),
+        new ListenerPart("Picks", () =>
+        {
+            Picks.Begins += CropPickup.Begin;
+            Picks.Ends += CropPickup.Forget;
+        }, () =>
+        {
+            Picks.Begins -= CropPickup.Begin;
+            Picks.Ends -= CropPickup.Forget;
+        }),
         new HarmonyPatchPart("OPT-05", typeof(CropDropPatch), "crops fall to the ground", "Pickable.Drop"));
 
     /// <summary>FIX-24: raids end on time and stay in their area.</summary>

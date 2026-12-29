@@ -26,6 +26,9 @@ internal static class Delivery
     /// <summary>The server has a message for the owner of an object in its hands. Read it, do not change it.</summary>
     internal static event Action<ZRoutedRpc.RoutedRPCData> Seen;
 
+    /// <summary>A message came for a thing that does not stand on this PC; it waits for it.</summary>
+    internal static event Action<ZDOID> Late;
+
     /// <summary>
     ///     An object of this PC wants to tell its owner something. Expected outcome: true when it waits here.
     /// </summary>
@@ -89,6 +92,10 @@ internal static class Delivery
             letter.CameToAll = message.m_targetPeerID == 0L;
             letter.CameToMe = !letter.CameToAll;
             act = Post.Arrives(letter, Now);
+            if (!act)
+            {
+                Late?.Invoke(message.m_targetZDO);
+            }
         }
 
         if (RuleLog.Due("Delivery.Arrives", RuleLog.DetailSeconds))

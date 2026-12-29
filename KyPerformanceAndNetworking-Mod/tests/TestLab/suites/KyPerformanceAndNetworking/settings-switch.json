@@ -124,6 +124,13 @@
     {
       "do": "switchSetting",
       "section": "General",
+      "key": "Write The Log On Another Core",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
       "key": "Let Still Animals Rest",
       "other": true,
       "usual": false
@@ -314,6 +321,27 @@
       "do": "switchSetting",
       "section": "Drawing",
       "key": "Take Mist Heights From The Map",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Far Buildings As Meshes Only",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Draw Heavy Equal Pieces As Copies",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
+      "key": "Show Single Pieces While Building",
       "other": true,
       "usual": false
     },
@@ -513,6 +541,13 @@
       "do": "switchSetting",
       "section": "Gameplay changes",
       "key": "Glowing Plants Give No Light",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Gameplay changes",
+      "key": "Faster Ships",
       "other": true,
       "usual": false
     },

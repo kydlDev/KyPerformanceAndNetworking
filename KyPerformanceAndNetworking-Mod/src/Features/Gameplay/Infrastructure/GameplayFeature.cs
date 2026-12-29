@@ -57,6 +57,7 @@ internal sealed class GameplayFeature : IFeature
             new GameplayFeature("fish-at-the-edge", () => ModSettings.NoFishBeyondEdge, PlayUnits.Fish),
             new GameplayFeature("tame-home", () => ModSettings.TamesForgetHome, PlayUnits.Home),
             new GameplayFeature("harvest", () => ModSettings.HarvestIntoInventory, PlayUnits.Harvest),
+            new GameplayFeature("faster-ships", () => ModSettings.FasterShips, PlayUnits.Ships),
             new GameplayFeature("raids", () => ModSettings.RaidsEndOnTime, PlayUnits.Raids),
             new GameplayFeature("item-piles", () => ModSettings.MergeDroppedItems, ThingUnits.Piles),
             new GameplayFeature("far-marks", () => ModSettings.CorrectFarMarks, ThingUnits.Marks),
