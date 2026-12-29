@@ -33,6 +33,7 @@ internal static class PictureFeatures
             new DryHousesFeature(),
             new ShelterFeature(),
             new PlantGlowFeature(),
+            new KeptBlocksFeature(),
             new CrowdedFiresFeature(),
             new FastLaneFeature(),
             new FarParticlesFeature(),

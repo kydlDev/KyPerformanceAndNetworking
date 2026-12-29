@@ -73,7 +73,29 @@ public class LoggingRulesTests
         "JoinWork.cs: In16",
         "JoinWork.cs: In8",
         "JoinWork.cs: In32",
-        "JoinWork.cs: Of"
+        "JoinWork.cs: Of",
+
+        // on other threads, too; DiskStore and JoinWork write the line about what they did
+        "JoinFile.cs: NameOf",
+        "JoinFile.cs: KeyOf",
+        "JoinFile.cs: Save",
+        "JoinFile.cs: TryLoad",
+        "JoinFile.cs: Size",
+        "JoinFile.cs: Add",
+        "JoinFile.cs: Bits",
+        "JoinFile.cs: Put",
+        "JoinFile.cs: Get",
+        "ContentKey.cs: Add",
+        "ContentKey.cs: ToString",
+        "ContentKey.cs: Turn",
+        "StoredBytes.cs: HeadOf",
+        "StoredBytes.cs: Open",
+        "StoredBytes.cs: Sum",
+        "StoredBytes.cs: Put",
+        "StoredBytes.cs: Get",
+        "StoreRules.cs: Surplus",
+        "DiskStore.cs: TryNext",
+        "DiskStore.cs: PathOf"
     };
 
     // these run on other threads: their lines go to ThreadNotes, and the main thread writes them (PROJECT_RULES 38)

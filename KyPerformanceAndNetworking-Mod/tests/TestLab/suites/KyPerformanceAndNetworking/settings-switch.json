@@ -285,6 +285,13 @@
     {
       "do": "switchSetting",
       "section": "Drawing",
+      "key": "Keep Building Blocks On The Disk",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "Drawing",
       "key": "Soften Many Fires",
       "other": true,
       "usual": false

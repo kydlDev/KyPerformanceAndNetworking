@@ -50,6 +50,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Visible Smoke In Percent", "value": "20" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Dim Glowing Plants", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Renew Rain Shelter When Needed", "value": "false" },
+    { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Keep Building Blocks On The Disk", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Soften Many Fires", "value": "false" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Glow Of Plants In Percent", "value": "10" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "Drawing", "key": "Animate Far Creatures Less Often", "value": "true" },

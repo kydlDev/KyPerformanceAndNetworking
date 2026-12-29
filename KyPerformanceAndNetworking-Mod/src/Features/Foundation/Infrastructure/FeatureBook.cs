@@ -241,12 +241,21 @@ internal static class FeatureBook
         }
     }
 
+    // every part that notes reasons, so far the blocks of buildings
+    private static string SceneryReasons()
+    {
+        string text = string.Join("; ", Units.Select(unit => (unit.Id, Text: unit.Counter.TakeReasons()))
+            .Where(one => one.Text.Length > 0).Select(one => $"{one.Id} {one.Text}"));
+        return RuleLog.Decision("FeatureBook.SceneryReasons", text);
+    }
+
     private static void Report(float now)
     {
         bool first = _nextReport <= 0f;
         _nextReport = now + ReportSeconds;
         ModLog.Verbose($"Asked for again without a change: " +
                        $"{WorkCounter.WorstRepeats(Units.Select(unit => (unit.Id, unit.Counter)))}");
+        ModLog.Verbose($"Blocks of buildings were made anew because: {SceneryReasons()}");
         MemoryWatch.Count();
         var working = Units.Where(unit => LifecycleRules.IsAttached(unit.State)).ToList();
         int idle = working.Count(unit => unit.Counter.IsIdle);

@@ -90,6 +90,7 @@ internal static class FarBuildings
             }
 
             cell.Remove(piece, Time.time);
+            SceneryUnits.Far.Counter.Because("a piece is gone");
         }
 
         if (RuleLog.Due("FarBuildings.Gone", RuleLog.DetailSeconds))
@@ -123,6 +124,7 @@ internal static class FarBuildings
         {
             StopBuilding(cell);
             cell.Dissolve(Time.time);
+            SceneryUnits.Far.Counter.Because("a piece looks different");
         }
 
         if (RuleLog.Due("FarBuildings.Changed", RuleLog.DetailSeconds))
@@ -188,6 +190,7 @@ internal static class FarBuildings
                 {
                     StopBuilding(cell);
                     cell.Add(piece, now);
+                    SceneryUnits.Far.Counter.Because("a new piece");
                 }
 
                 Homes[piece] = cell;
@@ -258,6 +261,7 @@ internal static class FarBuildings
             if (likeness == Likeness.Different)
             {
                 cell.Dissolve(now);
+                SceneryUnits.Far.Counter.Because("the block was not like its pieces");
             }
         }
 

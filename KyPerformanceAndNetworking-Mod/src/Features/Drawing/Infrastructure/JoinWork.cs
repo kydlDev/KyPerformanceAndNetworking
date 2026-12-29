@@ -2,10 +2,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using KyPerformanceAndNetworking.Features.Foundation.Execution;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -39,6 +41,7 @@ internal sealed class JoinWork
     private volatile bool _givenUp;
     private Lists _lists;
     private volatile bool _ready;
+    private (int Words, int Large, int Small) _sizes;
 
     internal JoinWork(List<JoinGroup> groups)
     {
@@ -51,6 +54,12 @@ internal sealed class JoinWork
 
     /// <summary>Something went wrong; there is no result.</summary>
     internal bool HasFailed { get; private set; }
+
+    /// <summary>Where joined blocks are kept until the next time; null keeps none (REN-15).</summary>
+    internal static IByteStore Store { get; set; }
+
+    /// <summary>What joining and reading take on this PC.</summary>
+    internal static WorkTimes Times { get; } = new();
 
     /// <summary>The numbers of all points, for tests.</summary>
     internal uint[] Words => _lists.Words;
@@ -80,7 +89,8 @@ internal sealed class JoinWork
 
         _lists = Take();
         _lists.Fit(words, large, small);
-        ThreadPool.QueueUserWorkItem(_ => Work());
+        _sizes = (words, large, small);
+        Workers.All.Run(Work);
         RuleLog.Verbose($"JoinWork.Begin: {words} word(s), {large} + {small} corner(s)");
     }
 
@@ -189,9 +199,21 @@ internal sealed class JoinWork
     {
         try
         {
-            foreach (JoinGroup group in _groups)
+            var clock = Stopwatch.StartNew();
+            IByteStore store = Store;
+            string name = store == null ? null : JoinFile.NameOf(_groups);
+            bool read = store != null && JoinFile.TryLoad(store.Read(name), _groups, _lists.Words, _sizes.Words,
+                _lists.Large, _sizes.Large, _lists.Small, _sizes.Small);
+            if (!read)
             {
-                Join(group);
+                _groups.ForEach(Join);
+            }
+
+            Times.Add(read, clock.Elapsed.TotalMilliseconds);
+            if (store != null && !read)
+            {
+                store.Write(name, JoinFile.Save(_groups, _lists.Words, _sizes.Words, _lists.Large, _sizes.Large,
+                    _lists.Small, _sizes.Small));
             }
         }
         catch (Exception ex)

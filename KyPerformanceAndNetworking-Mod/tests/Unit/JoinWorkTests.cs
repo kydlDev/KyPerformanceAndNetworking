@@ -2,8 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Tests.Unit;
@@ -97,5 +99,76 @@ public class JoinWorkTests
         Assert.That(shape.Places, Has.Length.EqualTo(2));
         Assert.That(shape.Corners, Is.EqualTo(new[] { 0, 1, 0 }));
         Assert.That(shape.Looks, Is.Empty);
+    }
+
+    [Test]
+    public void ABlockFromTheStore_IsExactlyTheJoinedOne()
+    {
+        var store = new Memory();
+        JoinWork.Store = store;
+        try
+        {
+            JoinGroup first = Two(Turned);
+            uint[] joined = (uint[])Joined(first).Words.Clone();
+            Assert.That(store.Kept, Has.Count.EqualTo(1));
+
+            JoinGroup second = Two(Turned);
+            uint[] read = (uint[])Joined(second).Words.Clone();
+            Assert.That(store.Found, Is.EqualTo(1), "the second one is not joined again");
+            Assert.That(read.Take(second.Points * second.Words), Is.EqualTo(joined.Take(first.Points * first.Words)));
+            Assert.That(second.Bounds.min, Is.EqualTo(first.Bounds.min));
+            Assert.That(second.Bounds.max, Is.EqualTo(first.Bounds.max));
+
+            Joined(Two(Matrix4x4.identity));
+            Assert.That(store.Kept, Has.Count.EqualTo(2), "a piece at another place is another block");
+        }
+        finally
+        {
+            JoinWork.Store = null;
+        }
+    }
+
+    [Test]
+    public void AStoreWithOtherBytes_IsNotBelieved()
+    {
+        JoinWork.Store = new Memory { Lies = new byte[40] };
+        try
+        {
+            JoinGroup group = Two(Turned);
+            JoinWork work = Joined(group);
+            Assert.That(Number(work.Words[3 * group.Words]), Is.EqualTo(13f));
+        }
+        finally
+        {
+            JoinWork.Store = null;
+        }
+    }
+
+    private static JoinGroup Two(Matrix4x4 at)
+    {
+        var group = new JoinGroup();
+        group.Add(Triangle(), Matrix4x4.identity, Vector2.zero);
+        group.Add(Triangle(), at, new Vector2(-1.5f, 0.75f));
+        return group;
+    }
+
+    private sealed class Memory : IByteStore
+    {
+        internal Dictionary<string, byte[]> Kept { get; } = new();
+
+        internal int Found { get; private set; }
+
+        internal byte[] Lies { get; set; }
+
+        public byte[] Read(string key)
+        {
+            Found += Kept.ContainsKey(key) ? 1 : 0;
+            return Lies ?? (Kept.TryGetValue(key, out byte[] content) ? content : null);
+        }
+
+        public void Write(string key, byte[] content)
+        {
+            Kept[key] = content;
+        }
     }
 }

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
@@ -13,6 +14,8 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 /// </summary>
 internal sealed class PointSource
 {
+    private ContentKey? _key;
+
     internal Vector3[] Places { get; set; } = Array.Empty<Vector3>();
 
     internal Vector3[] Normals { get; set; } = Array.Empty<Vector3>();
@@ -28,6 +31,9 @@ internal sealed class PointSource
     internal Vector2[] Others { get; set; } = Array.Empty<Vector2>();
 
     internal int[] Corners { get; set; } = Array.Empty<int>();
+
+    /// <summary>The name of all of its numbers; made when it is asked for the first time.</summary>
+    internal ContentKey Key => _key ??= JoinFile.KeyOf(this);
 
     /// <summary>The same model for its shadow: points that only differ in their texture are one.</summary>
     internal PointSource Shape { get; set; }

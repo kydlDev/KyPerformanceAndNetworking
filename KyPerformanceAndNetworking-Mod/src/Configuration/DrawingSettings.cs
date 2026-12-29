@@ -34,6 +34,7 @@ internal static class DrawingSettings
     internal static ConfigEntry<int> PlantGlowPercent { get; private set; }
 
     internal static ConfigEntry<bool> SoftenManyFires { get; private set; }
+    internal static ConfigEntry<bool> KeepBlocksOnDisk { get; private set; }
 
     internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
 
@@ -120,6 +121,11 @@ internal static class DrawingSettings
                     "game.",
                     "you choose how your garden looks."),
                 new AcceptableValueRange<int>(0, 100)));
+        KeepBlocksOnDisk = c.Bind("Drawing", "Keep Building Blocks On The Disk", false, SettingText.Of(
+            "The joined blocks of large buildings are kept in a cache folder, at most 1 GB, and read on your next " +
+            "visit instead of being joined again. Whether that is faster depends on your disk and your processor: " +
+            "the log tells both times when you leave a world. Deleting the folder is always safe. Not proven yet.",
+            "large buildings may be drawn as blocks a little sooner after a loading screen."));
         SoftenManyFires = c.Bind("Drawing", "Soften Many Fires", false, SettingText.Of(
             "With more than ten fires, torches and lamps around you each of them shines a little weaker, the more " +
             "there are; the nearest ones keep most of their light. From 40 m on their glow fades, and from 150 m on " +

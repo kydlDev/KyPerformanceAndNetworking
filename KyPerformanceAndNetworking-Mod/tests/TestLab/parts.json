@@ -112,6 +112,7 @@
   {"id": "REN-13", "mustShow": "FPS in five scenes with and without; pictures side by side; delay of the mouse in frames", "provenBy": []},
   {"id": "REN-14", "mustShow": "200 far signs: ms a frame with and without; the text is there near them", "provenBy": []},
   {"id": "REN-14b", "mustShow": "60 far torches: running flames with and without; ms a frame; pictures side by side", "provenBy": []},
+  {"id": "REN-15", "mustShow": "the second visit of a base of 25,000 pieces: ms for a block joined and read from the disk, seconds until all blocks are shown", "provenBy": []},
   {"id": "REN-26", "mustShow": "smoke drawn at 10, 20, 40, 60, 80 and 100 percent", "provenBy": ["slider-smoke"]},
   {"id": "REN-27", "mustShow": "rain drawn in a house at 10, 20, 40, 60, 80 and 100 percent", "provenBy": ["slider-house-rain"]},
   {"id": "REN-28", "mustShow": "drops under a roof in rain: none with it; ms a frame with and without", "provenBy": []},

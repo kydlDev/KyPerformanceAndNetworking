@@ -10,6 +10,8 @@ namespace KyPerformanceAndNetworking.Features.Foundation.Domain;
 /// </summary>
 internal sealed class WorkCounter
 {
+    private readonly Dictionary<string, int> _reasons = new();
+
     internal long Done { get; private set; }
 
     internal long Skipped { get; private set; }
@@ -31,6 +33,29 @@ internal sealed class WorkCounter
             RuleLog.Every("WorkCounter.Count", RuleLog.DetailSeconds,
                 $"WorkCounter.Count: worked={worked}, done={Done}, skipped={Skipped}");
         }
+    }
+
+    /// <summary>Notes what asked for expensive work, in a few words (FND-13).</summary>
+    internal void Because(string reason)
+    {
+        _reasons.TryGetValue(reason, out int times);
+        _reasons[reason] = times + 1;
+        if (RuleLog.Due("WorkCounter.Because", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("WorkCounter.Because", RuleLog.DetailSeconds, $"WorkCounter.Because: {reason}, {times + 1}");
+        }
+    }
+
+    /// <summary>
+    ///     What asked most often since the last call, for example "a piece changed 12"; empty without any.
+    /// </summary>
+    internal string TakeReasons()
+    {
+        string text = string.Join(", ",
+            _reasons.OrderByDescending(one => one.Value).Select(one => $"{one.Key} {one.Value}"));
+        _reasons.Clear();
+        RuleLog.Verbose($"WorkCounter.TakeReasons: {text}");
+        return text;
     }
 
     /// <summary>
