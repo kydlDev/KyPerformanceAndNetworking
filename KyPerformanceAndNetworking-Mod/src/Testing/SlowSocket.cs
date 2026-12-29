@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using UnityEngine;
 
@@ -26,7 +27,7 @@ internal sealed class SlowSocket : ISocket
 
     internal ISocket Real { get; }
 
-    private static double Now => Time.realtimeSinceStartupAsDouble * 1000d;
+    private static double Now => Time.realtimeSinceStartupAsDouble * Units.MsPerSecond;
 
     public bool IsConnected()
     {

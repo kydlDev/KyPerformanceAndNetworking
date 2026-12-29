@@ -43,22 +43,31 @@ internal static class FarView
             Look(ZoneSystem.GetZone(ZNet.instance.GetReferencePosition()));
         }
 
-        // one zone in a frame: a city has thousands of records
-        if (works && _guess != null)
-        {
-            Guess();
-        }
-        else if (works && Waiting.Count > 0)
-        {
-            Make(Waiting.Dequeue());
-        }
-
-        int orders = works ? Zones.Values.Sum(one => one.Draw()) : 0;
+        int orders = works ? Work() : 0;
         FarViewFeature.Far.Counter.Count(orders > 0);
         if (RuleLog.Due("FarView.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarView.Round", RuleLog.DetailSeconds, $"FarView.Round: {Text}, {orders} order(s)");
         }
+    }
+
+    private static int Work()
+    {
+        // one zone in a frame: a city has thousands of records
+        if (_guess != null)
+        {
+            Guess();
+        }
+        else if (Waiting.Count > 0)
+        {
+            Make(Waiting.Dequeue());
+        }
+        else
+        {
+            // everything in reach is there
+        }
+
+        return RuleLog.Decision("FarView.Work", Zones.Values.Sum(one => one.Draw()));
     }
 
     internal static void Forget()

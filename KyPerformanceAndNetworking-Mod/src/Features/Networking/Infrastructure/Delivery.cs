@@ -24,10 +24,10 @@ internal static class Delivery
     private static double Now => Time.realtimeSinceStartupAsDouble;
 
     /// <summary>The server has a message for the owner of an object in its hands. Read it, do not change it.</summary>
-    internal static event Action<ZRoutedRpc.RoutedRPCData> Seen;
+    internal static Action<ZRoutedRpc.RoutedRPCData> Seen { get; set; }
 
     /// <summary>A message came for a thing that does not stand on this PC; it waits for it.</summary>
-    internal static event Action<ZDOID> Late;
+    internal static Action<ZDOID> Late { get; set; }
 
     /// <summary>
     ///     An object of this PC wants to tell its owner something. Expected outcome: true when it waits here.

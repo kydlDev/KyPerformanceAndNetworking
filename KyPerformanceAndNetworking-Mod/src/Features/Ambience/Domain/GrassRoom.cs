@@ -9,13 +9,14 @@ internal static class GrassRoom
 {
     internal const int First = 64;
     internal const int Most = 1024;
+    private const int Twice = 2;
 
     internal static int For(int now, int wanted)
     {
         int room = now < First ? First : now;
         while (room < wanted && room < Most)
         {
-            room *= 2;
+            room *= Twice;
         }
 
         // the game itself never asks for more than its own list has

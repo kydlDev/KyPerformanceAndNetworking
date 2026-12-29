@@ -75,7 +75,7 @@ internal static class ServerEdits
         // a player with the mod makes the change himself: his own next version has it, and ours must not overtake him
         bool jump = back.Count > 0 && !Talk.Has(ZNet.instance.GetPeer(record.GetOwner()), Ability);
         uint step = jump ? Edits.Step(record.m_uid) : 0u;
-        RecordUnits.Edits.Counter.Count(back.Count > 0);
+        EditUnits.Edits.Counter.Count(back.Count > 0);
         ModLog.Verbose($"ServerEdits.PutBack: {record.m_uid}, {back.Count} value(s), returns {step}");
         return step;
     }

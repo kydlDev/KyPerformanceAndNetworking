@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using HarmonyLib;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -83,6 +84,13 @@ internal static class PartLinks
     }
 
     // what the engine stores: public fields, and private ones with its mark
+    private static bool IsStored(FieldInfo field)
+    {
+        return RuleLog.Decision("PartLinks.IsStored", !field.IsStatic && !field.IsNotSerialized &&
+                                                      (field.IsPublic ||
+                                                       field.IsDefined(typeof(SerializeField), false)));
+    }
+
     private static FieldInfo[] Fields(Type type)
     {
         if (!Known.TryGetValue(type, out FieldInfo[] fields))
@@ -90,10 +98,8 @@ internal static class PartLinks
             var all = new List<FieldInfo>();
             for (Type at = type; at != null && at != typeof(MonoBehaviour) && at != typeof(object); at = at.BaseType)
             {
-                all.AddRange(at.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic |
-                                          BindingFlags.DeclaredOnly)
-                    .Where(field => !field.IsNotSerialized && !IsPlain(field.FieldType) &&
-                                    (field.IsPublic || field.IsDefined(typeof(SerializeField), false))));
+                all.AddRange(AccessTools.GetDeclaredFields(at).Where(IsStored)
+                    .Where(field => !IsPlain(field.FieldType)));
             }
 
             fields = all.ToArray();

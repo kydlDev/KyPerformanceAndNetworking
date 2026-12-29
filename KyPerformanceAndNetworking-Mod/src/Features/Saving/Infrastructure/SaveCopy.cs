@@ -56,7 +56,8 @@ internal static class SaveCopy
         if (found)
         {
             RegenerateConnections();
-            SaveTable[] tables = SaveAhead.Use(ready) ?? Tables();
+            SaveTable[] prepared = SaveAhead.Use(ready);
+            SaveTable[] tables = prepared.Length > 0 ? prepared : Tables();
             Parallel.ForEach(tables, table => table.Copy(ids, ready));
             Array.ForEach(tables, table => table.HandOver());
             int values = tables.Sum(table => table.Count);
@@ -104,14 +105,8 @@ internal static class SaveCopy
             foreach (object chunk in chunks)
             {
                 var records = (List<ZDO>)AccessTools.Property(chunk.GetType(), ObjectsOfChunk).GetValue(chunk);
-                foreach (ZDO record in records)
-                {
-                    ids.Add(record.m_uid);
-                    if (SaveAhead.IsReady(record))
-                    {
-                        ready.Add(record.m_uid);
-                    }
-                }
+                ids.UnionWith(records.Select(record => record.m_uid));
+                ready.UnionWith(records.Where(SaveAhead.IsReady).Select(record => record.m_uid));
             }
         }
 

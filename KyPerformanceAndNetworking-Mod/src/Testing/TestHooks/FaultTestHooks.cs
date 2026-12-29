@@ -22,6 +22,8 @@ internal static class FaultTestHooks
     private const string Fault = "fault";
     private const string Good = "good";
     private const float Below = 4f;
+    private const float AboveFloor = 0.3f;
+    private const int FullStacks = 5;
     private const int Times = 5;
 
     private static readonly AccessTools.FieldRef<AudioMan, List<ZSFX>> Loops =
@@ -108,7 +110,7 @@ internal static class FaultTestHooks
         float height = ZoneSystem.instance.GetGroundHeight(place) - Below;
         SceneTestHooks.Put("wood_floor", place, height, 1, 0);
         ItemDrop stone = Make("Stone", 0f).GetComponent<ItemDrop>();
-        stone.transform.position = new Vector3(place.x, height + 0.3f, place.z);
+        stone.transform.position = new Vector3(place.x, height + AboveFloor, place.z);
         Physics.SyncTransforms();
         AccessTools.Method(typeof(ItemDrop), "TerrainCheck").Invoke(stone, null);
         bool lifted = stone.transform.position.y > height + 1f;
@@ -120,14 +122,14 @@ internal static class FaultTestHooks
     private static bool OldContent()
     {
         Container chest = Chest(5f, 1);
-        Container other = Chest(8f, 5);
+        Container other = Chest(8f, FullStacks);
         string items = other.GetComponent<ZNetView>().GetZDO().GetString(ZDOVars.s_items);
         chest.GetComponent<ZNetView>().GetZDO().Set(ZDOVars.s_items, items);
         chest.SetInUse(true);
         int stacks = chest.GetInventory().NrOfItems();
         chest.SetInUse(false);
-        ModLog.Info($"FaultTestHooks.OldContent: {stacks} stack(s) are shown, 5 are in it");
-        return stacks != 5;
+        ModLog.Info($"FaultTestHooks.OldContent: {stacks} stack(s) are shown, {FullStacks} are in it");
+        return stacks != FullStacks;
     }
 
     private static Container Chest(float side, int stacks)

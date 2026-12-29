@@ -43,27 +43,39 @@ internal static class SimplerModels
         if (works && now >= _next && Waiting.Count == 0)
         {
             _next = now + RoundSeconds;
-            Looked.RemoveWhere(one => one == null);
-            Ours.RemoveAll(one => one == null);
-            foreach (ZNetView one in Things(ZNetScene.instance).Values.Where(one => one != null && Looked.Add(one)))
-            {
-                Waiting.Enqueue(one);
-            }
+            LookAround();
         }
 
-        int made = 0;
-        for (int i = 0; works && i < LooksPerFrame && made == 0 && Waiting.Count > 0; i++)
-        {
-            ZNetView one = Waiting.Dequeue();
-            made += one != null && Fits(one) && Give(one) ? 1 : 0;
-        }
-
-        SimplerModelsFeature.Far.Counter.Count(made > 0);
+        SimplerModelsFeature.Far.Counter.Count(works && MakeOne());
         if (RuleLog.Due("SimplerModels.Round", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SimplerModels.Round", RuleLog.DetailSeconds,
                 $"SimplerModels.Round: {Ours.Count} thing(s), {Models.Count} model(s), {Waiting.Count} wait");
         }
+    }
+
+    private static void LookAround()
+    {
+        Looked.RemoveWhere(one => one == null);
+        Ours.RemoveAll(one => one == null);
+        foreach (ZNetView one in Things(ZNetScene.instance).Values.Where(one => one != null && Looked.Add(one)))
+        {
+            Waiting.Enqueue(one);
+        }
+
+        RuleLog.Decision("SimplerModels.LookAround", Waiting.Count);
+    }
+
+    private static bool MakeOne()
+    {
+        bool made = false;
+        for (int i = 0; i < LooksPerFrame && !made && Waiting.Count > 0; i++)
+        {
+            ZNetView one = Waiting.Dequeue();
+            made = one != null && Fits(one) && Give(one);
+        }
+
+        return RuleLog.Decision("SimplerModels.MakeOne", made);
     }
 
     internal static void Forget()
@@ -156,8 +168,7 @@ internal static class SimplerModels
         simpler.name = FarName;
         simpler.triangles = corners;
         simpler.bounds = mesh.bounds;
-        ModLog.Verbose($"SimplerModels.Simpler: {mesh.name}, {corners.Length / 3} of {mesh.GetIndexCount(0) / 3} " +
-                       $"triangle(s)");
+        ModLog.Verbose($"SimplerModels.Simpler: {mesh.name}, {corners.Length} of {mesh.GetIndexCount(0)} corner(s)");
         return simpler;
     }
 

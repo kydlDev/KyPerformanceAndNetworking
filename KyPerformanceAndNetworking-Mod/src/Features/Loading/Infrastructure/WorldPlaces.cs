@@ -9,6 +9,7 @@ using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 using SoftReferenceableAssets;
 using UnityEngine;
@@ -66,16 +67,10 @@ internal static class WorldPlaces
         {
             while (search.MoveNext())
             {
-                if (search.Current is IEnumerator kind)
+                IEnumerator kind = search.Current as IEnumerator ?? new[] { search.Current }.GetEnumerator();
+                while (kind.MoveNext())
                 {
-                    while (kind.MoveNext())
-                    {
-                        yield return kind.Current;
-                    }
-                }
-                else
-                {
-                    yield return search.Current;
+                    yield return kind.Current;
                 }
             }
         }
@@ -101,7 +96,7 @@ internal static class WorldPlaces
     /// <summary>Stands where the game asks for the height of a spot.</summary>
     internal static float Height(WorldGenerator world, float east, float north, out Color ground)
     {
-        bool known = _hasLast && _lastPoint.x.Equals(east) && _lastPoint.y.Equals(north);
+        bool known = _hasLast && Exactly.Same(_lastPoint.x, east) && Exactly.Same(_lastPoint.y, north);
         float height = known
             ? world.GetBiomeHeight(_lastBiome, east, north, out ground)
             : world.GetHeight(east, north, out ground);

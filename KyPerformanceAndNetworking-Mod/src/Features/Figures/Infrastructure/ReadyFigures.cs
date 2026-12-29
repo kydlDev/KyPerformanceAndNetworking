@@ -21,6 +21,8 @@ internal static class ReadyFigures
 {
     private const float LookSeconds = 0.5f;
     private const int MostModels = 3000;
+    private const float ShortestSeconds = 0.1f;
+    private const long Prime = 31L;
 
     private static readonly AccessTools.FieldRef<Character, Animator> BodyOf =
         AccessTools.FieldRefAccess<Character, Animator>("m_animator");
@@ -34,10 +36,10 @@ internal static class ReadyFigures
                                    $"poses, {Sets.Count} look(s), {Sets.Values.Sum(one => one.Models)} model(s)";
 
     /// <summary>A figure has this look now; the poses are filled little by little.</summary>
-    internal static event Action<GameObject, PoseSet, FigureLook> Dressed;
+    internal static Action<GameObject, PoseSet, FigureLook> Dressed { get; set; }
 
     /// <summary>Somebody else wants figures in the same picture.</summary>
-    internal static event Action<CopyDraw> More;
+    internal static Action<CopyDraw> More { get; set; }
 
     internal static void Round(float now)
     {
@@ -48,22 +50,7 @@ internal static class ReadyFigures
             Look(camera.transform.position);
         }
 
-        bool room = Sets.Values.Sum(one => one.Models) < MostModels;
-        bool taken = false;
-        foreach (KeyValuePair<Character, Figure> one in Known.Where(one => one.Key != null))
-        {
-            if (FightPoses.IsOn && one.Value.Far)
-            {
-                Watch(one.Key, one.Value);
-            }
-
-            taken = taken || (room && one.Value.Far && Take(one.Value));
-            if (one.Value.Drawn)
-            {
-                Draw(one.Key, one.Value);
-            }
-        }
-
+        ShowAll();
         More?.Invoke(Copies);
         int orders = Copies.Draw();
         ReadyFiguresFeature.Poses.Counter.Count(orders > 0);
@@ -72,6 +59,26 @@ internal static class ReadyFigures
             RuleLog.Every("ReadyFigures.Round", RuleLog.DetailSeconds, $"ReadyFigures.Round: {Text}, {orders} " +
                                                                        $"order(s)");
         }
+    }
+
+    private static void ShowAll()
+    {
+        bool room = Sets.Values.Sum(one => one.Models) < MostModels;
+        foreach (KeyValuePair<Character, Figure> one in Known.Where(one => one.Key != null))
+        {
+            if (FightPoses.IsOn && one.Value.Far)
+            {
+                Watch(one.Key, one.Value);
+            }
+
+            room = room && !(one.Value.Far && Take(one.Value));
+            if (one.Value.Drawn)
+            {
+                Draw(one.Key, one.Value);
+            }
+        }
+
+        RuleLog.Decision("ReadyFigures.ShowAll", room);
     }
 
     internal static void Forget()
@@ -120,7 +127,8 @@ internal static class ReadyFigures
     private static bool IsBusy(Character one)
     {
         BaseAI mind = one.GetBaseAI();
-        bool fights = one.InAttack() || one.IsStaggering() || one.IsDead() || (mind != null && mind.IsAlerted());
+        bool alert = mind != null && mind.IsAlerted();
+        bool fights = alert || one.InAttack() || one.IsStaggering() || one.IsDead();
         bool other = one.IsAttached() || one.InWater() || one.IsFlying() || !one.IsOnGround();
         return RuleLog.Decision("ReadyFigures.IsBusy", (fights && !FightPoses.IsOn) || other);
     }
@@ -143,38 +151,44 @@ internal static class ReadyFigures
             : figure.Root.GetComponentsInChildren<Renderer>(false);
         figure.Models = all.Where(one => one != null && one.enabled && one is SkinnedMeshRenderer or MeshRenderer)
             .ToList();
-        long look = 17L;
-        foreach (Renderer model in figure.Models)
-        {
-            look = look * 31L + (model is SkinnedMeshRenderer skin && skin.sharedMesh != null
-                ? skin.sharedMesh.GetInstanceID()
-                : model.name.GetHashCode());
-            look = model.sharedMaterials.Where(one => one != null)
-                .Aggregate(look, (sum, one) => sum * 31L + one.GetInstanceID());
-        }
-
+        long look = figure.Models.Aggregate(Prime, (sum, one) => sum * Prime + NumberOf(one));
         if (!Sets.TryGetValue(look, out PoseSet set))
         {
             Sets[look] = set = new PoseSet();
         }
 
-        if (figure.Set != set || figure.Look == null)
+        if (figure.Set != set || figure.Picture == null)
         {
-            figure.Look = new FigureLook(figure.Models);
-            Dressed?.Invoke(figure.Root.gameObject, set, figure.Look);
+            figure.Picture = new FigureLook(figure.Models);
+            Dressed?.Invoke(figure.Root.gameObject, set, figure.Picture);
         }
 
         figure.Set = set;
         RuleLog.Decision("ReadyFigures.Dress", look);
     }
 
+    private static long NumberOf(Renderer model)
+    {
+        long number = model is SkinnedMeshRenderer skin && skin.sharedMesh != null
+            ? skin.sharedMesh.GetInstanceID()
+            : model.name.GetHashCode();
+        return RuleLog.Decision("ReadyFigures.NumberOf", model.sharedMaterials.Where(one => one != null)
+            .Aggregate(number, (sum, one) => sum * Prime + one.GetInstanceID()));
+    }
+
+    private static bool CanTake(Figure figure)
+    {
+        bool moves = figure.Body != null && figure.Body.isActiveAndEnabled && !figure.Body.IsInTransition(0);
+        bool wanted = moves && figure.Set != null && !figure.Drawn;
+        return RuleLog.Decision("ReadyFigures.CanTake",
+            wanted && figure.Models.Exists(one => one != null && one.isVisible));
+    }
+
     // at most one pose is made in a frame, from a figure that the engine is moving
     private static bool Take(Figure figure)
     {
         bool takes = false;
-        bool can = figure.Set != null && !figure.Drawn && figure.Body != null && figure.Body.isActiveAndEnabled &&
-                   !figure.Body.IsInTransition(0) && figure.Models.Exists(one => one != null && one.isVisible);
-        if (can)
+        if (CanTake(figure))
         {
             AnimatorStateInfo now = figure.Body.GetCurrentAnimatorStateInfo(0);
             bool fights = figure.Fight != 0;
@@ -191,12 +205,12 @@ internal static class ReadyFigures
 
     private static void Draw(Character one, Figure figure)
     {
-        figure.Phase += Time.deltaTime / Mathf.Max(0.1f, figure.Set.Seconds(figure.Motion));
+        figure.Phase += Time.deltaTime / Mathf.Max(ShortestSeconds, figure.Set.Seconds(figure.Motion));
         int pose = figure.Fight == 0
             ? PoseRules.At(figure.Phase)
             : PoseRules.Once(figure.Body.GetCurrentAnimatorStateInfo(0).normalizedTime);
         PoseSet.Part[] parts = figure.Set.Of(figure.Motion, pose);
-        Copies.Add(parts, figure.Look, one.transform.localToWorldMatrix);
+        Copies.Add(parts, figure.Picture, one.transform.localToWorldMatrix);
         RuleLog.Decision("ReadyFigures.Draw", parts.Length);
     }
 
@@ -222,9 +236,9 @@ internal static class ReadyFigures
         internal bool Far;
         internal int Fight;
         internal Gait Gait;
-        internal FigureLook Look;
         internal List<Renderer> Models = new();
         internal double Phase;
+        internal FigureLook Picture;
         internal Transform Root;
         internal PoseSet Set;
 

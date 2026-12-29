@@ -12,7 +12,6 @@ using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using UnityEngine;
-using Random = System.Random;
 
 namespace KyPerformanceAndNetworking.Testing.TestHooks;
 
@@ -25,6 +24,7 @@ internal static class SweepTestHooks
 {
     // the same halves in every run, so that two versions of the mod can be compared
     private const int Seed = 20261229;
+    private const double Half = 0.5d;
 
     // everything else listens to them
     private const string Foundation = "FND-01";
@@ -66,7 +66,7 @@ internal static class SweepTestHooks
         _seconds = seconds;
         Turns.Clear();
         Off.Clear();
-        var dice = new Random(Seed);
+        var dice = new Dice(Seed);
         for (int round = 0; round < rounds; round++)
         {
             Plan(ids, mixed, round, dice);
@@ -85,12 +85,12 @@ internal static class SweepTestHooks
     }
 
     // two turns are always a pair of opposites; every second pair begins with the other one, against a slow drift
-    private static void Plan(string[] ids, bool mixed, int round, Random dice)
+    private static void Plan(string[] ids, bool mixed, int round, Dice dice)
     {
         var pairs = new List<(string[] One, string[] Other)>();
         if (mixed)
         {
-            string[] half = ids.Where(_ => dice.Next(2) == 0).ToArray();
+            string[] half = ids.Where(_ => dice.Throw() < Half).ToArray();
             pairs.Add((half, ids.Except(half).ToArray()));
         }
         else
@@ -100,9 +100,16 @@ internal static class SweepTestHooks
 
         foreach ((string[] one, string[] other) in pairs)
         {
-            Turns.Enqueue(round % 2 == 0 ? one : other);
-            Turns.Enqueue(round % 2 == 0 ? other : one);
+            bool even = (round & 1) == 0;
+            Turns.Enqueue(even ? one : other);
+            Turns.Enqueue(even ? other : one);
         }
+    }
+
+    private static void End()
+    {
+        ModLog.Verbose($"SweepTestHooks.End: {_scene}");
+        _sweeper = null;
     }
 
     private static void SwitchTo(string[] off)
@@ -190,7 +197,7 @@ internal static class SweepTestHooks
             SwitchTo(more ? Turns.Dequeue() : Array.Empty<string>());
             if (!more)
             {
-                _sweeper = null;
+                End();
                 Destroy(gameObject);
             }
 

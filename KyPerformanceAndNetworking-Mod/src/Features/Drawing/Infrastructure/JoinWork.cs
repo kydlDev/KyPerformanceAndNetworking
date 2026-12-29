@@ -194,6 +194,19 @@ internal sealed class JoinWork
         return mesh;
     }
 
+    private JoinNumbers Numbers()
+    {
+        return new JoinNumbers
+        {
+            Words = _lists.Words,
+            WordCount = _sizes.Words,
+            Large = _lists.Large,
+            LargeCount = _sizes.Large,
+            Small = _lists.Small,
+            SmallCount = _sizes.Small
+        };
+    }
+
     // on another thread
     private void Work()
     {
@@ -202,8 +215,7 @@ internal sealed class JoinWork
             var clock = Stopwatch.StartNew();
             IByteStore store = Store;
             string name = store == null ? null : JoinFile.NameOf(_groups);
-            bool read = store != null && JoinFile.TryLoad(store.Read(name), _groups, _lists.Words, _sizes.Words,
-                _lists.Large, _sizes.Large, _lists.Small, _sizes.Small);
+            bool read = store != null && JoinFile.TryLoad(store.Read(name), _groups, Numbers());
             if (!read)
             {
                 _groups.ForEach(Join);
@@ -212,8 +224,7 @@ internal sealed class JoinWork
             Times.Add(read, clock.Elapsed.TotalMilliseconds);
             if (store != null && !read)
             {
-                store.Write(name, JoinFile.Save(_groups, _lists.Words, _sizes.Words, _lists.Large, _sizes.Large,
-                    _lists.Small, _sizes.Small));
+                store.Write(name, JoinFile.Save(_groups, Numbers()));
             }
         }
         catch (Exception ex)

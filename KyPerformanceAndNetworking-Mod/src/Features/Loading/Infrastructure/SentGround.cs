@@ -200,7 +200,7 @@ internal static class SentGround
     {
         tile.m_baseHeights = numbers.Take(points).ToList();
         tile.m_baseMask = Enumerable.Range(0, points).Select(i => points + i * ColorParts)
-            .Select(at => new Color(numbers[at], numbers[at + 1], numbers[at + 2], numbers[at + 3])).ToArray();
+            .Select(at => ColorAt(numbers, at)).ToArray();
         float side = tile.m_width * tile.m_scale;
         Vector3 corner = tile.m_center - new Vector3(side / 2f, 0f, side / 2f);
         WorldGenerator land = tile.m_worldGen;
@@ -210,6 +210,12 @@ internal static class SentGround
             land.GetBiomeSector(corner.x, corner.z + side), land.GetBiomeSector(corner.x + side, corner.z + side)
         };
         RuleLog.Decision("SentGround.Fill", points);
+    }
+
+    private static Color ColorAt(float[] numbers, int at)
+    {
+        const int blue = 2, clear = 3;
+        return new Color(numbers[at], numbers[at + 1], numbers[at + blue], numbers[at + clear]);
     }
 
     // only where all corners have one biome the height of a point is one formula; other tiles are believed after these
@@ -232,6 +238,6 @@ internal static class SentGround
         float east = (float)(corner.x + (double)(i % (tile.m_width + 1)) * tile.m_scale);
         float north = (float)(corner.z + (double)(i / (tile.m_width + 1)) * tile.m_scale);
         float height = tile.m_worldGen.GetBiomeHeight(biome, east, north, out _);
-        return RuleLog.Decision("SentGround.IsSame", height.Equals(tile.m_baseHeights[i]));
+        return RuleLog.Decision("SentGround.IsSame", Exactly.Same(height, tile.m_baseHeights[i]));
     }
 }

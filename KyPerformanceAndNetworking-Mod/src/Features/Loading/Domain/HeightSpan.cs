@@ -8,10 +8,10 @@ namespace KyPerformanceAndNetworking.Features.Loading.Domain;
 ///     The lowest and the highest of some heights, and when no more of them are needed (STR-39). The ground around a
 ///     place may only differ so much; once two heights differ by more, the others cannot change that.
 /// </summary>
-internal struct HeightSpan
+internal record struct HeightSpan
 {
-    private float _low;
     private float _high;
+    private float _low;
 
     /// <summary>Metres between the lowest and the highest one, 0 without any.</summary>
     internal float Metres { get; private set; }

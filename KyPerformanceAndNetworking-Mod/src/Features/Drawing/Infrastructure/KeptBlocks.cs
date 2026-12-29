@@ -20,7 +20,8 @@ internal static class KeptBlocks
     internal static void Begin()
     {
         End();
-        _store = new DiskStore(Path.Combine(Paths.CachePath, Plugin.ModName, "blocks"), Most);
+        _store = new DiskStore(Path.Combine(Paths.CachePath, Plugin.ModName, "blocks"), Most,
+            () => KyClock.UtcNow.UtcDateTime);
         JoinWork.Store = _store;
         ModLog.Verbose($"KeptBlocks.Begin: at most {Most} bytes");
     }

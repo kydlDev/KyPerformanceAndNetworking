@@ -20,12 +20,15 @@ internal static class SaveAhead
 {
     private const int Samples = 200;
     private const int Bundle = 50;
+    private const double UsualPerMs = 100d;
+    private const double ShortestMs = 0.01d;
+    private const long Percent = 100L;
     private static readonly Dictionary<ZDOID, uint> Numbers = new();
     private static readonly Queue<ZDOID> Waiting = new();
     private static readonly Stopwatch Watch = new();
     private static List<ZDOID> _last = new();
     private static int _lastReady;
-    private static double _perMs = 100d;
+    private static double _perMs = UsualPerMs;
     private static bool _refused;
     private static SaveTable[] _tables;
 
@@ -35,7 +38,7 @@ internal static class SaveAhead
     internal static void Round(float now)
     {
         double left = Game.instance == null ? 0d : Game.m_saveInterval - Game.instance.m_saveTimer;
-        bool may = !_refused && SaveCopy.IsProven && ZNet.instance.IsServer() && SaveLead.Begins(left);
+        bool may = MayBegin(left);
         if (may && _tables == null && _last.Count > 0)
         {
             _tables = SaveCopy.Tables();
@@ -55,6 +58,12 @@ internal static class SaveAhead
         }
     }
 
+    private static bool MayBegin(double left)
+    {
+        return RuleLog.Decision("SaveAhead.MayBegin",
+            !_refused && SaveCopy.IsProven && ZNet.instance.IsServer() && SaveLead.Begins(left));
+    }
+
     /// <summary>Was this object copied ahead, and did nothing in it change since?</summary>
     internal static bool IsReady(ZDO record)
     {
@@ -63,7 +72,7 @@ internal static class SaveAhead
     }
 
     /// <summary>
-    ///     The save begins. Expected outcome: the tables with the prepared copies; null when there are none, or one of
+    ///     The save begins. Expected outcome: the tables with the prepared copies; none when there are none, or one of
     ///     them is not right. Then nothing counts as ready.
     /// </summary>
     internal static SaveTable[] Use(HashSet<ZDOID> ready)
@@ -88,14 +97,14 @@ internal static class SaveAhead
         _lastReady = ready.Count;
         SavingAheadFeature.Ahead.Counter.Count(ready.Count > 0);
         ModLog.Verbose($"SaveAhead.Use: {ready.Count} ready, {wrong} wrong");
-        return ready.Count > 0 ? _tables : null;
+        return ready.Count > 0 ? _tables : Array.Empty<SaveTable>();
     }
 
     /// <summary>The save has its copy; the same objects are the best guess for the next one.</summary>
     internal static void Saved(IEnumerable<ZDOID> ids)
     {
         _tables = null;
-        LastPercent = _last.Count == 0 ? 0 : (int)(100L * _lastReady / _last.Count);
+        LastPercent = _last.Count == 0 ? 0 : (int)(Percent * _lastReady / _last.Count);
         _lastReady = 0;
         Numbers.Clear();
         Waiting.Clear();
@@ -108,7 +117,7 @@ internal static class SaveAhead
         ModLog.Verbose($"SaveAhead.Forget: {Numbers.Count} ready, refused={_refused}");
         Saved(null);
         _refused = false;
-        _perMs = 100d;
+        _perMs = UsualPerMs;
     }
 
     private static void Prepare(double share)
@@ -128,7 +137,7 @@ internal static class SaveAhead
             done++;
         }
 
-        _perMs = done / Math.Max(0.01d, Watch.Elapsed.TotalMilliseconds);
+        _perMs = done / Math.Max(ShortestMs, Watch.Elapsed.TotalMilliseconds);
         if (RuleLog.Due("SaveAhead.Prepare", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SaveAhead.Prepare", RuleLog.DetailSeconds, $"SaveAhead.Prepare: {done} in {share:0.0}ms");

@@ -292,6 +292,12 @@ internal static class ModSettings
             "error, fires without sound, serpents that hang at low FPS, nights that take too long to sleep through " +
             "on a slow server, feasts that show the wrong number of portions, and a few more.",
             "the game does what it was made to do in these cases."));
+        ModLog.Verbose($"ModSettings.BindGeneral: {c.Count} setting(s) bound so far");
+        BindTrials(c);
+    }
+
+    private static void BindTrials(ConfigFile c)
+    {
         NewLandInSteps = c.Bind("General", "Make New Land Step By Step", false, SettingText.Of(
             "Land nobody has been to gets all of its trees, bushes and stones in one frame. With this on they come " +
             "kind by kind within a tenth of a second, at exactly the same places. Land close to you is finished at " +
@@ -362,7 +368,7 @@ internal static class ModSettings
             "Where that could damage a world, such as saving, this mod steps aside. On: every part that another mod " +
             "also changes is left to that mod. The log names all of them.",
             "on helps when something looks or works wrong together with another performance mod."));
-        ModLog.Verbose($"ModSettings.BindGeneral: {c.Count} setting(s) bound so far");
+        ModLog.Verbose($"ModSettings.BindTrials: {c.Count} setting(s) bound so far");
     }
 
     /// Expected outcome: all of [Multiplayer] is bound.

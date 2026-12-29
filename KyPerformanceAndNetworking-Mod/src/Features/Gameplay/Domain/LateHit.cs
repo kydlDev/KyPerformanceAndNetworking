@@ -13,6 +13,8 @@ internal static class LateHit
     /// <summary>The longest delay that counts, in seconds.</summary>
     internal const float Longest = 0.2f;
 
+    private const double MsPerSecond = 1000d;
+
     /// <summary>
     ///     The delay that counts. Expected outcome: 0 for blows of players and of creatures that run here.
     /// </summary>
@@ -23,7 +25,7 @@ internal static class LateHit
     {
         bool counts = ofCreature && runsElsewhere && !double.IsNaN(wayMs);
         return RuleLog.Decision("LateHit.Delay",
-            counts ? Math.Max(0f, Math.Min(Longest, (float)(wayMs / 1000d))) : 0f);
+            counts ? Math.Max(0f, Math.Min(Longest, (float)(wayMs / MsPerSecond))) : 0f);
     }
 
     /// <summary>

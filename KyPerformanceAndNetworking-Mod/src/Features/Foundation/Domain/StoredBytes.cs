@@ -15,6 +15,8 @@ internal static class StoredBytes
 
     private const uint Mark = 0x4E41504B;
     private const int Word = 4;
+    private const int LengthAt = 2 * Word;
+    private const int SumAt = 3 * Word;
     private const uint Prime = 16777619;
     private const uint Start = 2166136261;
 
@@ -24,16 +26,16 @@ internal static class StoredBytes
         byte[] head = new byte[Head];
         Put(head, 0, Mark);
         Put(head, Word, Form);
-        Put(head, 2 * Word, (uint)content.Length);
-        Put(head, 3 * Word, Sum(content, 0));
+        Put(head, LengthAt, (uint)content.Length);
+        Put(head, SumAt, Sum(content, 0));
         return head;
     }
 
     /// <summary>Expected outcome: the content, or null for a file of another form or a damaged one.</summary>
     internal static byte[] Open(byte[] file)
     {
-        bool whole = file.Length >= Head && Get(file, 0) == Mark && Get(file, Word) == Form &&
-                     Get(file, 2 * Word) == (uint)(file.Length - Head) && Get(file, 3 * Word) == Sum(file, Head);
+        bool ours = file.Length >= Head && Get(file, 0) == Mark && Get(file, Word) == Form;
+        bool whole = ours && Get(file, LengthAt) == (uint)(file.Length - Head) && Get(file, SumAt) == Sum(file, Head);
         byte[] content = null;
         if (whole)
         {

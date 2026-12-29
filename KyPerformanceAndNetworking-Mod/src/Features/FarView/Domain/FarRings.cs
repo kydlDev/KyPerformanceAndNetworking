@@ -9,6 +9,8 @@ namespace KyPerformanceAndNetworking.Features.FarView.Domain;
 /// <summary>Which zones belong to the far view (REN-18): those outside of what the game makes, nearest first.</summary>
 internal static class FarRings
 {
+    private const double LongestSeconds = 10d;
+
     /// <param name="inner">So many zones around the player are the game's.</param>
     /// <param name="outer">So many are seen at most.</param>
     internal static List<(int X, int Y)> Around(int x, int y, int inner, int outer)
@@ -34,6 +36,6 @@ internal static class FarRings
     /// </summary>
     internal static bool Stays(int missing, double seconds)
     {
-        return RuleLog.Decision("FarRings.Stays", missing > 0 && seconds < 10d);
+        return RuleLog.Decision("FarRings.Stays", missing > 0 && seconds < LongestSeconds);
     }
 }

@@ -13,7 +13,7 @@ namespace KyPerformanceAndNetworking.Integrations;
 public static class PerformanceApi
 {
     /// <summary>Rises with everything new in this class.</summary>
-    public const int Version = 1;
+    public static int Version => 1;
 
     /// <summary>
     ///     Leaves every object of this kind to the game: a creature keeps its owner and is never at rest, a piece is

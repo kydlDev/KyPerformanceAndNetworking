@@ -2,6 +2,7 @@
 
 using System;
 using System.Linq;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 
 namespace KyPerformanceAndNetworking.Tests.Unit;
@@ -40,7 +41,7 @@ public class HeightSpanTests
             var span = new HeightSpan();
             bool isOut = heights.Any(height => span.Add(height, most));
             Assert.That(isOut, Is.EqualTo(game > most));
-            Assert.That(isOut || span.Metres.Equals(game), Is.True);
+            Assert.That(isOut || Exactly.Same(span.Metres, game), Is.True);
         }
     }
 }

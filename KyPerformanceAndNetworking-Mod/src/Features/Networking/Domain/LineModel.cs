@@ -1,6 +1,7 @@
 // LineModel.cs - A line with delay, unevenness, loss and a limit, for tests (T-301, T-302).
 
 using System;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 
@@ -11,7 +12,8 @@ namespace KyPerformanceAndNetworking.Features.Networking.Domain;
 internal sealed class LineModel
 {
     private const double PerSecond = 1000d;
-    private readonly Random _chance;
+    private const double Percent = 100d;
+    private readonly Dice _chance;
     private double _free;
     private double _last;
 
@@ -23,7 +25,7 @@ internal sealed class LineModel
     internal LineModel(double delayMs, double unevenMs, double lossPercent, double bytesPerSecond, int seed)
     {
         (DelayMs, UnevenMs, LossPercent, BytesPerSecond) = (delayMs, unevenMs, lossPercent, bytesPerSecond);
-        _chance = new Random(seed);
+        _chance = new Dice(seed);
         RuleLog.Verbose($"LineModel: {delayMs}ms, +{unevenMs}ms, {lossPercent}%, {bytesPerSecond} B/s");
     }
 
@@ -39,12 +41,12 @@ internal sealed class LineModel
     internal double ArrivesAt(double nowMs, int bytes)
     {
         _free = Math.Max(_free, nowMs) + (BytesPerSecond > 0d ? bytes / BytesPerSecond * PerSecond : 0d);
-        double at = _free + DelayMs + _chance.NextDouble() * UnevenMs;
+        double at = _free + DelayMs + _chance.Throw() * UnevenMs;
 
         // the sender hears of a loss after the way there and back, then it goes the way again
-        while (_chance.NextDouble() * 100d < LossPercent)
+        while (_chance.Throw() * Percent < LossPercent)
         {
-            at += DelayMs * 2d + UnevenMs;
+            at += DelayMs + DelayMs + UnevenMs;
         }
 
         _last = Math.Max(_last, at);

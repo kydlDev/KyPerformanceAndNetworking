@@ -22,6 +22,7 @@ internal sealed class DiskStore : IByteStore, IDisposable
     // megabytes that may wait for a slow disk
     private const long MostWaiting = 64L * 1024L * 1024L;
 
+    private readonly Func<DateTime> _clock;
     private readonly string _folder;
     private readonly HashSet<string> _known = new();
     private readonly long _most;
@@ -33,8 +34,10 @@ internal sealed class DiskStore : IByteStore, IDisposable
 
     /// <param name="folder">Only for this store.</param>
     /// <param name="most">Bytes of all files together.</param>
-    internal DiskStore(string folder, long most)
+    /// <param name="clock">The time now; what was read last is thrown away last.</param>
+    internal DiskStore(string folder, long most, Func<DateTime> clock)
     {
+        _clock = clock;
         _folder = folder;
         _most = most;
         _writer = new Thread(Work) { Name = "KyPAN files", IsBackground = true, Priority = ThreadPriority.BelowNormal };
@@ -57,7 +60,7 @@ internal sealed class DiskStore : IByteStore, IDisposable
                 }
                 else
                 {
-                    File.SetLastWriteTimeUtc(path, DateTime.UtcNow);
+                    File.SetLastWriteTimeUtc(path, _clock());
                 }
             }
         }

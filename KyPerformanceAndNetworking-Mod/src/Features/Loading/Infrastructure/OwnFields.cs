@@ -68,32 +68,46 @@ internal static class OwnFields
         return RuleLog.Decision("OwnFields.Of", one);
     }
 
-    private static bool Write(ZDO record, MonoBehaviour part, FieldInfo field, int name)
+    private static bool IsPlain(Type type)
+    {
+        return RuleLog.Decision("OwnFields.IsPlain",
+            type == typeof(int) || type == typeof(float) || type == typeof(bool) || type == typeof(Vector3));
+    }
+
+    // null when the record has no value for it
+    private static object Plain(ZDO record, Type type, int name)
     {
         object value = null;
-        if (field.FieldType == typeof(int))
+        if (type == typeof(int))
         {
             value = record.GetInt(name, out int number) ? number : null;
         }
-        else if (field.FieldType == typeof(float))
+        else if (type == typeof(float))
         {
             value = record.GetFloat(name, out float number) ? number : null;
         }
-        else if (field.FieldType == typeof(bool))
+        else if (type == typeof(bool))
         {
             value = record.GetBool(name, out bool yes) ? yes : null;
         }
-        else if (field.FieldType == typeof(Vector3))
+        else if (type == typeof(Vector3))
         {
             value = record.GetVec3(name, out Vector3 place) ? place : null;
         }
-        else if (record.GetString(name, out string text))
-        {
-            value = Named(field.FieldType, text);
-        }
         else
         {
-            // this field has no value of its own
+            // a text or the name of something
+        }
+
+        return RuleLog.Decision("OwnFields.Plain", value);
+    }
+
+    private static bool Write(ZDO record, MonoBehaviour part, FieldInfo field, int name)
+    {
+        object value = Plain(record, field.FieldType, name);
+        if (value == null && !IsPlain(field.FieldType) && record.GetString(name, out string text))
+        {
+            value = Named(field.FieldType, text);
         }
 
         if (value != null)

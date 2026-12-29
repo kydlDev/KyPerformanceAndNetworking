@@ -41,9 +41,9 @@ internal static class CardCopies
     {
         _shader = Plugin.Bundle == null ? null : Plugin.Bundle.LoadAsset<Shader>(ShaderName);
         _chooser = Plugin.Bundle == null ? null : Plugin.Bundle.LoadAsset<ComputeShader>(ChooserName);
-        Works = SystemInfo.supportsComputeShaders && SystemInfo.supportsInstancing && _shader != null &&
-                _shader.isSupported && _chooser != null &&
-                SystemInfo.graphicsDeviceType == GraphicsDeviceType.Direct3D11;
+        bool card = SystemInfo.supportsComputeShaders && SystemInfo.supportsInstancing &&
+                    SystemInfo.graphicsDeviceType == GraphicsDeviceType.Direct3D11;
+        Works = card && _chooser != null && _shader != null && _shader.isSupported;
         FarBuildings.Forget();
         ModLog.Info($"CardCopies: shader={_shader != null}, chooser={_chooser != null}, works={Works}");
     }
@@ -60,7 +60,7 @@ internal static class CardCopies
         ModLog.Verbose($"CardCopies.Forget: {Text}");
         foreach (CardGroup group in Groups.Values)
         {
-            group.Destroy();
+            group.Dispose();
         }
 
         Groups.Clear();
@@ -110,7 +110,7 @@ internal static class CardCopies
         var known = new HashSet<(Mesh, int, Material, int)>(now.Select(one => one.Key));
         foreach ((Mesh, int, Material, int) gone in Groups.Keys.Where(one => !known.Contains(one)).ToList())
         {
-            Groups[gone].Destroy();
+            Groups[gone].Dispose();
             Groups.Remove(gone);
         }
 

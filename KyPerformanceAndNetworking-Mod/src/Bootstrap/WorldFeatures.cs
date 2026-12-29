@@ -2,14 +2,12 @@
 
 using KydlCore.Common;
 using KydlCore.Core;
-using KyPerformanceAndNetworking.Features.Ambience.Infrastructure;
 using KyPerformanceAndNetworking.Features.Buildings.Infrastructure;
 using KyPerformanceAndNetworking.Features.CreatureOwners.Infrastructure;
 using KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.GameStart.Infrastructure;
-using KyPerformanceAndNetworking.Features.Land.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
 using KyPerformanceAndNetworking.Features.LogLines.Infrastructure;
 using KyPerformanceAndNetworking.Features.MassActions.Infrastructure;
@@ -30,15 +28,6 @@ internal static class WorldFeatures
         {
             new FoundationFeature(),
             new LogLinesFeature(),
-            new QueuedLogFeature(),
-            new KeptMapsFeature(),
-            new KeptFieldsFeature(),
-            new LampChecksFeature(),
-            new FileWatchFeature(),
-            new SmallGrassFeature(),
-            new EvenBordersFeature(),
-            new GroundFollowFeature(),
-            new EasyGuessesFeature(),
             new GameStartFeature(),
             new ForeignStepsFeature(),
             new NetworkingFeature(),

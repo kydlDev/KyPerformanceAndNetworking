@@ -221,7 +221,7 @@ Use `KyPerformanceAndNetworking.Integrations.PerformanceApi` with a soft depende
 
 | Member | What it does | When to call it |
 |---|---|---|
-| `const int Version` | The number of this interface | Any time |
+| `static int Version` | The number of this interface | Any time |
 | `void LeaveAlone(string prefabName)` | Leaves every object of this kind to the game: a creature keeps its owner and is never at rest, a piece is not joined with others | Before a world is loaded, for example when you register your prefab |
 | `bool IsAreaReady(Vector3 place)` | Tells whether everything that belongs around this place is there, so that a player can stand there | In a world |
 

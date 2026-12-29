@@ -53,15 +53,20 @@ internal static class FarChanges
     }
 
     // a mod can register its prefabs late, so only a prefab that was found is remembered
+    private static bool Moves(GameObject model)
+    {
+        bool drives = model.GetComponent<Ship>() != null || model.GetComponent<Vagon>() != null;
+        return RuleLog.Decision("FarChanges.Moves",
+            drives || model.GetComponent<Character>() != null || model.GetComponent<ItemDrop>() != null);
+    }
+
     private static bool IsStill(ZDO record)
     {
         int prefab = record.GetPrefab();
         if (!Kinds.TryGetValue(prefab, out bool still))
         {
             GameObject model = ZNetScene.instance.GetPrefab(prefab);
-            still = model != null && model.GetComponent<Piece>() != null && model.GetComponent<Ship>() == null &&
-                    model.GetComponent<Vagon>() == null && model.GetComponent<Character>() == null &&
-                    model.GetComponent<ItemDrop>() == null;
+            still = model != null && model.GetComponent<Piece>() != null && !Moves(model);
             if (model != null)
             {
                 Kinds[prefab] = still;

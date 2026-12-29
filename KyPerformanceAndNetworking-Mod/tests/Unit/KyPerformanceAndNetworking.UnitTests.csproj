@@ -14,6 +14,7 @@
     <Compile Include="..\..\src\Features\Drawing\Infrastructure\JoinGroup.cs" Link="Mod\JoinGroup.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\Drawing\Infrastructure\JoinWork.cs" Link="Mod\JoinWork.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\Drawing\Infrastructure\JoinFile.cs" Link="Mod\JoinFile.cs" Condition="'$(KydlQuality)' != 'true'" />
+    <Compile Include="..\..\src\Features\Drawing\Infrastructure\JoinNumbers.cs" Link="Mod\JoinNumbers.cs" Condition="'$(KydlQuality)' != 'true'" />
     <!-- the mod's pure layers (Domain / Application / Execution): everything linked must compile without Unity -->
     <Compile Include="..\..\src\Features\*\Domain\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\*\Application\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(KydlQuality)' != 'true'" />

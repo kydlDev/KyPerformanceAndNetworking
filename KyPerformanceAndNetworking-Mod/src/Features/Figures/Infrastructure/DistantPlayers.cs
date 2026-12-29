@@ -23,13 +23,8 @@ internal static class DistantPlayers
     private const float LookSeconds = 0.5f;
     private const int MostChanges = 3;
     private const float JumpMetres = 30f;
-
-    private static readonly int[] Clothes =
-    {
-        ZDOVars.s_modelIndex, ZDOVars.s_helmetItem, ZDOVars.s_chestItem, ZDOVars.s_legItem, ZDOVars.s_shoulderItem,
-        ZDOVars.s_utilityItem, ZDOVars.s_hairItem, ZDOVars.s_beardItem, ZDOVars.s_rightItem, ZDOVars.s_leftItem,
-        ZDOVars.s_rightBackItem, ZDOVars.s_leftBackItem
-    };
+    private const float PerSecond = 5f;
+    private const float ShortestSeconds = 0.1f;
 
     private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> Instances =
         AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
@@ -89,14 +84,15 @@ internal static class DistantPlayers
     // the scene asks before it makes an object
     private static bool Waits(ZDO record)
     {
-        bool waits = record.IsValid() && IsPlayer(record) && !record.IsOwner() && Keeps(record);
+        bool waits = record.IsValid() && PlayerRecords.IsPlayer(record) && !record.IsOwner() && Keeps(record);
         return RuleLog.Decision("DistantPlayers.Waits", waits || _before?.Invoke(record) == true);
     }
 
     private static bool Keeps(ZDO record)
     {
-        bool known = Looks.TryGetValue(ClothesOf(record), out (PoseSet Set, FigureLook Look) look) && IsWhole(look.Set);
-        bool keeps = DistantRules.IsDistant(Known.ContainsKey(record.m_uid), Metres(record), known);
+        bool known = Looks.TryGetValue(PlayerRecords.ClothesOf(record), out (PoseSet Set, FigureLook Look) look) &&
+                     IsWhole(look.Set);
+        bool keeps = DistantRules.IsDistant(Known.ContainsKey(record.m_uid), PlayerRecords.Metres(record), known);
         if (keeps && !Known.ContainsKey(record.m_uid))
         {
             var figure = new Figure { Record = record };
@@ -150,7 +146,7 @@ internal static class DistantPlayers
                       view.IsValid();
         if (player)
         {
-            Looks[ClothesOf(figure.GetComponent<ZNetView>().GetZDO())] = (set, look);
+            Looks[PlayerRecords.ClothesOf(figure.GetComponent<ZNetView>().GetZDO())] = (set, look);
         }
 
         RuleLog.Decision("DistantPlayers.Learn", player);
@@ -163,13 +159,13 @@ internal static class DistantPlayers
             Vector3 to = one.Record.GetPosition();
             Vector3 speed = one.Record.GetVec3(ZDOVars.s_bodyVelHash, Vector3.zero);
             float metres = Vector3.Distance(one.Place, to);
-            one.Place = metres > JumpMetres ? to : Vector3.Lerp(one.Place, to, Time.deltaTime * 5f);
-            one.Turn = Quaternion.Slerp(one.Turn, one.Record.GetRotation(), Time.deltaTime * 5f);
+            one.Place = metres > JumpMetres ? to : Vector3.Lerp(one.Place, to, Time.deltaTime * PerSecond);
+            one.Turn = Quaternion.Slerp(one.Turn, one.Record.GetRotation(), Time.deltaTime * PerSecond);
             int gait = (int)PoseRules.Of(Vector3.ProjectOnPlane(speed, Vector3.up).magnitude);
-            if (Looks.TryGetValue(ClothesOf(one.Record), out (PoseSet Set, FigureLook Look) look) &&
+            if (Looks.TryGetValue(PlayerRecords.ClothesOf(one.Record), out (PoseSet Set, FigureLook Look) look) &&
                 look.Set.IsWhole(gait))
             {
-                one.Phase += Time.deltaTime / Mathf.Max(0.1f, look.Set.Seconds(gait));
+                one.Phase += Time.deltaTime / Mathf.Max(ShortestSeconds, look.Set.Seconds(gait));
                 copies.Add(look.Set.Of(gait, PoseRules.At(one.Phase)), look.Look,
                     Matrix4x4.TRS(one.Place, one.Turn, Vector3.one));
             }
@@ -182,24 +178,6 @@ internal static class DistantPlayers
     {
         return RuleLog.Decision("DistantPlayers.IsWhole",
             set.IsWhole((int)Gait.Stands) && set.IsWhole((int)Gait.Walks) && set.IsWhole((int)Gait.Runs));
-    }
-
-    private static bool IsPlayer(ZDO record)
-    {
-        return RuleLog.Decision("DistantPlayers.IsPlayer",
-            Game.instance != null && record.GetPrefab() == Game.instance.m_playerPrefab.name.GetStableHashCode());
-    }
-
-    private static float Metres(ZDO record)
-    {
-        return RuleLog.Decision("DistantPlayers.Metres",
-            Vector3.Distance(record.GetPosition(), ZNet.instance.GetReferencePosition()));
-    }
-
-    private static int ClothesOf(ZDO record)
-    {
-        return RuleLog.Decision("DistantPlayers.ClothesOf",
-            Clothes.Aggregate(17, (sum, one) => unchecked(sum * 31 + record.GetInt(one))));
     }
 
     private sealed class Figure

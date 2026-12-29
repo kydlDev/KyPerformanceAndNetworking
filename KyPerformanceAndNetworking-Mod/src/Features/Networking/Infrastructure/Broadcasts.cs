@@ -36,22 +36,21 @@ internal static class Broadcasts
     /// <summary>Expected outcome: true when the message was passed on here; false leaves it to the game.</summary>
     internal static bool TryPass(ZRoutedRpc routed, ZRoutedRpc.RoutedRPCData data)
     {
-        ZDO target = IsServer(routed) && data.m_targetPeerID == Everybody && !data.m_targetZDO.IsNone()
-            ? ZDOMan.instance.GetZDO(data.m_targetZDO)
-            : null;
+        bool toAll = IsServer(routed) && data.m_targetPeerID == Everybody;
+        ZDO target = toAll && !data.m_targetZDO.IsNone() ? ZDOMan.instance.GetZDO(data.m_targetZDO) : null;
         bool own = target != null;
         if (own)
         {
             Pass(Peers(routed), data, target.GetPosition(), target.Distant);
         }
-        else if (data.m_methodHash == DamageNumber && IsServer(routed) && data.m_targetPeerID == Everybody)
+        else if (toAll && data.m_methodHash == DamageNumber)
         {
             own = true;
             Pass(Peers(routed), data, PlaceOfNumber(data), false);
         }
         else
         {
-            own = IsServer(routed) && data.m_targetPeerID == Everybody && DestroyedNews.TryPass(Peers(routed), data);
+            own = toAll && DestroyedNews.TryPass(Peers(routed), data);
         }
 
         if (RuleLog.Due("Broadcasts.TryPass", RuleLog.DetailSeconds))

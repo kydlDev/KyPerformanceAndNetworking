@@ -23,7 +23,8 @@ internal static class ShelterPicture
     /// <param name="age">Seconds since then.</param>
     internal static bool IsNeeded(float walked, float climbed, bool pieces, double age)
     {
-        return RuleLog.Decision("ShelterPicture.IsNeeded",
-            pieces || walked >= Walked || climbed >= Climbed || age >= Longest || age < 0d);
+        bool moved = walked >= Walked || climbed >= Climbed;
+        bool old = age >= Longest || age < 0d;
+        return RuleLog.Decision("ShelterPicture.IsNeeded", pieces || moved || old);
     }
 }

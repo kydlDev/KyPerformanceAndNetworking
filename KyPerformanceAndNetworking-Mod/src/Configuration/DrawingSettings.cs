@@ -138,6 +138,12 @@ internal static class DrawingSettings
                     "game.",
                     "you choose how your garden looks."),
                 new AcceptableValueRange<int>(0, 100)));
+        ModLog.Verbose($"DrawingSettings.BindLights: {c.Count} setting(s) bound so far");
+        BindBlockTrials(c);
+    }
+
+    private static void BindBlockTrials(ConfigFile c)
+    {
         KeepBlocksOnDisk = c.Bind("Drawing", "Keep Building Blocks On The Disk", false, SettingText.Of(
             "The joined blocks of large buildings are kept in a cache folder, at most 1 GB, and read on your next " +
             "visit instead of being joined again. Whether that is faster depends on your disk and your processor: " +
@@ -173,6 +179,12 @@ internal static class DrawingSettings
             "blocks again when you put it away. Without this only the block you point at changes. Costs frames while " +
             "you build. Not proven yet.",
             "smoother aiming and colours while you build in a large base."));
+        ModLog.Verbose($"DrawingSettings.BindBlockTrials: {c.Count} setting(s) bound so far");
+        BindFarTrials(c);
+    }
+
+    private static void BindFarTrials(ConfigFile c)
+    {
         FarFiguresFromPoses = c.Bind("Drawing", "Draw Far Figures From Ready Poses", false, SettingText.Of(
             "Players and creatures further away than about 45 m that stand, walk or run are drawn from ready poses " +
             "that all figures with the same look share. Whoever fights, swims or sits is drawn as in the game. Only " +
@@ -228,6 +240,12 @@ internal static class DrawingSettings
             "Rocks, plants and other things of nature that the game always draws in full get two simpler models for " +
             "far away. Not proven yet, and nobody has looked at it yet.",
             "more frames in wild land."));
+        ModLog.Verbose($"DrawingSettings.BindFarTrials: {c.Count} setting(s) bound so far");
+        BindFires(c);
+    }
+
+    private static void BindFires(ConfigFile c)
+    {
         SoftenManyFires = c.Bind("Drawing", "Soften Many Fires", false, SettingText.Of(
             "With more than ten fires, torches and lamps around you each of them shines a little weaker, the more " +
             "there are; the nearest ones keep most of their light. From 40 m on their glow fades, and from 150 m on " +
@@ -259,7 +277,7 @@ internal static class DrawingSettings
                 "follows a change at once.",
                 "you choose how smoky your base looks."),
             new AcceptableValueRange<int>(0, 100)));
-        ModLog.Verbose($"DrawingSettings.BindLights: {c.Count} setting(s) bound so far");
+        ModLog.Verbose($"DrawingSettings.BindFires: {c.Count} setting(s) bound so far");
     }
 
     private static void BindWeather(ConfigFile c)

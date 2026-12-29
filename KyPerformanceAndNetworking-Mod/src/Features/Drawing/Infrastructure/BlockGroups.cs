@@ -71,6 +71,20 @@ internal sealed class BlockGroups
         return RuleLog.Decision("BlockGroups.HasPoints", result);
     }
 
+    // one shadow for all materials
+    private void Shade(Material material, int layer, PointSource points, Matrix4x4 at)
+    {
+        _shadow ??= new JoinGroup
+        {
+            Material = material,
+            Layer = layer,
+            Shadows = ShadowCastingMode.ShadowsOnly,
+            IsShadow = true
+        };
+        _shadow.Add(points.Shape, at, Vector2.zero);
+        RuleLog.Decision("BlockGroups.Shade", layer);
+    }
+
     private void Add(PieceParts.Part part, int i, Matrix4x4 at)
     {
         Material material = part.Materials[i];
@@ -95,14 +109,7 @@ internal sealed class BlockGroups
 
         if (castsWithOthers && part.Shades)
         {
-            _shadow ??= new JoinGroup
-            {
-                Material = material,
-                Layer = layer,
-                Shadows = ShadowCastingMode.ShadowsOnly,
-                IsShadow = true
-            };
-            _shadow.Add(points.Shape, at, Vector2.zero);
+            Shade(material, layer, points, at);
         }
 
         if (RuleLog.Due("BlockGroups.Add", RuleLog.DetailSeconds))

@@ -69,12 +69,21 @@ internal static class StillAnimals
     private static bool IsCalm(Character creature)
     {
         BaseAI mind = creature.GetBaseAI();
-        bool calm = mind != null && !IsLeftAlone(creature) && creature.IsOwner() && !creature.IsBoss() &&
-                    !mind.IsAlerted() && !mind.HaveTarget();
-        calm = calm && creature.IsOnGround() && !creature.IsFlying() && !creature.IsSwimming() && !creature.IsDead();
-        calm = calm && !creature.InAttack() && !creature.IsStaggering() && !creature.IsAttached();
-        calm = calm && !creature.HaveRider() && creature.GetStandingOnShip() == null;
-        return RuleLog.Decision("StillAnimals.IsCalm", calm);
+        bool ours = mind != null && !IsLeftAlone(creature) && creature.IsOwner() && !creature.IsBoss();
+        bool calm = ours && !mind.IsAlerted() && !mind.HaveTarget();
+        return RuleLog.Decision("StillAnimals.IsCalm", calm && Stands(creature) && IsFree(creature));
+    }
+
+    private static bool Stands(Character creature)
+    {
+        bool stands = creature.IsOnGround() && !creature.IsFlying() && !creature.IsSwimming();
+        return RuleLog.Decision("StillAnimals.Stands", stands && creature.GetStandingOnShip() == null);
+    }
+
+    private static bool IsFree(Character creature)
+    {
+        bool fights = creature.IsDead() || creature.InAttack() || creature.IsStaggering();
+        return RuleLog.Decision("StillAnimals.IsFree", !fights && !creature.IsAttached() && !creature.HaveRider());
     }
 
     private static bool IsLeftAlone(Character creature)

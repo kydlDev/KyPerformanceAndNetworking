@@ -1,14 +1,16 @@
 // CardGroup.cs - All copies of one model in a base, in buffers of the graphics card (REN-22, second way).
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Object = UnityEngine.Object;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
 /// <summary>All copies of one model in a base, in buffers of the graphics card (REN-22, second way).</summary>
-internal sealed class CardGroup
+internal sealed class CardGroup : IDisposable
 {
     private const int PlaceBytes = 64;
     private const int NumberBytes = 4;
@@ -42,6 +44,15 @@ internal sealed class CardGroup
     }
 
     internal int Count { get; private set; }
+
+    public void Dispose()
+    {
+        RuleLog.Decision("CardGroup.Dispose", Count);
+        _places?.Dispose();
+        _seen?.Dispose();
+        _order.Dispose();
+        Object.Destroy(_look);
+    }
 
     /// <summary>These blocks have copies of it now.</summary>
     internal void Set(List<CopyGroup> groups)
@@ -81,14 +92,6 @@ internal sealed class CardGroup
         Graphics.DrawMeshInstancedIndirect(_mesh, _subMesh, _look, _box, _order, 0, null, ShadowCastingMode.Off, true,
             _layer);
         RuleLog.Decision("CardGroup.Draw", Count);
-    }
-
-    internal void Destroy()
-    {
-        RuleLog.Decision("CardGroup.Destroy", Count);
-        Release();
-        _order.Release();
-        Object.Destroy(_look);
     }
 
     private void Release()

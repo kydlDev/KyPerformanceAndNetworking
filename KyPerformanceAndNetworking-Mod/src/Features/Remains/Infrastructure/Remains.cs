@@ -77,17 +77,17 @@ internal static class Remains
     {
         string me = Player.m_localPlayer == null ? string.Empty : Player.m_localPlayer.GetPlayerName();
         var graves = Graves.Select(one => (one, Vector3.Distance(one.transform.position, eye))).ToList();
-        HashSet<TombStone> named = NearestFew.Of(graves, NearestFew.Names, NearestFew.NameMetres);
+        HashSet<TombStone> named = CrowdLimits.Of(graves, CrowdLimits.Names, CrowdLimits.NameMetres);
         foreach ((TombStone one, float metres) in graves)
         {
             bool own = one.GetOwnerName() == me;
-            Dress(one, own || metres < NearestFew.ShadowMetres, own || metres < NearestFew.SparkMetres,
+            Dress(one, own || metres < CrowdLimits.ShadowMetres, own || metres < CrowdLimits.SparkMetres,
                 own || named.Contains(one));
         }
 
-        HashSet<Ragdoll> drawn = NearestFew.Of(
-            Bodies.Select(one => (one, Vector3.Distance(one.GetAverageBodyPosition(), eye))), NearestFew.Bodies,
-            NearestFew.BodyMetres);
+        HashSet<Ragdoll> drawn = CrowdLimits.Of(
+            Bodies.Select(one => (one, Vector3.Distance(one.GetAverageBodyPosition(), eye))), CrowdLimits.Bodies,
+            CrowdLimits.BodyMetres);
         foreach (Ragdoll one in Bodies.Where(one => drawn.Contains(one) == Hidden.Contains(one)))
         {
             Hide(one, !drawn.Contains(one));

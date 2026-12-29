@@ -21,6 +21,7 @@ internal static class LampChecks
     // longer than any fade of the game
     private const float RunSeconds = 3f;
     private const float Teleport = 30f;
+    private const float AnyWay = float.MaxValue / 4f;
     private static readonly TravelQueue<LightLod> Waiting = new();
     private static readonly Dictionary<LightLod, float> Running = new();
 
@@ -83,7 +84,7 @@ internal static class LampChecks
         List<LightLod> due = Waiting.Go(metres);
         if (metres > Teleport)
         {
-            due.AddRange(Waiting.Go(float.MaxValue / 4f));
+            due.AddRange(Waiting.Go(AnyWay));
         }
 
         foreach (LightLod lamp in due.Where(one => one != null && one.isActiveAndEnabled))

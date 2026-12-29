@@ -42,8 +42,8 @@ internal static class FewNames
     private static void Look()
     {
         Vector3 here = Player.m_localPlayer == null ? Vector3.zero : Player.m_localPlayer.transform.position;
-        _named = NearestFew.Of(Player.GetAllPlayers().Where(one => one != Player.m_localPlayer)
-                .Select(one => ((Character)one, Vector3.Distance(one.transform.position, here))), NearestFew.Names,
+        _named = CrowdLimits.Of(Player.GetAllPlayers().Where(one => one != Player.m_localPlayer)
+                .Select(one => ((Character)one, Vector3.Distance(one.transform.position, here))), CrowdLimits.Names,
             float.MaxValue);
         RuleLog.Decision("FewNames.Look", _named.Count);
     }

@@ -5,7 +5,7 @@ using System;
 namespace KyPerformanceAndNetworking.Features.FarView.Domain;
 
 /// <summary>A place for a tree: height above the water, how level it is (1 = flat), metres to the middle.</summary>
-internal readonly struct TreeGround
+internal readonly record struct TreeGround
 {
     internal TreeGround(float altitude, float level, float fromMiddle)
     {

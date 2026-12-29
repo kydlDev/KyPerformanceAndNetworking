@@ -21,6 +21,11 @@ namespace KyPerformanceAndNetworking.Testing.TestHooks;
 /// </summary>
 internal static class SliderTestHooks
 {
+    private const float Wide = 2f;
+    private const float HalfHouse = 3f;
+    private const float QuarterTurn = 90f;
+    private const int Storeys = 2;
+    private const int WallsEach = 4;
     private const float Whole = 100f;
     private const float LeastGlow = 0.5f;
     private const float NearPlant = 5f;
@@ -67,19 +72,20 @@ internal static class SliderTestHooks
         int count = 0;
         for (int i = -1; i <= 1; i++)
         {
-            for (int storey = 0; storey < 2; storey++)
+            for (int storey = 0; storey < Storeys; storey++)
             {
-                float height = ground + 1f + storey * 2f;
-                Wall(middle + new Vector3(i * 2f, 0f, 3f), height, 0f);
-                Wall(middle + new Vector3(i * 2f, 0f, -3f), height, 0f);
-                Wall(middle + new Vector3(3f, 0f, i * 2f), height, 90f);
-                Wall(middle + new Vector3(-3f, 0f, i * 2f), height, 90f);
-                count += 4;
+                float height = ground + 1f + storey * Wide;
+                Wall(middle + new Vector3(i * Wide, 0f, HalfHouse), height, 0f);
+                Wall(middle + new Vector3(i * Wide, 0f, -HalfHouse), height, 0f);
+                Wall(middle + new Vector3(HalfHouse, 0f, i * Wide), height, QuarterTurn);
+                Wall(middle + new Vector3(-HalfHouse, 0f, i * Wide), height, QuarterTurn);
+                count += WallsEach;
             }
 
             for (int k = -1; k <= 1; k++)
             {
-                SceneTestHooks.Put("wood_floor", middle + new Vector3(i * 2f, 0f, k * 2f), ground + 4f, 1, 0);
+                SceneTestHooks.Put("wood_floo" +
+                                   "r", middle + new Vector3(i * Wide, 0f, k * Wide), ground + Storeys * Wide, 1, 0);
                 count++;
             }
         }

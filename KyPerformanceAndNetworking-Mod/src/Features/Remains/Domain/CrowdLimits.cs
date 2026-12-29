@@ -1,4 +1,4 @@
-// NearestFew.cs - The nearest few of many things (CRW-06, CRW-08).
+// CrowdLimits.cs - The nearest few of many things (CRW-06, CRW-08).
 
 using System.Collections.Generic;
 using System.Linq;
@@ -6,7 +6,7 @@ using System.Linq;
 namespace KyPerformanceAndNetworking.Features.Remains.Domain;
 
 /// <summary>The nearest few of many things (CRW-06, CRW-08).</summary>
-internal static class NearestFew
+internal static class CrowdLimits
 {
     /// <summary>Bodies of others that are drawn and fall by themselves.</summary>
     internal const int Bodies = 10;
@@ -26,7 +26,7 @@ internal static class NearestFew
     /// <summary>Expected outcome: at most so many, none farther away than this.</summary>
     internal static HashSet<T> Of<T>(IEnumerable<(T Thing, float Metres)> all, int most, float metres)
     {
-        return RuleLog.Decision("NearestFew.Of", new HashSet<T>(all.Where(one => one.Metres <= metres)
+        return RuleLog.Decision("CrowdLimits.Of", new HashSet<T>(all.Where(one => one.Metres <= metres)
             .OrderBy(one => one.Metres).Take(most).Select(one => one.Thing)));
     }
 }

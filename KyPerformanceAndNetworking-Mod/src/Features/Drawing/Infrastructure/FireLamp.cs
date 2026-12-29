@@ -30,33 +30,46 @@ internal sealed class FireLamp
         RuleLog.Verbose($"FireLamp: {light.name}, flickers={_flicker != null}, by distance={_lod != null}");
     }
 
-    internal void Set(float share, bool shadows)
+    // the game reads its own values when the lamp is lit for the first time
+    private void Learn()
     {
-        bool there = _light != null && (_known || _light.gameObject.activeInHierarchy);
-        if (there && !_known)
+        if (!_known)
         {
-            // the game reads its own values when the lamp is lit for the first time
             _known = true;
             _bright = _flicker == null ? _light.intensity : Usual(_flicker);
             _shadowReach = _lod == null ? 0f : _lod.m_shadowDistance;
         }
 
-        if (there && _flicker != null)
+        RuleLog.Decision("FireLamp.Learn", _bright);
+    }
+
+    private void Shine(float bright, float shadowReach)
+    {
+        if (_flicker != null)
         {
-            Usual(_flicker) = _bright * share;
-        }
-        else if (there)
-        {
-            _light.intensity = _bright * share;
+            Usual(_flicker) = bright;
         }
         else
         {
-            // not lit yet, or gone
+            _light.intensity = bright;
         }
 
-        if (there && _lod != null)
+        if (_lod != null)
         {
-            _lod.m_shadowDistance = shadows ? _shadowReach : 0f;
+            _lod.m_shadowDistance = shadowReach;
+        }
+
+        RuleLog.Decision("FireLamp.Shine", bright);
+    }
+
+    internal void Set(float share, bool shadows)
+    {
+        // not lit yet, or gone
+        bool there = _light != null && (_known || _light.gameObject.activeInHierarchy);
+        if (there)
+        {
+            Learn();
+            Shine(_bright * share, shadows ? _shadowReach : 0f);
         }
 
         if (RuleLog.Due("FireLamp.Set", RuleLog.DetailSeconds))

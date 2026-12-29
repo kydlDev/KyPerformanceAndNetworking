@@ -11,6 +11,9 @@ namespace KyPerformanceAndNetworking.Tests.Unit;
 
 public class StoreTests
 {
+    private static readonly DateTime Now = new DateTimeOffset(2026, 12, 29, 12, 0, 0, TimeSpan.Zero).UtcDateTime;
+    private readonly object _gate = new();
+
     private string _folder;
 
     [SetUp]
@@ -67,7 +70,7 @@ public class StoreTests
     [Test]
     public void Surplus_IsWhatWasNotUsedForTheLongestTime()
     {
-        var day = new DateTime(2026, 12, 29);
+        DateTime day = new DateTimeOffset(2026, 12, 29, 0, 0, 0, TimeSpan.Zero).UtcDateTime;
         (string, long, DateTime)[] files =
         {
             ("old", 40, day), ("new", 40, day.AddDays(2)), ("middle", 40, day.AddDays(1))
@@ -81,13 +84,13 @@ public class StoreTests
     public void DiskStore_GivesBack_AfterTheGameWasStartedAgain()
     {
         byte[] content = Some(5000, 3);
-        using (var store = new DiskStore(_folder, 1000000))
+        using (var store = new DiskStore(_folder, 1000000, () => Now))
         {
             Assert.That(store.Read("block"), Is.Null);
             store.Write("block", content);
         }
 
-        using (var store = new DiskStore(_folder, 1000000))
+        using (var store = new DiskStore(_folder, 1000000, () => Now))
         {
             Assert.That(store.Read("block"), Is.EqualTo(content));
         }
@@ -101,7 +104,7 @@ public class StoreTests
         Directory.CreateDirectory(_folder);
         string path = Path.Combine(_folder, "block.kyb");
         File.WriteAllBytes(path, Some(100, 4));
-        using var store = new DiskStore(_folder, 1000000);
+        using var store = new DiskStore(_folder, 1000000, () => Now);
         Assert.That(store.Read("block"), Is.Null);
         Assert.That(File.Exists(path), Is.False);
     }
@@ -109,7 +112,7 @@ public class StoreTests
     [Test]
     public void DiskStore_StaysBelowItsLimit()
     {
-        using (var store = new DiskStore(_folder, 10000))
+        using (var store = new DiskStore(_folder, 10000, () => Now))
         {
             for (int i = 0; i < 30; i++)
             {
@@ -154,20 +157,19 @@ public class StoreTests
     {
         var workers = new Workers(5);
         int now = 0, most = 0, done = 0;
-        object gate = new();
         using var all = new CountdownEvent(60);
         for (int i = 0; i < 60; i++)
         {
             int number = i;
             workers.Run(() =>
             {
-                lock (gate)
+                lock (_gate)
                 {
                     most = Math.Max(most, ++now);
                 }
 
-                Thread.Sleep(1);
-                lock (gate)
+                Thread.Yield();
+                lock (_gate)
                 {
                     now--;
                     done++;

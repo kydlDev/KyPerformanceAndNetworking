@@ -18,7 +18,7 @@ internal sealed class NetworkingFeature : IFeature
     internal NetworkingFeature()
     {
         ConnectionUnits.Agreements.EnterWorld = Talk.Begin;
-        Talk.Offer(ServerEdits.Ability, () => LifecycleRules.IsAttached(RecordUnits.Edits.State), ServerEdits.Take);
+        Talk.Offer(ServerEdits.Ability, () => LifecycleRules.IsAttached(EditUnits.Edits.State), ServerEdits.Take);
         Talk.Offer(PackedRecords.Ability, () => LifecycleRules.IsAttached(SendingUnits.Packed.State),
             PackedRecords.Take);
         Talk.Offer(ChangedRecords.Ability, () => LifecycleRules.IsAttached(SendingUnits.Changed.State),
@@ -35,10 +35,10 @@ internal sealed class NetworkingFeature : IFeature
             RecordUnits.FarAnimals, RecordUnits.IdleSounds, RecordUnits.Unseen,
             OwnerUnits.Ownership, OwnerUnits.Leaving,
             PlaceUnits.Passengers,
-            RecordUnits.Edits, OwnerUnits.OldNews, ConnectionUnits.Clock, ConnectionUnits.Doors, ConnectionUnits.Leave,
+            EditUnits.Edits, OwnerUnits.OldNews, ConnectionUnits.Clock, ConnectionUnits.Doors, ConnectionUnits.Leave,
             OwnerUnits.Belongings, OwnerUnits.Pickup, PlaceUnits.Markers, SendingUnits.Packed, SendingUnits.Changed,
             PlaceUnits.Stamps, ConnectionUnits.Crossplay, ConnectionUnits.Leavers, PlaceUnits.Place,
-            PlaceUnits.OpenOnes, RecordUnits.Blocks, RecordUnits.Insides, RecordUnits.Kinds,
+            PlaceUnits.OpenOnes, EditUnits.Blocks, RecordUnits.Insides, RecordUnits.Kinds,
             ConnectionUnits.SteamJoins, ServerWord.Told);
         ModLog.Verbose($"NetworkingFeature: made, id={Id}");
     }

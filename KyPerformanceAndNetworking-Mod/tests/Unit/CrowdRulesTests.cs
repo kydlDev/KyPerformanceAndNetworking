@@ -21,8 +21,8 @@ internal sealed class CrowdRulesTests
         (int, float)[] all = Enumerable.Range(1, 30).Select(i => (i, 31f - i)).ToArray();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(NearestFew.Of(all, 3, 100f), Is.EquivalentTo(new[] { 28, 29, 30 }));
-            Assert.That(NearestFew.Of(all, 30, 2f), Is.EquivalentTo(new[] { 29, 30 }));
+            Assert.That(CrowdLimits.Of(all, 3, 100f), Is.EquivalentTo(new[] { 28, 29, 30 }));
+            Assert.That(CrowdLimits.Of(all, 30, 2f), Is.EquivalentTo(new[] { 29, 30 }));
         }
     }
 

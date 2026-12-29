@@ -17,6 +17,7 @@ namespace KyPerformanceAndNetworking.Testing.TestHooks;
 /// </summary>
 internal static class WorkTestHooks
 {
+    private const float Percent = 100f;
     private static (long Done, long Skipped) _before;
     private static readonly Dictionary<string, (long Done, long Skipped)> AllBefore = new();
     private static string _id;
@@ -96,7 +97,7 @@ internal static class WorkTestHooks
             _ => throw new ArgumentException($"unknown part {part}")
         };
         ModLog.Info($"WorkTestHooks.FireLeft: {part} of fire {rank}, returns {left:0.000}");
-        return (int)Math.Round(left * 100f);
+        return (int)Math.Round(left * Percent);
     }
 
     /// The automatic world save comes in so many seconds. Returns them.

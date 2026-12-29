@@ -16,9 +16,9 @@ internal static class ServerSetsBytesPatch
 {
     internal static bool Prefix(ZDO __instance, int hash, byte[] bytes)
     {
-        bool same = LifecycleRules.IsAttached(RecordUnits.Blocks.State) &&
+        bool same = LifecycleRules.IsAttached(EditUnits.Blocks.State) &&
                     SameBytes.Are(__instance.GetByteArray(hash), bytes);
-        RecordUnits.Blocks.Counter.Count(!same);
+        EditUnits.Blocks.Counter.Count(!same);
         ServerEdits.Look(__instance, RecordFields.Bytes, hash, bytes);
 
         if (RuleLog.Due("ServerSetsBytesPatch.Prefix", RuleLog.DetailSeconds))

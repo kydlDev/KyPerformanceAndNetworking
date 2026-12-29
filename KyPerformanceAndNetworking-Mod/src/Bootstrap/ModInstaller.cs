@@ -33,7 +33,8 @@ internal sealed class ModInstaller : KyModInstaller
     /// <inheritdoc />
     protected override IEnumerable<IFeature> CreateFeatures()
     {
-        IFeature[] features = WorldFeatures.All().Concat(PictureFeatures.All()).Concat(PlayFeatures.All())
+        IFeature[] features = WorldFeatures.All().Concat(TrialFeatures.All()).Concat(PictureFeatures.All())
+            .Concat(FarPictureFeatures.All()).Concat(PlayFeatures.All())
             .Concat(GameplayFeature.All()).ToArray();
         ModLog.Verbose($"ModInstaller.CreateFeatures: returns {features.Length} feature(s)");
         return features;

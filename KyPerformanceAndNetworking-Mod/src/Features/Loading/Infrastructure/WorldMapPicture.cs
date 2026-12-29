@@ -39,6 +39,19 @@ internal static class WorldMapPicture
     };
 
     /// <summary>Expected outcome: true when the picture is done; false leaves it to the game.</summary>
+    private static bool Calculates(Minimap map, WorldGenerator land, Color32[] mask, Color32[] points, float[] height)
+    {
+        int size = map.m_textureSize;
+        Parallel.For(0, size, LandFormulas.Cores, row =>
+        {
+            for (int i = row * size; i < (row + 1) * size; i++)
+            {
+                (mask[i], points[i], height[i]) = Point(map, land, i);
+            }
+        });
+        return RuleLog.Decision("WorldMapPicture.Calculates", Proves(map, land, mask, points, height));
+    }
+
     internal static bool TryMake(Minimap map, Texture2D forest, Texture2D colors, Texture2D heights)
     {
         // another mod that changes the land may not expect to be asked by several cores at once
@@ -54,18 +67,7 @@ internal static class WorldMapPicture
             float[] height = new float[size * size];
             WorldGenerator land = WorldGenerator.instance;
             bool read = KeptMaps.TryRead(map, mask, points, height) && Proves(map, land, mask, points, height);
-            if (!read)
-            {
-                Parallel.For(0, size, LandFormulas.Cores, row =>
-                {
-                    for (int i = row * size; i < (row + 1) * size; i++)
-                    {
-                        (mask[i], points[i], height[i]) = Point(map, land, i);
-                    }
-                });
-            }
-
-            made = read || Proves(map, land, mask, points, height);
+            made = read || Calculates(map, land, mask, points, height);
             if (made)
             {
                 Show(map, forest, colors, heights, (mask, points, height));

@@ -7,7 +7,6 @@ using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.CreatureOwners.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
-using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.CreatureOwners.Infrastructure;
@@ -20,9 +19,6 @@ internal static class OwnerChoice
 {
     private const float PassSeconds = 2f;
     private const int PerFrame = 20;
-
-    // a creature that moves has news all the time: the last few may still be on their way to a player
-    private const uint FewNews = 10;
 
     private static readonly Dictionary<int, bool> Kinds = new();
     private static readonly HashSet<ZDO> Seen = new();
@@ -93,7 +89,7 @@ internal static class OwnerChoice
 
     private static void BeginPass()
     {
-        _players = Players();
+        _players = NearPlayers.All();
         Limits.NextPass();
         Runs.Clear();
         Turns.Clear();
@@ -119,11 +115,16 @@ internal static class OwnerChoice
         }
     }
 
+    private static int RunsOf(long player)
+    {
+        return RuleLog.Decision("OwnerChoice.RunsOf", Runs.TryGetValue(player, out int runs) ? runs : 0);
+    }
+
     private static void Judge(ZDO record)
     {
         bool there = record.IsValid() && record.HasOwner() && !record.GetBool(ZDOVars.s_tamed);
         List<PlayerPc> players = there
-            ? _players.Select(player => View(player, record)).ToList()
+            ? _players.Select(player => NearPlayers.View(player, record, RunsOf(player.Id))).ToList()
             : new List<PlayerPc>();
         PlayerPc owner = players.FirstOrDefault(player => player.Id == record.GetOwner());
         bool moved = false;
@@ -184,50 +185,6 @@ internal static class OwnerChoice
         }
 
         return moves;
-    }
-
-    private static PlayerPc View((long Id, Vector3 Place, double Delay, bool Silent, ZDOMan.ZDOPeer Peer) player,
-        ZDO record)
-    {
-        Vector3 place = record.GetPosition();
-        Runs.TryGetValue(player.Id, out int runs);
-        bool has = player.Peer == null ||
-                   (player.Peer.m_zdos.TryGetValue(record.m_uid, out ZDOMan.ZDOPeer.PeerZDOInfo info) &&
-                    record.DataRevision - info.m_dataRevision <= FewNews);
-        double penalty = PcReports.HealthOf(player.Id).Penalty(Time.realtimeSinceStartupAsDouble);
-        if (RuleLog.Due("OwnerChoice.View", RuleLog.DetailSeconds))
-        {
-            RuleLog.Every("OwnerChoice.View", RuleLog.DetailSeconds, $"OwnerChoice.View: {player.Id}, has it={has}, " +
-                                                                     $"runs {runs}");
-        }
-
-        return new PlayerPc(player.Id, player.Delay, penalty, player.Silent, runs,
-            Vector3.Distance(place, player.Place), has && ZNetScene.InActiveArea(place, player.Place));
-    }
-
-    private static List<(long Id, Vector3 Place, double Delay, bool Silent, ZDOMan.ZDOPeer Peer)> Players()
-    {
-        var players = new List<(long Id, Vector3 Place, double Delay, bool Silent, ZDOMan.ZDOPeer Peer)>();
-        foreach (ZNetPeer peer in ZNet.instance.GetPeers()
-                     .Where(peer => peer.IsReady() && !peer.m_characterID.IsNone()))
-        {
-            players.Add((peer.m_uid, peer.m_refPos, PcReports.DelayOf(peer), PcReports.IsSilent(peer),
-                GamePost.PeerOf(peer.m_uid)));
-        }
-
-        // a player who hosts has no way to the server
-        if (Player.m_localPlayer != null)
-        {
-            players.Add((ZDOMan.GetSessionID(), ZNet.instance.GetReferencePosition(), 0d, false, null));
-        }
-
-        if (RuleLog.Due("OwnerChoice.Players", RuleLog.DetailSeconds))
-        {
-            RuleLog.Every("OwnerChoice.Players", RuleLog.DetailSeconds, $"OwnerChoice.Players: returns " +
-                                                                        $"{players.Count}");
-        }
-
-        return players;
     }
 
     private static bool IsCreature(int prefab)

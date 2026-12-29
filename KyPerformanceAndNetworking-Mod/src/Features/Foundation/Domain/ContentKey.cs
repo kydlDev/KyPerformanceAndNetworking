@@ -9,13 +9,14 @@ namespace KyPerformanceAndNetworking.Features.Foundation.Domain;
 ///     meet in practice. Nothing about a world or a setting has to be in the name, because everything the result is
 ///     made of is.
 /// </summary>
-internal struct ContentKey
+internal record struct ContentKey
 {
     private const ulong FirstPrime = 0x9E3779B185EBCA87UL;
     private const ulong SecondPrime = 0xC2B2AE3D27D4EB4FUL;
     private const int FirstTurn = 27;
     private const int SecondTurn = 31;
     private const int Bits = 64;
+    private const int HalfBits = Bits / 2;
 
     internal ulong First { get; private set; }
 
@@ -30,9 +31,9 @@ internal struct ContentKey
     internal void Add(ContentKey other)
     {
         Add((uint)other.First);
-        Add((uint)(other.First >> (Bits / 2)));
+        Add((uint)(other.First >> HalfBits));
         Add((uint)other.Second);
-        Add((uint)(other.Second >> (Bits / 2)));
+        Add((uint)(other.Second >> HalfBits));
     }
 
     public override string ToString()

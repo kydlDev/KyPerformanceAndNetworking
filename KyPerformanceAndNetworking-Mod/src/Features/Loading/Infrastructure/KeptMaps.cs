@@ -4,6 +4,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using BepInEx;
+using KydlCore.Common;
 using KyPerformanceAndNetworking.Bootstrap;
 using KyPerformanceAndNetworking.Features.Foundation.Execution;
 using UnityEngine;
@@ -19,11 +20,17 @@ internal static class KeptMaps
     private const long Most = 512L * 1024L * 1024L;
     private const int PointBytes = 12;
     private const int ColorBytes = 4;
+    private const int Green = 1;
+    private const int Blue = 2;
+    private const int Clear = 3;
+    private const int HeightAt = 2 * ColorBytes;
+    private const float Hundredths = 100f;
     private static DiskStore _store;
 
     internal static void Begin()
     {
-        _store = new DiskStore(Path.Combine(Paths.CachePath, Plugin.ModName, "maps"), Most);
+        _store = new DiskStore(Path.Combine(Paths.CachePath, Plugin.ModName, "maps"), Most,
+            () => KyClock.UtcNow.UtcDateTime);
         RuleLog.Verbose($"KeptMaps.Begin: {_store}");
     }
 
@@ -42,9 +49,9 @@ internal static class KeptMaps
         for (int i = 0; fits && i < mask.Length; i++)
         {
             int at = i * PointBytes;
-            mask[i] = new Color32(all[at], all[at + 1], all[at + 2], all[at + 3]);
-            points[i] = new Color32(all[at + 4], all[at + 5], all[at + 6], all[at + 7]);
-            height[i] = BitConverter.ToSingle(all, at + ColorBytes * 2);
+            mask[i] = ColorAt(all, at);
+            points[i] = ColorAt(all, at + ColorBytes);
+            height[i] = BitConverter.ToSingle(all, at + HeightAt);
         }
 
         return RuleLog.Decision("KeptMaps.TryRead", fits);
@@ -60,10 +67,9 @@ internal static class KeptMaps
             for (int i = 0; i < mask.Length; i++)
             {
                 int at = i * PointBytes;
-                (all[at], all[at + 1], all[at + 2], all[at + 3]) = (mask[i].r, mask[i].g, mask[i].b, mask[i].a);
-                (all[at + 4], all[at + 5], all[at + 6], all[at + 7]) =
-                    (points[i].r, points[i].g, points[i].b, points[i].a);
-                Array.Copy(heights, i * sizeof(float), all, at + ColorBytes * 2, sizeof(float));
+                Put(all, at, mask[i]);
+                Put(all, at + ColorBytes, points[i]);
+                Array.Copy(heights, i * sizeof(float), all, at + HeightAt, sizeof(float));
             }
 
             _store.Write(NameOf(map), all);
@@ -72,12 +78,23 @@ internal static class KeptMaps
         RuleLog.Decision("KeptMaps.Write", _store != null);
     }
 
+    private static Color32 ColorAt(byte[] all, int at)
+    {
+        return new Color32(all[at], all[at + Green], all[at + Blue], all[at + Clear]);
+    }
+
+    private static void Put(byte[] all, int at, Color32 color)
+    {
+        (all[at], all[at + Green]) = (color.r, color.g);
+        (all[at + Blue], all[at + Clear]) = (color.b, color.a);
+    }
+
     private static string NameOf(Minimap map)
     {
         World world = ZNet.World;
         return RuleLog.Decision("KeptMaps.NameOf", string.Join("-", world.m_seed.ToString(CultureInfo.InvariantCulture),
             world.m_worldGenVersion, map.m_textureSize,
-            ((int)(map.m_pixelSize * 100f)).ToString(CultureInfo.InvariantCulture),
+            ((int)(map.m_pixelSize * Hundredths)).ToString(CultureInfo.InvariantCulture),
             Application.version.Replace('.', '_')));
     }
 }

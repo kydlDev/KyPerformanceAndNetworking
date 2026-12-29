@@ -32,6 +32,19 @@ internal static class ThingKinds
         Known.Clear();
     }
 
+    private static bool IsWild(GameObject model)
+    {
+        return RuleLog.Decision("ThingKinds.IsWild",
+            model.GetComponent<MonsterAI>() != null || model.GetComponent<AnimalAI>() != null);
+    }
+
+    private static bool IsInTheWay(GameObject model)
+    {
+        return RuleLog.Decision("ThingKinds.IsInTheWay", model.GetComponent<Rigidbody>() == null &&
+                                                         model.GetComponentsInChildren<Collider>(true)
+                                                             .Any(one => !one.isTrigger));
+    }
+
     private static ThingKind Look(GameObject model, int prefab)
     {
         ThingKind kind = ThingKind.Nothing;
@@ -41,15 +54,13 @@ internal static class ThingKinds
         }
         else if (model.GetComponent<Character>() is { } creature)
         {
-            bool wild = model.GetComponent<MonsterAI>() != null || model.GetComponent<AnimalAI>() != null;
-            kind = wild && !creature.IsBoss() && !LeftAlone.Has(prefab) ? ThingKind.Creature : ThingKind.Being;
+            kind = IsWild(model) && !creature.IsBoss() && !LeftAlone.Has(prefab) ? ThingKind.Creature : ThingKind.Being;
         }
         else if (model.GetComponent<TerrainComp>() != null || model.GetComponent<TerrainModifier>() != null)
         {
             kind = ThingKind.Land;
         }
-        else if (model.GetComponent<Rigidbody>() == null &&
-                 model.GetComponentsInChildren<Collider>(true).Any(one => !one.isTrigger))
+        else if (IsInTheWay(model))
         {
             kind = ThingKind.Obstacle;
         }

@@ -23,6 +23,10 @@ internal sealed class SeedForest
     private const int TriesWhenForced = 50;
     private const int DeltaPoints = 10;
 
+    // the numbers of the game
+    private const int EastPrime = 4271;
+    private const int NorthPrime = 9187;
+
     private static readonly Func<ZoneSystem, Vector2s, bool> Made =
         AccessTools.MethodDelegate<Func<ZoneSystem, Vector2s, bool>>(
             AccessTools.Method(typeof(ZoneSystem), "IsZoneGenerated"));
@@ -76,7 +80,7 @@ internal sealed class SeedForest
         if (Matters(kind))
         {
             Random.State before = Random.state;
-            Random.InitState(_land.GetSeed() + Zone.x * 4271 + Zone.y * 9187 +
+            Random.InitState(_land.GetSeed() + Zone.x * EastPrime + Zone.y * NorthPrime +
                              kind.m_prefab.name.GetStableHashCode());
             Grow(kind);
             Random.state = before;

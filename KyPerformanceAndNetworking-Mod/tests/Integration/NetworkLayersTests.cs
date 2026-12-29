@@ -50,7 +50,7 @@ public class NetworkLayersTests
         "NetworkingFeature", "LeanPacketsFeature", "SmallLaneFeature", "CheapReceiveFeature", "FastLaneFeature", "Far" +
         "ChangesFeature",
         "SendingUnits",
-        "RecordUnits", "OwnerUnits", "ConnectionUnits", "PlaceUnits"
+        "RecordUnits", "EditUnits", "OwnerUnits", "ConnectionUnits", "PlaceUnits"
     };
 
     private static readonly Regex Comment = new("//.*$", RegexOptions.Multiline);

@@ -30,17 +30,7 @@ internal static class QuietMovers
         else if (own)
         {
             Mover mover = _movers.GetValue(thing, Make);
-            tells = mover.Kind switch
-            {
-                Kind.Loose => QuietRules.TellsLoose(Time.timeAsDouble - mover.At,
-                    Vector3.Distance(body.position, mover.Place), (body.linearVelocity - mover.Speed).magnitude),
-                Kind.Fish => TellsFish(mover, body),
-                Kind.Creature => QuietRules.TellsCreature(IsBusy(mover.Character),
-                    Vector3.Distance(body.position, mover.Place), Quaternion.Angle(body.rotation, mover.Turn),
-                    body.linearVelocity.magnitude, mover.Speed.magnitude),
-                _ => mover.Kind == Kind.Other
-            };
-            tells = tells && !(mover.Kind == Kind.Creature && WaitsUnseen(thing.gameObject));
+            tells = TellsBody(mover, body) && !(mover.Kind == Kind.Creature && WaitsUnseen(thing.gameObject));
             if (tells)
             {
                 mover.Told(body);
@@ -93,6 +83,21 @@ internal static class QuietMovers
         }
 
         return RuleLog.Decision("QuietMovers.TellsBird", tells);
+    }
+
+    private static bool TellsBody(Mover mover, Rigidbody body)
+    {
+        bool tells = mover.Kind switch
+        {
+            Kind.Loose => QuietRules.TellsLoose(Time.timeAsDouble - mover.At,
+                Vector3.Distance(body.position, mover.Place), (body.linearVelocity - mover.Speed).magnitude),
+            Kind.Fish => TellsFish(mover, body),
+            Kind.Creature => QuietRules.TellsCreature(IsBusy(mover.Character),
+                Vector3.Distance(body.position, mover.Place), Quaternion.Angle(body.rotation, mover.Turn),
+                body.linearVelocity.magnitude, mover.Speed.magnitude),
+            _ => mover.Kind == Kind.Other
+        };
+        return RuleLog.Decision("QuietMovers.TellsBody", tells);
     }
 
     private static bool TellsFish(Mover mover, Rigidbody body)

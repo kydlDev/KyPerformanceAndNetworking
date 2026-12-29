@@ -8,6 +8,7 @@ namespace KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 /// <summary>Draws the same model at many places with as few orders as the material allows (CRW-13).</summary>
 internal sealed class CopyDraw
 {
+    private const float Everywhere = 100000f;
     private const int MostInOneOrder = 511;
 
     private readonly Dictionary<(Mesh, int, Material), (FigureLook.Part Like, List<Matrix4x4> Places)> _groups = new();
@@ -89,7 +90,7 @@ internal sealed class CopyDraw
             layer = like.Layer,
             shadowCastingMode = like.Shadows,
             receiveShadows = like.Receives,
-            worldBounds = new Bounds(Vector3.zero, Vector3.one * 100000f)
+            worldBounds = new Bounds(Vector3.zero, Vector3.one * Everywhere)
         });
     }
 }

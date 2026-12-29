@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
 
@@ -18,6 +19,8 @@ internal static class JoinFile
 
     // two corners of the box around it, three numbers each
     private const int BoxNumbers = 6;
+    private const int PlaceNumbers = 3;
+    private const int MatrixNumbers = 16;
 
     internal static string NameOf(IEnumerable<JoinGroup> groups)
     {
@@ -28,7 +31,7 @@ internal static class JoinFile
             foreach ((PointSource source, Matrix4x4 at, Vector2 shift) in group.Parts)
             {
                 key.Add(source.Key);
-                for (int i = 0; i < 16; i++)
+                for (int i = 0; i < MatrixNumbers; i++)
                 {
                     key.Add(Bits(at[i]));
                 }
@@ -55,8 +58,7 @@ internal static class JoinFile
         return key;
     }
 
-    internal static byte[] Save(IReadOnlyList<JoinGroup> groups, uint[] words, int wordCount, uint[] large,
-        int largeCount, ushort[] small, int smallCount)
+    internal static byte[] Save(IReadOnlyList<JoinGroup> groups, JoinNumbers numbers)
     {
         float[] boxes = new float[groups.Count * BoxNumbers];
         for (int i = 0; i < groups.Count; i++)
@@ -66,28 +68,27 @@ internal static class JoinFile
             new[] { low.x, low.y, low.z, high.x, high.y, high.z }.CopyTo(boxes, i * BoxNumbers);
         }
 
-        int[] sizes = { groups.Count, wordCount, largeCount, smallCount };
-        byte[] all = new byte[Size(sizes)];
+        int[] sizes = SizesOf(groups, numbers);
+        byte[] all = new byte[Size(groups, numbers)];
         int at = 0;
         at = Put(sizes, sizes.Length * Word, all, at);
         at = Put(boxes, boxes.Length * Word, all, at);
-        at = Put(words, wordCount * Word, all, at);
-        at = Put(large, largeCount * Word, all, at);
-        Put(small, smallCount * Corner, all, at);
+        at = Put(numbers.Words, numbers.WordCount * Word, all, at);
+        at = Put(numbers.Large, numbers.LargeCount * Word, all, at);
+        Put(numbers.Small, numbers.SmallCount * Corner, all, at);
         return all;
     }
 
     /// <summary>Expected outcome: false when the sizes are not those of this block; nothing is changed then.</summary>
-    internal static bool TryLoad(byte[] all, IReadOnlyList<JoinGroup> groups, uint[] words, int wordCount, uint[] large,
-        int largeCount, ushort[] small, int smallCount)
+    internal static bool TryLoad(byte[] all, IReadOnlyList<JoinGroup> groups, JoinNumbers numbers)
     {
-        int[] sizes = { groups.Count, wordCount, largeCount, smallCount };
+        int[] sizes = SizesOf(groups, numbers);
         int[] stored = new int[sizes.Length];
-        bool fits = all != null && all.Length == Size(sizes);
+        bool fits = all != null && all.Length == Size(groups, numbers);
         if (fits)
         {
             Buffer.BlockCopy(all, 0, stored, 0, sizes.Length * Word);
-            fits = stored[0] == sizes[0] && stored[1] == sizes[1] && stored[2] == sizes[2] && stored[3] == sizes[3];
+            fits = !sizes.Where((size, i) => stored[i] != size).Any();
         }
 
         if (fits)
@@ -95,15 +96,13 @@ internal static class JoinFile
             float[] boxes = new float[groups.Count * BoxNumbers];
             int at = sizes.Length * Word;
             at = Get(all, at, boxes, boxes.Length * Word);
-            at = Get(all, at, words, wordCount * Word);
-            at = Get(all, at, large, largeCount * Word);
-            Get(all, at, small, smallCount * Corner);
+            at = Get(all, at, numbers.Words, numbers.WordCount * Word);
+            at = Get(all, at, numbers.Large, numbers.LargeCount * Word);
+            Get(all, at, numbers.Small, numbers.SmallCount * Corner);
             for (int i = 0; i < groups.Count; i++)
             {
-                int b = i * BoxNumbers;
                 var box = new Bounds();
-                box.SetMinMax(new Vector3(boxes[b], boxes[b + 1], boxes[b + 2]),
-                    new Vector3(boxes[b + 3], boxes[b + 4], boxes[b + 5]));
+                box.SetMinMax(PlaceAt(boxes, i * BoxNumbers), PlaceAt(boxes, i * BoxNumbers + PlaceNumbers));
                 groups[i].Bounds = box;
             }
         }
@@ -111,9 +110,22 @@ internal static class JoinFile
         return fits;
     }
 
-    private static int Size(IReadOnlyList<int> sizes)
+    private static Vector3 PlaceAt(float[] all, int at)
     {
-        return (sizes.Count + sizes[0] * BoxNumbers + sizes[1] + sizes[2]) * Word + sizes[3] * Corner;
+        const int up = 1, north = 2;
+        return new Vector3(all[at], all[at + up], all[at + north]);
+    }
+
+    private static int[] SizesOf(IReadOnlyCollection<JoinGroup> groups, JoinNumbers numbers)
+    {
+        return new[] { groups.Count, numbers.WordCount, numbers.LargeCount, numbers.SmallCount };
+    }
+
+    private static int Size(IReadOnlyCollection<JoinGroup> groups, JoinNumbers numbers)
+    {
+        int words = SizesOf(groups, numbers).Length + groups.Count * BoxNumbers + numbers.WordCount +
+                    numbers.LargeCount;
+        return words * Word + numbers.SmallCount * Corner;
     }
 
     private static void Add<TOne>(ref ContentKey key, TOne[] all, Func<TOne, float[]> numbers)
