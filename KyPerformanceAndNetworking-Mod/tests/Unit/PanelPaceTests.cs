@@ -55,6 +55,8 @@ public class PanelPaceTests
     [Test]
     public void Mix_TellsOrderAndAnswersApart()
     {
+        Assert.That(PanelPace.Mix(1, 2), Is.EqualTo(399));
+        Assert.That(PanelPace.Mix(1, true), Is.EqualTo(396));
         Assert.That(PanelPace.Mix(1, 2), Is.Not.EqualTo(PanelPace.Mix(2, 1)));
         Assert.That(PanelPace.Mix(7, true), Is.Not.EqualTo(PanelPace.Mix(7, false)));
     }

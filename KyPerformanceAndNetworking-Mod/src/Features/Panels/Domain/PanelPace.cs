@@ -46,7 +46,8 @@ internal sealed class PanelPace
     /// <summary>One number for two.</summary>
     internal static int Mix(int first, int second)
     {
-        return RuleLog.Decision("PanelPace.Mix", unchecked((first * Prime) ^ second));
+        int mixed = unchecked((first * Prime) ^ second);
+        return RuleLog.Decision("PanelPace.Mix", mixed);
     }
 
     /// <summary>One number for a number and an answer.</summary>

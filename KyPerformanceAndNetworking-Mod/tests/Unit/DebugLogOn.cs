@@ -47,6 +47,8 @@ public class DebugLogOn
         string name = end < 0 ? null : line.Substring(0, end);
         if (name != null && !name.Contains(" ") && !Names.GetOrAdd(name, Exists))
         {
+            // the next test with the same fault must see it too, not only the first within some seconds
+            RuleLog.ForgetPacing();
             throw new AssertionException($"the log line \"{line}\" does not name a class and a method of the mod");
         }
     }
