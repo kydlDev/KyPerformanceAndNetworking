@@ -27,6 +27,11 @@ internal static class ConnectionUnits
         new HarmonyPatchPart("NET-14", typeof(BroadcastPatch), "every message goes to every player",
             "ZRoutedRpc.RouteRPC"));
 
+    /// <summary>NET-43: who hears that an object is gone; works inside the patch of NET-14.</summary>
+    internal static FeatureUnit Destroyed { get; } = FeatureUnits.Make("NET-43", DestroyedNews.Forget,
+        new HarmonyPatchPart("NET-43", typeof(DestroyedNewsPatch), "every player hears of every destroyed object",
+            "ZDOMan.HandleDestroyedZDO"));
+
     /// <summary>NET-21: the world's time.</summary>
     internal static FeatureUnit Clock { get; } = FeatureUnits.Make("NET-21", WorldClock.Forget,
         new ListenerPart("LostTime", () => FeatureBook.Listen(WorldClock.AddLost),

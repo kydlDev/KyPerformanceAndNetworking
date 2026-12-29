@@ -47,6 +47,15 @@ internal static class WorldFixes
         new HarmonyPatchPart("FIX-23", typeof(ChestViewPatch), "a chest opens where the last one was scrolled to",
             "InventoryGui.Show"));
 
+    /// <summary>FIX-33: a chest shows what is in it now, not a second ago.</summary>
+    internal static FeatureUnit Contents { get; } = FeatureUnits.Make("FIX-33", () => { },
+        new HarmonyPatchPart("FIX-33", typeof(ChestOpensPatch), "a chest can open with old content",
+            "Container.SetInUse"),
+        new HarmonyPatchPart("FIX-33", typeof(TakeAllPatch), "taking everything can take old content",
+            "Container.RPC_TakeAllResponse"),
+        new HarmonyPatchPart("FIX-33", typeof(StackAllPatch), "stacking can overwrite new content",
+            "Container.RPC_StackResponse"));
+
     /// <summary>FIX-32: one timer for the line of a workbench extension.</summary>
     internal static FeatureUnit Lines { get; } = FeatureUnits.Make("FIX-32", StationLines.Forget,
         new HarmonyPatchPart("FIX-32", typeof(StationLinePatch), "looking at a workbench extension costs time",

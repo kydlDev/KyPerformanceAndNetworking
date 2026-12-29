@@ -51,7 +51,7 @@ internal static class Broadcasts
         }
         else
         {
-            // the game's own way
+            own = IsServer(routed) && data.m_targetPeerID == Everybody && DestroyedNews.TryPass(Peers(routed), data);
         }
 
         if (RuleLog.Due("Broadcasts.TryPass", RuleLog.DetailSeconds))
