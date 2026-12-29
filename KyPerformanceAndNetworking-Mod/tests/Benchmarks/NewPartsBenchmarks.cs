@@ -34,7 +34,7 @@ public class NewPartsBenchmarks
         _written = new RepeatedLines();
     }
 
-    // Runs: twice a second for every sound that goes on and on
+    // Runs: every frame (its budget; in truth twice a second). A thousand sounds that go on and on
     [Benchmark]
     public int Sounds_OneRound()
     {
@@ -47,7 +47,7 @@ public class NewPartsBenchmarks
         return rest;
     }
 
-    // Runs: twice a second for every fire
+    // Runs: every frame (its budget; in truth twice a second). The smoke of a thousand fires
     [Benchmark]
     public int Smoke_OneRound()
     {
@@ -60,8 +60,8 @@ public class NewPartsBenchmarks
         return fade;
     }
 
-    // Runs: for each warning and error of the log; here a fault that comes a thousand times. The file and the console
-    // ask about the same line
+    // Runs: every frame (its budget; in truth for each warning and error). A thousand times the same fault: the
+    // file and the console ask about the same line
     [Benchmark]
     public int Log_AThousandTimesTheSameFault()
     {
@@ -75,7 +75,7 @@ public class NewPartsBenchmarks
         return written;
     }
 
-    // Runs: once for each piece of a block that is joined
+    // Runs: every frame (its budget; in truth once while a block is joined). A block of a thousand pieces
     [Benchmark]
     public int Shadows_AThousandPieces()
     {
