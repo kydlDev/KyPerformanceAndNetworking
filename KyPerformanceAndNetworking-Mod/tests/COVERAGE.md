@@ -36,6 +36,9 @@ of it runs again before a release.
 | F6 menu on every page, pictures | - | UiTextRulesTests | f6-shots | look at the pictures | Lab test not run yet |
 | No snow or rain under roofs, haze and rain in houses (REN-27 to REN-29) | RoofGridTests, RainShareTests, RoomHazeTests | - | house-storm passed 2026-12-26, its pictures were not judged | look at the pictures | Gap |
 | Joining, leaving and playing with several real players (NET, OWN, MOT) | AgreementTests, CreatureOwnerTests, MotionTests | - | - | not done | Gap |
+| Hosting from inside the game with a real guest: animals, areas, save during a fight, slow upload | - | - | only without a guest | not done | Gap |
+| Chests: no item lost or doubled when two players use one right after the other (FIX-33), sorting into many chests, gravestones | - | - | - | not done | Gap |
+| Sleeping, map table, ballistas in a raid, hundreds of dropped items with several players | - | - | - | not done | Gap |
 | Crossplay (NET-15), cloud saves (SAV-15) | SaveFormatTests | - | - | not done | Gap |
 | Two different versions of the mod together (D-031) | AgreementTests | - | - | not done | Gap |
 | Each gameplay change does what its text says | GameplayRulesTests, ShieldRulesTests, FarMarkRulesTests | SettingSwitchTests | only Glowing Plants Give No Light | not done | Gap |
