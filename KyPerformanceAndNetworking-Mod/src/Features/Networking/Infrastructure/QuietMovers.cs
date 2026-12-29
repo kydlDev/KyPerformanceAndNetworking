@@ -4,6 +4,7 @@
 
 using System.Runtime.CompilerServices;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
 using UnityEngine;
 
@@ -21,13 +22,19 @@ internal static class QuietMovers
     internal static bool Tells(ZSyncTransform thing, ZNetView view, Rigidbody body, bool wasOwner)
     {
         bool tells = true;
-        if (wasOwner && body != null && view.IsValid() && view.IsOwner())
+        bool own = wasOwner && view.IsValid() && view.IsOwner();
+        if (own && body == null)
+        {
+            tells = TellsBird(_movers.GetValue(thing, Make), thing.transform.position);
+        }
+        else if (own)
         {
             Mover mover = _movers.GetValue(thing, Make);
             tells = mover.Kind switch
             {
                 Kind.Loose => QuietRules.TellsLoose(Time.timeAsDouble - mover.At,
                     Vector3.Distance(body.position, mover.Place), (body.linearVelocity - mover.Speed).magnitude),
+                Kind.Fish => TellsFish(mover, body),
                 Kind.Creature => QuietRules.TellsCreature(IsBusy(mover.Character),
                     Vector3.Distance(body.position, mover.Place), Quaternion.Angle(body.rotation, mover.Turn),
                     body.linearVelocity.magnitude, mover.Speed.magnitude),
@@ -39,6 +46,10 @@ internal static class QuietMovers
             }
 
             RecordUnits.Movers.Counter.Count(tells);
+        }
+        else
+        {
+            // somebody else moves it
         }
 
         if (RuleLog.Due("QuietMovers.Tells", RuleLog.DetailSeconds))
@@ -54,6 +65,56 @@ internal static class QuietMovers
     {
         ModLog.Verbose($"QuietMovers.Forget: tells loose things every {QuietRules.LooseSeconds:0.0}s");
         _movers = new ConditionalWeakTable<ZSyncTransform, Mover>();
+    }
+
+    // a bird has no body, so its speed is not known to the others
+    private static bool TellsBird(Mover mover, Vector3 place)
+    {
+        bool tells = true;
+        if (mover.Kind == Kind.Bird && LifecycleRules.IsAttached(RecordUnits.FarAnimals.State))
+        {
+            tells = QuietRules.TellsBird(Time.timeAsDouble - mover.At, ToNearestOther(place));
+            mover.At = tells ? Time.timeAsDouble : mover.At;
+            RecordUnits.FarAnimals.Counter.Count(tells);
+        }
+
+        return RuleLog.Decision("QuietMovers.TellsBird", tells);
+    }
+
+    private static bool TellsFish(Mover mover, Rigidbody body)
+    {
+        double seconds = Time.timeAsDouble - mover.At;
+        float moved = Vector3.Distance(body.position, mover.Place);
+        float faster = (body.linearVelocity - mover.Speed).magnitude;
+        bool tells = QuietRules.TellsLoose(seconds, moved, faster);
+        if (tells && LifecycleRules.IsAttached(RecordUnits.FarAnimals.State))
+        {
+            tells = QuietRules.TellsFish(seconds, moved, faster, ToNearestOther(body.position));
+            RecordUnits.FarAnimals.Counter.Count(tells);
+        }
+
+        return RuleLog.Decision("QuietMovers.TellsFish", tells);
+    }
+
+    // who sees it on another PC; nobody there is endlessly far
+    private static float ToNearestOther(Vector3 place)
+    {
+        float nearest = float.MaxValue;
+        foreach (Player player in Player.GetAllPlayers())
+        {
+            if (player != Player.m_localPlayer)
+            {
+                nearest = Mathf.Min(nearest, Vector3.Distance(player.transform.position, place));
+            }
+        }
+
+        if (RuleLog.Due("QuietMovers.ToNearestOther", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("QuietMovers.ToNearestOther", RuleLog.DetailSeconds,
+                $"QuietMovers.ToNearestOther: returns {nearest:0}m");
+        }
+
+        return nearest;
     }
 
     private static bool IsBusy(Character creature)
@@ -87,9 +148,17 @@ internal static class QuietMovers
         {
             kind = Kind.Creature;
         }
-        else if (!carries && (thing.GetComponent<ItemDrop>() != null || thing.GetComponent<Fish>() != null))
+        else if (!carries && thing.GetComponent<Fish>() != null)
+        {
+            kind = Kind.Fish;
+        }
+        else if (!carries && thing.GetComponent<ItemDrop>() != null)
         {
             kind = Kind.Loose;
+        }
+        else if (!carries && thing.GetComponent<RandomFlyingBird>() != null)
+        {
+            kind = Kind.Bird;
         }
         else
         {
@@ -104,6 +173,8 @@ internal static class QuietMovers
     {
         Other,
         Loose,
+        Fish,
+        Bird,
         Creature
     }
 

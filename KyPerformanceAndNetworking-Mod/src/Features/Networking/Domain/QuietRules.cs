@@ -17,6 +17,15 @@ internal static class QuietRules
     private const float SmallStep = 0.03f;
     private const float SmallTurn = 1.5f;
 
+    /// <summary>Seconds between two messages about a bird or a fish that is far from every other player.</summary>
+    internal const double FarSeconds = 0.4d;
+
+    /// <summary>Metres to the nearest other player from which a bird or a fish counts as far.</summary>
+    internal const float FarMetres = 40f;
+
+    /// <summary>Degrees a creature leans differently before the others are told.</summary>
+    internal const float TiltStep = 1f;
+
     // a jump or a push is told at once
     private const float BigStep = 0.5f;
     private const float BigPush = 1.5f;
@@ -29,6 +38,40 @@ internal static class QuietRules
     {
         bool result = seconds >= LooseSeconds || moved >= BigStep || faster >= BigPush;
         return RuleLog.Decision("QuietRules.TellsLoose", result);
+    }
+
+    /// <summary>
+    ///     A bird: far from everybody else a few times a second are enough (NET-45). Expected outcome: true whenever
+    ///     another player is near, because its speed is not told and he would see it jump.
+    /// </summary>
+    /// <param name="seconds">Since it was told last.</param>
+    /// <param name="metres">To the nearest other player.</param>
+    internal static bool TellsBird(double seconds, float metres)
+    {
+        return RuleLog.Decision("QuietRules.TellsBird", metres < FarMetres || seconds >= FarSeconds);
+    }
+
+    /// <summary>A fish: like every loose thing, and less often when it is far from everybody else (NET-45).</summary>
+    /// <param name="seconds">Since it was told last.</param>
+    /// <param name="moved">Metres since then.</param>
+    /// <param name="faster">How much its speed changed since then; on the hook it is pulled.</param>
+    /// <param name="metres">To the nearest other player.</param>
+    internal static bool TellsFish(double seconds, float moved, float faster, float metres)
+    {
+        bool waits = metres >= FarMetres && seconds < FarSeconds && faster < BigPush;
+        return RuleLog.Decision("QuietRules.TellsFish", !waits && TellsLoose(seconds, moved, faster));
+    }
+
+    /// <summary>
+    ///     How a creature leans on uneven ground (NET-44). Expected outcome: true when the others can see a difference,
+    ///     or when it stands upright again.
+    /// </summary>
+    /// <param name="degrees">Between now and what the others know.</param>
+    /// <param name="upright">Does it stand exactly upright now?</param>
+    /// <param name="toldUpright">Do the others think so already?</param>
+    internal static bool TellsTilt(float degrees, bool upright, bool toldUpright)
+    {
+        return RuleLog.Decision("QuietRules.TellsTilt", degrees >= TiltStep || (upright && !toldUpright));
     }
 
     /// <summary>

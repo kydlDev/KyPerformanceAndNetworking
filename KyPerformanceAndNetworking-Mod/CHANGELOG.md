@@ -2,6 +2,11 @@
 
 ## 1.0.0
 - First version, in development, not released. What was measured and what still waits for its test stands in the readme.
+- Networking: that something is gone is only told to players who had it.
+- Networking: how an animal leans on uneven ground is only sent when somebody could see the difference; a herd sent it hundreds of times a second.
+- Networking: birds and fish that are far from every other player are sent a few times a second.
+- Networking: the idle sounds of animals stay on your PC. In the game every player near an animal makes them and sends them to all others, so they were heard several times.
+- Game bug: a chest reads its content in the moment you open it, take everything or stack into it, so what another player did just before is not overwritten.
 - Networking: every player is sent data at a steady pace, his live position is used, and fast connections with a longer delay are filled better. Total upload has a limit.
 - Buildings: pieces on unchanged ground need no new support check, checks are spread evenly over a second, and a look is only set when it changed.
 - Figures: equipment, hair and animation work is left out for players, creatures and armor stands that did not change.

@@ -15,6 +15,20 @@ internal static class RecordUnits
             "CustomLateUpdate"),
         new HarmonyPatchPart("NET-07", typeof(SpeedNoisePatch), "every trembling is sent", "Character.SyncVelocity"));
 
+    /// <summary>NET-44: how a creature leans is told when it can be seen.</summary>
+    internal static FeatureUnit Tilts { get; } = FeatureUnits.Make("NET-44", () => { },
+        new HarmonyPatchPart("NET-44", typeof(TiltNoisePatch), "animals on uneven ground are sent all the time",
+            "Character.UpdateGroundTilt"));
+
+    /// <summary>NET-45: birds and fish far from everybody else; works inside the patch of NET-07.</summary>
+    internal static FeatureUnit FarAnimals { get; } = FeatureUnits.Make("NET-45", () => { },
+        new ListenerPart("FarAnimals", () => { }, () => { }));
+
+    /// <summary>NET-46: the idle sounds of animals stay on the PC that makes them.</summary>
+    internal static FeatureUnit IdleSounds { get; } = FeatureUnits.Make("NET-46", () => { },
+        new HarmonyPatchPart("NET-46", typeof(IdleSoundPatch), "every idle sound of an animal goes to every player",
+            "BaseAI.DoIdleSound"));
+
     /// <summary>NET-07: fires store their fuel less often.</summary>
     internal static FeatureUnit Fires { get; } = FeatureUnits.Make("NET-07b", SlowFires.Forget,
         new HarmonyPatchPart("NET-07b", typeof(SlowFirePatch), "every fire is sent every two seconds",
