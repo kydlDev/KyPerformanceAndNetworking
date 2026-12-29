@@ -201,6 +201,30 @@ internal static class FarBuildings
         }
     }
 
+    private static void Look(BuildingCell cell, Vector3 eye, float now)
+    {
+        bool one = now >= cell.TouchedUntil && CellRules.IsOne(cell.Detail, cell.IsOne,
+            CellRules.Distance(cell.Place, eye.x, eye.y, eye.z));
+
+        // before it is shown; after that see Compare
+        bool same = !one || cell.IsOne || cell.IsSame();
+        if (same)
+        {
+            cell.Show(one);
+        }
+        else
+        {
+            cell.Dissolve(now);
+        }
+
+        DrawingFeature.Far.Counter.Count(one && same);
+        if (RuleLog.Due("FarBuildings.Look.Cell", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarBuildings.Look.Cell", RuleLog.DetailSeconds, $"FarBuildings.Look: block {cell.Place}, " +
+                                                                           $"one={one}, same={same}");
+        }
+    }
+
     // the one model when it still fits, but never the one for a far block in front of the player
     private static void Look(Vector3 eye, float now)
     {
@@ -210,21 +234,7 @@ internal static class FarBuildings
             BuildingCell cell = InTurn[_nextCell];
             if (cell.IsBuilt && cell != _building)
             {
-                bool one = now >= cell.TouchedUntil && CellRules.IsOne(cell.Detail, cell.IsOne,
-                    CellRules.Distance(cell.Place, eye.x, eye.y, eye.z));
-
-                // before it is shown; after that see Compare
-                bool same = !one || cell.IsOne || cell.IsSame();
-                if (same)
-                {
-                    cell.Show(one);
-                }
-                else
-                {
-                    cell.Dissolve(now);
-                }
-
-                DrawingFeature.Far.Counter.Count(one && same);
+                Look(cell, eye, now);
             }
         }
 
@@ -258,6 +268,25 @@ internal static class FarBuildings
         }
     }
 
+    private static void Begin(Vector3 eye, float tangent, float now)
+    {
+        (BuildingCell wanted, BlockDetail detail) = Next(eye, now);
+        if (wanted != null && !HasRoom())
+        {
+            (wanted, detail) = MakeRoom(wanted, detail, eye, now);
+        }
+
+        _building = wanted;
+        _steps = _building?.Build(detail, tangent);
+        _searchAt = _building == null ? now + SearchSeconds : now;
+
+        if (RuleLog.Due("FarBuildings.Begin", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarBuildings.Begin", RuleLog.DetailSeconds, $"FarBuildings.Begin: {wanted?.Place}, " +
+                $"{detail}");
+        }
+    }
+
     private static void Build(Camera camera, float now)
     {
         float tangent = Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
@@ -270,15 +299,7 @@ internal static class FarBuildings
         Clock.Restart();
         if (_building == null && now >= _searchAt)
         {
-            (BuildingCell wanted, BlockDetail detail) = Next(eye, now);
-            if (wanted != null && !HasRoom())
-            {
-                (wanted, detail) = MakeRoom(wanted, detail, eye, now);
-            }
-
-            _building = wanted;
-            _steps = _building?.Build(detail, tangent);
-            _searchAt = _building == null ? now + SearchSeconds : now;
+            Begin(eye, tangent, now);
         }
 
         bool waits = false;

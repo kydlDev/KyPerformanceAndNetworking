@@ -21,6 +21,24 @@ internal static class ChangedRecords
     private static ConditionalWeakTable<ZRpc, RecordLine> _out = new();
     private static ConditionalWeakTable<ZRpc, RecordLine> _in = new();
 
+    // the order in which the other side reads it
+    private static void Write(ZPackage package, byte start, byte[] whole, byte[] small, byte[] packed)
+    {
+        package.Write(Data);
+        package.Write(start);
+        package.Write(whole.Length);
+        package.Write(Packing.Check(whole));
+        package.Write(packed == null ? 0 : small.Length);
+        package.Write(packed == null ? 0u : Packing.Check(small));
+        package.Write(packed ?? small);
+
+        if (RuleLog.Due("ChangedRecords.Write", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("ChangedRecords.Write", RuleLog.DetailSeconds, $"ChangedRecords.Write: {whole.Length} " +
+                $"bytes, packed={packed != null}");
+        }
+    }
+
     /// <summary>Expected outcome: true when the records are on their way.</summary>
     internal static bool TrySend(ZNetPeer peer, ZPackage records)
     {
@@ -33,16 +51,7 @@ internal static class ChangedRecords
         bool sent = ready != null && ready.Length <= Packing.MostPacked;
         if (sent)
         {
-            Talk.Send(peer, Ability, package =>
-            {
-                package.Write(Data);
-                package.Write(line.Start);
-                package.Write(whole.Length);
-                package.Write(Packing.Check(whole));
-                package.Write(packed == null ? 0 : small.Length);
-                package.Write(packed == null ? 0u : Packing.Check(small));
-                package.Write(ready);
-            });
+            Talk.Send(peer, Ability, package => Write(package, line.Start, whole, small, packed));
             line.Memory.Commit();
         }
 

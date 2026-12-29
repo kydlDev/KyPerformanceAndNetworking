@@ -69,6 +69,11 @@ internal sealed class FarPart
         return RuleLog.Decision("FarPart.MayGo", result);
     }
 
+    private bool Burns()
+    {
+        return RuleLog.Decision("FarPart.Burns", _particles.isPlaying && _particles.particleCount > 0);
+    }
+
     /// <summary>
     ///     The glow is one spot that never moves or fades, so its particles need no work. It is drawn as before.
     /// </summary>
@@ -76,7 +81,7 @@ internal sealed class FarPart
     internal void StandStill(bool stands)
     {
         bool can = _glow && IsThere && !IsGone;
-        if (can && stands && _particles.isPlaying && _particles.particleCount > 0)
+        if (can && stands && Burns())
         {
             _particles.Pause(false);
             _still = true;

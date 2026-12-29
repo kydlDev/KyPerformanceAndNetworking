@@ -217,8 +217,11 @@ public class LineEstimateTests
                 }
             }
 
-            arrived += i >= Settled ? through : 0d;
-            waits += i >= Settled ? waitMs : 0d;
+            if (i >= Settled)
+            {
+                arrived += through;
+                waits += waitMs;
+            }
         }
 
         return (arrived / ((Steps - Settled) * Step), waits / (Steps - Settled));

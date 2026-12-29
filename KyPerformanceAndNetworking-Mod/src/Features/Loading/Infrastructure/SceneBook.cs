@@ -124,6 +124,36 @@ internal static class SceneBook
                                                     LifecycleRules.IsAttached(LoadingFeature.Creation.State));
     }
 
+    // walking up to a base: nearly nothing stands there yet, and much is waiting
+    private static void Hurry(int standing)
+    {
+        bool hurry = NearMissing || (standing < CreationPace.Nearest && Waiting >= CatchUpPace.Much);
+        hurry = hurry && !SpareTime.Loading && !ZNet.instance.IsDedicated();
+        CatchUp.Look(Time.unscaledDeltaTime * MsPerSecond, hurry, standing + Waiting);
+
+        if (RuleLog.Due("SceneBook.Hurry", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SceneBook.Hurry", RuleLog.DetailSeconds, $"SceneBook.Hurry: {standing} there, {Waiting} " +
+                $"wait, hurry={hurry}");
+        }
+    }
+
+    private static void Lift(Vector3 player)
+    {
+        bool lifts = _liftDue && SpareTime.Loading && _nextZone >= _order.Count && Arrival.KnowsAll;
+        if (lifts)
+        {
+            _liftDue = false;
+            FirstPicture.Lift(NearBook, NearFront, player);
+            WaitingAnimals.Lift(NearBook, NearFront, Arrival.Reach);
+        }
+
+        if (RuleLog.Due("SceneBook.Lift", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SceneBook.Lift", RuleLog.DetailSeconds, $"SceneBook.Lift: lifts={lifts}, due={_liftDue}");
+        }
+    }
+
     /// <summary>One run instead of the game's.</summary>
     internal static void Run(ZNetScene scene)
     {
@@ -138,21 +168,12 @@ internal static class SceneBook
             Enter(zone, reach);
         }
 
-        // walking up to a base: nearly nothing stands there yet, and much is waiting
-        int standing = scene.NrOfInstances();
-        bool hurry = NearMissing || (standing < CreationPace.Nearest && Waiting >= CatchUpPace.Much);
-        CatchUp.Look(Time.unscaledDeltaTime * MsPerSecond,
-            hurry && !SpareTime.Loading && !ZNet.instance.IsDedicated(), standing + Waiting);
+        Hurry(scene.NrOfInstances());
         LookAround(player);
         News.ForEach(record => Sort(scene, record, player));
         News.Clear();
         Look(scene, player);
-        if (_liftDue && SpareTime.Loading && _nextZone >= _order.Count && Arrival.KnowsAll)
-        {
-            _liftDue = false;
-            FirstPicture.Lift(NearBook, NearFront, player);
-            WaitingAnimals.Lift(NearBook, NearFront, Arrival.Reach);
-        }
+        Lift(player);
 
         int before = NearFront.Count + FarFront.Count;
         if (scene.NrOfInstances() < Most)
@@ -340,18 +361,35 @@ internal static class SceneBook
     }
 
     // a server deletes objects that nobody knows any more, so it gets them too; elsewhere they would wait for ever
+    private static bool IsWanted(ZNetScene scene, ZDO record)
+    {
+        bool wanted = !record.Created && (ZNet.instance.IsServer() || scene.IsPrefabZDOValid(record));
+        return RuleLog.Decision("SceneBook.IsWanted", wanted && !IsQuiet(record));
+    }
+
+    private static void Enlist(ZDO record, Vector3 player)
+    {
+        _liftDue = _liftDue || _zones[record.GetSectorIndex().Sector];
+        bool later = Waits != null && Waits(record);
+        if (!later)
+        {
+            Write(record, player);
+        }
+
+        if (RuleLog.Due("SceneBook.Enlist", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SceneBook.Enlist", RuleLog.DetailSeconds, $"SceneBook.Enlist: {record.m_uid}, " +
+                $"later={later}");
+        }
+    }
+
     private static void Sort(ZNetScene scene, ZDO record, Vector3 player)
     {
         bool here = record.IsValid() && Reaches(record);
-        bool waits = here && !record.Created && (ZNet.instance.IsServer() || scene.IsPrefabZDOValid(record));
-        waits = waits && !IsQuiet(record);
+        bool waits = here && IsWanted(scene, record);
         if (waits && Listed.Add(record))
         {
-            _liftDue = _liftDue || _zones[record.GetSectorIndex().Sector];
-            if (Waits == null || !Waits(record))
-            {
-                Write(record, player);
-            }
+            Enlist(record, player);
         }
         else if (!here && record.Created && scene.FindInstance(record) is { } view && view != null)
         {

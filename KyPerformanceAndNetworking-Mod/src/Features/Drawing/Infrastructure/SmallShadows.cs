@@ -83,6 +83,27 @@ internal static class SmallShadows
         _nextList = 0f;
     }
 
+    private static void TakeAway(ZNetView thing)
+    {
+        var parts = new List<(Renderer, ShadowCastingMode)>();
+        foreach (Renderer part in thing.GetComponentsInChildren<Renderer>())
+        {
+            if (part.shadowCastingMode is ShadowCastingMode.On or ShadowCastingMode.TwoSided)
+            {
+                parts.Add((part, part.shadowCastingMode));
+                part.shadowCastingMode = ShadowCastingMode.Off;
+            }
+        }
+
+        Off[thing] = parts;
+
+        if (RuleLog.Due("SmallShadows.TakeAway", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SmallShadows.TakeAway", RuleLog.DetailSeconds, $"SmallShadows.TakeAway: {thing.name}, " +
+                $"{parts.Count} part(s)");
+        }
+    }
+
     private static void Look(ZNetView thing, Vector3 eye)
     {
         bool here = thing != null;
@@ -90,17 +111,7 @@ internal static class SmallShadows
         float distance = here ? Vector3.Distance(thing.transform.position, eye) : 0f;
         if (here && !off && distance > Reach)
         {
-            var parts = new List<(Renderer, ShadowCastingMode)>();
-            foreach (Renderer part in thing.GetComponentsInChildren<Renderer>())
-            {
-                if (part.shadowCastingMode is ShadowCastingMode.On or ShadowCastingMode.TwoSided)
-                {
-                    parts.Add((part, part.shadowCastingMode));
-                    part.shadowCastingMode = ShadowCastingMode.Off;
-                }
-            }
-
-            Off[thing] = parts;
+            TakeAway(thing);
         }
         else if (off && distance < Reach - Back)
         {

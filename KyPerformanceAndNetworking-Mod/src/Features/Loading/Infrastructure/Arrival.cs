@@ -59,11 +59,27 @@ internal static class Arrival
     /// <summary>The loading screen is about to go away.</summary>
     internal static Action Ready { get; set; }
 
+    // the game's clock starts again with every loading screen; it is slower than ours in long frames
+    private static bool IsAnother(Vector3 target, double waited)
+    {
+        return RuleLog.Decision("Arrival.IsAnother", waited < _waited || Vector3.Distance(target, _target) > 1f);
+    }
+
+    private static bool HasGround(double waited)
+    {
+        bool land = waited > ArrivalRules.Shortest && ZoneSystem.instance.IsActiveAreaLoaded();
+        if (land)
+        {
+            Times.Reached("ground", Now);
+        }
+
+        return RuleLog.Decision("Arrival.HasGround", land);
+    }
+
     /// <summary>A loading screen is up for this place. Expected outcome: true when it may end now.</summary>
     internal static bool IsReady(Vector3 target, double waited)
     {
-        // the game's clock starts again with every loading screen; it is slower than ours in long frames
-        if (waited < _waited || Vector3.Distance(target, _target) > 1f)
+        if (IsAnother(target, waited))
         {
             Begin(target, waited);
         }
@@ -71,13 +87,7 @@ internal static class Arrival
         _waited = waited;
 
         bool known = ZNet.instance.IsServer() || _answered;
-        bool land = waited > ArrivalRules.Shortest && ZoneSystem.instance.IsActiveAreaLoaded();
-        if (land)
-        {
-            Times.Reached("ground", Now);
-        }
-
-        bool ground = land && ZNetScene.instance.IsAreaReady(target);
+        bool ground = HasGround(waited) && ZNetScene.instance.IsAreaReady(target);
         if (!ground && waited > ArrivalRules.LookForVanished && _lookedFor != _question)
         {
             _lookedFor = _question;
@@ -169,14 +179,25 @@ internal static class Arrival
         return RuleLog.Decision("Arrival.WaitsForServer", waits);
     }
 
+    private static bool LacksFarHouses()
+    {
+        return RuleLog.Decision("Arrival.LacksFarHouses", LacksPicture != null && LacksPicture());
+    }
+
+    // the loading screen is about this place, and the game knows that the player is there
+    private static bool IsHere(Vector3 place)
+    {
+        bool here = SpareTime.Loading && Vector3.Distance(place, _target) < 1f && ZNet.instance != null;
+        here = here && Vector3.Distance(place, ZNet.instance.GetReferencePosition()) < NearTarget;
+        return RuleLog.Decision("Arrival.IsHere", here);
+    }
+
     /// <summary>
     ///     The area is not complete. Expected outcome: true when only far things are missing (STR-29).
     /// </summary>
     internal static bool NearIsThere(Vector3 place)
     {
-        bool rings = SpareTime.Loading && Vector3.Distance(place, _target) < 1f && ZNet.instance != null;
-        rings = rings && Vector3.Distance(place, ZNet.instance.GetReferencePosition()) < NearTarget &&
-                SceneBook.NearIsThere(Times.Objects);
+        bool rings = IsHere(place) && SceneBook.NearIsThere(Times.Objects);
         bool animals = rings && (WaitingAnimals.AllThere(Reach) || Now - _began > ArrivalRules.AnimalPatience);
         if (rings)
         {
@@ -184,7 +205,7 @@ internal static class Arrival
             _nearAt = double.IsNaN(_nearAt) ? Now : _nearAt;
         }
 
-        bool lacks = animals && LacksPicture != null && LacksPicture();
+        bool lacks = animals && LacksFarHouses();
         bool there = animals && (!lacks || Now - _nearAt > ArrivalRules.PicturePatience);
         if (there)
         {

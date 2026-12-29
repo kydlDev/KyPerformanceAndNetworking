@@ -98,6 +98,14 @@ internal static class DrawingSettings
             "The text of signs more than 45 meters away is not drawn. It comes back when you get closer than 40 " +
             "meters.",
             "more FPS in bases with many signs."));
+        BindLights(c);
+        BindWeather(c);
+        BindFrames(c);
+        ModLog.Verbose($"DrawingSettings.Bind: {c.Count} setting(s) bound so far");
+    }
+
+    private static void BindLights(ConfigFile c)
+    {
         FarPlantsGiveNoLight = c.Bind("Drawing", "Dim Glowing Plants", true, SettingText.Of(
             "Thistles, yellow mushrooms and other glowing plants glow much less, near and far. Their light on the " +
             "ground fades from 6 meters on and is off from 10 meters on.",
@@ -133,6 +141,11 @@ internal static class DrawingSettings
                 "follows a change at once.",
                 "you choose how smoky your base looks."),
             new AcceptableValueRange<int>(0, 100)));
+        ModLog.Verbose($"DrawingSettings.BindLights: {c.Count} setting(s) bound so far");
+    }
+
+    private static void BindWeather(ConfigFile c)
+    {
         NoWeatherUnderRoofs = c.Bind("Drawing", "No Snow Or Rain Under Roofs", true, SettingText.Of(
             "In the game a snowstorm blows through walls and roofs into your rooms. With this on, no snow, rain or " +
             "ash is drawn below a roof or an upper floor. Through doors and windows you still see the weather " +
@@ -170,6 +183,11 @@ internal static class DrawingSettings
             "on, buildings, trees, rocks and things on the ground are only drawn as far as something of them can be " +
             "seen. Ground, water, sky and creatures stay as they are.",
             "more FPS in storms and thick fog, above all near large bases."));
+        ModLog.Verbose($"DrawingSettings.BindWeather: {c.Count} setting(s) bound so far");
+    }
+
+    private static void BindFrames(ConfigFile c)
+    {
         StartFramesEarly = c.Bind("Drawing", "Start The Next Frame Earlier", false, SettingText.Of(
             "The game already works on the next frame while the last picture is still being drawn, instead of " +
             "waiting for it. Every minute both ways are tried for a moment, and the faster one is used. Your mouse " +
@@ -186,6 +204,6 @@ internal static class DrawingSettings
                 "you choose what matters more to you: a higher number for more FPS, a lower one for a fuller far " +
                 "picture."),
             new AcceptableValueRange<int>(30, 240)));
-        ModLog.Verbose($"ModSettings.BindDrawing: {c.Count} setting(s) bound so far");
+        ModLog.Verbose($"DrawingSettings.BindFrames: {c.Count} setting(s) bound so far");
     }
 }

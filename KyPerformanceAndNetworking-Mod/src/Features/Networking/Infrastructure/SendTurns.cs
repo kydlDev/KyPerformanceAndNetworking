@@ -152,19 +152,32 @@ internal static class SendTurns
         _paths = new ConditionalWeakTable<ZNetPeer, PathAhead>();
     }
 
-    private static int Serve(ZDOMan man, ZDOMan.ZDOPeer peer, double share, double budget)
+    private static bool MaySendMore(int passes, int last, int bytes, double share)
     {
-        Vector3 place = peer.m_peer.m_refPos;
+        bool more = !_noRoom && SendRules.MaySendMore(passes, _usedUp ? SendRules.GameWindow : last, bytes, share);
+        return RuleLog.Decision("SendTurns.MaySendMore", more);
+    }
+
+    // only for choosing what to send: the map and the choice of who takes care of what use the real place, returned
+    private static Vector3 LookAhead(ZDOMan man, ZNetPeer peer)
+    {
         if (ZNet.instance.IsServer())
         {
-            FollowCharacter(man, peer.m_peer);
-            place = peer.m_peer.m_refPos;
-
-            // only for choosing what to send: the map and the choice of who takes care of what use the real place
-            peer.m_peer.m_refPos = Goals.TryGetValue(peer.m_peer, out Vector3 goal)
-                ? goal
-                : place + Ahead(peer.m_peer, place);
+            FollowCharacter(man, peer);
         }
+
+        Vector3 place = peer.m_refPos;
+        if (ZNet.instance.IsServer())
+        {
+            peer.m_refPos = Goals.TryGetValue(peer, out Vector3 goal) ? goal : place + Ahead(peer, place);
+        }
+
+        return RuleLog.Decision("SendTurns.LookAhead", place);
+    }
+
+    private static int Serve(ZDOMan man, ZDOMan.ZDOPeer peer, double share, double budget)
+    {
+        Vector3 place = LookAhead(man, peer.m_peer);
 
         double began = Clock.Elapsed.TotalMilliseconds;
         int bytes = 0;
@@ -174,8 +187,7 @@ internal static class SendTurns
             int last = Pass(man, peer);
             bytes = last;
             passes++;
-            while (Clock.Elapsed.TotalMilliseconds < budget && !_noRoom &&
-                   SendRules.MaySendMore(passes, _usedUp ? SendRules.GameWindow : last, bytes, share))
+            while (Clock.Elapsed.TotalMilliseconds < budget && MaySendMore(passes, last, bytes, share))
             {
                 last = Pass(man, peer);
                 bytes += last;

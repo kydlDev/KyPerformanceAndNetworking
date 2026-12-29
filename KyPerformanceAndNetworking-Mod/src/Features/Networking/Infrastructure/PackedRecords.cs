@@ -34,6 +34,12 @@ internal static class PackedRecords
     /// <summary>The size of the last records before they were packed, in bytes.</summary>
     internal static int LastSize { get; set; }
 
+    private static bool MayPack(ZNetPeer peer, PackingPays pays, double now)
+    {
+        bool may = Talk.Has(peer, Ability) && pays.MayTry(now) && SteamLine.Of(peer.m_socket) != null;
+        return RuleLog.Decision("PackedRecords.MayPack", may);
+    }
+
     /// <summary>Expected outcome: true when the records are on their way as a pack.</summary>
     internal static bool TrySend(ZRpc side, ZPackage records)
     {
@@ -41,8 +47,7 @@ internal static class PackedRecords
         ZNetPeer peer = ZNet.instance.GetPeers().FirstOrDefault(one => one.m_rpc == side);
         PackingPays pays = _pays.GetOrCreateValue(side);
         double now = Time.realtimeSinceStartupAsDouble;
-        bool may = peer != null && Talk.Has(peer, Ability) && records.Size() >= Packing.Least;
-        may = may && pays.MayTry(now) && SteamLine.Of(peer.m_socket) != null;
+        bool may = peer != null && records.Size() >= Packing.Least && MayPack(peer, pays, now);
         byte[] packed = null;
         bool changes = peer != null && LifecycleRules.IsAttached(NetworkingFeature.Changed.State) &&
                        ChangedRecords.TrySend(peer, records);
@@ -62,7 +67,8 @@ internal static class PackedRecords
             }
         }
 
-        NetworkingFeature.Packed.Counter.Count(packed != null || changes);
+        bool sent = changes || packed != null;
+        NetworkingFeature.Packed.Counter.Count(sent);
         if (RuleLog.Due("PackedRecords.TrySend", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PackedRecords.TrySend", RuleLog.DetailSeconds, $"PackedRecords.TrySend: {records.Size()} " +
@@ -70,7 +76,7 @@ internal static class PackedRecords
                                                                           $"{packed?.Length}");
         }
 
-        return packed != null || changes;
+        return sent;
     }
 
     /// <summary>Gives a whole message to the game, as if it had come the usual way.</summary>

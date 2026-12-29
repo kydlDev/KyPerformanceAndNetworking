@@ -231,10 +231,16 @@ internal sealed class OwedRecords<T>
         }
     }
 
+    private static bool Counts(T record, Zone zone, IRecordView<T> view)
+    {
+        bool here = view.Owes(record) && view.ZoneOf(record) == zone.Id;
+        return RuleLog.Decision("OwedRecords.Counts", here && (zone.Near || view.IsSeenFromFar(record)));
+    }
+
     // expected outcome: true when it is owed and was not on the list yet; one that did not change waits for its turn
     private bool Take(T record, Zone zone, IRecordView<T> view, bool changed)
     {
-        bool counts = view.Owes(record) && view.ZoneOf(record) == zone.Id && (zone.Near || view.IsSeenFromFar(record));
+        bool counts = Counts(record, zone, view);
         bool isNew = counts && (zone.Near ? _near : _far).Add(record);
         if (counts && (isNew || changed))
         {

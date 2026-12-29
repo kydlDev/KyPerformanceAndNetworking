@@ -42,11 +42,16 @@ internal static class SmelterCatchUp
     private static readonly Action<Smelter, string> QueueProcessed =
         AccessTools.MethodDelegate<Action<Smelter, string>>(AccessTools.Method(typeof(Smelter), "QueueProcessed"));
 
+    private static ZDO OwnRecord(ZNetView view)
+    {
+        bool own = view && view.IsValid() && view.IsOwner();
+        return RuleLog.Decision("SmelterCatchUp.OwnRecord", own ? view.GetZDO() : null);
+    }
+
     /// <summary>Expected outcome: true when the time was made up here; false leaves the smelter to the game.</summary>
     internal static bool TryRun(Smelter smelter)
     {
-        ZNetView view = View(smelter);
-        ZDO record = view && view.IsValid() && view.IsOwner() ? view.GetZDO() : null;
+        ZDO record = OwnRecord(View(smelter));
         bool rests = record != null && Rests(smelter, record);
         bool behind = record != null && !rests && Behind(record) >= WorthIt;
         if (rests)
@@ -117,8 +122,8 @@ internal static class SmelterCatchUp
 
     private static float Behind(ZDO record)
     {
-        DateTime now = ZNet.instance.GetTime();
-        double since = (now - new DateTime(record.GetLong(ZDOVars.s_startTime, now.Ticks), now.Kind)).TotalSeconds;
+        long now = ZNet.instance.GetTime().Ticks;
+        double since = TimeSpan.FromTicks(now - record.GetLong(ZDOVars.s_startTime, now)).TotalSeconds;
         float behind = record.GetFloat(ZDOVars.s_accTime) + (float)since;
         if (RuleLog.Due("SmelterCatchUp.Behind", RuleLog.DetailSeconds))
         {

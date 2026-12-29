@@ -39,26 +39,32 @@ internal static class AnimalTestHooks
     [TestHook("KyPerformanceAndNetworking.animalsNow")]
     private static string Now()
     {
-        int fallen = 0, gone = 0, far = 0, standing = 0;
+        int fallen = 0, far = 0, standing = 0;
+        int gone = Places.Keys.Count(id => ZDOMan.instance.GetZDO(id) == null);
         foreach (KeyValuePair<ZDOID, Vector3> one in Places)
         {
             ZDO record = ZDOMan.instance.GetZDO(one.Key);
             Vector3 at = record?.GetPosition() ?? one.Value;
             bool falls = record != null && one.Value.y - at.y > Fallen;
             fallen += falls ? 1 : 0;
-            gone += record == null ? 1 : 0;
+
             far += Utils.DistanceXZ(at, one.Value) > Far ? 1 : 0;
             standing += record is { Created: true } ? 1 : 0;
             if (falls && fallen <= Shown)
             {
-                ModLog.Info($"AnimalTestHooks: fallen from {one.Value} to {at}, " +
-                            $"{ZNetScene.instance.GetPrefab(record.GetPrefab())?.name}");
+                ModLog.Info($"AnimalTestHooks: fallen from {one.Value} to {at}, {NameOf(record)}");
             }
         }
 
         string text = $"fallen {fallen}, gone {gone}, far {far} of {Places.Count}, objects {standing}";
         ModLog.Info($"AnimalTestHooks.Now: {text}");
         return text;
+    }
+
+    private static string NameOf(ZDO record)
+    {
+        GameObject prefab = ZNetScene.instance.GetPrefab(record.GetPrefab());
+        return prefab == null ? "unknown" : prefab.name;
     }
 
     private static IEnumerable<ZDO> All()

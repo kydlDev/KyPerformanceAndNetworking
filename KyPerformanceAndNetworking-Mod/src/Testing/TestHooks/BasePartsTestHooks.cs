@@ -19,43 +19,50 @@ internal static class BasePartsTestHooks
     private const int MostKinds = 70;
     private static readonly List<Action> Undo = new();
 
+    private static readonly Dictionary<string, Func<int>> Ways = new()
+    {
+        ["nothing"] = () => 0,
+        ["drawing"] = () => Off(Renderers()),
+        ["shadows"] = () => NoShadows(),
+        ["blocks"] = () => Off(Blocks()),
+        ["details"] = () => Off(Object.FindObjectsByType<LODGroup>(FindObjectsSortMode.None)
+            .Where(one => one.enabled).ToList(), (one, on) => one.enabled = on),
+        ["wear"] = () => Off(All<WearNTearUpdater>()),
+        ["objects"] = () => Off(All<ZNetScene>()),
+        ["records"] = () => Off(All<ZNet>()),
+        ["camera"] = () => Off(All<Camera>()),
+        ["physics"] = () => NoPhysics(),
+        ["all"] = () => Gone(),
+        ["lights"] = () => Off(All<Light>()),
+        ["particles"] = () => Off(Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)
+            .Where(one => one.isPlaying).ToList(), Run),
+        ["weather"] = () => Off(Weather()),
+        ["drawn particles"] = () => Off(Object.FindObjectsByType<ParticleSystemRenderer>(FindObjectsSortMode.None)
+            .Where(one => one.enabled).ToList<Renderer>()),
+        ["grass"] = () => Off(All<InstanceRenderer>()),
+        ["pieces"] = () => Off(DrawnIn<WearNTear>()),
+        ["plants"] = () => Off(DrawnIn<Pickable>()),
+        ["sounds"] = () => Off(All<AudioSource>()),
+        ["far pieces 64"] = () => Asleep(64f),
+        ["far pieces 32"] = () => Asleep(32f)
+    };
+
     /// Switches one part off and everything else on again. "nothing" switches all of it on. Returns what was changed.
     [TestHook("KyPerformanceAndNetworking.baseWithout")]
     private static string BaseWithout(string part)
     {
         Undo.ForEach(step => step());
         Undo.Clear();
-        int changed = part switch
-        {
-            "nothing" => 0,
-            "drawing" => Off(Renderers()),
-            "shadows" => NoShadows(),
-            "blocks" => Off(Blocks()),
-            "details" => Off(Object.FindObjectsByType<LODGroup>(FindObjectsSortMode.None)
-                .Where(one => one.enabled).ToList(), (one, on) => one.enabled = on),
-            "wear" => Off(All<WearNTearUpdater>()),
-            "objects" => Off(All<ZNetScene>()),
-            "records" => Off(All<ZNet>()),
-            "camera" => Off(All<Camera>()),
-            "physics" => NoPhysics(),
-            "all" => Gone(),
-            "lights" => Off(All<Light>()),
-            "particles" => Off(Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)
-                .Where(one => one.isPlaying).ToList(), Run),
-            "weather" => Off(Weather()),
-            _ when part.StartsWith("weather ") => Off(Layer(int.Parse(part.Substring(8)))),
-            "drawn particles" => Off(Object.FindObjectsByType<ParticleSystemRenderer>(FindObjectsSortMode.None)
-                .Where(one => one.enabled).ToList<Renderer>()),
-            "grass" => Off(All<InstanceRenderer>()),
-            "pieces" => Off(DrawnIn<WearNTear>()),
-            "plants" => Off(DrawnIn<Pickable>()),
-            "sounds" => Off(All<AudioSource>()),
-            "far pieces 64" => Asleep(64f),
-            "far pieces 32" => Asleep(32f),
-            _ => throw new ArgumentException($"unknown part {part}")
-        };
+        int changed = part.StartsWith("weather ", StringComparison.Ordinal)
+            ? Off(Layer(int.Parse(part.Substring(8))))
+            : Way(part)();
         ModLog.Info($"BasePartsTestHooks.BaseWithout: {part}, {changed} changed");
         return $"without {part}: {changed}";
+    }
+
+    private static Func<int> Way(string part)
+    {
+        return Ways.TryGetValue(part, out Func<int> way) ? way : throw new ArgumentException($"unknown part {part}");
     }
 
     /// Gives the blocks of buildings another limit of memory; 0 is the usual one, -1 none. Returns it.

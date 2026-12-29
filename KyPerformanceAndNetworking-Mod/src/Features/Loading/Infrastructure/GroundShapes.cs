@@ -63,14 +63,24 @@ internal static class GroundShapes
         return must;
     }
 
+    private static bool HasPoints(Mesh picture)
+    {
+        return RuleLog.Decision("GroundShapes.HasPoints", picture != null && picture.vertexCount > 0);
+    }
+
+    private static bool MayWait(Heightmap ground)
+    {
+        bool may = !_drawing && !ground.IsDistantLod && !SpareTime.Loading && IsFar(ground);
+        return RuleLog.Decision("GroundShapes.MayWait", may);
+    }
+
     /// <summary>Must the picture of the ground be made now?</summary>
     internal static bool MustDraw(Heightmap ground, Mesh picture)
     {
         BuiltShape shape = ShapeOf(ground);
-        bool old = picture != null && picture.vertexCount > 0;
+        bool old = HasPoints(picture);
         bool done = NoScreen || (shape.Drawn && old);
-        bool later = !done && !_drawing && old && !ground.IsDistantLod;
-        later = later && !SpareTime.Loading && IsFar(ground);
+        bool later = !done && old && MayWait(ground);
         if (later && !Waiting.ContainsKey(ground))
         {
             Waiting[ground] = Time.time;

@@ -151,17 +151,28 @@ internal static class FastLane
         }
     }
 
+    private static ZDO RecordOf(Character one)
+    {
+        ZNetView view = one == null || one.IsAttached() ? null : one.GetComponent<ZNetView>();
+        return RuleLog.Decision("FastLane.RecordOf", view == null ? null : view.GetZDO());
+    }
+
+    private static bool RunsHere(ZDO record)
+    {
+        bool runs = record != null && record.IsOwner() &&
+                    record.GetConnectionZDOID(ZDOExtraData.ConnectionType.SyncTransform).IsNone();
+        return RuleLog.Decision("FastLane.RunsHere", runs);
+    }
+
     // what this PC runs and what moved: players first, then the rest
     private static List<ZDO> OwnMovers()
     {
         var movers = new List<ZDO>();
         foreach (Character one in Character.GetAllCharacters())
         {
-            ZDO record = one == null || one.IsAttached() ? null : one.GetComponent<ZNetView>()?.GetZDO();
-            bool runs = record != null && record.IsOwner() &&
-                        record.GetConnectionZDOID(ZDOExtraData.ConnectionType.SyncTransform).IsNone();
-            if (runs && (!Told.TryGetValue(record.m_uid, out Vector3 last) ||
-                         Vector3.Distance(last, record.GetPosition()) > Moved))
+            ZDO record = RecordOf(one);
+            if (RunsHere(record) && (!Told.TryGetValue(record.m_uid, out Vector3 last) ||
+                                     Vector3.Distance(last, record.GetPosition()) > Moved))
             {
                 Told[record.m_uid] = record.GetPosition();
                 movers.Insert(one.IsPlayer() ? 0 : movers.Count, record);

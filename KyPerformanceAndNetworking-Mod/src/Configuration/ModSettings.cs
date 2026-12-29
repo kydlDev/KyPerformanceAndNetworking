@@ -412,6 +412,13 @@ internal static class ModSettings
             "no raid that waits for you for hours, and none that spreads over the land around it.",
             "raids get easier: you can run away until the time is over, and then you miss what its creatures would " +
             "have dropped."));
+        BindThings(c);
+        BindLooks(c);
+        ModLog.Verbose($"ModSettings.BindGameplay: {c.Count} setting(s) bound so far");
+    }
+
+    private static void BindThings(ConfigFile c)
+    {
         MergeDroppedItems = c.Bind(GameplayChanges, "Merge Dropped Items", false, SettingText.ServerChange(
             "Equal items that lie within 4 meters of each other become one stack. The game itself does that only " +
             "with more than 200 items around.",
@@ -449,6 +456,11 @@ internal static class ModSettings
                 "faster loading and less network traffic in worlds that have many of these objects.",
                 "such objects no longer show in the distance and appear only when you come closer, also those that " +
                 "another mod marked on purpose."));
+        ModLog.Verbose($"ModSettings.BindThings: {c.Count} setting(s) bound so far");
+    }
+
+    private static void BindLooks(ConfigFile c)
+    {
         LessSmokeAndDust = c.Bind(GameplayChanges, "Less Smoke And Building Dust", false, SettingText.OwnChange(
             "Fires in the open make a third of the smoke, and building or breaking pieces makes a third of the dust. " +
             "Smoke under a roof or between walls stays the same and still hurts.",
@@ -462,7 +474,7 @@ internal static class ModSettings
             "Shows only a quarter of the bees around a beehive. The honey stays the same.",
             "more FPS near many beehives.",
             "only what you see: the hives look less busy."));
-        ModLog.Verbose($"ModSettings.BindGameplay: {c.Count} setting(s) bound so far");
+        ModLog.Verbose($"ModSettings.BindLooks: {c.Count} setting(s) bound so far");
     }
 
     /// Expected outcome: all of [DebugLog] is bound.

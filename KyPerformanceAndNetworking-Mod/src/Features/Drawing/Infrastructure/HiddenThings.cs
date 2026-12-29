@@ -58,31 +58,41 @@ internal static class HiddenThings
     private static int _next;
     private static int _told;
 
+    private static void Search(Vector3 eye, float now)
+    {
+        var speed = Vector3.ClampMagnitude((eye - _eyeBefore) / Mathf.Max(Time.unscaledDeltaTime, 0.001f), Fastest);
+        _eyeBefore = eye;
+        if (HiddenRules.HasMoved((eye - _standsAt).magnitude))
+        {
+            _standsAt = eye;
+            _standsSince = now;
+        }
+
+        Find();
+        MeasureSome();
+        bool begins = _watch.IsIdle && now >= _searchAt && TakeNews();
+        if (begins)
+        {
+            bool calm = HiddenRules.IsCalm(now - _standsSince);
+            float rest = (float)(_watch.TookSeconds * HiddenRules.Rest(SystemInfo.processorCount));
+            _searchAt = now + Mathf.Max(calm ? CalmSeconds : SearchSeconds, rest);
+            _watch.Begin(WallBoxes.Of(eye), WallBoxes.Of(eye + speed * Ahead));
+        }
+
+        if (RuleLog.Due("HiddenThings.Search", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("HiddenThings.Search", RuleLog.DetailSeconds, $"HiddenThings.Search: at {now:0}s, " +
+                $"begins={begins}");
+        }
+    }
+
     internal static void Round(float now)
     {
         Camera camera = Utils.GetMainCamera();
         _watch ??= new WallWatch();
         if (camera != null && !SpareTime.Loading && !_watch.HasFailed)
         {
-            Vector3 eye = camera.transform.position;
-            var speed = Vector3.ClampMagnitude((eye - _eyeBefore) / Mathf.Max(Time.unscaledDeltaTime, 0.001f),
-                Fastest);
-            _eyeBefore = eye;
-            if (HiddenRules.HasMoved((eye - _standsAt).magnitude))
-            {
-                _standsAt = eye;
-                _standsSince = now;
-            }
-
-            Find();
-            MeasureSome();
-            if (_watch.IsIdle && now >= _searchAt && TakeNews())
-            {
-                bool calm = HiddenRules.IsCalm(now - _standsSince);
-                float rest = (float)(_watch.TookSeconds * HiddenRules.Rest(SystemInfo.processorCount));
-                _searchAt = now + Mathf.Max(calm ? CalmSeconds : SearchSeconds, rest);
-                _watch.Begin(WallBoxes.Of(eye), WallBoxes.Of(eye + speed * Ahead));
-            }
+            Search(camera.transform.position, now);
         }
 
         if (_watch.HasFailed && Things.Count > 0)

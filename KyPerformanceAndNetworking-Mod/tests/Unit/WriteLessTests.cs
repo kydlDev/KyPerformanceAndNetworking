@@ -77,6 +77,16 @@ public class WriteLessTests
         Assert.That(QuietRules.TellsSpeed(speed, change, told), Is.EqualTo(expected));
     }
 
+    private static double Seconds(long from, long until)
+    {
+        return Math.Max(0d, TimeSpan.FromTicks(until - from).TotalSeconds);
+    }
+
+    private static double Burnt(bool burns, double seconds, double perFuel)
+    {
+        return burns ? seconds / perFuel : 0d;
+    }
+
     [TestCase(1)]
     [TestCase(2)]
     [TestCase(3)]
@@ -97,24 +107,18 @@ public class WriteLessTests
             looks++;
             lit = random.Next(40) == 0 ? !lit : lit;
             bool burns = lit && fuel > 0d;
-            gameFuel = Math.Max(0d, gameFuel - (lit && now > 0L ? 2d / PerFuel : 0d));
-
-            double Since(long until)
-            {
-                return Math.Max(0d, TimeSpan.FromTicks(until - storedAt).TotalSeconds);
-            }
-
-            SlowBurnStep step = burn.Look(now, burns, Since(now), fuel, PerFuel);
+            gameFuel = Math.Max(0d, gameFuel - Burnt(lit && now > 0L, 2d, PerFuel));
+            SlowBurnStep step = burn.Look(now, burns, Seconds(storedAt, now), fuel, PerFuel);
             if (step == SlowBurnStep.Settle)
             {
-                fuel -= burn.Before ? Since(burn.BeforeAt) / PerFuel : 0d;
+                fuel -= Burnt(burn.Before, Seconds(storedAt, burn.BeforeAt), PerFuel);
                 storedAt = burn.BeforeAt;
             }
 
             if (step != SlowBurnStep.Wait)
             {
                 stores++;
-                fuel = Math.Max(0d, fuel - (burns ? Since(now) / PerFuel : 0d));
+                fuel = Math.Max(0d, fuel - Burnt(burns, Seconds(storedAt, now), PerFuel));
                 storedAt = now;
                 Assert.That(fuel, Is.EqualTo(gameFuel).Within(1e-6), $"look {looks}, {step}");
             }

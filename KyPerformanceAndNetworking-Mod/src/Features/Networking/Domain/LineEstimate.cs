@@ -107,14 +107,9 @@ internal sealed class LineEstimate
         return RuleLog.Decision("LineEstimate.IsDue", now >= _readAt);
     }
 
-    /// <summary>A new reading. Expected outcome: the window after it.</summary>
-    /// <param name="now">Seconds.</param>
-    /// <param name="ping">The delay there and back, in milliseconds.</param>
-    /// <param name="quality">The share of the data that arrives, 0 to 1.</param>
-    /// <param name="queueMs">How long new data would wait before it leaves this PC.</param>
-    internal int Read(double now, int ping, float quality, double queueMs)
+    // the lowest delay of two periods, and how far the last ones are above it
+    private void Note(double now, int ping)
     {
-        _readAt = now + ReadSeconds;
         if (now >= _periodEnds)
         {
             _lowestBefore = _lowestNow;
@@ -126,6 +121,23 @@ internal sealed class LineEstimate
         _recent[_readings % Recent] = ping;
         _readings++;
         _rise = _readings < Recent ? 0 : _recent.Min() - LowestPing;
+
+        if (RuleLog.Due("LineEstimate.Note", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("LineEstimate.Note", RuleLog.DetailSeconds, $"LineEstimate.Note: ping={ping}ms, " +
+                $"lowest={LowestPing}ms, above={_rise}ms");
+        }
+    }
+
+    /// <summary>A new reading. Expected outcome: the window after it.</summary>
+    /// <param name="now">Seconds.</param>
+    /// <param name="ping">The delay there and back, in milliseconds.</param>
+    /// <param name="quality">The share of the data that arrives, 0 to 1.</param>
+    /// <param name="queueMs">How long new data would wait before it leaves this PC.</param>
+    internal int Read(double now, int ping, float quality, double queueMs)
+    {
+        _readAt = now + ReadSeconds;
+        Note(now, ping);
         Trouble = quality < GoodQuality || queueMs > LongWait || _rise > QueueingMs;
         Wanted = _full;
         _full = false;

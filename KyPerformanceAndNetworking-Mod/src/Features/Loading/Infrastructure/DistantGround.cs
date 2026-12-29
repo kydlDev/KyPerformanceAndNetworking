@@ -60,6 +60,24 @@ internal static class DistantGround
         return prepared;
     }
 
+    private static void Show(Heightmap ground, Mesh mesh)
+    {
+        Mesh old = Picture(ground);
+        Picture(ground) = mesh;
+        Shown(ground).mesh = mesh;
+        Ready.Remove(ground);
+        if (old != null)
+        {
+            Object.Destroy(old);
+        }
+
+        if (RuleLog.Due("DistantGround.Show", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("DistantGround.Show", RuleLog.DetailSeconds, $"DistantGround.Show: {mesh.vertexCount} " +
+                $"point(s), {Ready.Count} left");
+        }
+    }
+
     /// <summary>Expected outcome: true when the prepared picture is shown; false leaves it to the game.</summary>
     internal static bool TryShow(Heightmap ground)
     {
@@ -69,14 +87,7 @@ internal static class DistantGround
         bool show = fits && !CheckMode.On;
         if (show)
         {
-            Mesh old = Picture(ground);
-            Picture(ground) = ready.Mesh;
-            Shown(ground).mesh = ready.Mesh;
-            Ready.Remove(ground);
-            if (old != null)
-            {
-                Object.Destroy(old);
-            }
+            Show(ground, ready.Mesh);
         }
         else if (known && !fits)
         {

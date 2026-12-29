@@ -49,6 +49,13 @@ internal sealed class FrameBudget
     /// <summary>All the time this frame has for work that can wait.</summary>
     internal double TotalMs { get; private set; } = LeastMs;
 
+    // many in a row are no freezes: the game has become that slow
+    private bool IsFreeze(bool tooLong)
+    {
+        _freezes = tooLong ? _freezes + 1 : 0;
+        return RuleLog.Decision("FrameBudget.IsFreeze", tooLong && _freezes <= FreezesInARow);
+    }
+
     /// <summary>A new frame starts. Expected outcome: its amount of time in <see cref="TotalMs" />.</summary>
     /// <param name="lastFrameMs">How long the frame before took.</param>
     /// <param name="loading">Is a loading screen up? Then nobody sees a long frame.</param>
@@ -56,8 +63,7 @@ internal sealed class FrameBudget
     {
         double usual = UsualFrameMs > 0d ? UsualFrameMs : lastFrameMs;
         _long = !loading && lastFrameMs > usual * EmptyFactor ? _long + 1 : 0;
-        _freezes = lastFrameMs > usual * FreezeFactor ? _freezes + 1 : 0;
-        bool freeze = _freezes > 0 && _freezes <= FreezesInARow;
+        bool freeze = IsFreeze(lastFrameMs > usual * FreezeFactor);
         bool late = lastFrameMs > usual * LateFactor;
         _rest = freeze ? RestFrames : Math.Max(0, _rest - 1);
         _share = late ? Math.Max(LeastMs, _share * ShrinkFactor) : Math.Min(MostMs, _share + GrowMs);

@@ -112,16 +112,28 @@ internal static class FarSounds
         }
     }
 
-    private static void LookAt(ZSFX sound, Vector3 ear)
+    private static void Pause(ZSFX sound, AudioSource source, bool pauses)
     {
-        (AudioSource source, bool loops, bool fits) = Known(sound);
-        bool paused = Paused.Contains(sound) && !source.isPlaying;
-        bool silenced = loops && SilentRest && HearingRules.IsSilenced(TurnedDown(sound), LeftVolume(sound));
-        bool far = fits && HearingRules.Pauses(Vector3.Distance(sound.transform.position, ear), source.maxDistance,
-            paused);
-        bool runs = loops && (paused || source.isPlaying);
-        bool pauses = runs && (silenced || far || EqualSounds.Has(sound));
-        if (pauses && silenced)
+        if (pauses)
+        {
+            source.Pause();
+            Paused.Add(sound);
+        }
+        else
+        {
+            source.UnPause();
+            Paused.Remove(sound);
+        }
+
+        if (RuleLog.Due("FarSounds.Pause", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarSounds.Pause", RuleLog.DetailSeconds, $"FarSounds.Pause: {sound.name}, pauses={pauses}");
+        }
+    }
+
+    private static void Note(ZSFX sound, bool silenced)
+    {
+        if (silenced)
         {
             Silenced.Add(sound);
         }
@@ -130,19 +142,41 @@ internal static class FarSounds
             Silenced.Remove(sound);
         }
 
-        if (pauses && !paused)
+        if (RuleLog.Due("FarSounds.Note", RuleLog.DetailSeconds))
         {
-            source.Pause();
-            Paused.Add(sound);
+            RuleLog.Every("FarSounds.Note", RuleLog.DetailSeconds, $"FarSounds.Note: {sound.name}, " +
+                $"silenced={silenced}");
         }
-        else if (paused && !pauses)
+    }
+
+    private static bool Runs(AudioSource source, bool loops, bool paused)
+    {
+        return RuleLog.Decision("FarSounds.Runs", loops && (paused || source.isPlaying));
+    }
+
+    private static bool IsFar(ZSFX sound, AudioSource source, Vector3 ear, bool paused)
+    {
+        float metres = Vector3.Distance(sound.transform.position, ear);
+        return RuleLog.Decision("FarSounds.IsFar", HearingRules.Pauses(metres, source.maxDistance, paused));
+    }
+
+    private static bool IsSilenced(ZSFX sound, bool loops)
+    {
+        return RuleLog.Decision("FarSounds.IsSilenced",
+            loops && SilentRest && HearingRules.IsSilenced(TurnedDown(sound), LeftVolume(sound)));
+    }
+
+    private static void LookAt(ZSFX sound, Vector3 ear)
+    {
+        (AudioSource source, bool loops, bool fits) = Known(sound);
+        bool paused = Paused.Contains(sound) && !source.isPlaying;
+        bool silenced = IsSilenced(sound, loops);
+        bool far = fits && IsFar(sound, source, ear, paused);
+        bool pauses = Runs(source, loops, paused) && (silenced || far || EqualSounds.Has(sound));
+        Note(sound, pauses && silenced);
+        if (pauses != paused)
         {
-            source.UnPause();
-            Paused.Remove(sound);
-        }
-        else
-        {
-            // it stays as it is
+            Pause(sound, source, pauses);
         }
 
         AmbienceFeature.Sounds.Counter.Count(pauses);

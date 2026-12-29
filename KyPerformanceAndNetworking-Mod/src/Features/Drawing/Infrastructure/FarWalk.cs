@@ -159,6 +159,22 @@ internal sealed class FarWalk
         }
     }
 
+    private void Look(FarPart part, Vector3 eye, float tangent)
+    {
+        bool goes = part.IsThere && part.MayGo(eye, tangent, _limit);
+        if (goes != part.IsGone)
+        {
+            Gone += goes ? 1 : -1;
+            part.Show(!goes);
+        }
+
+        part.StandStill(true);
+        if (RuleLog.Due("FarWalk.Look.Part", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("FarWalk.Look.Part", RuleLog.DetailSeconds, $"FarWalk.Look: {_name}, one part, goes={goes}");
+        }
+    }
+
     private void Look(ZNetView thing, Vector3 eye, float tangent)
     {
         bool here = thing != null;
@@ -179,15 +195,7 @@ internal sealed class FarWalk
 
         for (int i = 0; parts != null && i < parts.Count; i++)
         {
-            FarPart part = parts[i];
-            bool goes = part.IsThere && part.MayGo(eye, tangent, _limit);
-            if (goes != part.IsGone)
-            {
-                Gone += goes ? 1 : -1;
-                part.Show(!goes);
-            }
-
-            part.StandStill(true);
+            Look(parts[i], eye, tangent);
         }
 
         if (RuleLog.Due("FarWalk.Look", RuleLog.DetailSeconds))

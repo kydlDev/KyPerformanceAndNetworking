@@ -132,6 +132,23 @@ internal sealed class GarbageTiming
         return step;
     }
 
+    private double Pause(bool moreParts)
+    {
+        return RuleLog.Decision("GarbageTiming.Pause", _playBytes > 0L && !moreParts ? Breath : RestSeconds);
+    }
+
+    private bool Holds(bool fight, long used, double now, bool quiet)
+    {
+        long most = quiet ? QuietBytes : _playBytes;
+        bool holds = used - _base < most;
+        if (_phase == Phase.Fight)
+        {
+            holds = fight && now - _since < FightSeconds && used - _base < FightBytes;
+        }
+
+        return RuleLog.Decision("GarbageTiming.Holds", holds);
+    }
+
     private GarbageStep InPlay(bool fight, long used, bool moreParts, double now, bool quiet)
     {
         GarbageStep step = GarbageStep.Usual;
@@ -141,10 +158,7 @@ internal sealed class GarbageTiming
                 Enter(Phase.Usual, used, now);
                 step = GarbageStep.Full;
                 break;
-            case Phase.Fight when fight && now - _since < FightSeconds && used - _base < FightBytes:
-                step = GarbageStep.Hold;
-                break;
-            case Phase.Play when used - _base < (quiet ? QuietBytes : _playBytes):
+            case Phase.Fight or Phase.Play when Holds(fight, used, now, quiet):
                 step = GarbageStep.Hold;
                 break;
             case Phase.Fight:
@@ -157,7 +171,7 @@ internal sealed class GarbageTiming
                 break;
             case Phase.Parts:
                 Enter(Phase.Usual, used, now);
-                _restUntil = now + (_playBytes > 0L && !moreParts ? Breath : RestSeconds);
+                _restUntil = now + Pause(moreParts);
                 break;
             default:
                 step = AfterRest(fight, used, now);

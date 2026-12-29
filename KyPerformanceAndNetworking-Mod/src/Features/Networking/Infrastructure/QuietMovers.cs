@@ -70,12 +70,18 @@ internal static class QuietMovers
         return busy;
     }
 
+    private static bool Carries(ZSyncTransform thing)
+    {
+        bool carries = thing.GetComponent<Container>() != null || thing.GetComponent<Ship>() != null ||
+                       thing.GetComponent<Vagon>() != null || thing.GetComponent<Projectile>() != null;
+        return RuleLog.Decision("QuietMovers.Carries",
+            carries || thing.GetComponentInChildren<Sadle>(true) != null);
+    }
+
     private static Mover Make(ZSyncTransform thing)
     {
         Character creature = thing.GetComponent<Character>();
-        bool carries = thing.GetComponent<Container>() != null || thing.GetComponent<Ship>() != null ||
-                       thing.GetComponent<Vagon>() != null || thing.GetComponent<Projectile>() != null;
-        carries = carries || thing.GetComponentInChildren<Sadle>(true) != null;
+        bool carries = Carries(thing);
         Kind kind = Kind.Other;
         if (!carries && creature != null && !creature.IsPlayer())
         {

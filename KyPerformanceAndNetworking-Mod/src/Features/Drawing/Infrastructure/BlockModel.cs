@@ -253,8 +253,7 @@ internal sealed class BlockModel
             _parts.AddRange(parts);
             foreach (PieceParts.Part part in parts)
             {
-                bool wanted = part.Drawn || part.Shades;
-                int count = wanted ? Mathf.Min(part.Mesh.subMeshCount, part.Materials.Length) : 0;
+                int count = CountOf(part);
                 for (int i = 0; i < count; i++)
                 {
                     Collect(part, i, toCell * part.At, groups);
@@ -315,6 +314,13 @@ internal sealed class BlockModel
                                                                             $"shades={part.Shades}, with " +
                                                                             $"others={castsWithOthers}");
         }
+    }
+
+    private static int CountOf(PieceParts.Part part)
+    {
+        bool wanted = part.Drawn || part.Shades;
+        return RuleLog.Decision("BlockModel.CountOf",
+            wanted ? Mathf.Min(part.Mesh.subMeshCount, part.Materials.Length) : 0);
     }
 
     private static bool HasPoints(PieceParts.Part part)

@@ -13,8 +13,8 @@ public class ExactlyTests
     public void Same_IsTheAnswerOfEquals_ForEveryNumber()
     {
         Props.Check(Prop.ForAll(Props.AnyFiniteFloat().ToArbitrary(), Props.AnyFiniteFloat().ToArbitrary(),
-            (one, other) => Exactly.Same(one, other) == one.Equals(other) && Exactly.Same(one, one) &&
-                            Exactly.Same((double)one, other) == ((double)one).Equals(other)));
+            (one, other) => Exactly.Same(one, one) && Exactly.Same(one, other).Equals(one.Equals(other)) &&
+                            Exactly.Same((double)one, other).Equals(((double)one).Equals(other))));
     }
 
     [Test]

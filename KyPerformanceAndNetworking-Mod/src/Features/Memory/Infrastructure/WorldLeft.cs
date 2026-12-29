@@ -30,19 +30,22 @@ internal static class WorldLeft
         records.TrimExcess();
         HeightmapBuilder builder = HeightmapBuilder.instance;
         object key = builder == null ? null : Lock.GetValue(builder);
-        int ground = 0;
-        if (key != null)
-        {
-            // the thread that builds takes this lock whenever it touches the lists
-            lock (key)
-            {
-                // between two of its steps the thread counts on the first ordered piece being there
-                ground = Empty(Ordered.GetValue(builder), 1) + Empty(Finished.GetValue(builder), 0);
-            }
-        }
+        int ground = key == null ? 0 : EmptyGround(key, builder);
 
         MemoryFeature.Leaving.Counter.Count(true);
         ModLog.Verbose($"WorldLeft.LetGo: {empty} empty record(s), {ground} piece(s) of ground");
+    }
+
+    /// <param name="key">The thread that builds takes this lock whenever it touches the lists.</param>
+    /// <param name="builder">The one with the lists.</param>
+    private static int EmptyGround(object key, HeightmapBuilder builder)
+    {
+        lock (key)
+        {
+            // between two of its steps the thread counts on the first ordered piece being there
+            int ground = Empty(Ordered.GetValue(builder), 1) + Empty(Finished.GetValue(builder), 0);
+            return RuleLog.Decision("WorldLeft.EmptyGround", ground);
+        }
     }
 
     private static int Empty(object list, int keep)

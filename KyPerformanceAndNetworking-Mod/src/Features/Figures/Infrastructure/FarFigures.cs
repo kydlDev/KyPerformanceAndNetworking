@@ -96,13 +96,18 @@ internal static class FarFigures
         }
     }
 
+    private static bool IsPaused(Figure figure)
+    {
+        bool paused = figure.Body != null && figure.Body.isActiveAndEnabled is false &&
+                      figure.Body.gameObject.activeInHierarchy;
+        return RuleLog.Decision("FarFigures.IsPaused", paused);
+    }
+
     // returns whether it moved
     private static bool Step(Character one, Figure figure)
     {
         figure.Waited += Time.deltaTime;
-        bool here = one != null && figure.Body != null && figure.Body.isActiveAndEnabled is false &&
-                    figure.Body.gameObject.activeInHierarchy;
-        bool due = here && AnimationPace.Due(figure.Pace, figure.Waited);
+        bool due = one != null && IsPaused(figure) && AnimationPace.Due(figure.Pace, figure.Waited);
         if (one != null && (IsAwake(one) || (due && MustBeFull(one, figure))))
         {
             Change(figure, Pace.Full, 0);
@@ -130,15 +135,20 @@ internal static class FarFigures
         return RuleLog.Decision("FarFigures.IsAwake", mind != null ? mind.IsAlerted() : one.InAttack());
     }
 
-    // blows are timed by the animation, and the engine itself leaves out figures behind the camera
-    private static bool MustBeFull(Character one, Figure figure)
+    private static bool Fights(Character one)
     {
         BaseAI mind = one.GetBaseAI();
         bool fights = one.IsBoss() || one.InAttack() || one.IsStaggering() || one.IsDead();
         fights = fights || one.IsAttached() || (mind != null && mind.IsAlerted());
+        return RuleLog.Decision("FarFigures.Fights", fights);
+    }
+
+    // blows are timed by the animation, and the engine itself leaves out figures behind the camera
+    private static bool MustBeFull(Character one, Figure figure)
+    {
         bool left = figure.Body == null || (figure.Body.cullingMode != AnimatorCullingMode.AlwaysAnimate &&
                                             !figure.Skins.Any(skin => skin != null && skin.isVisible));
-        return RuleLog.Decision("FarFigures.MustBeFull", fights || left);
+        return RuleLog.Decision("FarFigures.MustBeFull", left || Fights(one));
     }
 
     private static void Change(Figure figure, Pace pace, int rank)

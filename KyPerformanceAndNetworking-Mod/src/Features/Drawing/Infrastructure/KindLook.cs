@@ -36,19 +36,28 @@ internal sealed class KindLook
     {
         var look = new KindLook { Wear = template.GetComponent<WearNTear>(), View = template.GetComponent<ZNetView>() };
         bool told = look.Wear != null && look.View != null && PieceParts.IsPlain(look.Wear);
-        MeshRenderer[] models = told ? template.GetComponentsInChildren<MeshRenderer>(true) : new MeshRenderer[0];
-        foreach (MeshRenderer model in models.Where(one => told && one.enabled && !look.IsWeather(one.transform)))
+        if (told)
         {
-            bool[] looks = AllLooks.Select(step => look.IsSeen(model.transform, step)).ToArray();
-            if (looks.Contains(true) && !look.Add(model, looks))
-            {
-                look.Refuse(model, looks);
-            }
+            look.AddAll(template.GetComponentsInChildren<MeshRenderer>(true));
         }
 
         told = told && look.Parts.Count > 0 && look.Told.Contains(true);
         ModLog.Verbose($"KindLook.Of: {template.name}, {look.Parts.Count} model(s), told={told}");
         return told ? look : null;
+    }
+
+    private void AddAll(MeshRenderer[] models)
+    {
+        foreach (MeshRenderer model in models.Where(one => one.enabled && !IsWeather(one.transform)))
+        {
+            bool[] looks = AllLooks.Select(step => IsSeen(model.transform, step)).ToArray();
+            if (looks.Contains(true) && !Add(model, looks))
+            {
+                Refuse(model, looks);
+            }
+        }
+
+        ModLog.Verbose($"KindLook.AddAll: {Wear.name}, {Parts.Count} of {models.Length} model(s)");
     }
 
     // one model that nobody can tell makes only those looks unknown in which it is seen
@@ -92,16 +101,23 @@ internal sealed class KindLook
         return RuleLog.Decision("KindLook.IsSeen", seen);
     }
 
+    // at most one that turns it and one that moves its picture, and none that turns the whole piece
+    private bool CanTell(Material[] materials, RandomPieceRotation[] turns, RandomMaterialValues[] moved)
+    {
+        bool can = turns.Length < 2 && moved.Length < 2 && materials.Length > 0 &&
+                   materials.All(PieceParts.IsPieceMaterial);
+        can = can && turns.All(one => one.transform != Wear.transform) &&
+              moved.All(one => OnlyMoves(one) && materials.All(TextureShift.IsPlain));
+        return RuleLog.Decision("KindLook.CanTell", can);
+    }
+
     private bool Add(MeshRenderer model, bool[] looks)
     {
         Mesh mesh = model.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null;
         Material[] materials = model.sharedMaterials;
         RandomPieceRotation[] turns = model.GetComponentsInParent<RandomPieceRotation>(true);
         RandomMaterialValues[] moved = model.GetComponentsInParent<RandomMaterialValues>(true);
-        bool can = mesh != null && model.additionalVertexStreams == null && turns.Length < 2 && moved.Length < 2;
-        can = can && materials.All(PieceParts.IsPieceMaterial) && materials.Length > 0;
-        can = can && turns.All(one => one.transform != Wear.transform) &&
-              moved.All(one => OnlyMoves(one) && materials.All(TextureShift.IsPlain));
+        bool can = mesh != null && model.additionalVertexStreams == null && CanTell(materials, turns, moved);
         if (can)
         {
             Transform to = turns.Length > 0 ? turns[0].transform : model.transform;

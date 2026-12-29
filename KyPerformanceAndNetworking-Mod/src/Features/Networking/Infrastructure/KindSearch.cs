@@ -27,6 +27,24 @@ internal static class KindSearch
     private static readonly KindZones Zones = new();
     private static int _check;
 
+    // expected outcome: the place where the next call goes on
+    private static int Find(List<ZDO>[] all, int kind, List<ZDO> found, int place)
+    {
+        IReadOnlyList<uint> zones = Zones.From(kind, place, ZonesPerCall);
+        foreach (uint zone in zones)
+        {
+            int before = found.Count;
+            found.AddRange((all[zone] ?? new List<ZDO>()).Where(record => record.GetPrefab() == kind));
+            if (found.Count == before)
+            {
+                Zones.Empty(kind, zone);
+            }
+        }
+
+        int next = zones.Count < ZonesPerCall ? all.Length : (int)zones[zones.Count - 1] + 1;
+        return RuleLog.Decision("KindSearch.Find", next);
+    }
+
     /// <summary>
     ///     A search goes on. Expected outcome: true when it was served here up to the new place; the last step, portals
     ///     and what lies outside the world, is always the game's.
@@ -39,18 +57,7 @@ internal static class KindSearch
         follows = walks && !serves && Zones.Follows(kind, found, place);
         if (serves)
         {
-            IReadOnlyList<uint> zones = Zones.From(kind, place, ZonesPerCall);
-            foreach (uint zone in zones)
-            {
-                int before = found.Count;
-                found.AddRange((all[zone] ?? new List<ZDO>()).Where(record => record.GetPrefab() == kind));
-                if (found.Count == before)
-                {
-                    Zones.Empty(kind, zone);
-                }
-            }
-
-            place = zones.Count < ZonesPerCall ? all.Length : (int)zones[zones.Count - 1] + 1;
+            place = Find(all, kind, found, place);
         }
 
         NetworkingFeature.Kinds.Counter.Count(serves);

@@ -86,6 +86,14 @@ internal static class HandOver
         return begun;
     }
 
+    private static void Answer(ZNetPeer peer, ZDO record, long to)
+    {
+        ZPackage notes = null;
+        bool gives = record.IsOwner() && Give(record, to, out notes);
+        Send(peer, Answers, record.m_uid, gives ? to : 0L, gives ? notes : new ZPackage());
+        ModLog.Verbose($"HandOver.Answer: {record.m_uid} to {to}, gives={gives}");
+    }
+
     internal static void Take(ZNetPeer peer, ZPackage package)
     {
         int kind = package.ReadInt();
@@ -93,16 +101,16 @@ internal static class HandOver
         long to = package.ReadLong();
         ZPackage notes = package.ReadPackage();
         ZDO record = ZDOMan.instance.GetZDO(creature);
-        if (record != null && kind == Asks && !ZNet.instance.IsServer())
+        bool server = ZNet.instance.IsServer();
+        if (record != null && kind == Asks && !server)
         {
-            bool gives = record.IsOwner() && Give(record, to, out notes);
-            Send(peer, Answers, creature, gives ? to : 0L, gives ? notes : new ZPackage());
+            Answer(peer, record, to);
         }
-        else if (record != null && kind == Answers && to != 0L && ZNet.instance.IsServer())
+        else if (record != null && kind == Answers && to != 0L && server)
         {
             Pass(record, peer.m_uid, to, notes);
         }
-        else if (kind == Notes && !ZNet.instance.IsServer())
+        else if (kind == Notes && !server)
         {
             Waiting[creature] = (notes, Now);
         }

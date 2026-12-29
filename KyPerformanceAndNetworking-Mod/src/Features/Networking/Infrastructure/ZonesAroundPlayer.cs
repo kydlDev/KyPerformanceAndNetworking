@@ -9,6 +9,14 @@ namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 /// <summary>Which zones the game counts as near and as far around a place (NET-06).</summary>
 internal static class ZonesAroundPlayer
 {
+    private static bool IsFar(Vector2s zone, Vector2s other, int ring, SimulationDistance distance)
+    {
+        bool far = distance.IsClassic
+            ? ring > distance.NearSimulationDistance
+            : ZoneSystem.instance.ZonesWithinRadius(zone, other, distance.TotalSimulationDistance, true);
+        return RuleLog.Decision("ZonesAroundPlayer.IsFar", far && ring <= distance.TotalSimulationDistance);
+    }
+
     /// <summary>Expected outcome: every zone once, true = near, with the same borders as in the game.</summary>
     internal static Dictionary<uint, bool> Of(Vector2s zone, SimulationDistance distance)
     {
@@ -21,14 +29,19 @@ internal static class ZonesAroundPlayer
             {
                 bool isNear = ring <= near &&
                               (distance.IsClassic || ZoneSystem.instance.ZonesWithinRadius(zone, other, near));
-                bool isFar = distance.IsClassic
-                    ? ring > near
-                    : ZoneSystem.instance.ZonesWithinRadius(zone, other, far, true);
-                isFar = isFar && !isNear && ring <= far;
+                bool isFar = !isNear && IsFar(zone, other, ring, distance);
                 uint index = ZoneSystem.SectorToIndex(other).Sector;
-                if ((isNear || isFar) && !(zones.TryGetValue(index, out bool known) && known))
+                if (isNear)
                 {
-                    zones[index] = isNear;
+                    zones[index] = true;
+                }
+                else if (isFar && !zones.ContainsKey(index))
+                {
+                    zones[index] = false;
+                }
+                else
+                {
+                    // it is known, or too far away
                 }
             }
         }

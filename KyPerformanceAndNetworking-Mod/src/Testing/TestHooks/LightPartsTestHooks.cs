@@ -23,6 +23,27 @@ internal static class LightPartsTestHooks
     private const float FurtherForAll = 1.3f;
     private static readonly List<Action> Undo = new();
 
+    private static readonly Dictionary<string, Func<List<Light>, int>> Ways = new()
+    {
+        ["nothing"] = _ => 0,
+        ["none"] = all => Off(all),
+        ["no plants"] = all => Off(Plants(all)),
+        ["simple plants"] = all => Simple(Plants(all)),
+        ["simple all"] = all => Simple(all),
+        ["one each"] = _ => PerObject(1),
+        ["two each"] = _ => PerObject(2),
+        ["all lights"] = _ => Limits(-1, -1),
+        ["no shadows"] = _ => Limits(LightLod.m_lightLimit, 0),
+        ["one shadow"] = _ => Limits(LightLod.m_lightLimit, 1),
+        ["ten lights"] = _ => Limits(10, Mathf.Min(3, LightLod.m_shadowLimit)),
+        ["still"] = _ => Still(),
+        ["reach 60"] = all => Reach(all, 0.6f),
+        ["reach 40"] = all => Reach(all, 0.4f),
+        ["no halo"] = _ => NoHalo(),
+        ["reach 60 no halo"] = all => Reach(all, 0.6f) + NoHalo(),
+        ["merged"] = all => Merge(all.Where(one => one.type == LightType.Point).ToList())
+    };
+
     private static readonly AccessTools.FieldRef<LightLod, float> FullReach =
         AccessTools.FieldRefAccess<LightLod, float>("m_baseRange");
 
@@ -83,30 +104,19 @@ internal static class LightPartsTestHooks
         Undo.ForEach(step => step());
         Undo.Clear();
         List<Light> all = On();
-        var plants = all.Where(one => one.GetComponentInParent<Pickable>() != null).ToList();
-        int changed = way switch
+        if (!Ways.TryGetValue(way, out Func<List<Light>, int> change))
         {
-            "nothing" => 0,
-            "none" => Off(all),
-            "no plants" => Off(plants),
-            "simple plants" => Simple(plants),
-            "simple all" => Simple(all),
-            "one each" => PerObject(1),
-            "two each" => PerObject(2),
-            "all lights" => Limits(-1, -1),
-            "no shadows" => Limits(LightLod.m_lightLimit, 0),
-            "one shadow" => Limits(LightLod.m_lightLimit, 1),
-            "ten lights" => Limits(10, Mathf.Min(3, LightLod.m_shadowLimit)),
-            "still" => Still(),
-            "reach 60" => Reach(all, 0.6f),
-            "reach 40" => Reach(all, 0.4f),
-            "no halo" => NoHalo(),
-            "reach 60 no halo" => Reach(all, 0.6f) + NoHalo(),
-            "merged" => Merge(all.Where(one => one.type == LightType.Point).ToList()),
-            _ => throw new ArgumentException($"unknown way {way}")
-        };
+            throw new ArgumentException($"unknown way {way}");
+        }
+
+        int changed = change(all);
         ModLog.Info($"LightPartsTestHooks.LightsAs: {way}, {changed} of {all.Count} lights changed");
         return $"lights {way}: {changed}";
+    }
+
+    private static List<Light> Plants(List<Light> all)
+    {
+        return all.Where(one => one.GetComponentInParent<Pickable>() != null).ToList();
     }
 
     private static int Limits(int lights, int shadows)

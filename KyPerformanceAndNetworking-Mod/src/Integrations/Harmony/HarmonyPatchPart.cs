@@ -17,7 +17,7 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 ///     One Harmony patch class of a feature that can be attached and removed by itself (FND-04). It has a Harmony
 ///     instance of its own, so removing it never touches another feature or another mod.
 /// </summary>
-internal sealed class HarmonyPatchPart : IPatchPart
+internal sealed class HarmonyPatchPart : IPatchPart, IDisposable
 {
     private readonly string _consequence;
     private readonly HarmonyLib.Harmony _harmony;
@@ -61,6 +61,14 @@ internal sealed class HarmonyPatchPart : IPatchPart
         _rivals.PutBack();
         ModLog.Verbose($"HarmonyPatchPart.Detach: {_harmony.Id} returns {removed}");
         return removed;
+    }
+
+    /// <summary>For good: the patch is out, and the instance of Harmony is given back.</summary>
+    public void Dispose()
+    {
+        ModLog.Verbose($"HarmonyPatchPart.Dispose: {_harmony.Id}");
+        Detach();
+        ((IDisposable)_harmony).Dispose();
     }
 
     public string FindRival()

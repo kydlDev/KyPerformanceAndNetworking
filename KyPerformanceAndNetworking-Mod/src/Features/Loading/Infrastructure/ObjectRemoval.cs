@@ -98,6 +98,19 @@ internal static class ObjectRemoval
         }
     }
 
+    // while a look goes on nobody knows yet, and when he went on meanwhile its first part is old: one more run
+    private static int CountLeft()
+    {
+        bool open = _looked < _count || !Zone().Equals(_beganIn);
+        return RuleLog.Decision("ObjectRemoval.CountLeft", OutOfReach.Count - _next + (open ? 1 : 0));
+    }
+
+    private static bool IsOut(ZNetView view)
+    {
+        return RuleLog.Decision("ObjectRemoval.IsOut",
+            view != null && view.GetZDO() is { } record && IsOut(record));
+    }
+
     private static bool IsOut(ZDO record)
     {
         return RuleLog.Decision("ObjectRemoval.IsOut",
@@ -121,7 +134,7 @@ internal static class ObjectRemoval
         {
             ZNetView view = OutOfReach[_next++];
             _movingLeft--;
-            if (view != null && view.GetZDO() is { } record && IsOut(record))
+            if (IsOut(view))
             {
                 parts += view.transform.hierarchyCount;
                 Remove(instances, view);
@@ -135,9 +148,7 @@ internal static class ObjectRemoval
             LoadingFeature.Removal.Counter.Count(_next >= OutOfReach.Count);
         }
 
-        // while a look goes on nobody knows yet, and when he went on meanwhile its first part is old: one more run
-        bool open = _looked < _count || !Zone().Equals(_beganIn);
-        Left = OutOfReach.Count - _next + (open ? 1 : 0);
+        Left = CountLeft();
         if (RuleLog.Due("ObjectRemoval.Work", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ObjectRemoval.Work", RuleLog.StatusSeconds,
