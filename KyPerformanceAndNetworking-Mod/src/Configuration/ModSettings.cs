@@ -83,6 +83,8 @@ internal static class ModSettings
     internal static ConfigEntry<bool> WatchFilesLessOften { get; private set; }
     internal static ConfigEntry<bool> SmallGrassLists { get; private set; }
     internal static ConfigEntry<bool> EvenTileBorders { get; private set; }
+    internal static ConfigEntry<bool> FollowGround { get; private set; }
+    internal static ConfigEntry<bool> SkipEasyGuesses { get; private set; }
     internal static ConfigEntry<bool> LogOnAnotherCore { get; private set; }
     internal static ConfigEntry<bool> FasterShips { get; private set; }
 
@@ -335,6 +337,14 @@ internal static class ModSettings
             "Hoe and pickaxe treat the points at the border of two pieces of land twice, which leaves a small ridge " +
             "in snow. With this each point is treated once. Not proven yet.",
             "no straight lines in dug and cleared ground."));
+        FollowGround = c.Bind("General", "Follow The Ground Between Messages", false, SettingText.Of(
+            "Players and creatures of others that are told about rarely go over hills and through valleys instead of " +
+            "in a straight line. Only with Even Movement Of Other Players. Not proven yet.",
+            "nobody sinks into a hill or floats above a valley."));
+        SkipEasyGuesses = c.Bind("General", "Skip Places That Are Easy To Guess", false, SettingText.Of(
+            "Who runs straight on is told about four times a second instead of twenty, and at once when he turns or " +
+            "stops. Only with Fast Lane For Movement. Not proven yet.",
+            "less traffic in a crowd."));
         LogOnAnotherCore = c.Bind("General", "Write The Log On Another Core", false, SettingText.Of(
             "Ordinary lines of LogOutput.log are written every two seconds by another processor core instead of at " +
             "once by the game. Warnings and errors are still written at once. After a crash the last two seconds of " +

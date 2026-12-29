@@ -44,6 +44,11 @@
 - New and off by default until it is proven: "Show Trees Of Unvisited Land". Woods of land that nobody has visited are seen from afar.
 - New and off by default until it is proven: "Draw Far Fights From Ready Poses". Far fights are drawn from ready poses.
 - New and off by default until it is proven: "Even Ground At Tile Borders". No ridge at the border of two pieces of land.
+- New and off by default until it is proven: "Rest Far Graves And Bodies". Far graves and bodies cost less.
+- New and off by default until it is proven: "Show Only The Nearest Names". In a crowd only the nearest players show their name.
+- New and off by default until it is proven: "Follow The Ground Between Messages". Figures of others follow the ground.
+- New and off by default until it is proven: "Skip Places That Are Easy To Guess". Less traffic for players who run straight on.
+- New and off by default until it is proven: "Simpler Models From Afar". Things of nature are simpler from afar.
 - For makers of other mods: `PerformanceApi` with `LeaveAlone(prefabName)` and `IsAreaReady(place)`.
 - New and off by default, an experiment for servers: "Group Changes Of Far Buildings".
 - New and off by default until it is proven: "Make New Land Step By Step". Trees, bushes and stones of land nobody has been to come over several frames instead of one.

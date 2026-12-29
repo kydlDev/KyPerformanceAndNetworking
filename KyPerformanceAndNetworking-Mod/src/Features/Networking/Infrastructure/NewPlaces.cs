@@ -4,6 +4,7 @@
 
 using System.Collections.Generic;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Motion.Infrastructure;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;
@@ -23,7 +24,8 @@ internal static class NewPlaces
         {
             ZDO record = RecordOf(one);
             if (RunsHere(record) && (!Told.TryGetValue(record.m_uid, out Vector3 last) ||
-                                     Vector3.Distance(last, record.GetPosition()) > Moved))
+                                     Vector3.Distance(last, record.GetPosition()) > Moved) &&
+                EasyGuesses.IsNews(record))
             {
                 Told[record.m_uid] = record.GetPosition();
                 movers.Insert(one.IsPlayer() ? 0 : movers.Count, record);

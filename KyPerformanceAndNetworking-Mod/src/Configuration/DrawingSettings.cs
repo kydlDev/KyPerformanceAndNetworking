@@ -48,6 +48,9 @@ internal static class DrawingSettings
     internal static ConfigEntry<bool> FarChangedGround { get; private set; }
     internal static ConfigEntry<bool> TreesOfUnvisitedLand { get; private set; }
     internal static ConfigEntry<bool> FarFightsFromPoses { get; private set; }
+    internal static ConfigEntry<bool> RestGravesAndBodies { get; private set; }
+    internal static ConfigEntry<bool> NearestNamesOnly { get; private set; }
+    internal static ConfigEntry<bool> SimplerModelsFromAfar { get; private set; }
     internal static ConfigEntry<bool> KeepBlocksOnDisk { get; private set; }
 
     internal static ConfigEntry<bool> FewerFarParticles { get; private set; }
@@ -212,6 +215,19 @@ internal static class DrawingSettings
             "and falling. Only with the setting for far figures. Hits, damage and loot are as in the game. Not " +
             "proven yet, and nobody has looked at it yet.",
             "more frames when a raid comes from afar."));
+        RestGravesAndBodies = c.Bind("Drawing", "Rest Far Graves And Bodies", false, SettingText.Of(
+            "Graves of others have no shadow from 25 m and no sparks from 15 m on, and only the nearest 12 show a " +
+            "name. Only the nearest 10 bodies of fallen creatures and players are drawn. Loot and your own grave are " +
+            "as in the game. Not proven yet, and nobody has looked at it yet.",
+            "more frames after a raid or a large fight."));
+        NearestNamesOnly = c.Bind("Drawing", "Show Only The Nearest Names", false, SettingText.Of(
+            "Only the 12 players nearest to you have their name above their head. The map shows everybody as before. " +
+            "Not proven yet, and nobody has looked at it yet.",
+            "more frames in a crowd of players."));
+        SimplerModelsFromAfar = c.Bind("Drawing", "Simpler Models From Afar", false, SettingText.Of(
+            "Rocks, plants and other things of nature that the game always draws in full get two simpler models for " +
+            "far away. Not proven yet, and nobody has looked at it yet.",
+            "more frames in wild land."));
         SoftenManyFires = c.Bind("Drawing", "Soften Many Fires", false, SettingText.Of(
             "With more than ten fires, torches and lamps around you each of them shines a little weaker, the more " +
             "there are; the nearest ones keep most of their light. From 40 m on their glow fades, and from 150 m on " +

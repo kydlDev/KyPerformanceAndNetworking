@@ -37,6 +37,8 @@ internal static class WorldFeatures
             new FileWatchFeature(),
             new SmallGrassFeature(),
             new EvenBordersFeature(),
+            new GroundFollowFeature(),
+            new EasyGuessesFeature(),
             new GameStartFeature(),
             new ForeignStepsFeature(),
             new NetworkingFeature(),

@@ -134,6 +134,7 @@ internal static class SmoothFigures
 
     private sealed class Figure
     {
+        private readonly GroundOffset _ground = new();
         private readonly PlayClock _play = new();
         private readonly SenderClock _sender = new();
         private readonly Track<Quaternion> _track = new();
@@ -172,6 +173,11 @@ internal static class SmoothFigures
                 Approach.JumpAt(meters));
             var turn = Quaternion.Slerp(from, to, share);
             Vector3 next = new(place.X, place.Y, place.Z);
+            if (GroundFollow.IsNeeded(_play.Gap) && _ground.Follows && GroundFollow.TryGround(next, out float ground))
+            {
+                next.y = _ground.Height(ground);
+            }
+
             if (!next.Equals(drawn) || !turn.Equals(body.rotation))
             {
                 body.SetPositionAndRotation(next, turn);
@@ -205,6 +211,11 @@ internal static class SmoothFigures
                 int stamp = record.GetInt(SendStamp.Field);
                 double sent = stamp == 0 ? now : _sender.Map(stamp / SendStamp.PerSecond, now);
                 _play.Arrived(sent, now, stamp != 0);
+                if (GroundFollow.IsOn && GroundFollow.TryGround(_place, out float ground))
+                {
+                    _ground.Known(_place.y, ground);
+                }
+
                 _track.Add(sent, new Spot(_place.x, _place.y, _place.z), new Spot(_speed.x, _speed.y, _speed.z), _turn,
                     _play.Gap);
             }

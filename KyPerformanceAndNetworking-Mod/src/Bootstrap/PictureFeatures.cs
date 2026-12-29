@@ -6,6 +6,7 @@ using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 using KyPerformanceAndNetworking.Features.FarView.Infrastructure;
 using KyPerformanceAndNetworking.Features.Figures.Infrastructure;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
+using KyPerformanceAndNetworking.Features.Remains.Infrastructure;
 
 namespace KyPerformanceAndNetworking.Bootstrap;
 
@@ -49,6 +50,9 @@ internal static class PictureFeatures
             new FarGroundFeature(),
             new SeedForestFeature(),
             new FightPosesFeature(),
+            new RemainsFeature(),
+            new FewNamesFeature(),
+            new SimplerModelsFeature(),
             new CrowdedFiresFeature(),
             new FastLaneFeature(),
             new FarParticlesFeature(),
