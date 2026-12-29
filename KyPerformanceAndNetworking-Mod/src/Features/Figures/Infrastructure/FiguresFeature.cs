@@ -18,7 +18,7 @@ internal sealed class FiguresFeature : IFeature
     internal FiguresFeature()
     {
         _group = new FeatureGroup(FeatureId, () => ModSettings.LighterEquipmentAndAnimation, Animation, Equipment,
-            Doors);
+            Doors, Sums);
         ModLog.Verbose($"FiguresFeature: made, id={Id}");
     }
 
@@ -33,6 +33,11 @@ internal sealed class FiguresFeature : IFeature
             "VisEquipment.UpdateVisuals"),
         new HarmonyPatchPart("SIM-22", typeof(FigureColorsPatch), "skin and hair are set again in every frame",
             "VisEquipment.UpdateColors"));
+
+    /// <summary>SIM-38: what worn things change.</summary>
+    internal static FeatureUnit Sums { get; } = FeatureUnits.Make("SIM-38", () => { },
+        new HarmonyPatchPart("SIM-38", typeof(EquipmentSumsPatch), "worn things make garbage in every step",
+            "Player.UpdateModifiers"));
 
     /// <summary>SIM-30: doors that stand still.</summary>
     internal static FeatureUnit Doors { get; } = FeatureUnits.Make("SIM-30", RestingDoors.Forget,
