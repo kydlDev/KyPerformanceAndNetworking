@@ -29,11 +29,14 @@ internal sealed class PeerRecords : IRecordView<ZDO>
         ModLog.Verbose($"PeerRecords: made for a player with {peer.m_zdos.Count} known record(s)");
     }
 
+    /// <summary>Is there something above that keeps a record back for now? Nobody asked: nothing waits.</summary>
+    internal static Func<ZDO, bool> KeepsBack { get; set; }
+
     // a record object that was given back to the game's pool is not valid any more
     public bool Owes(ZDO record)
     {
         return RuleLog.Decision("PeerRecords.Owes", record.IsValid() && _peer.ShouldSend(record) &&
-                                                    !QuietInsides.Waits(record));
+                                                    (KeepsBack == null || !KeepsBack(record)));
     }
 
     public uint ZoneOf(ZDO record)

@@ -62,8 +62,15 @@ internal static class RecordUnits
 
     /// <summary>NET-30: the insides of dungeons wait until somebody comes near; works inside NET-06.</summary>
     internal static FeatureUnit Insides { get; } = FeatureUnits.Make("NET-30", QuietInsides.Forget,
-        new ListenerPart("QuietInsides", () => FeatureBook.Listen(QuietInsides.Round),
-            () => FeatureBook.Quit(QuietInsides.Round)));
+        new ListenerPart("QuietInsides", () =>
+        {
+            PeerRecords.KeepsBack = QuietInsides.Waits;
+            FeatureBook.Listen(QuietInsides.Round);
+        }, () =>
+        {
+            PeerRecords.KeepsBack = null;
+            FeatureBook.Quit(QuietInsides.Round);
+        }));
 
     /// <summary>NET-37: all objects of one kind, for the mods of a server that ask for them again and again.</summary>
     internal static FeatureUnit Kinds { get; } = FeatureUnits.Make("NET-37", KindSearch.Forget,

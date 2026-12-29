@@ -13,7 +13,8 @@ namespace KyPerformanceAndNetworking.Features.CreatureOwners.Infrastructure;
 
 /// <summary>
 ///     The owner of a creature tells the server which player it hunts (OWN-01), every two seconds while there is
-///     something to tell. The record only says that it hunts somebody.
+///     something to tell. The record only says that it hunts somebody. An owner without the mod tells nothing, but his
+///     creature's blow against another player passes the server, and it names both.
 /// </summary>
 internal static class HuntReports
 {
@@ -21,10 +22,8 @@ internal static class HuntReports
     private const float Every = 2f;
     private const int Most = 200;
 
-    // a report later than that is not about this fight any more
-    private const double ValidSeconds = 5d;
-
-    private static readonly Dictionary<ZDOID, (long Player, long Owner, double At)> Known = new();
+    private static readonly int Damage = "RPC_Damage".GetStableHashCode();
+    private static readonly HuntMemory<ZDOID> Known = new();
     private static float _next;
 
     /// <summary>
@@ -32,9 +31,22 @@ internal static class HuntReports
     /// </summary>
     internal static long Of(ZDO record)
     {
-        bool known = Known.TryGetValue(record.m_uid, out (long Player, long Owner, double At) one) &&
-                     one.Owner == record.GetOwner() && Time.realtimeSinceStartupAsDouble - one.At < ValidSeconds;
-        return RuleLog.Decision("HuntReports.Of", known ? one.Player : HuntedFirst.Nobody);
+        return RuleLog.Decision("HuntReports.Of",
+            Known.Of(record.m_uid, record.GetOwner(), Time.realtimeSinceStartupAsDouble));
+    }
+
+    /// <summary>A message passes the server: is it the blow of a creature against a player?</summary>
+    internal static void Passed(ZRoutedRpc.RoutedRPCData message)
+    {
+        ZDO victim = message.m_methodHash == Damage ? ZDOMan.instance.GetZDO(message.m_targetZDO) : null;
+        ZDO attacker = IsPlayer(victim) ? AttackerOf(message.m_parameters) : null;
+        bool counts = attacker != null && attacker.HasOwner() && !IsPlayer(attacker) &&
+                      Known.Struck(attacker.m_uid, victim.GetOwner(), attacker.GetOwner(),
+                          Time.realtimeSinceStartupAsDouble);
+        if (RuleLog.Due("HuntReports.Passed", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("HuntReports.Passed", RuleLog.DetailSeconds, $"HuntReports.Passed: a blow counts={counts}");
+        }
     }
 
     internal static void Round(float now)
@@ -43,7 +55,7 @@ internal static class HuntReports
         {
             _next = now + Every;
             Tell(Look());
-            Tidy();
+            Known.Tidy(Time.realtimeSinceStartupAsDouble);
         }
 
         if (RuleLog.Due("HuntReports.Round", RuleLog.DetailSeconds))
@@ -59,7 +71,7 @@ internal static class HuntReports
         for (int i = 0; i < count; i++)
         {
             ZDOID creature = package.ReadZDOID();
-            Known[creature] = (package.ReadLong(), peer.m_uid, Time.realtimeSinceStartupAsDouble);
+            Known.Told(creature, package.ReadLong(), peer.m_uid, Time.realtimeSinceStartupAsDouble);
         }
 
         ModLog.Verbose($"HuntReports.Take: {peer.m_playerName}, {count} creature(s)");
@@ -70,6 +82,24 @@ internal static class HuntReports
         ModLog.Verbose($"HuntReports.Forget: {Known.Count} known");
         Known.Clear();
         _next = 0f;
+    }
+
+    private static bool IsPlayer(ZDO record)
+    {
+        return RuleLog.Decision("HuntReports.IsPlayer",
+            record != null && record.GetPrefab() == Game.instance.m_playerPrefab.name.GetStableHashCode());
+    }
+
+    // the message still goes on to the player, so it is left as it was
+    private static ZDO AttackerOf(ZPackage parameters)
+    {
+        int start = parameters.GetPos();
+        var hit = new HitData();
+        parameters.SetPos(0);
+        hit.Deserialize(ref parameters);
+        parameters.SetPos(start);
+        ZDO attacker = hit.m_attacker.IsNone() ? null : ZDOMan.instance.GetZDO(hit.m_attacker);
+        return RuleLog.Decision("HuntReports.AttackerOf", attacker);
     }
 
     // the creatures this PC runs that hunt a player
@@ -92,7 +122,7 @@ internal static class HuntReports
         ZNetPeer server = ZNet.instance.IsServer() ? null : ZNet.instance.GetServerPeer();
         if (ZNet.instance.IsServer())
         {
-            hunts.ForEach(one => Known[one.Creature] = (one.Player, ZDOMan.GetSessionID(),
+            hunts.ForEach(one => Known.Told(one.Creature, one.Player, ZDOMan.GetSessionID(),
                 Time.realtimeSinceStartupAsDouble));
         }
         else if (hunts.Count > 0 && Talk.Has(server, Ability))
@@ -115,17 +145,6 @@ internal static class HuntReports
         if (RuleLog.Due("HuntReports.Tell", RuleLog.DetailSeconds))
         {
             RuleLog.Every("HuntReports.Tell", RuleLog.DetailSeconds, $"HuntReports.Tell: {hunts.Count} hunt(s)");
-        }
-    }
-
-    private static void Tidy()
-    {
-        double now = Time.realtimeSinceStartupAsDouble;
-        var old = Known.Where(one => now - one.Value.At > ValidSeconds).Select(one => one.Key).ToList();
-        old.ForEach(creature => Known.Remove(creature));
-        if (RuleLog.Due("HuntReports.Tidy", RuleLog.DetailSeconds))
-        {
-            RuleLog.Every("HuntReports.Tidy", RuleLog.DetailSeconds, $"HuntReports.Tidy: {old.Count} forgotten");
         }
     }
 }

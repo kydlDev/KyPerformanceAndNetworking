@@ -1,0 +1,151 @@
+{
+  "name": "sweep-base-25k",
+  "description": "In front of a base of 25200 pieces: which parts of the mod bring how much (130 pairs of random halves)",
+  "timeout": 4800,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": false,
+        "DebugLog/Compare Results With The Game": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 360
+      },
+      "contains": "rows 360",
+      "stop": true,
+      "label": "a small picture: the processor sets the pace"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBase",
+      "args": {
+        "side": 60,
+        "storeys": 3
+      },
+      "expect": 25200,
+      "stop": true,
+      "label": "25200 pieces"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseBuilt",
+        "expect": 25200
+      },
+      "timeout": 420,
+      "label": "all of them are placed"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 60
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sweepBegin",
+      "regex": "^[1-9][0-9]*$",
+      "stop": true,
+      "label": "the parts that have something to do here",
+      "args": {
+        "scene": "sweep-base-25k",
+        "parts": "busy",
+        "mixed": true,
+        "rounds": 130,
+        "settle": 3,
+        "seconds": 3
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.sweepLeft",
+        "expect": 0
+      },
+      "timeout": 3600,
+      "label": "all turns are over"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pictureRows",
+      "args": {
+        "rows": 0
+      },
+      "contains": "rows 0"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "check",
+      "name": "KyPerformanceAndNetworking.bigBaseFallen",
+      "label": "no piece fell",
+      "check": "hook",
+      "max": 0
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBaseGoes"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.bigBaseBuilt",
+        "expect": 0
+      },
+      "timeout": 240,
+      "label": "the base is gone"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    }
+  ]
+}

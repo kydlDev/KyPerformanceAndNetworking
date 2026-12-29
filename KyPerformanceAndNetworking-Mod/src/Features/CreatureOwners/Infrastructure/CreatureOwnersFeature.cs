@@ -40,6 +40,7 @@ internal sealed class CreatureOwnersFeature : IFeature
             FeatureBook.Listen(HuntReports.Round);
             OwnershipPass.WentThrough += OwnerChoice.See;
             HandOver.Passed += OwnerChoice.Moved;
+            Delivery.Seen += HuntReports.Passed;
         }, () =>
         {
             FeatureBook.Quit(OwnerChoice.Round);
@@ -47,6 +48,7 @@ internal sealed class CreatureOwnersFeature : IFeature
             FeatureBook.Quit(HuntReports.Round);
             OwnershipPass.WentThrough -= OwnerChoice.See;
             HandOver.Passed -= OwnerChoice.Moved;
+            Delivery.Seen -= HuntReports.Passed;
         }));
 
     /// <summary>OWN-04, 05: the steps of a move.</summary>

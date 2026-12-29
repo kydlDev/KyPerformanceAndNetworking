@@ -1,0 +1,25 @@
+{
+  "name": "KyPerformanceAndNetworking-Sweep-Manual",
+  "description": "What every single part of the mod brings in a scene. Started by hand on a quiet PC, never part of a full run.",
+  "include": [
+    "../KyPerformanceAndNetworking/suite.json"
+  ],
+  "resetBetweenTests": true,
+  "tests": [
+    "sweep-base-25k",
+    "sweep-farm",
+    "sweep-torches",
+    "sweep-creatures",
+    "sweep-mushrooms",
+    "sweep-stations",
+    "sweep-mist",
+    "sweep-farm-other"
+  ],
+  "setup": {
+    "timeOfDay": 0.5,
+    "freezeTime": 1,
+    "god": 1,
+    "hideUnlockPopups": 1,
+    "weather": "Clear"
+  }
+}

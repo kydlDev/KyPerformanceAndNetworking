@@ -11,6 +11,7 @@
 - New and off by default until it is proven: "Prepare The World Save Ahead". The copy for the automatic save is made a little at a time in the 20 seconds before it.
 - New and off by default until it is proven: "Renew Rain Shelter When Needed". The game draws everything around you from above once a second, also when nothing changed.
 - New gameplay change, off by default: "Fair Blocks And Dodges With Delay". Blows of creatures are judged for the moment they struck, not for the moment their message arrives.
+- Best Player Runs Each Creature: a server also knows whom a creature hunts when its owner does not have the mod.
 - For makers of other mods: `PerformanceApi` with `LeaveAlone(prefabName)` and `IsAreaReady(place)`.
 - New and off by default, an experiment for servers: "Group Changes Of Far Buildings".
 - New and off by default until it is proven: "Make New Land Step By Step". Trees, bushes and stones of land nobody has been to come over several frames instead of one.

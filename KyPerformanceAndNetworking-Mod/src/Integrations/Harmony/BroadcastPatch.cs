@@ -13,11 +13,15 @@ namespace KyPerformanceAndNetworking.Integrations.Harmony;
 [HarmonyPatch(typeof(ZRoutedRpc), "RouteRPC")]
 internal static class BroadcastPatch
 {
+    /// <summary>A message to other PCs is about to leave. Read it, do not change it.</summary>
+    internal static Action<ZRoutedRpc.RoutedRPCData> Leaves { get; set; }
+
     internal static bool Prefix(ZRoutedRpc __instance, ZRoutedRpc.RoutedRPCData rpcData)
     {
         bool run;
         try
         {
+            Leaves?.Invoke(rpcData);
             run = !Broadcasts.TryPass(__instance, rpcData);
         }
         catch (Exception ex)

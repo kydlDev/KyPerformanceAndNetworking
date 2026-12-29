@@ -23,12 +23,16 @@ internal static class SendTally
     private static double _records;
     private static double _packed;
 
+    /// <summary>Bytes of records since the start of the game, before packing.</summary>
+    internal static long EverBytes { get; private set; }
+
     /// <summary>One packet went out.</summary>
     /// <param name="records">Its size before packing, in bytes.</param>
     /// <param name="packed">What is on its way because of it, in bytes.</param>
     internal static void Pass(int records, int packed)
     {
         _passes++;
+        EverBytes += records;
         _records += records;
         _packed += packed;
         if (RuleLog.Due("SendTally.Pass", RuleLog.DetailSeconds))

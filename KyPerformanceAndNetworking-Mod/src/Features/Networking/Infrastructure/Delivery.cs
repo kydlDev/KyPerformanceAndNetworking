@@ -1,6 +1,7 @@
 // Delivery.cs - Messages for the owner of an object: which ones, and the three places they are looked at (OWN-06,
 // OWN-07).
 
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
@@ -21,6 +22,9 @@ internal static class Delivery
     private static readonly Dictionary<int, double> Known = new();
 
     private static double Now => Time.realtimeSinceStartupAsDouble;
+
+    /// <summary>The server has a message for the owner of an object in its hands. Read it, do not change it.</summary>
+    internal static event Action<ZRoutedRpc.RoutedRPCData> Seen;
 
     /// <summary>
     ///     An object of this PC wants to tell its owner something. Expected outcome: true when it waits here.
@@ -63,6 +67,7 @@ internal static class Delivery
         bool taken = false;
         if (!message.m_targetZDO.IsNone() && IsKnown(message.m_methodHash, out double patience))
         {
+            Seen?.Invoke(message);
             taken = Post.Passes(LetterOf(message, patience), message.m_targetPeerID, Now);
         }
 

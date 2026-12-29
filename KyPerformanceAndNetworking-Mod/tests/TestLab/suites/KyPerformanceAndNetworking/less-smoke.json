@@ -1,0 +1,120 @@
+{
+  "name": "less-smoke",
+  "description": "Less Smoke And Building Dust: of ten fires in the open about a third of the smoke is made (OPT-06)",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/I Understand That These Changes Affect Gameplay": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/Less Smoke And Building Dust": false
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/Less Smoke And Building Dust": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.fires",
+      "args": {
+        "prefab": "fire_pit",
+        "count": 10
+      },
+      "expect": 10,
+      "label": "ten fires in the open"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.firesBurning",
+        "expect": 10
+      },
+      "timeout": 30,
+      "label": "they burn"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "OPT-06"
+      },
+      "contains": "OPT-06 On"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.workPercent",
+      "min": 25,
+      "max": 45,
+      "label": "about a third of the puffs"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/Less Smoke And Building Dust": false
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/I Understand That These Changes Affect Gameplay": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

@@ -1,0 +1,349 @@
+{
+  "name": "windows-change-at-once",
+  "description": "Text under the crosshair, status icons, build window and recipe: filled in at most a third of the frames while nothing changes, and a change shows within a second (SIM-24a to d)",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "spawn",
+      "prefab": "piece_chest_wood",
+      "dz": 2.5,
+      "owner": "me",
+      "as": "chest"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.windowRemember",
+      "args": {
+        "window": "hover"
+      }
+    },
+    {
+      "do": "lookAt",
+      "target": "chest"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.windowChanged",
+        "args": {
+          "window": "hover"
+        },
+        "expect": true
+      },
+      "timeout": 1,
+      "label": "the name of the chest shows"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SIM-24b"
+      },
+      "contains": "SIM-24b On"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.workPercent",
+      "min": 0,
+      "max": 35,
+      "label": "its text is made less often"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.windowRemember",
+      "args": {
+        "window": "hover"
+      }
+    },
+    {
+      "do": "destroy",
+      "target": "chest"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.windowChanged",
+        "args": {
+          "window": "hover"
+        },
+        "expect": true
+      },
+      "timeout": 1,
+      "label": "the chest is gone, so is its name"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.windowRemember",
+      "args": {
+        "window": "icons"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.effect",
+      "args": {
+        "name": "Rested",
+        "on": true
+      },
+      "expect": true,
+      "label": "the player is rested"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.windowChanged",
+        "args": {
+          "window": "icons"
+        },
+        "expect": true
+      },
+      "timeout": 1,
+      "label": "its icon is there"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SIM-24c"
+      },
+      "contains": "SIM-24c On"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.workPercent",
+      "min": 0,
+      "max": 35,
+      "label": "icons are filled less often"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.windowRemember",
+      "args": {
+        "window": "icons"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.effect",
+      "args": {
+        "name": "Rested",
+        "on": false
+      },
+      "expect": false
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.windowChanged",
+        "args": {
+          "window": "icons"
+        },
+        "expect": true
+      },
+      "timeout": 1,
+      "label": "the icon is gone"
+    },
+    {
+      "do": "give",
+      "prefab": "Hammer",
+      "equip": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pieceChoose",
+      "args": {
+        "prefab": "wood_floor"
+      },
+      "expect": true,
+      "label": "a floor is chosen"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.windowRemember",
+      "args": {
+        "window": "build"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SIM-24a"
+      },
+      "contains": "SIM-24a On"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.workPercent",
+      "min": 0,
+      "max": 35,
+      "label": "the build window is filled less often"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pieceChoose",
+      "args": {
+        "prefab": "woodwall"
+      },
+      "expect": true,
+      "label": "a wall is chosen"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.windowChanged",
+        "args": {
+          "window": "build"
+        },
+        "expect": true
+      },
+      "timeout": 1,
+      "label": "its name shows"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bagOpen",
+      "args": {
+        "open": true
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.recipeChoose",
+      "args": {
+        "number": 0
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.windowRemember",
+      "args": {
+        "window": "recipe"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SIM-24d"
+      },
+      "contains": "SIM-24d On"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.workPercent",
+      "min": 0,
+      "max": 35,
+      "label": "the recipe is filled less often"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.recipeChoose",
+      "args": {
+        "number": 1
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.windowChanged",
+        "args": {
+          "window": "recipe"
+        },
+        "expect": true
+      },
+      "timeout": 1,
+      "label": "another recipe shows"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bagOpen",
+      "args": {
+        "open": false
+      },
+      "expect": false
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}
