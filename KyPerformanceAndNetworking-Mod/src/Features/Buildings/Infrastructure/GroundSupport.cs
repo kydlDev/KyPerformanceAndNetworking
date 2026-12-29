@@ -26,14 +26,14 @@ internal static class GroundSupport
     private static readonly GroundNumbers Numbers = new();
     private static int _mask;
 
+    /// <summary>This piece of ground was built again.</summary>
+    internal static Action<Heightmap> Rebuilt { get; set; }
+
     /// <summary>Another number than before when the ground there has changed its shape.</summary>
     internal static int RevisionAt(Vector3 place)
     {
         return RuleLog.Decision("GroundSupport.RevisionAt", Numbers.At(place.x, place.z));
     }
-
-    /// <summary>This piece of ground was built again.</summary>
-    internal static Action<Heightmap> Rebuilt { get; set; }
 
     /// <summary>This ground has changed its shape: every answer remembered there is void.</summary>
     internal static void GroundChanged(Heightmap ground)

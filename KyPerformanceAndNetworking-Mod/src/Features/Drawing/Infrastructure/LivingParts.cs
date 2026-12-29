@@ -152,9 +152,6 @@ internal static class LivingParts
                 }
 
                 break;
-            default:
-                // a number, a text or something destroyed moves nothing
-                break;
         }
 
         if (RuleLog.Due("LivingParts.Add", RuleLog.DetailSeconds))

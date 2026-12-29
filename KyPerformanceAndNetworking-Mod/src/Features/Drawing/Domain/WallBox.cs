@@ -12,10 +12,10 @@ internal readonly record struct WallBox
     private const float Along = 1e-6f;
 
     internal readonly Spot Center;
-    private readonly Spot _right;
-    private readonly Spot _up;
     private readonly Spot _forward;
     private readonly Spot _half;
+    private readonly Spot _right;
+    private readonly Spot _up;
 
     /// <param name="center">Its middle.</param>
     /// <param name="right">Its own direction to the right, one metre long.</param>

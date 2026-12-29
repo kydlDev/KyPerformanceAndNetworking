@@ -77,10 +77,10 @@ internal static class FigureColorsPatch
 
     private readonly record struct Colours
     {
-        private readonly Vector3 _skin;
-        private readonly Vector3 _hair;
         private readonly GameObject _beardObject;
+        private readonly Vector3 _hair;
         private readonly GameObject _hairObject;
+        private readonly Vector3 _skin;
 
         internal Colours(Vector3 skin, Vector3 hair, GameObject beardObject, GameObject hairObject)
         {

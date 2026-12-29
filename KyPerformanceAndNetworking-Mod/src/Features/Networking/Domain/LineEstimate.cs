@@ -125,7 +125,7 @@ internal sealed class LineEstimate
         if (RuleLog.Due("LineEstimate.Note", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LineEstimate.Note", RuleLog.DetailSeconds, $"LineEstimate.Note: ping={ping}ms, " +
-                $"lowest={LowestPing}ms, above={_rise}ms");
+                                                                      $"lowest={LowestPing}ms, above={_rise}ms");
         }
     }
 

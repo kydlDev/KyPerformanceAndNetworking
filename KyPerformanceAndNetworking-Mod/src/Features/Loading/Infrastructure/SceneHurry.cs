@@ -1,6 +1,5 @@
 // SceneHurry.cs - May every frame create something, because much is missing near the player (STR-02)?
 
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 using UnityEngine;
@@ -29,7 +28,7 @@ internal static class SceneHurry
         if (RuleLog.Due("SceneHurry.Look", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SceneHurry.Look", RuleLog.DetailSeconds, $"SceneHurry.Look: {standing} there, " +
-                $"{SceneBook.Waiting} wait, hurry={hurry}");
+                                                                    $"{SceneBook.Waiting} wait, hurry={hurry}");
         }
     }
 }

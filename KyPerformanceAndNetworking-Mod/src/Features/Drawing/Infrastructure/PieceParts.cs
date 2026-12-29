@@ -2,11 +2,8 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using HarmonyLib;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 

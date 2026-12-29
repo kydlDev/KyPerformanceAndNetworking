@@ -18,6 +18,7 @@ namespace KyPerformanceAndNetworking.Testing.TestHooks;
 internal static class LookTestHooks
 {
     private const int FramesPerPhoto = 3;
+
     /// Signs in a row away from the player, one every five metres. Returns how many.
     [TestHook("KyPerformanceAndNetworking.signs")]
     private static int Signs(int count)

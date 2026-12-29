@@ -99,9 +99,8 @@ internal sealed class BlockGroups
         if (RuleLog.Due("BlockGroups.Add", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BlockGroups.Add", RuleLog.DetailSeconds, $"BlockGroups.Add: {material.name}, " +
-                                                                            $"drawn={part.Drawn}, " +
-                                                                            $"shades={part.Shades}, with " +
-                                                                            $"others={castsWithOthers}");
+                                                                    $"drawn={part.Drawn}, shades={part.Shades}, with " +
+                                                                    $"others={castsWithOthers}");
         }
     }
 

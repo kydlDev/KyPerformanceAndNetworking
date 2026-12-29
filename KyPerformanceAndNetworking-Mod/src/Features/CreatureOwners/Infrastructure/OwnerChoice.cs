@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.CreatureOwners.Domain;
-using KyPerformanceAndNetworking.Features.Networking.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using UnityEngine;
 

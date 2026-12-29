@@ -283,7 +283,7 @@ internal static class FarBuildings
         if (RuleLog.Due("FarBuildings.Begin", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarBuildings.Begin", RuleLog.DetailSeconds, $"FarBuildings.Begin: {wanted?.Place}, " +
-                $"{detail}");
+                                                                       $"{detail}");
         }
     }
 

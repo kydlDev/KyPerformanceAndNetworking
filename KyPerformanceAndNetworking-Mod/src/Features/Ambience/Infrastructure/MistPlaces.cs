@@ -119,15 +119,15 @@ internal static class MistPlaces
 
     private record struct Source
     {
-        internal Mister Who;
         internal Vector3 Place;
         internal float Radius, Top;
+        internal Mister Who;
     }
 
     private record struct Clear
     {
-        internal Demister Who;
         internal Vector3 Place;
         internal float Range;
+        internal Demister Who;
     }
 }

@@ -1,13 +1,11 @@
 // BlockModel.cs - The joined models of one block of buildings, and the single pieces they stand for (REN-02).
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using UnityEngine;
-using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
 
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;

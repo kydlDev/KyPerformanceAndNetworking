@@ -100,7 +100,7 @@ internal static class SmallShadows
         if (RuleLog.Due("SmallShadows.TakeAway", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SmallShadows.TakeAway", RuleLog.DetailSeconds, $"SmallShadows.TakeAway: {thing.name}, " +
-                $"{parts.Count} part(s)");
+                                                                          $"{parts.Count} part(s)");
         }
     }
 

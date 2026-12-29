@@ -35,7 +35,7 @@ internal static class ChangedRecords
         if (RuleLog.Due("ChangedRecords.Write", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ChangedRecords.Write", RuleLog.DetailSeconds, $"ChangedRecords.Write: {whole.Length} " +
-                $"bytes, packed={packed != null}");
+                                                                         $"bytes, packed={packed != null}");
         }
     }
 

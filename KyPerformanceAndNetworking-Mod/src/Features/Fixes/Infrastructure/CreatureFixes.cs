@@ -1,8 +1,5 @@
 // CreatureFixes.cs - Mistakes of the game with creatures, players and boats.
 
-using KydlCore.Common;
-using KydlCore.Core;
-using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Integrations.Harmony;

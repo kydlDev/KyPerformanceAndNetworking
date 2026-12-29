@@ -9,7 +9,6 @@ using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
-using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Features.Loading.Infrastructure;
@@ -244,7 +243,7 @@ internal static class SceneBook
         if (RuleLog.Due("SceneBook.Enlist", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SceneBook.Enlist", RuleLog.DetailSeconds, $"SceneBook.Enlist: {record.m_uid}, " +
-                $"later={later}");
+                                                                     $"later={later}");
         }
     }
 

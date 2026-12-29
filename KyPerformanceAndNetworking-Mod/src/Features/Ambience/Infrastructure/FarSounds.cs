@@ -145,7 +145,7 @@ internal static class FarSounds
         if (RuleLog.Due("FarSounds.Note", RuleLog.DetailSeconds))
         {
             RuleLog.Every("FarSounds.Note", RuleLog.DetailSeconds, $"FarSounds.Note: {sound.name}, " +
-                $"silenced={silenced}");
+                                                                   $"silenced={silenced}");
         }
     }
 

@@ -75,7 +75,7 @@ internal static class PcReports
         if (RuleLog.Due("PcReports.DelayOf", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PcReports.DelayOf", RuleLog.DetailSeconds, $"PcReports.DelayOf: {peer.m_playerName}, " +
-                                                                        $"returns {delay:0}ms");
+                                                                      $"returns {delay:0}ms");
         }
 
         return delay;

@@ -144,6 +144,7 @@ internal static class ModSettings
         {
             on = GameplayConsent.Allows(ownEnable);
         }
+
         if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.FeatureOn", RuleLog.DetailSeconds))
         {
             ModLog.Every("ModSettings.FeatureOn", RuleLog.DetailSeconds,
@@ -376,12 +377,12 @@ internal static class ModSettings
             "when a roof breaks or is taken away, rain begins to damage the pieces below it sooner than in the game."));
         SlowMotionInsteadOfFreezes = c.Bind(
             GameplayChanges, "Slow Motion Instead Of Freezes", false, SettingText.OwnChange(
-            "For slow PCs that join other players: when the game stays below 20 FPS for a moment, movement and " +
-            "physics on your PC run in slight slow motion until it has recovered. Does nothing on the server, for a " +
-            "host, or in single player.",
-            "a stutter ends sooner instead of getting worse and worse.",
-            "for these seconds you, and the creatures your PC runs, move slower than everybody else, so in a fight " +
-            "you hit and dodge later."));
+                "For slow PCs that join other players: when the game stays below 20 FPS for a moment, movement and " +
+                "physics on your PC run in slight slow motion until it has recovered. Does nothing on the server, " +
+                "for a host, or in single player.",
+                "a stutter ends sooner instead of getting worse and worse.",
+                "for these seconds you, and the creatures your PC runs, move slower than everybody else, so in a " +
+                "fight you hit and dodge later."));
         LovePotionAttracts = c.Bind(GameplayChanges, "Love Potion Attracts Creatures", false, SettingText.ServerChange(
             "While a player's love potion works, the creature it is made for appears more often around him, as the " +
             "potion's own values say. Works for players who have this mod.",
@@ -395,17 +396,17 @@ internal static class ModSettings
             "the outermost water of the world has no new fish."));
         TamesForgetHome = c.Bind(
             GameplayChanges, "Tamed Animals Forget Their Old Home", false, SettingText.ServerChange(
-            "An animal you tame forgets the place it guarded in the wild. Animals that are tame already do so when " +
-            "you order them to follow you.",
-            "new tames stay where you lead them and also fight there.",
-            "in the game some new tames walk back towards the place where you found them."));
+                "An animal you tame forgets the place it guarded in the wild. Animals that are tame already do so " +
+                "when you order them to follow you.",
+                "new tames stay where you lead them and also fight there.",
+                "in the game some new tames walk back towards the place where you found them."));
         HarvestIntoInventory = c.Bind(
             GameplayChanges, "Harvested Crops Go Into Inventory", false, SettingText.ServerChange(
-            "Crops you harvest go straight into your inventory. What does not fit or is too heavy falls to the " +
-            "ground. When another player's PC takes care of the area, they fall to the ground as usual.",
-            "no picking up after a harvest, and far fewer objects on the ground in large fields.",
-            "harvesting is quicker than in the game, your inventory fills up by itself, and nobody else can pick up " +
-            "what you harvested."));
+                "Crops you harvest go straight into your inventory. What does not fit or is too heavy falls to the " +
+                "ground. When another player's PC takes care of the area, they fall to the ground as usual.",
+                "no picking up after a harvest, and far fewer objects on the ground in large fields.",
+                "harvesting is quicker than in the game, your inventory fills up by itself, and nobody else can pick " +
+                "up what you harvested."));
         RaidsEndOnTime = c.Bind(GameplayChanges, "Raids End On Time", false, SettingText.ServerChange(
             "A raid ends when its time is over, also when all players ran away. In the game it waits for them to " +
             "come back. Raid creatures appear only inside the area of the raid.",

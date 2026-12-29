@@ -44,6 +44,14 @@ internal sealed class HarmonyPatchPart : IPatchPart, IDisposable
     /// </summary>
     internal bool WorksBesideOthers { get; set; }
 
+    /// <summary>For good: the patch is out, and the instance of Harmony is given back.</summary>
+    public void Dispose()
+    {
+        ModLog.Verbose($"HarmonyPatchPart.Dispose: {_harmony.Id}");
+        Detach();
+        ((IDisposable)_harmony).Dispose();
+    }
+
     public string Name => _patchClass.Name;
 
     public IReadOnlyList<string> Methods { get; }
@@ -61,14 +69,6 @@ internal sealed class HarmonyPatchPart : IPatchPart, IDisposable
         _rivals.PutBack();
         ModLog.Verbose($"HarmonyPatchPart.Detach: {_harmony.Id} returns {removed}");
         return removed;
-    }
-
-    /// <summary>For good: the patch is out, and the instance of Harmony is given back.</summary>
-    public void Dispose()
-    {
-        ModLog.Verbose($"HarmonyPatchPart.Dispose: {_harmony.Id}");
-        Detach();
-        ((IDisposable)_harmony).Dispose();
     }
 
     public string FindRival()

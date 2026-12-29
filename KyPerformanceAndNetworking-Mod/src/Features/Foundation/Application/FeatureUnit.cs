@@ -136,9 +136,6 @@ internal sealed class FeatureUnit
             case LifecycleAction.ClearWorld:
                 _clearWorld();
                 break;
-            default:
-                // nothing to do in this step
-                break;
         }
 
         if (RuleLog.IsOn())

@@ -82,7 +82,7 @@ internal static class HiddenThings
         if (RuleLog.Due("HiddenThings.Search", RuleLog.DetailSeconds))
         {
             RuleLog.Every("HiddenThings.Search", RuleLog.DetailSeconds, $"HiddenThings.Search: at {now:0}s, " +
-                $"begins={begins}");
+                                                                        $"begins={begins}");
         }
     }
 

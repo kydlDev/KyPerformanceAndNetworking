@@ -18,6 +18,7 @@ internal static class SceneZones
 {
     // about a quarter of a millisecond
     private const int LooksPerRun = 4000;
+
     // after one whole round only what nobody told about is missing: 1.6 ms of every frame were spent on that
     private const int LooksAfterwards = 1000;
     private const double RestSeconds = 2d;
@@ -113,7 +114,7 @@ internal static class SceneZones
         if (RuleLog.Due("SceneZones.Look", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SceneZones.Look", RuleLog.DetailSeconds, $"SceneZones.Look: at zone {_nextZone}, {left} " +
-                $"left");
+                                                                    $"left");
         }
     }
 

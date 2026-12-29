@@ -1,8 +1,5 @@
 // SupportUnits.cs - What carries a piece, and when that is looked at again.
 
-using KydlCore.Common;
-using KydlCore.Core;
-using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Integrations.Harmony;

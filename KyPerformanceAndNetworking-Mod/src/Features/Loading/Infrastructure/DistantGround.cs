@@ -74,7 +74,7 @@ internal static class DistantGround
         if (RuleLog.Due("DistantGround.Show", RuleLog.DetailSeconds))
         {
             RuleLog.Every("DistantGround.Show", RuleLog.DetailSeconds, $"DistantGround.Show: {mesh.vertexCount} " +
-                $"point(s), {Ready.Count} left");
+                                                                       $"point(s), {Ready.Count} left");
         }
     }
 

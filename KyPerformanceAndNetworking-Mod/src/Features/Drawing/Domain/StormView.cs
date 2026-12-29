@@ -5,11 +5,11 @@ namespace KyPerformanceAndNetworking.Features.Drawing.Domain;
 /// <summary>The place and the directions of the camera, for the storm in a house (REN-28).</summary>
 internal readonly record struct StormView
 {
-    private readonly (float X, float Y, float Z) _place;
     private readonly (float X, float Y, float Z) _ahead;
+    private readonly (float Side, float Height) _edges;
+    private readonly (float X, float Y, float Z) _place;
     private readonly (float X, float Y, float Z) _right;
     private readonly (float X, float Y, float Z) _up;
-    private readonly (float Side, float Height) _edges;
 
     /// <param name="place">Where the camera is.</param>
     /// <param name="ahead">Where it looks, one metre long.</param>

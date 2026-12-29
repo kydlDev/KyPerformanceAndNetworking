@@ -1,13 +1,7 @@
 // RecordUnits.cs - Which changes of the records are worth sending at all.
 
-using KydlCore.Common;
-using KydlCore.Core;
-using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
-using KyPerformanceAndNetworking.Features.Foundation.Domain;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
-using KyPerformanceAndNetworking.Features.Motion.Infrastructure;
-using KyPerformanceAndNetworking.Features.Saving.Infrastructure;
 using KyPerformanceAndNetworking.Integrations.Harmony;
 
 namespace KyPerformanceAndNetworking.Features.Networking.Infrastructure;

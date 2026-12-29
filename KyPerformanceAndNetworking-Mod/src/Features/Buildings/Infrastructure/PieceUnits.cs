@@ -1,8 +1,5 @@
 // PieceUnits.cs - The regular checks of building pieces and how they look.
 
-using KydlCore.Common;
-using KydlCore.Core;
-using KyPerformanceAndNetworking.Configuration;
 using KyPerformanceAndNetworking.Features.Foundation.Application;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Integrations.Harmony;

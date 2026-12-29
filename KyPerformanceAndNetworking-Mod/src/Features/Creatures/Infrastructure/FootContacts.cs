@@ -135,10 +135,10 @@ internal static class FootContacts
     /// <summary>What a creature stands on, as the game notes it.</summary>
     internal record struct Footing
     {
+        internal float GetsUp, SinceWorld;
         internal bool OnGround;
         internal Vector3 Slope, Place;
         internal Collider Under;
-        internal float GetsUp, SinceWorld;
 
         internal void Add(Vector3 normal, Vector3 point, Collider other)
         {

@@ -69,10 +69,10 @@ internal sealed class FastStates<TId, TState>
 
     internal record struct Entry
     {
-        internal ushort Owner;
-        internal uint Data;
-        internal TState Value;
         internal double At;
+        internal uint Data;
         internal long Order;
+        internal ushort Owner;
+        internal TState Value;
     }
 }

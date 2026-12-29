@@ -1,6 +1,5 @@
 // SceneSight.cs - Where the player looks and runs, so that what he sees comes first (STR-02).
 
-using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Foundation.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Domain;
@@ -24,8 +23,8 @@ internal static class SceneSight
         if (RuleLog.Due("SceneSight.Look", RuleLog.DetailSeconds))
         {
             RuleLog.Every("SceneSight.Look", RuleLog.DetailSeconds, $"SceneSight.Look: camera={camera != null}, " +
-                                                                         $"something missing beside the " +
-                                                                         $"player={SceneBook.NearMissing}");
+                                                                    $"something missing beside the " +
+                                                                    $"player={SceneBook.NearMissing}");
         }
     }
 }
