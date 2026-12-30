@@ -29,7 +29,7 @@ How many parts were tested, one row for each area:
 | Performance | 18 | 49 | 7 | 43 |
 | Network | 8 | 18 | 0 | 35 |
 | Saving, memory, start | 2 | 4 | 2 | 7 |
-| Bugs of the game | 0 | 5 | 0 | 16 |
+| Bugs of the game | 0 | 5 | 0 | 17 |
 | Gameplay changes | 1 | 0 | 0 | 15 |
 | Foundation and reports | 6 | 2 | 0 | 7 |
 
@@ -101,6 +101,7 @@ Try them if you like, one at a time.
 | Read Changed Objects Faster | Pieces with values of their own, for example from building tools, are read faster. | not tried yet |
 | Check Lamps Only When You Move | Lamps and fires ask how far away you are only after you moved, not every second. | not tried yet |
 | Even Ground At Tile Borders | Hoe and pickaxe leave no ridge in snow at the border of two pieces of land. | not tried yet |
+| Fresh Chests For Other Mods | Mods that craft from chests or stock into them use a chest without opening it, and what they see can be a second old. | not tried yet |
 | Let Still Animals Rest | With 20 or more creatures around you, those that have stood still for three seconds are looked after 12 instead of 50 times a second. | not tried yet |
 | Keep Building Blocks On The Disk | The joined blocks of large buildings are kept in a cache folder, at most 1 GB, and read on your next visit instead of being joined again. | not tried yet |
 | Share The Material Of Equal Water | Tiles of water that look exactly the same use one material together, so the graphics card is told less and the time of the waves is set once instead of once for each tile. | not tried yet |
@@ -192,7 +193,7 @@ One switch, *Enable Game Bug Fixes*, on by default. The faults are rare, so many
 
 **Worked in a game:** items, carts and tombstones on low floors; nobody stays wet from water that is gone; fires forget dead creatures; fires keep their sound; boats take no damage on calm water.
 
-**Not seen acting yet:** broken health value; creatures that cannot be tamed write no errors; one broken plant does not stop all others; missing effect of a mod; a zone that fails is not filled twice; sleep on a slow server; facing on ice; feasts show what is left; a chest opens at its first row; serpents at every frame rate; line of a workbench extension; letters that a font does not have come from another font; a chest reads its content when it is opened; a saved world that holds an object twice opens again; berries that a server owns can be picked; no ridge in snow at the border of two pieces of land (a switch of its own, off).
+**Not seen acting yet:** broken health value; creatures that cannot be tamed write no errors; one broken plant does not stop all others; missing effect of a mod; a zone that fails is not filled twice; sleep on a slow server; facing on ice; feasts show what is left; a chest opens at its first row; serpents at every frame rate; line of a workbench extension; letters that a font does not have come from another font; a chest reads its content when it is opened; Fresh Chests For Other Mods; a saved world that holds an object twice opens again; berries that a server owns can be picked; no ridge in snow at the border of two pieces of land (a switch of its own, off).
 
 ## Gameplay changes
 These change how the game plays, so they stand apart from everything above. All are off, and nothing here works before *I Understand That These Changes Affect Gameplay* is switched on. On a server the admin decides about most of them. The text of each setting names its side effects.
