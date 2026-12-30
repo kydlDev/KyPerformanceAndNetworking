@@ -62,7 +62,9 @@ internal static class GroundTestHooks
     private static int GroundHigher()
     {
         int higher = Mathf.RoundToInt(Height() - _heightBefore);
-        ModLog.Info($"GroundTestHooks.GroundHigher: {_heightBefore:0.00} before, returns {higher}");
+        Patches who = Harmony.GetPatchInfo(AccessTools.Method(typeof(TerrainComp), "ApplyToHeightmap"));
+        ModLog.Info($"GroundTestHooks.GroundHigher: {_heightBefore:0.00} before, returns {higher}, the limit is " +
+                    $"changed by: {(who == null ? "nobody" : string.Join(", ", who.Owners))}");
         return higher;
     }
 

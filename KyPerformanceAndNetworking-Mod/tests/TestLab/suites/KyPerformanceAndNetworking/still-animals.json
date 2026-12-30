@@ -1,6 +1,6 @@
 {
   "name": "still-animals",
-  "description": "Let Still Animals Rest: 30 tame boars rest while they stand, wake when the player comes, and stay alive and tame (SIM-06)",
+  "description": "Let Still Animals Rest: 30 tame boars rest while they stand, wake when the player comes, and stay alive and tame (SIM-06b)",
   "timeout": 300,
   "steps": [
     {
@@ -9,7 +9,10 @@
       "contains": "arena at",
       "label": "start on the arena spot"
     },
-    {"do": "hook", "name": "kmb.god", "args": {"onOrOff": "on"}, "expect": true, "label": "god mode by KyModBenchmark"},
+    {
+      "do": "use",
+      "block": "begin"
+    },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.herdInPen",
@@ -42,9 +45,9 @@
       "do": "hook",
       "name": "KyPerformanceAndNetworking.workBegin",
       "args": {
-        "id": "SIM-06"
+        "id": "SIM-06b"
       },
-      "contains": "SIM-06",
+      "contains": "SIM-06b",
       "label": "the part runs"
     },
     {

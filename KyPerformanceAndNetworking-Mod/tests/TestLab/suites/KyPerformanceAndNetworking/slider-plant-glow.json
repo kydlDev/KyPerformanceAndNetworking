@@ -9,7 +9,10 @@
       "contains": "arena at",
       "label": "start on the arena spot"
     },
-    {"do": "hook", "name": "kmb.god", "args": {"onOrOff": "on"}, "expect": true, "label": "god mode by KyModBenchmark"},
+    {
+      "do": "use",
+      "block": "begin"
+    },
     {
       "do": "setConfig",
       "values": {
@@ -22,7 +25,7 @@
       "args": {
         "prefab": "Pickable_Mushroom_yellow",
         "count": 4,
-        "first": 2
+        "first": -1
       },
       "label": "four yellow mushrooms"
     },

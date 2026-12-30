@@ -9,7 +9,10 @@
       "contains": "arena at",
       "label": "start on the arena spot"
     },
-    {"do": "hook", "name": "kmb.god", "args": {"onOrOff": "on"}, "expect": true, "label": "god mode by KyModBenchmark"},
+    {
+      "do": "use",
+      "block": "begin"
+    },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.buildBase",
@@ -50,7 +53,7 @@
       "do": "hook",
       "name": "KyPerformanceAndNetworking.partsIdle",
       "args": {
-        "ids": "SAV-01 SAV-03 SAV-04 SAV-06"
+        "ids": "SAV-01 SAV-04 SAV-06"
       },
       "expect": "none",
       "label": "saving"

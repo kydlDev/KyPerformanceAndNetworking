@@ -9,8 +9,9 @@ public class HazeRulesTests
 {
     [TestCase(32f, 1200, true, Description = "the haze of a snowstorm")]
     [TestCase(0.2f, 2000, false, Description = "snowflakes")]
-    [TestCase(20f, 125, false, Description = "a little mist")]
-    public void OnlyManyLargeClouds_AreHaze(float size, int most, bool haze)
+    [TestCase(20f, 125, true, Description = "a small layer of the same storm, or the slider leaves too much")]
+    [TestCase(20f, 0, false, Description = "a layer without clouds")]
+    public void LargeClouds_AreHaze(float size, int most, bool haze)
     {
         Assert.That(HazeRules.IsHaze(size, most), Is.EqualTo(haze));
     }

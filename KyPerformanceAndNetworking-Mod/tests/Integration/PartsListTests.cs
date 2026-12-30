@@ -33,7 +33,7 @@ public class PartsListTests
     {
         var parts = Directory.GetFiles(TestPaths.Src, "*.cs", SearchOption.AllDirectories)
             .SelectMany(file => Made.Matches(File.ReadAllText(file)).Cast<Match>().Select(one => one.Groups[1].Value))
-            .Distinct().ToList();
+            .ToList();
         Assert.That(parts, Is.Not.Empty);
         Assert.That(Listed().Select(one => one.Id), Is.EquivalentTo(parts));
         Assert.That(Listed().Where(one => one.Must.Length < 25).Select(one => one.Id), Is.Empty, "what is measured");

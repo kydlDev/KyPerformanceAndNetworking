@@ -108,7 +108,21 @@ internal static class SaveAhead
         _lastReady = 0;
         Numbers.Clear();
         Waiting.Clear();
-        _last = SavingAheadFeature.IsOn && ids != null ? ids.ToList() : new List<ZDOID>();
+        List<ZDOID> saved = SavingAheadFeature.IsOn && ids != null ? ids.ToList() : null;
+        // a save that had nothing to write says nothing about the next one
+        if (saved == null)
+        {
+            _last = new List<ZDOID>();
+        }
+        else if (saved.Count > 0)
+        {
+            _last = saved;
+        }
+        else
+        {
+            // the list from before stays
+        }
+
         ModLog.Verbose($"SaveAhead.Saved: {_last.Count} object(s) are prepared for the next save");
     }
 

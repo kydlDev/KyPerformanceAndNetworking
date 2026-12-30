@@ -37,7 +37,10 @@ internal static class WindowTestHooks
     private static string WindowRemember(string window)
     {
         Before[window] = WindowText(window);
-        ModLog.Info($"WindowTestHooks.WindowRemember: {window} shows {Before[window]}");
+        Player player = Player.m_localPlayer;
+        ModLog.Info($"WindowTestHooks.WindowRemember: {window} shows {Before[window]}, " +
+                    $"menu={Hud.IsPieceSelectionVisible()}, builds={player.InPlaceMode()}, " +
+                    $"chosen={player.GetSelectedPiece()?.name}");
         return Before[window];
     }
 

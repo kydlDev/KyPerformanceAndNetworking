@@ -9,7 +9,17 @@
       "contains": "arena at",
       "label": "start on the arena spot"
     },
-    {"do": "hook", "name": "kmb.god", "args": {"onOrOff": "on"}, "expect": true, "label": "god mode by KyModBenchmark"},
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Renew Rain Shelter When Needed": true
+      },
+      "label": "what this test needs"
+    },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.smallHouse",
@@ -54,6 +64,12 @@
         "name": ""
       },
       "label": "the weather goes on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Renew Rain Shelter When Needed": false
+      }
     },
     {
       "do": "hook",

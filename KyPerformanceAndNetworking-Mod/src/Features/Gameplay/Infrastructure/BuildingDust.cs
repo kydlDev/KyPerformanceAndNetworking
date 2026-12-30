@@ -60,9 +60,15 @@ internal static class BuildingDust
             Fires.Clear();
         }
 
-        Fires[id] = puffs + 1L;
-        bool leaveOut = !Fewer.IsKept(puffs) && OpenFires.IsHarmless(fire, now) && !IsBlocked(fire);
-        ThingUnits.Dust.Counter.Count(!leaveOut);
+        // a try that is blocked makes no puff, so it is not one of the three
+        bool leaveOut = false;
+        if (!IsBlocked(fire))
+        {
+            Fires[id] = puffs + 1L;
+            leaveOut = !Fewer.IsKept(puffs) && OpenFires.IsHarmless(fire, now);
+            ThingUnits.Dust.Counter.Count(!leaveOut);
+        }
+
         if (RuleLog.Due("BuildingDust.MayLeaveOut", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BuildingDust.MayLeaveOut", RuleLog.DetailSeconds,

@@ -51,7 +51,7 @@ internal static class WorldTestHooks
 
     /// Every connection is as it was. What still waited on a bad line is lost, so do it before somebody leaves.
     [TestHook("KyPerformanceAndNetworking.goodLine")]
-    private static int GoodLine()
+    internal static int GoodLine()
     {
         int count = 0;
         foreach (ZNetPeer peer in ZNet.instance.GetPeers().Where(one => SocketOf(one.m_rpc) is SlowSocket))

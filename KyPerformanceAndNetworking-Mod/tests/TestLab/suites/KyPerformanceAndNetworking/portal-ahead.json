@@ -1,0 +1,151 @@
+{
+  "name": "portal-ahead",
+  "description": "Who stands at a portal gets the other side beforehand: nothing while it is off, ground and objects when it is on (STR-15)",
+  "timeout": 240,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portalPair",
+      "args": {
+        "metres": 500.0
+      },
+      "expect": 2,
+      "label": "two portals 500 m from each other"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.portalsConnected",
+        "expect": true
+      },
+      "timeout": 40,
+      "label": "the game has connected them"
+    },
+    {
+      "do": "use",
+      "block": "secondPlayer"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.groundAhead",
+      "max": 0,
+      "label": "off: no ground of the other side is ready"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.otherSideSent",
+      "max": 0,
+      "label": "off: she has nothing of the other side"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "STR-15"
+      },
+      "contains": "STR-15",
+      "label": "the part is counted"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Multiplayer/Prepare The Other Side Of Portals": true
+      },
+      "label": "on"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.groundAhead",
+        "min": 9
+      },
+      "timeout": 40,
+      "label": "on: all nine pieces of ground are ready"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.otherSideSent",
+        "min": 1
+      },
+      "timeout": 40,
+      "label": "on: she has the floor of the other side"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.workDone",
+      "min": 1,
+      "label": "the part did it"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Multiplayer/Prepare The Other Side Of Portals": false
+      },
+      "label": "off again"
+    },
+    {
+      "do": "peerLeave",
+      "name": "Bjornita"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portalsGone",
+      "expect": 3,
+      "label": "both portals and the floor are taken away"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

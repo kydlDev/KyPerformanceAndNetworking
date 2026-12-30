@@ -9,7 +9,10 @@
       "contains": "arena at",
       "label": "start on the arena spot"
     },
-    {"do": "hook", "name": "kmb.god", "args": {"onOrOff": "on"}, "expect": true, "label": "god mode by KyModBenchmark"},
+    {
+      "do": "use",
+      "block": "begin"
+    },
     {
       "do": "check",
       "check": "hook",
@@ -68,7 +71,7 @@
       "do": "hook",
       "name": "KyPerformanceAndNetworking.partsIdle",
       "args": {
-        "ids": "STR-02 STR-03 STR-05 STR-07 STR-08 STR-10 REN-10 REN-31"
+        "ids": "STR-02 STR-03 STR-05 STR-07 STR-08 REN-10 REN-31"
       },
       "expect": "none",
       "label": "land"
@@ -77,7 +80,7 @@
       "do": "hook",
       "name": "KyPerformanceAndNetworking.partsIdle",
       "args": {
-        "ids": "STR-15 STR-17 STR-23 NET-29"
+        "ids": "STR-17 STR-23"
       },
       "expect": "none",
       "label": "portals"

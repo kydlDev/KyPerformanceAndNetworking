@@ -23,7 +23,21 @@ internal static class ModTestHooks
     [TestHook("KyPerformanceAndNetworking.arena")]
     private static string Arena()
     {
-        return TestArena.MovePlayer();
+        FallTestHooks.Reset();
+        SceneTestHooks.NewTest();
+        // what a test that stopped early left switched on
+        FarHerdTestHooks.HerdEnds();
+        MistTestHooks.MistOff();
+        LampTestHooks.LampKeepEnd();
+        StateTestHooks.SlowFrames(0);
+        StateTestHooks.Fight(false);
+        HeatTestHooks.HeatHold(0);
+        SliderTestHooks.Sky("");
+        StationTestHooks.Wind(-1f);
+        WorldTestHooks.GoodLine();
+        HostileTestHooks.Reset();
+        int gone = WorldRecords.Clean();
+        return $"{TestArena.MovePlayer()}, {gone} thing(s) of earlier tests taken away";
     }
 
     /// All Startup_* / World_* checks of InGameTests (the ones Kydl.GameProbe runs): "PASS: ..." or "FAIL: ...".

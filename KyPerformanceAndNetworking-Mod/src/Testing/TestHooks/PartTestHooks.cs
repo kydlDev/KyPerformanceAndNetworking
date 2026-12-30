@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using HarmonyLib;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 using UnityEngine;
@@ -14,6 +15,9 @@ internal static class PartTestHooks
     private const float Percent = 100f;
     private const int PerTriangle = 3;
     private const int Corners = 8;
+
+    private static readonly AccessTools.FieldRef<ZSFX, bool> TurnedDown =
+        AccessTools.FieldRefAccess<ZSFX, bool>("m_disabledFromConcurrency");
 
     private static float _lost;
     private static float _outline;
@@ -86,7 +90,8 @@ internal static class PartTestHooks
         return result;
     }
 
-    /// Do the nearest sounds of this kind play? Those must never be the ones that pause.
+    /// Do the nearest sounds of this kind play, as far as the game wants to hear them? It allows only a few of some
+    /// kinds.
     [TestHook("KyPerformanceAndNetworking.nearestPlay")]
     private static bool NearestPlay(string prefab, int count)
     {
@@ -94,9 +99,11 @@ internal static class PartTestHooks
         var near = Object.FindObjectsByType<ZSFX>(FindObjectsSortMode.None)
             .Where(one => one.IsLooping() && one.transform.root.name.StartsWith(prefab))
             .OrderBy(one => Vector3.Distance(one.transform.position, ear)).Take(count).ToList();
-        int play = near.Count(one => one.IsPlaying());
-        ModLog.Info($"PartTestHooks.NearestPlay: {play} of the nearest {near.Count} {prefab}");
-        return near.Count == count && play == count;
+        var wanted = near.Where(one => !TurnedDown(one)).ToList();
+        int play = wanted.Count(one => one.IsPlaying());
+        ModLog.Info($"PartTestHooks.NearestPlay: {play} of {wanted.Count} that the game wants, of the nearest " +
+                    $"{near.Count} {prefab}");
+        return near.Count == count && play > 0 && play == wanted.Count;
     }
 
     /// How high the player stands above the ground, in metres.

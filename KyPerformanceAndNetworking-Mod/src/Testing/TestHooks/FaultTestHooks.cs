@@ -123,7 +123,8 @@ internal static class FaultTestHooks
     {
         Container chest = Chest(5f, 1);
         Container other = Chest(8f, FullStacks);
-        string items = other.GetComponent<ZNetView>().GetZDO().GetString(ZDOVars.s_items);
+        // the game keeps them as bytes
+        byte[] items = other.GetComponent<ZNetView>().GetZDO().GetByteArray(ZDOVars.s_items);
         chest.GetComponent<ZNetView>().GetZDO().Set(ZDOVars.s_items, items);
         chest.SetInUse(true);
         int stacks = chest.GetInventory().NrOfItems();

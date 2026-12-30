@@ -9,7 +9,10 @@
       "contains": "arena at",
       "label": "start on the arena spot"
     },
-    {"do": "hook", "name": "kmb.god", "args": {"onOrOff": "on"}, "expect": true, "label": "god mode by KyModBenchmark"},
+    {
+      "do": "use",
+      "block": "begin"
+    },
     {
       "do": "wait",
       "seconds": 6
@@ -21,10 +24,16 @@
       "notContains": "FAIL",
       "label": "InGameTests"
     },
-    { "do": "cleanArena" }
+    {
+      "do": "cleanArena"
+    }
   ],
   "asserts": [
-    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
     {
       "check": "noErrors",
       "source": "KyPerformanceAndNetworking"

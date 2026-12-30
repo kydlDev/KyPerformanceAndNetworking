@@ -1,4 +1,4 @@
-// RestRulesTests.cs - unit tests: which animals rest, and that none is left out for long (SIM-06).
+// RestRulesTests.cs - unit tests: which animals rest, and that none is left out for long (SIM-06b).
 
 using System.Linq;
 using KyPerformanceAndNetworking.Features.Creatures.Domain;

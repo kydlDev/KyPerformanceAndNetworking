@@ -46,7 +46,7 @@ internal static class SceneTestHooks
         int built = 0;
         for (int tower = 0; tower < towers; tower++)
         {
-            var at = new Vector3(_place.x + (tower % PerRow - PerRow / 2) * Spacing, 0f,
+            var at = new Vector3(_place.x + InRow(tower, towers, PerRow) * Spacing, 0f,
                 _place.z + FirstRow + tower / PerRow * Spacing);
             float ground = ZoneSystem.instance.GetGroundHeight(at);
             for (int storey = 0; storey < storeys; storey++)
@@ -234,7 +234,14 @@ internal static class SceneTestHooks
         return before;
     }
 
-    /// How many world saves were finished since the first call of "save".
+    /// <summary>A new test begins: the saves of the others do not count.</summary>
+    internal static void NewTest()
+    {
+        ModLog.Verbose($"SceneTestHooks.NewTest: {_saves} save(s) before");
+        _saves = 0;
+    }
+
+    /// How many world saves were finished in this test since the first call of "save".
     [TestHook("KyPerformanceAndNetworking.savesDone")]
     private static int SavesDone()
     {
@@ -261,6 +268,27 @@ internal static class SceneTestHooks
     private static string FeatureLine(string id)
     {
         return FeatureBook.Status().FirstOrDefault(line => line.StartsWith($"{id}: ")) ?? $"{id} is unknown";
+    }
+
+    /// <summary>
+    ///     The place in a row, in steps from the middle. A few things stand in the middle too, not far to the left.
+    /// </summary>
+    internal static float InRow(int number, int count, int perRow)
+    {
+        return count < perRow ? number - (count - 1) / 2f : number % perRow - perRow / 2;
+    }
+
+    /// <summary>Was this thing placed by a test?</summary>
+    internal static bool IsMarked(ZDO record)
+    {
+        return record.GetInt(Mark) > 0;
+    }
+
+    /// <summary>A thing that is no building piece gets the mark as well, so it is found again.</summary>
+    internal static GameObject Marked(GameObject thing)
+    {
+        thing.GetComponent<ZNetView>().GetZDO().Set(Mark, 1);
+        return thing;
     }
 
     /// <summary>One marked piece, placed as the player does it.</summary>

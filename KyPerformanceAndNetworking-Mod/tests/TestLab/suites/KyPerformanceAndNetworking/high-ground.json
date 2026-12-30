@@ -1,7 +1,7 @@
 {
   "name": "high-ground",
   "description": "Keep High And Deep Ground and its metres: ground raised by 100 m is cut to 8 m in the game and to exactly the chosen height with the change (OPT-09)",
-  "timeout": 180,
+  "timeout": 420,
   "steps": [
     {
       "do": "hook",
@@ -9,7 +9,38 @@
       "contains": "arena at",
       "label": "start on the arena spot"
     },
-    {"do": "hook", "name": "kmb.god", "args": {"onOrOff": "on"}, "expect": true, "label": "god mode by KyModBenchmark"},
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.toWildLand",
+      "args": {
+        "metres": 1200.0
+      },
+      "contains": "wild land",
+      "stop": true,
+      "label": "to land that nobody has changed, KyFlat is levelled"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "he is there"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
     {
       "do": "setConfig",
       "values": {
@@ -201,6 +232,30 @@
       "values": {
         "Gameplay changes/I Understand That These Changes Affect Gameplay": false
       }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 0.0,
+        "dz": 0.0
+      },
+      "expect": true,
+      "label": "back to the test ground"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "he is back"
     },
     {
       "do": "hook",

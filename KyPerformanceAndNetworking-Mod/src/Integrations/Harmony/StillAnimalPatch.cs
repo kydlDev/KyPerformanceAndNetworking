@@ -1,4 +1,4 @@
-// StillAnimalPatch.cs - The step of one creature's body (SIM-06).
+// StillAnimalPatch.cs - The step of one creature's body (SIM-06b).
 
 using System;
 using HarmonyLib;
@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Integrations.Harmony;
 
-/// <summary>The step of one creature's body (SIM-06).</summary>
+/// <summary>The step of one creature's body (SIM-06b).</summary>
 // kydl:read-only-observer - it leaves out steps of a body that does not move and adds the time to the next one.
 [HarmonyPatch(typeof(Character), nameof(Character.CustomFixedUpdate))]
 internal static class StillAnimalPatch

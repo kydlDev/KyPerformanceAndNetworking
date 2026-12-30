@@ -96,7 +96,7 @@ internal static class StationTestHooks
 
     /// Wind of a fixed strength, 0 to 1; below 0 the weather decides again. It takes some seconds to change.
     [TestHook("KyPerformanceAndNetworking.wind")]
-    private static string Wind(float strength)
+    internal static string Wind(float strength)
     {
         if (strength < 0f)
         {
@@ -130,7 +130,8 @@ internal static class StationTestHooks
     {
         foreach (Vector3 at in Places(count, PlantMetres, first, PlantsPerRow))
         {
-            Loose.Add(Object.Instantiate(ZNetScene.instance.GetPrefab(prefab), at, Quaternion.identity));
+            Loose.Add(SceneTestHooks.Marked(Object.Instantiate(ZNetScene.instance.GetPrefab(prefab), at,
+                Quaternion.identity)));
         }
 
         return count;
@@ -236,7 +237,8 @@ internal static class StationTestHooks
         Vector3 from = SceneTestHooks.PlaceHere();
         for (int i = 0; i < count; i++)
         {
-            var at = new Vector3(from.x + (i % perRow - perRow / 2) * side, 0f, from.z + first + i / perRow * side);
+            var at = new Vector3(from.x + SceneTestHooks.InRow(i, count, perRow) * side, 0f,
+                from.z + first + i / perRow * side);
             at.y = ZoneSystem.instance.GetGroundHeight(at);
             yield return at;
         }

@@ -28,7 +28,7 @@ internal static class HeatTestHooks
     /// The player is so hot from now on, in percent, and does not cool down; 0 ends it. Stay below 70: from there on it
     /// hurts.
     [TestHook("KyPerformanceAndNetworking.heatHold")]
-    private static int HeatHold(int percent)
+    internal static int HeatHold(int percent)
     {
         Character player = Player.m_localPlayer;
         if (player.m_heatCooldownBase > 0f)

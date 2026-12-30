@@ -23,7 +23,12 @@ internal static class SliderTestHooks
 {
     private const float Wide = 2f;
     private const float HalfHouse = 3f;
+    private const float HalfRoof = 0.5f;
     private const float QuarterTurn = 90f;
+
+    // a floor of planks lets the rain through and is no roof for the game
+    private const string Roof = "stone_floor_2x2";
+
     private const int Storeys = 2;
     private const int WallsEach = 4;
     private const float Whole = 100f;
@@ -55,7 +60,7 @@ internal static class SliderTestHooks
 
     /// The weather of the game with this name from now on ("" gives it back). Returns the one that is on.
     [TestHook("KyPerformanceAndNetworking.sky")]
-    private static string Sky(string name)
+    internal static string Sky(string name)
     {
         EnvMan.instance.m_debugEnv = name;
         string now = EnvMan.instance.GetCurrentEnvironment()?.m_name ?? "";
@@ -84,8 +89,8 @@ internal static class SliderTestHooks
 
             for (int k = -1; k <= 1; k++)
             {
-                SceneTestHooks.Put("wood_floo" +
-                                   "r", middle + new Vector3(i * Wide, 0f, k * Wide), ground + Storeys * Wide, 1, 0);
+                SceneTestHooks.Put(Roof, middle + new Vector3(i * Wide, 0f, k * Wide),
+                    ground + Storeys * Wide + HalfRoof, 1, 0);
                 count++;
             }
         }

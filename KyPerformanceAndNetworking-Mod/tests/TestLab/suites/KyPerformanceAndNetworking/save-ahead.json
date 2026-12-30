@@ -10,13 +10,17 @@
       "label": "start on the arena spot"
     },
     {
+      "do": "use",
+      "block": "begin"
+    },
+    {
       "do": "hook",
-      "name": "kmb.god",
+      "name": "KyPerformanceAndNetworking.buildingsMayFall",
       "args": {
-        "onOrOff": "on"
+        "on": true
       },
-      "expect": true,
-      "label": "god mode by KyModBenchmark"
+      "expect": "as in the game",
+      "label": "what nothing holds falls"
     },
     {
       "do": "hook",

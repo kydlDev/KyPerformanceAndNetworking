@@ -1,0 +1,23 @@
+{
+  "steps": [
+    {
+      "do": "hook",
+      "name": "kmb.god",
+      "args": {
+        "onOrOff": "on"
+      },
+      "expect": true,
+      "label": "god mode by KyModBenchmark"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arenaSettled",
+        "expect": "settled"
+      },
+      "timeout": 45,
+      "label": "nothing of the test before is left"
+    }
+  ]
+}

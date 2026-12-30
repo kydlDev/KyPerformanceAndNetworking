@@ -11,7 +11,21 @@
     },
     {
       "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "use",
       "block": "secondPlayer"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.creaturesAttack",
+      "args": {
+        "on": true
+      },
+      "expect": true,
+      "stop": true,
+      "label": "the greydwarfs attack as in the game"
     },
     {
       "do": "spawn",

@@ -9,7 +9,25 @@
       "contains": "arena at",
       "label": "start on the arena spot"
     },
-    {"do": "hook", "name": "kmb.god", "args": {"onOrOff": "on"}, "expect": true, "label": "god mode by KyModBenchmark"},
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.buildingsMayFall",
+      "args": {
+        "on": true
+      },
+      "expect": "as in the game",
+      "label": "what nothing holds falls"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Compare Results With The Game": false
+      }
+    },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.bigBase",

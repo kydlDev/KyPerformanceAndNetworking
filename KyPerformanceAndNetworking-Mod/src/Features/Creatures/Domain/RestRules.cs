@@ -1,9 +1,9 @@
-// RestRules.cs - May the body of an animal that stands still be looked after less often? (SIM-06)
+// RestRules.cs - May the body of an animal that stands still be looked after less often? (SIM-06b)
 
 namespace KyPerformanceAndNetworking.Features.Creatures.Domain;
 
 /// <summary>
-///     May the body of an animal that stands still be looked after less often (SIM-06)? Only in a herd, only when
+///     May the body of an animal that stands still be looked after less often (SIM-06b)? Only in a herd, only when
 ///     nothing happens around it, and the time in between is added, so hunger and healing stay right.
 /// </summary>
 internal static class RestRules

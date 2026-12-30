@@ -13,9 +13,11 @@ internal static class HazeRules
     /// <summary>All clouds of the game.</summary>
     internal const int All = 100;
 
-    // smaller or rarer particles are snowflakes, drops and mist: they cost next to nothing
+    // smaller particles are snowflakes and drops: they cost next to nothing
     internal const float LeastSize = 8f;
-    private const int LeastCount = 300;
+
+    // a small layer counts too, or the slider leaves more than it says (test slider-storm-haze)
+    private const int LeastCount = 1;
     private const float Densest = 0.95f;
 
     internal static bool IsHaze(float largestSize, int most)

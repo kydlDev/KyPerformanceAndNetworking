@@ -9,7 +9,10 @@
       "contains": "arena at",
       "label": "start on the arena spot"
     },
-    {"do": "hook", "name": "kmb.god", "args": {"onOrOff": "on"}, "expect": true, "label": "god mode by KyModBenchmark"},
+    {
+      "do": "use",
+      "block": "begin"
+    },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.buildBase",
@@ -82,7 +85,7 @@
       "do": "hook",
       "name": "KyPerformanceAndNetworking.partsIdle",
       "args": {
-        "ids": "REN-02 SIM-01 SIM-02 SIM-03 SIM-04 SIM-27 STR-01"
+        "ids": "REN-02 SIM-01 SIM-02 SIM-04 SIM-27 STR-01"
       },
       "expect": "none",
       "label": "buildings"
@@ -104,6 +107,35 @@
       },
       "expect": "none",
       "label": "fires, lamps and sounds"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sky",
+      "args": {
+        "name": "Rain"
+      },
+      "label": "it begins to rain"
+    },
+    {
+      "do": "wait",
+      "seconds": 40
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.partsIdle",
+      "args": {
+        "ids": "SIM-03"
+      },
+      "expect": "none",
+      "label": "roofs in the rain"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sky",
+      "args": {
+        "name": ""
+      },
+      "label": "the weather of the world again"
     },
     {
       "do": "hook",

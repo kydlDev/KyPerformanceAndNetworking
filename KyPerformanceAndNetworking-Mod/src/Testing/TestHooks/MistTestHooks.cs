@@ -82,12 +82,12 @@ internal static class MistTestHooks
 
     /// The mist goes and the weather from before comes back. Returns how many things were taken away.
     [TestHook("KyPerformanceAndNetworking.mistOff")]
-    private static int MistOff()
+    internal static int MistOff()
     {
         int count = Made.Count;
         Made.ForEach(Object.Destroy);
         Made.Clear();
-        EnvMan.instance.m_debugEnv = _weather ?? "";
+        EnvMan.instance.m_debugEnv = count > 0 ? _weather ?? "" : EnvMan.instance.m_debugEnv;
         Player.m_localPlayer.SetGodMode(true);
         ModLog.Info($"MistTestHooks.MistOff: {count} thing(s)");
         return count;

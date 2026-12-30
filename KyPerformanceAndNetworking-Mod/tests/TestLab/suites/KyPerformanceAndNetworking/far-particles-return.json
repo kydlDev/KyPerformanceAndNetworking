@@ -9,15 +9,18 @@
       "contains": "arena at",
       "label": "start on the arena spot"
     },
-    {"do": "hook", "name": "kmb.god", "args": {"onOrOff": "on"}, "expect": true, "label": "god mode by KyModBenchmark"},
+    {
+      "do": "use",
+      "block": "begin"
+    },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.fires",
       "args": {
         "prefab": "piece_groundtorch_wood",
-        "count": 300
+        "count": 450
       },
-      "expect": 300,
+      "expect": 450,
       "label": "300 torches",
       "stop": true
     },

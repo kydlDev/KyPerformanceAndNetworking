@@ -49,7 +49,11 @@ internal static class LampTestHooks
             .OrderBy(one => (one.transform.position - here).sqrMagnitude).FirstOrDefault();
         if (_lamp == null)
         {
-            return "FAIL: no lamp with shadows is near";
+            string all = string.Join("; ", Object.FindObjectsByType<Light>(FindObjectsSortMode.None)
+                .Where(one => one.type == LightType.Point).Take(8)
+                .Select(one => $"{one.transform.root.name} {Vector3.Distance(here, one.transform.position):0}m " +
+                               $"on={one.isActiveAndEnabled} shadows={one.shadows}"));
+            return $"FAIL: no lamp with shadows is near, these are there: {all}";
         }
 
         (_distances, _size) = (_lamp.layerShadowCullDistances, _lamp.shadowCustomResolution);
@@ -91,7 +95,7 @@ internal static class LampTestHooks
 
     /// Everything as in the game again.
     [TestHook("KyPerformanceAndNetworking.lampKeepEnd")]
-    private static string LampKeepEnd()
+    internal static string LampKeepEnd()
     {
         TakeAway();
         if (_lamp != null)

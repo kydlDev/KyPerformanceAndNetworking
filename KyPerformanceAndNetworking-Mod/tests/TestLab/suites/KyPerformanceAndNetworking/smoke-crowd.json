@@ -1,6 +1,6 @@
 {
   "name": "smoke-crowd",
-  "description": "60 fires in the open make more smoke than there is room for: new puffs fade from the start, and no fire goes out (SIM-28)",
+  "description": "150 fires in the open make more smoke than there is room for: new puffs fade from the start, and no fire goes out (SIM-28)",
   "timeout": 180,
   "steps": [
     {
@@ -9,23 +9,26 @@
       "contains": "arena at",
       "label": "start on the arena spot"
     },
-    {"do": "hook", "name": "kmb.god", "args": {"onOrOff": "on"}, "expect": true, "label": "god mode by KyModBenchmark"},
+    {
+      "do": "use",
+      "block": "begin"
+    },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.fires",
       "args": {
         "prefab": "fire_pit",
-        "count": 60
+        "count": 150
       },
-      "expect": 60,
-      "label": "60 fires"
+      "expect": 150,
+      "label": "150 fires"
     },
     {
       "do": "wait",
       "until": {
         "check": "hook",
         "name": "KyPerformanceAndNetworking.firesBurning",
-        "expect": 60
+        "expect": 150
       },
       "timeout": 30,
       "label": "they burn"
@@ -47,7 +50,7 @@
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.firesBurning",
-      "expect": 60,
+      "expect": 150,
       "label": "none went out"
     },
     {

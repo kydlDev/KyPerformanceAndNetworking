@@ -1,4 +1,4 @@
-// StillAnimals.cs - Animals of a herd that stand still are looked after in every fourth step (SIM-06). Off by default.
+// StillAnimals.cs - Animals of a herd that stand still are looked after in every fourth step (SIM-06b). Off by default.
 
 // kydl:read-only-observer - it leaves out steps of a body that does not move and adds the time to the next one.
 
@@ -11,9 +11,9 @@ using UnityEngine;
 namespace KyPerformanceAndNetworking.Features.Creatures.Infrastructure;
 
 /// <summary>
-///     Animals of a herd that stand still are looked after in every fourth step (SIM-06). In the game each of them asks
-///     for ground, water, warmth and effects in all 50 steps of a second. Never: players, bosses, who swims, flies,
-///     fights, is alerted, hunts, is ridden, pushed, burning, poisoned or on a ship.
+///     Animals of a herd that stand still are looked after in every fourth step (SIM-06b). In the game each asks for
+///     ground, water, warmth and effects in all 50 steps of a second. Never: players, bosses, who swims, flies, fights,
+///     is alerted, hunts, is ridden, pushed, burning, poisoned or on a ship.
 /// </summary>
 internal static class StillAnimals
 {

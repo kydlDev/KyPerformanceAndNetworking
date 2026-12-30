@@ -35,6 +35,7 @@ internal sealed class HarmonyPatchPart : IPatchPart, IDisposable
         _harmony = new HarmonyLib.Harmony($"{Plugin.ModGuid}.{feature}.{patchClass.Name}");
         _rivals = new RivalPatches(_harmony);
         Methods = methods;
+        SmallMethods.Prepare(patchClass);
         ModLog.Verbose($"HarmonyPatchPart: {_harmony.Id} for {string.Join(", ", methods)}");
     }
 

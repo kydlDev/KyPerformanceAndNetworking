@@ -11,6 +11,10 @@
     },
     {
       "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "use",
       "block": "secondPlayer"
     },
     {

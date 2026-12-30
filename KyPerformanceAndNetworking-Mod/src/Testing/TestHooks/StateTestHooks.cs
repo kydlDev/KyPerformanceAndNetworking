@@ -27,7 +27,7 @@ internal static class StateTestHooks
 
     /// Every frame takes so many milliseconds longer from now on; 0 ends it. Returns them.
     [TestHook("KyPerformanceAndNetworking.slowFrames")]
-    private static int SlowFrames(int milliseconds)
+    internal static int SlowFrames(int milliseconds)
     {
         _slowMs = milliseconds;
         Listen();
@@ -36,7 +36,7 @@ internal static class StateTestHooks
 
     /// The player is in a fight, as the music of the game sees it, until it is switched off.
     [TestHook("KyPerformanceAndNetworking.fight")]
-    private static bool Fight(bool on)
+    internal static bool Fight(bool on)
     {
         _fights = on;
         FightTime(MusicMan.instance) = on ? FightSeconds : 0f;

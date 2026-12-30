@@ -11,7 +11,20 @@
     },
     {
       "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "use",
       "block": "secondPlayer"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.buildingsMayFall",
+      "args": {
+        "on": true
+      },
+      "expect": "as in the game",
+      "label": "what nothing holds falls"
     },
     {
       "do": "check",

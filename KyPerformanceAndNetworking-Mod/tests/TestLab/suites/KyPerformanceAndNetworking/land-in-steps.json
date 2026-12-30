@@ -1,7 +1,7 @@
 {
   "name": "land-in-steps",
   "description": "Make New Land Step By Step: the same zone made by the game, again by the game, and in steps: the same things at the same places (STR-32)",
-  "timeout": 240,
+  "timeout": 420,
   "steps": [
     {
       "do": "hook",
@@ -9,7 +9,38 @@
       "contains": "arena at",
       "label": "start on the arena spot"
     },
-    {"do": "hook", "name": "kmb.god", "args": {"onOrOff": "on"}, "expect": true, "label": "god mode by KyModBenchmark"},
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.toWildLand",
+      "args": {
+        "metres": 1200.0
+      },
+      "contains": "wild land",
+      "stop": true,
+      "label": "to wild land, KyFlat has no trees"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "he is there"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
     {
       "do": "setConfig",
       "values": {
@@ -170,6 +201,30 @@
       "values": {
         "General/Make New Land Step By Step": false
       }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 0.0,
+        "dz": 0.0
+      },
+      "expect": true,
+      "label": "back to the test ground"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "he is back"
     },
     {
       "do": "hook",
