@@ -37,6 +37,7 @@
       "do": "wait",
       "seconds": 2
     },
+    {"do": "hook", "name": "kmb.placed.begin", "expect": true, "label": "what is built now belongs to the test"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.buildBase",
@@ -48,6 +49,7 @@
       "stop": true,
       "label": "a base of 400 pieces"
     },
+    {"do": "hook", "name": "kmb.placed.end", "label": "counted as of the test"},
     {
       "do": "wait",
       "until": {
@@ -158,6 +160,9 @@
     },
     { "do": "hook", "name": "kmb.picture", "args": { "label": "scene-second-player" }, "label": "one picture of it" },
     { "do": "wait", "seconds": 1 },
+    {"do": "hook", "name": "kmb.placed.remove", "expect": true, "label": "taken away with what broken pieces dropped"},
+    {"do": "wait", "until": {"check": "hook", "name": "kmb.idle"}, "timeout": 120},
+    {"do": "check", "check": "hook", "name": "kmb.placed.left", "expect": 0, "label": "nothing of it is left"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",
