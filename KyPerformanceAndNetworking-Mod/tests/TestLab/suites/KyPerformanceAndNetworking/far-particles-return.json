@@ -3,7 +3,7 @@
   "description": "Far particles are left out, all come back when the setting goes off, and after it goes on again they are left out as before within seconds (BIO-03)",
   "timeout": 180,
   "steps": [
-    {"do": "log", "message": "=== TEST 29/73: far-particles-return ==="},
+    {"do": "log", "message": "=== TEST 29/74: far-particles-return ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -54,8 +54,9 @@
       "min": 50,
       "label": "so many"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "far-particles-return" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "setConfig",
       "values": {

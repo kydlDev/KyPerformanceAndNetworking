@@ -3,7 +3,7 @@
   "description": "Raids End On Time: the clock of a raid without players stands still in the game and runs with the change (FIX-24)",
   "timeout": 120,
   "steps": [
-    {"do": "log", "message": "=== TEST 65/73: raid-ends ==="},
+    {"do": "log", "message": "=== TEST 66/74: raid-ends ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

@@ -3,7 +3,7 @@
   "description": "Who stands at a portal gets the other side beforehand: nothing while it is off, ground and objects when it is on (STR-15)",
   "timeout": 240,
   "steps": [
-    {"do": "log", "message": "=== TEST 50/73: portal-ahead ==="},
+    {"do": "log", "message": "=== TEST 50/74: portal-ahead ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

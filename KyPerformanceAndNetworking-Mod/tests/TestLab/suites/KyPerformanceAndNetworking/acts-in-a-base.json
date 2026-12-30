@@ -3,7 +3,7 @@
   "description": "Every part for buildings, fires, animals and sounds acts in a base with a herd, fires, signs and a night",
   "timeout": 420,
   "steps": [
-    {"do": "log", "message": "=== TEST 47/73: acts-in-a-base ==="},
+    {"do": "log", "message": "=== TEST 47/74: acts-in-a-base ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -154,8 +154,9 @@
       },
       "label": "the day goes on"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "acts-in-a-base" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

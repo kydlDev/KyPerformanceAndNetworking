@@ -3,7 +3,7 @@
   "description": "10 smelters make up for the time nobody was there: after long everything is melted, after 100 s three of ten each (SIM-17)",
   "timeout": 150,
   "steps": [
-    {"do": "log", "message": "=== TEST 15/73: scene-smelters ==="},
+    {"do": "log", "message": "=== TEST 15/74: scene-smelters ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -124,8 +124,9 @@
     {
       "do": "clearInventory"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "scene-smelters" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

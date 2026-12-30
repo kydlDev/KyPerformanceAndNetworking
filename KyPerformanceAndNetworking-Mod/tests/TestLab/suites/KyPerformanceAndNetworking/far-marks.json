@@ -3,7 +3,7 @@
   "description": "Correct Objects Loaded From Too Far Away: 20 chairs that are wrongly marked keep the mark in the game, and lose it with the change (FIX-30)",
   "timeout": 120,
   "steps": [
-    {"do": "log", "message": "=== TEST 70/73: far-marks ==="},
+    {"do": "log", "message": "=== TEST 71/74: far-marks ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

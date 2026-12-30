@@ -6,6 +6,7 @@ using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.FarView.Infrastructure;
 using KyPerformanceAndNetworking.Features.Foundation.Domain;
+using KyPerformanceAndNetworking.Integrations.Harmony;
 using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Testing.TestHooks;
@@ -85,11 +86,8 @@ internal static class TileTestHooks
             guessed.AddRange(guess.Trees);
         }
 
-        var trees = Object.FindObjectsByType<TreeBase>(FindObjectsSortMode.None)
-            .Select(one => (Kind: one.GetComponent<ZNetView>().GetZDO().GetPrefab(), At: one.transform.position))
-            .Where(one => FarKinds.Of(one.Kind).Count > 0 && IsBeside(ZoneSystem.GetZone(one.At), middle)).ToList();
-        int hits = trees.Count(tree => guessed.Exists(one =>
-            one.Kind == tree.Kind && (one.At.GetPosition() - tree.At).sqrMagnitude < SquaredReach));
+        List<(int Kind, Vector3 At)> trees = RealTrees(middle);
+        int hits = Hits(trees, guessed);
         ModLog.Info($"TileTestHooks.SeedForestHits: {hits} of {trees.Count} tree(s), {guessed.Count} guessed");
         for (int i = TreeGuessReport.IsDue() ? 0 : Zones; i < Zones; i++)
         {
@@ -103,6 +101,37 @@ internal static class TileTestHooks
         }
 
         return trees.Count == 0 ? -1 : Percent * hits / trees.Count;
+    }
+
+    /// The same count for the trees that the copy of the game's own loop places (REN-18, the other way to guess).
+    [TestHook("KyPerformanceAndNetworking.seedForestLoop")]
+    private static int LoopForestHits()
+    {
+        Vector2s middle = ZoneSystem.GetZone(Player.m_localPlayer.transform.position);
+        var guessed = Enumerable.Range(0, Zones)
+            .SelectMany(i => VegetationLoopPatch.Guess(new Vector2s(middle.x + i % Row - 1, middle.y + i / Row - 1)))
+            .ToList();
+        List<(int Kind, Vector3 At)> trees = RealTrees(middle);
+        int hits = Hits(trees, guessed);
+        ModLog.Info($"TileTestHooks.LoopForestHits: {hits} of {trees.Count} tree(s), {guessed.Count} guessed");
+        return trees.Count == 0 ? -1 : Percent * hits / trees.Count;
+    }
+
+    private static List<(int Kind, Vector3 At)> RealTrees(Vector2s middle)
+    {
+        var trees = Object.FindObjectsByType<TreeBase>(FindObjectsSortMode.None)
+            .Select(one => (Kind: one.GetComponent<ZNetView>().GetZDO().GetPrefab(), At: one.transform.position))
+            .Where(one => FarKinds.Of(one.Kind).Count > 0 && IsBeside(ZoneSystem.GetZone(one.At), middle)).ToList();
+        ModLog.Verbose($"TileTestHooks.RealTrees: {trees.Count}");
+        return trees;
+    }
+
+    private static int Hits(List<(int Kind, Vector3 At)> trees, List<(int Kind, Matrix4x4 At)> guessed)
+    {
+        int hits = trees.Count(tree => guessed.Exists(one =>
+            one.Kind == tree.Kind && (one.At.GetPosition() - tree.At).sqrMagnitude < SquaredReach));
+        ModLog.Verbose($"TileTestHooks.Hits: {hits}");
+        return hits;
     }
 
     private static bool IsBeside(Vector2s one, Vector2s other)

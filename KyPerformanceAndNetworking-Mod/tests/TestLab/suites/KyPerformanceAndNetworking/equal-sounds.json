@@ -3,7 +3,7 @@
   "description": "Of 40 equal lamps that hum only a few play, never more than 16 and never fewer than the game wants; with the setting off all of them play again (SIM-20)",
   "timeout": 180,
   "steps": [
-    {"do": "log", "message": "=== TEST 26/73: equal-sounds ==="},
+    {"do": "log", "message": "=== TEST 26/74: equal-sounds ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -32,8 +32,9 @@
       "expect": 40,
       "label": "40 lamps"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "equal-sounds" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "wait",
       "until": {

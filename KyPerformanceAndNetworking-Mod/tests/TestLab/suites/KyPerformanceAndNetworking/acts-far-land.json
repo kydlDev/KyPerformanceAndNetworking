@@ -3,7 +3,7 @@
   "description": "The far land is prepared piece by piece while the player moves 400 m without a loading screen: the same as in the game, then shown by the mod (STR-10)",
   "timeout": 180,
   "steps": [
-    {"do": "log", "message": "=== TEST 49/73: acts-far-land ==="},
+    {"do": "log", "message": "=== TEST 49/74: acts-far-land ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

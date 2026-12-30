@@ -3,7 +3,7 @@
   "description": "300 items fall in one frame and are collected: none is lost, none is doubled (OWN-08b, SIM-19 off)",
   "timeout": 120,
   "steps": [
-    {"do": "log", "message": "=== TEST 12/73: scene-items ==="},
+    {"do": "log", "message": "=== TEST 12/74: scene-items ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

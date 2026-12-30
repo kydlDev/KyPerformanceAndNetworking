@@ -3,7 +3,7 @@
   "description": "Make New Land Step By Step: the same zone made by the game, again by the game, and in steps: the same things at the same places (STR-32)",
   "timeout": 420,
   "steps": [
-    {"do": "log", "message": "=== TEST 38/73: land-in-steps ==="},
+    {"do": "log", "message": "=== TEST 38/74: land-in-steps ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

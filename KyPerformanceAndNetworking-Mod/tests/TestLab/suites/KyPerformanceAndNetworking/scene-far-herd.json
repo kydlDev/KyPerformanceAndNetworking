@@ -3,7 +3,7 @@
   "description": "A tame herd far away goes on living while the land around it is kept alive; a second player who stands there hears of every animal (STR-01, STR-03, STR-05, OWN-02, NET-06)",
   "timeout": 420,
   "steps": [
-    {"do": "log", "message": "=== TEST 21/73: scene-far-herd ==="},
+    {"do": "log", "message": "=== TEST 21/74: scene-far-herd ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

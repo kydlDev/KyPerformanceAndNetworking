@@ -3,7 +3,7 @@
   "description": "Shadows, smoke, sounds and log lines at once: each goes off and on beside the others, no fire goes out, nothing fails",
   "timeout": 240,
   "steps": [
-    {"do": "log", "message": "=== TEST 31/73: new-parts-together ==="},
+    {"do": "log", "message": "=== TEST 31/74: new-parts-together ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -225,8 +225,9 @@
       },
       "expect": "no part nothing"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "new-parts-together" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

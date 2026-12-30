@@ -3,7 +3,7 @@
   "description": "Each part of 29 December, one after the other: switched on in a base with animals and lamps, no error, and off again",
   "timeout": 420,
   "steps": [
-    {"do": "log", "message": "=== TEST 53/73: new-parts-on-and-off ==="},
+    {"do": "log", "message": "=== TEST 53/74: new-parts-on-and-off ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -528,8 +528,9 @@
       "min": 144,
       "label": "all pieces are still there"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "new-parts-on-and-off" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

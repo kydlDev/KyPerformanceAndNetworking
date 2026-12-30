@@ -3,7 +3,7 @@
   "description": "KyPerformanceAndNetworking: every config section, setting name, description and drop-down value the F6 page shows is in the mod's text table (English.json); the shown text is English until a language file translates it; the .cfg file is never touched",
   "timeout": 60,
   "steps": [
-    {"do": "log", "message": "=== TEST 3/73: config-text ==="},
+    {"do": "log", "message": "=== TEST 3/74: config-text ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

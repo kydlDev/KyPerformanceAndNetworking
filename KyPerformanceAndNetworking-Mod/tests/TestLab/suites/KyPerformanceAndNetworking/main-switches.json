@@ -3,7 +3,7 @@
   "description": "The ten large switches of [General]: each stops its feature with its parts at once and starts it again",
   "timeout": 180,
   "steps": [
-    {"do": "log", "message": "=== TEST 72/73: main-switches ==="},
+    {"do": "log", "message": "=== TEST 73/74: main-switches ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

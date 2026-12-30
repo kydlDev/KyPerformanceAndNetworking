@@ -3,7 +3,7 @@
   "description": "Every part of the mod goes off and on once in a base with animals and fires, and nothing fails",
   "timeout": 1200,
   "steps": [
-    {"do": "log", "message": "=== TEST 57/73: every-part-off-and-on ==="},
+    {"do": "log", "message": "=== TEST 58/74: every-part-off-and-on ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -86,8 +86,9 @@
       "expect": 420,
       "label": "the base and its 20 fires stand"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "every-part-off-and-on" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "console",
       "command": "killall"

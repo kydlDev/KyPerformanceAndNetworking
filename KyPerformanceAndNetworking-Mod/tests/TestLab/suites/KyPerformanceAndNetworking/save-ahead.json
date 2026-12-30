@@ -3,7 +3,7 @@
   "description": "Prepare The World Save Ahead: most of the third save was copied before it, and the base and chest are the same after a relog (SAV-02)",
   "timeout": 420,
   "steps": [
-    {"do": "log", "message": "=== TEST 41/73: save-ahead ==="},
+    {"do": "log", "message": "=== TEST 41/74: save-ahead ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -183,8 +183,12 @@
       "expect": 37,
       "label": "the chest is untouched"
     },
+    {"do": "hook", "name": "kmb.storage", "expect": true, "label": "look into every loaded chest"},
+    {"do": "wait", "until": {"check": "hook", "name": "kmb.idle"}, "timeout": 60},
+    {"do": "hook", "name": "kmb.good", "expect": true, "label": "every chest shows all that is saved in it"},
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "save-ahead" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "setConfig",
       "values": {

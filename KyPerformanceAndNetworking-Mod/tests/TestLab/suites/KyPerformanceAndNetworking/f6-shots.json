@@ -3,7 +3,7 @@
   "description": "Release gate G24: KyModBenchmark takes a picture of each whole page of this mod in the F6 window; an agent looks at them",
   "timeout": 600,
   "steps": [
-    {"do": "log", "message": "=== TEST 7/73: f6-shots ==="},
+    {"do": "log", "message": "=== TEST 7/74: f6-shots ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

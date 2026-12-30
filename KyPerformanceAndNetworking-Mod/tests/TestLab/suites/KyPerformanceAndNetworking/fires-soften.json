@@ -3,7 +3,7 @@
   "description": "Soften Many Fires: ten fires shine as in the game, of 40 a middle one keeps half, the nearest more; off gives all of it back (REN-40)",
   "timeout": 240,
   "steps": [
-    {"do": "log", "message": "=== TEST 37/73: fires-soften ==="},
+    {"do": "log", "message": "=== TEST 37/74: fires-soften ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -169,8 +169,9 @@
       "max": 100,
       "label": "off: nothing is softened any more"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "fires-soften" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

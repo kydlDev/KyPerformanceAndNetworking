@@ -3,7 +3,7 @@
   "description": "Glow Of Plants In Percent: light and flare of a plant beside you shine so strong (C24)",
   "timeout": 600,
   "steps": [
-    {"do": "log", "message": "=== TEST 36/73: slider-plant-glow ==="},
+    {"do": "log", "message": "=== TEST 36/74: slider-plant-glow ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -203,8 +203,9 @@
         "grown": "Pickable_Mushroom_yellow"
       }
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "slider-plant-glow" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

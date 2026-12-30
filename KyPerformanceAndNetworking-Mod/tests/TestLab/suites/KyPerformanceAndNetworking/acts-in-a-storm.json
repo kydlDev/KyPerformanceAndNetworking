@@ -3,7 +3,7 @@
   "description": "Every part for weather acts in a thunderstorm in the open and in a house",
   "timeout": 240,
   "steps": [
-    {"do": "log", "message": "=== TEST 51/73: acts-in-a-storm ==="},
+    {"do": "log", "message": "=== TEST 51/74: acts-in-a-storm ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -68,8 +68,9 @@
       },
       "label": "the weather goes on"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "acts-in-a-storm" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "setConfig",
       "values": {

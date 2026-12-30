@@ -3,7 +3,7 @@
   "description": "A warning that comes 50 times is written once and counted, another text is new, and with the setting off every line is written (FND-18)",
   "timeout": 180,
   "steps": [
-    {"do": "log", "message": "=== TEST 6/73: repeated-errors ==="},
+    {"do": "log", "message": "=== TEST 6/74: repeated-errors ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

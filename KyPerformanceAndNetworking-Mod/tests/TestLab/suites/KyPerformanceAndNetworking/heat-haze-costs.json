@@ -3,7 +3,7 @@
   "description": "Heat haze of the Ashlands: shimmer, particles around the player, ash in the air, each alone on and off, ms of a frame (REN-41)",
   "timeout": 600,
   "steps": [
-    {"do": "log", "message": "=== TEST 61/73: heat-haze-costs ==="},
+    {"do": "log", "message": "=== TEST 62/74: heat-haze-costs ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -586,8 +586,9 @@
       },
       "label": "the weather of the world"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "heat-haze-costs" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

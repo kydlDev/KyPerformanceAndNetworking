@@ -1,0 +1,7 @@
+{
+  "name": "viewSame",
+  "steps": [
+    {"do": "hook", "name": "kmb.pin", "args": {"place": "50 53 1", "yaw": 0, "pitch": 15}, "expect": true, "label": "the same view in every run"},
+    {"do": "wait", "seconds": 1}
+  ]
+}

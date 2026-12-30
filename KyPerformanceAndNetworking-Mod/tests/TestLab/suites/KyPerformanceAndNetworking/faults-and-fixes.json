@@ -3,7 +3,7 @@
   "description": "Six faults of the game made on purpose, each with its fix off and on (FIX-01, 05, 07, 09, 14, 33)",
   "timeout": 120,
   "steps": [
-    {"do": "log", "message": "=== TEST 62/73: faults-and-fixes ==="},
+    {"do": "log", "message": "=== TEST 63/74: faults-and-fixes ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -272,8 +272,9 @@
       "expect": "good",
       "label": "mended: chest with old content"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "faults-and-fixes" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

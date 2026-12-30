@@ -3,6 +3,7 @@
   "description": "The trees of nine zones, guessed from the number of the world, against those that stand there",
   "timeout": 420,
   "steps": [
+    {"do": "log", "message": "=== TEST 55/74: trees-guessed ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -43,16 +44,9 @@
     },
     { "do": "hook", "name": "kmb.picture", "args": { "label": "trees-guessed" }, "label": "one picture of it" },
     { "do": "wait", "seconds": 1 },
-    {
-      "do": "wait",
-      "until": {
-        "check": "hook",
-        "name": "KyPerformanceAndNetworking.seedForest",
-        "min": 80
-      },
-      "timeout": 60,
-      "label": "at least 80 of 100 trees were guessed right"
-    },
+    {"do": "hook", "name": "KyPerformanceAndNetworking.seedForest", "label": "our own replay: percent of the trees"},
+    {"do": "hook", "name": "KyPerformanceAndNetworking.seedForestLoop", "label": "the game's loop: percent of the trees"},
+    {"do": "wait", "until": {"check": "hook", "name": "KyPerformanceAndNetworking.seedForestLoop", "min": 80}, "timeout": 60, "label": "at least 80 of 100 trees were guessed right by the game's loop"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.portal",

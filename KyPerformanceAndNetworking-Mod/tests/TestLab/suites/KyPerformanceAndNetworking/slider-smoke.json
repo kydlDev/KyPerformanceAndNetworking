@@ -3,7 +3,7 @@
   "description": "Visible Smoke In Percent draws exactly so many of a hundred puffs (C24)",
   "timeout": 600,
   "steps": [
-    {"do": "log", "message": "=== TEST 33/73: slider-smoke ==="},
+    {"do": "log", "message": "=== TEST 33/74: slider-smoke ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -255,8 +255,9 @@
       "max": 3,
       "label": "smoke at 0 percent"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "slider-smoke" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

@@ -3,7 +3,7 @@
   "description": "Land disappears while snow settles on it: does the game warn about memory that lives too long?",
   "timeout": 240,
   "steps": [
-    {"do": "log", "message": "=== TEST 60/73: snow-stops-halfway ==="},
+    {"do": "log", "message": "=== TEST 61/74: snow-stops-halfway ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -39,8 +39,9 @@
       "min": 0,
       "label": "warnings of the game (written down in the log)"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "snow-stops-halfway" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

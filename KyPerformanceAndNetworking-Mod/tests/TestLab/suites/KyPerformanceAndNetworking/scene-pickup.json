@@ -3,7 +3,7 @@
   "description": "40 items fall around the player and are collected, none is lost, three times (OWN-08b)",
   "timeout": 150,
   "steps": [
-    {"do": "log", "message": "=== TEST 13/73: scene-pickup ==="},
+    {"do": "log", "message": "=== TEST 13/74: scene-pickup ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

@@ -100,9 +100,14 @@ internal sealed class SeedForest
     // a tree that is drawn from afar; all else only takes up room
     private static bool IsSeen(ZoneSystem.ZoneVegetation kind)
     {
-        bool tree = kind.m_prefab.GetComponent<TreeBase>() != null;
-        return RuleLog.Decision("SeedForest.IsSeen",
-            tree && FarKinds.Of(kind.m_prefab.name.GetStableHashCode()).Count > 0);
+        return RuleLog.Decision("SeedForest.IsSeen", IsSeen(kind.m_prefab));
+    }
+
+    internal static bool IsSeen(GameObject prefab)
+    {
+        bool tree = prefab.GetComponent<TreeBase>() != null;
+        return RuleLog.Decision("SeedForest.IsSeenModel",
+            tree && FarKinds.Of(prefab.name.GetStableHashCode()).Count > 0);
     }
 
     private void Grow(ZoneSystem.ZoneVegetation kind)
@@ -187,7 +192,7 @@ internal sealed class SeedForest
     ///     first plant of a kind stands where it is guessed. The fading throws only further than 20 m from the camera,
     ///     as all unvisited land is.
     /// </summary>
-    private static int DiceOfAwake(GameObject prefab)
+    internal static int DiceOfAwake(GameObject prefab)
     {
         int fading = prefab.GetComponentsInChildren<LodFadeInOut>().Count(one => one.GetComponent<LODGroup>() != null);
         int growing = prefab.GetComponentsInChildren<Pickable>().Count(one => one.m_respawnTimeMinutes > 0f);
@@ -195,7 +200,7 @@ internal sealed class SeedForest
             fading + growing + prefab.GetComponentsInChildren<MineRock5>().Length);
     }
 
-    private static void Spend(int dice)
+    internal static void Spend(int dice)
     {
         for (int i = 0; i < dice; i++)
         {

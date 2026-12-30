@@ -3,7 +3,7 @@
   "description": "Rain And Snow In Houses In Percent: so many drops are there, counted in a closed house (C24)",
   "timeout": 600,
   "steps": [
-    {"do": "log", "message": "=== TEST 34/73: slider-house-rain ==="},
+    {"do": "log", "message": "=== TEST 34/74: slider-house-rain ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -113,8 +113,9 @@
         "name": ""
       }
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "slider-house-rain" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

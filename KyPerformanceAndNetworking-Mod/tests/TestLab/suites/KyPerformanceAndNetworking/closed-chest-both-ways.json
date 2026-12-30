@@ -3,7 +3,7 @@
   "description": "A mod takes from and stocks into a closed chest in the moment another player does the same (FIX-33b)",
   "timeout": 120,
   "steps": [
-    {"do": "log", "message": "=== TEST 58/73: closed-chest-both-ways ==="},
+    {"do": "log", "message": "=== TEST 59/74: closed-chest-both-ways ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -121,6 +121,9 @@
       "do": "destroy",
       "target": "chest"
     },
+    {"do": "hook", "name": "kmb.storage", "expect": true, "label": "look into every loaded chest"},
+    {"do": "wait", "until": {"check": "hook", "name": "kmb.idle"}, "timeout": 60},
+    {"do": "hook", "name": "kmb.good", "expect": true, "label": "every chest shows all that is saved in it"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "closed-chest-both-ways" }, "label": "one picture of it" },
     { "do": "wait", "seconds": 1 },
     {

@@ -3,7 +3,7 @@
   "description": "The option takes the light of 200 yellow mushrooms away and gives it back, for those that are there and those that come later (OPT-07)",
   "timeout": 120,
   "steps": [
-    {"do": "log", "message": "=== TEST 22/73: scene-mushroom-light ==="},
+    {"do": "log", "message": "=== TEST 22/74: scene-mushroom-light ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -103,8 +103,9 @@
         "grown": "Pickable_Mushroom_yellow"
       }
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "scene-mushroom-light" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

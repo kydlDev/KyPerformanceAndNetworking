@@ -3,7 +3,7 @@
   "description": "Faster First Visit Of A New World: all places of the world found by the game, by the game again, and with the change: every one at the same spot, in less time (STR-39)",
   "timeout": 900,
   "steps": [
-    {"do": "log", "message": "=== TEST 64/73: new-world-places ==="},
+    {"do": "log", "message": "=== TEST 65/74: new-world-places ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

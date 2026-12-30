@@ -3,7 +3,7 @@
   "description": "Save, log out and load: the base and the chest are the same (SAV-03 to SAV-06, SAV-10)",
   "timeout": 240,
   "steps": [
-    {"do": "log", "message": "=== TEST 10/73: scene-save-relog ==="},
+    {"do": "log", "message": "=== TEST 10/74: scene-save-relog ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -109,6 +109,9 @@
       "expect": 401,
       "label": "nothing falls after loading"
     },
+    {"do": "hook", "name": "kmb.storage", "expect": true, "label": "look into every loaded chest"},
+    {"do": "wait", "until": {"check": "hook", "name": "kmb.idle"}, "timeout": 60},
+    {"do": "hook", "name": "kmb.good", "expect": true, "label": "every chest shows all that is saved in it"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "scene-save-relog" }, "label": "one picture of it" },
     { "do": "wait", "seconds": 1 },
     {

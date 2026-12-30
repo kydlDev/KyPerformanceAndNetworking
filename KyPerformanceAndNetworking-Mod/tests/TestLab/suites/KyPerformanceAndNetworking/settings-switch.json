@@ -3,7 +3,7 @@
   "description": "Every switch of the settings works live: its parts follow, and the same parts work again when it goes back (C23)",
   "timeout": 900,
   "steps": [
-    {"do": "log", "message": "=== TEST 73/73: settings-switch ==="},
+    {"do": "log", "message": "=== TEST 74/74: settings-switch ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

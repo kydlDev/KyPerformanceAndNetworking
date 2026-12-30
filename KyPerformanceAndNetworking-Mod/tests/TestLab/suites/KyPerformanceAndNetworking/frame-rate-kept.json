@@ -3,7 +3,7 @@
   "description": "Keep A Steady Frame Rate and Frame Rate To Keep: steps begin below the wanted number and not above it, and off gives everything back (FND-10)",
   "timeout": 900,
   "steps": [
-    {"do": "log", "message": "=== TEST 42/73: frame-rate-kept ==="},
+    {"do": "log", "message": "=== TEST 42/74: frame-rate-kept ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

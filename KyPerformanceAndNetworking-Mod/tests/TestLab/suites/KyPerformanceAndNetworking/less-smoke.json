@@ -3,7 +3,7 @@
   "description": "Less Smoke And Building Dust: of ten fires in the open about a third of the smoke is made (OPT-06)",
   "timeout": 120,
   "steps": [
-    {"do": "log", "message": "=== TEST 71/73: less-smoke ==="},
+    {"do": "log", "message": "=== TEST 72/74: less-smoke ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -82,8 +82,9 @@
       "max": 45,
       "label": "about a third of the puffs"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "less-smoke" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "setConfig",
       "values": {

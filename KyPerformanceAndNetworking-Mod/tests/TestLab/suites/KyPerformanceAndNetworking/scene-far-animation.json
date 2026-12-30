@@ -3,7 +3,7 @@
   "description": "80 tame loxes with \"Animate Far Creatures Less Often\": some are animated by the mod, all go on walking, and all come back to the engine (CRW-02)",
   "timeout": 240,
   "steps": [
-    {"do": "log", "message": "=== TEST 24/73: scene-far-animation ==="},
+    {"do": "log", "message": "=== TEST 24/74: scene-far-animation ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

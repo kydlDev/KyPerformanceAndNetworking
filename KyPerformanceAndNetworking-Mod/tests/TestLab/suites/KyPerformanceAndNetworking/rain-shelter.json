@@ -3,7 +3,7 @@
   "description": "Renew Rain Shelter When Needed: few pictures from above while standing, a new one at once after building (REN-38)",
   "timeout": 180,
   "steps": [
-    {"do": "log", "message": "=== TEST 40/73: rain-shelter ==="},
+    {"do": "log", "message": "=== TEST 40/74: rain-shelter ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -70,8 +70,9 @@
       "expect": 4,
       "label": "something is built"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "rain-shelter" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "wait",
       "until": {

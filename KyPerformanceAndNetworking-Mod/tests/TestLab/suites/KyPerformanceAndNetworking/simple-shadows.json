@@ -3,7 +3,7 @@
   "description": "The shadow of simple models: every kind of piece keeps its shadow and its outline, with fewer triangles (REN-02)",
   "timeout": 180,
   "steps": [
-    {"do": "log", "message": "=== TEST 28/73: simple-shadows ==="},
+    {"do": "log", "message": "=== TEST 28/74: simple-shadows ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -161,8 +161,9 @@
       },
       "contains": "shadows=on"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "simple-shadows" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "wait",
       "seconds": 8

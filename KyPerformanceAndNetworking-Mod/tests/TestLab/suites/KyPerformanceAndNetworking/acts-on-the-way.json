@@ -3,7 +3,7 @@
   "description": "Every part for land, streaming and removal acts on a way through portals to new land and back",
   "timeout": 420,
   "steps": [
-    {"do": "log", "message": "=== TEST 48/73: acts-on-the-way ==="},
+    {"do": "log", "message": "=== TEST 48/74: acts-on-the-way ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

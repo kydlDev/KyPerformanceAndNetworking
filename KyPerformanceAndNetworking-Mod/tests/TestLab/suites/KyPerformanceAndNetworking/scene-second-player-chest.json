@@ -3,7 +3,7 @@
   "description": "A second player without the mod opens a chest, it is hers, and it comes back when she leaves (OWN-07, OWN-11)",
   "timeout": 120,
   "steps": [
-    {"do": "log", "message": "=== TEST 18/73: scene-second-player-chest ==="},
+    {"do": "log", "message": "=== TEST 18/74: scene-second-player-chest ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -98,6 +98,9 @@
       "do": "destroy",
       "target": "chest"
     },
+    {"do": "hook", "name": "kmb.storage", "expect": true, "label": "look into every loaded chest"},
+    {"do": "wait", "until": {"check": "hook", "name": "kmb.idle"}, "timeout": 60},
+    {"do": "hook", "name": "kmb.good", "expect": true, "label": "every chest shows all that is saved in it"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "scene-second-player-chest" }, "label": "one picture of it" },
     { "do": "wait", "seconds": 1 },
     {

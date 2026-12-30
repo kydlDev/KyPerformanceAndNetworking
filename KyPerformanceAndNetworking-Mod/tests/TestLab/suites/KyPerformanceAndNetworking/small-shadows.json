@@ -3,7 +3,7 @@
   "description": "No Shadows Of Small Far Things: 40 stones 75 m away cast none, near ones do, and off gives all of them back (REN-07)",
   "timeout": 180,
   "steps": [
-    {"do": "log", "message": "=== TEST 45/73: small-shadows ==="},
+    {"do": "log", "message": "=== TEST 45/74: small-shadows ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -89,8 +89,9 @@
       "expect": 10,
       "label": "the near ones keep theirs"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "small-shadows" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "setConfig",
       "values": {

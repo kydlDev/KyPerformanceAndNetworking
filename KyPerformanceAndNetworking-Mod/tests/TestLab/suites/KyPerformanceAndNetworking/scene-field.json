@@ -3,7 +3,7 @@
   "description": "200 carrots whose time was over long ago grow up beside 200 yellow mushrooms: each plant once, no mushroom is lost (SIM-16)",
   "timeout": 300,
   "steps": [
-    {"do": "log", "message": "=== TEST 16/73: scene-field ==="},
+    {"do": "log", "message": "=== TEST 16/74: scene-field ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -77,8 +77,9 @@
         "grown": "Pickable_Carrot"
       }
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "scene-field" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

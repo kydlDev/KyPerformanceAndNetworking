@@ -3,7 +3,7 @@
   "description": "Trial REN-39 B with one lamp: the shadow of walls is kept as a copy, three pictures",
   "timeout": 180,
   "steps": [
-    {"do": "log", "message": "=== TEST 55/73: one-lamp-keeps-its-shadow ==="},
+    {"do": "log", "message": "=== TEST 56/74: one-lamp-keeps-its-shadow ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
@@ -122,8 +122,9 @@
       },
       "label": "the day goes on"
     },
+    {"do": "use", "block": "viewSame"},
     { "do": "hook", "name": "kmb.picture", "args": { "label": "one-lamp-keeps-its-shadow" }, "label": "one picture of it" },
-    { "do": "wait", "seconds": 1 },
+    {"do": "use", "block": "viewFree"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

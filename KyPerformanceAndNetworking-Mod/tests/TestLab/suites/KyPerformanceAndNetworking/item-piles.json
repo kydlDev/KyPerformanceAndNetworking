@@ -3,7 +3,7 @@
   "description": "Merge Dropped Items: 300 single pieces of wood become a few heaps, and none is lost",
   "timeout": 240,
   "steps": [
-    {"do": "log", "message": "=== TEST 43/73: item-piles ==="},
+    {"do": "log", "message": "=== TEST 43/74: item-piles ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
