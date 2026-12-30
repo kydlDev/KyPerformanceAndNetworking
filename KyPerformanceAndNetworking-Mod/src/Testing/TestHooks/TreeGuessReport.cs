@@ -30,6 +30,7 @@ internal static class TreeGuessReport
         List<(int Kind, Vector3 At)> real)
     {
         var here = real.Where(one => ZoneSystem.GetZone(one.At).Equals(zone)).ToList();
+        guessed = guessed.Where(one => ZoneSystem.GetZone(one.At.GetPosition()).Equals(zone)).ToList();
         int[] kinds = guessed.Select(one => one.Kind).Concat(here.Select(one => one.Kind)).Distinct().ToArray();
         foreach (int kind in kinds)
         {

@@ -13,7 +13,7 @@ namespace KyPerformanceAndNetworking.Features.FarView.Infrastructure;
 /// <summary>
 ///     Which trees will stand in land that nobody has visited yet (REN-18). The game grows them from the number of the
 ///     world, so the same dice give the same trees. Here the height comes from the formula of the land and not from
-///     finished ground, and nothing stands in the way of a tree, so a few are guessed wrongly. Only for the picture.
+///     finished ground, and what stands in the way is guessed from the shapes of the models. Only for the picture.
 /// </summary>
 internal sealed class SeedForest
 {
@@ -35,6 +35,7 @@ internal sealed class SeedForest
     private readonly Heightmap.Biome[] _corners;
     private readonly WorldGenerator _land = WorldGenerator.instance;
     private readonly Vector3 _middle;
+    private readonly Footprints _taken = new();
     private int _next;
 
     internal SeedForest(Vector2s zone)
@@ -92,8 +93,15 @@ internal sealed class SeedForest
     private bool Matters(ZoneSystem.ZoneVegetation kind)
     {
         bool here = kind.m_enable && !kind.m_surroundCheckVegetation && _corners.Any(one => (one & kind.m_biome) != 0);
-        bool tree = here && kind.m_prefab.GetComponent<TreeBase>() != null;
         return RuleLog.Decision("SeedForest.Matters",
+            here && (IsSeen(kind) || SolidShape.Of(kind.m_prefab).Length > 0));
+    }
+
+    // a tree that is drawn from afar; all else only takes up room
+    private static bool IsSeen(ZoneSystem.ZoneVegetation kind)
+    {
+        bool tree = kind.m_prefab.GetComponent<TreeBase>() != null;
+        return RuleLog.Decision("SeedForest.IsSeen",
             tree && FarKinds.Of(kind.m_prefab.name.GetStableHashCode()).Count > 0);
     }
 
@@ -157,19 +165,40 @@ internal sealed class SeedForest
             float z = Random.Range(0f - kind.m_randTilt, kind.m_randTilt);
             at.y = _land.GetHeight(at.x, at.z);
             Vector3 up = Up(at);
-            if (Fits(kind, at, up))
+            if (!IsTaken(kind, at) && Fits(kind, at, up))
             {
                 at.y += kind.m_groundOffset;
                 bool leans = kind.m_chanceToUseGroundTilt > 0f && Random.value <= kind.m_chanceToUseGroundTilt;
                 Quaternion turned = leans
                     ? Quaternion.LookRotation(Vector3.Cross(up, Quaternion.Euler(0f, turn, 0f) * Vector3.forward), up)
                     : Quaternion.Euler(x, turn, z);
-                Trees.Add((kind.m_prefab.name.GetStableHashCode(), Matrix4x4.TRS(at, turned, Vector3.one * size)));
+                Put(kind, Matrix4x4.TRS(at, turned, Vector3.one * size));
                 any = true;
             }
         }
 
         return RuleLog.Decision("SeedForest.Group", any);
+    }
+
+    private bool IsTaken(ZoneSystem.ZoneVegetation kind, Vector3 at)
+    {
+        return RuleLog.Decision("SeedForest.IsTaken", kind.m_blockCheck && _taken.Covers(at.x, at.z));
+    }
+
+    private void Put(ZoneSystem.ZoneVegetation kind, Matrix4x4 at)
+    {
+        foreach ((Vector3 middle, float radius) in SolidShape.Of(kind.m_prefab))
+        {
+            Vector3 there = at.MultiplyPoint3x4(middle);
+            _taken.Add(there.x, there.z, radius * at.lossyScale.x);
+        }
+
+        if (IsSeen(kind))
+        {
+            Trees.Add((kind.m_prefab.name.GetStableHashCode(), at));
+        }
+
+        RuleLog.Verbose($"SeedForest.Put: {kind.m_prefab.name}, {_taken.Count} spot(s) taken");
     }
 
     private static Vector3 Beside(Vector3 middle, float radius)

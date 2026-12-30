@@ -91,7 +91,7 @@ internal static class TileTestHooks
         int hits = trees.Count(tree => guessed.Exists(one =>
             one.Kind == tree.Kind && (one.At.GetPosition() - tree.At).sqrMagnitude < SquaredReach));
         ModLog.Info($"TileTestHooks.SeedForestHits: {hits} of {trees.Count} tree(s), {guessed.Count} guessed");
-        for (int i = 0; TreeGuessReport.IsDue() && i < Zones; i++)
+        for (int i = TreeGuessReport.IsDue() ? 0 : Zones; i < Zones; i++)
         {
             TreeGuessReport.Write(new Vector2s(middle.x + i % Row - 1, middle.y + i / Row - 1), guessed, trees);
         }
