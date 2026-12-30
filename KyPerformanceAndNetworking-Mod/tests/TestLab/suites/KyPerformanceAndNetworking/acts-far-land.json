@@ -94,11 +94,12 @@
       "until": {
         "check": "hook",
         "name": "KyPerformanceAndNetworking.workDone",
-        "min": 9
+        "min": 8
       },
       "timeout": 30,
-      "label": "all nine pieces are shown by the mod"
+      "label": "the mod shows them, but for a piece whose ground the game changed"
     },
+    { "do": "check", "check": "hook", "name": "KyPerformanceAndNetworking.workSeen", "min": 9, "label": "all nine pieces were prepared and looked at" },
     {
       "do": "setConfig",
       "values": {

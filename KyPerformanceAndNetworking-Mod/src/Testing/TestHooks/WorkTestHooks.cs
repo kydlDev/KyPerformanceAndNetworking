@@ -67,6 +67,15 @@ internal static class WorkTestHooks
         return (int)(Unit().Counter.Ever.Done - _before.Done);
     }
 
+    /// How many pieces the part saw since workBegin: done by the mod or left to the game.
+    [TestHook("KyPerformanceAndNetworking.workSeen")]
+    private static int WorkSeen()
+    {
+        int seen = WorkDone() + WorkLeftOut();
+        ModLog.Info($"WorkTestHooks.WorkSeen: {_id}, returns {seen}");
+        return seen;
+    }
+
     /// How often the part left work out since workBegin.
     [TestHook("KyPerformanceAndNetworking.workLeftOut")]
     private static int WorkLeftOut()

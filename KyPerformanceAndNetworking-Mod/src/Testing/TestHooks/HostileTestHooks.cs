@@ -48,6 +48,11 @@ internal static class HostileTestHooks
             : $"{Vector3.Distance(near.transform.position, me.transform.position):0.0} m, " +
               $"senses={near.CanSenseTarget(me)}";
         ModLog.Info($"HostileTestHooks.CreaturesHunt: {hunters.Count} hunt, nearest {nearest}");
+        ModLog.Info($"HostileTestHooks.CreaturesHunt: owned here " +
+                    $"{hunters.Count(one => one.GetComponent<ZNetView>().IsOwner())}, alerted " +
+                    $"{hunters.Count(one => one.IsAlerted())}, with a target " +
+                    $"{hunters.Count(one => one.GetTargetCreature() != null)}, switched on " +
+                    $"{hunters.Count(one => one.enabled)}");
         return hunters.Count;
     }
 
