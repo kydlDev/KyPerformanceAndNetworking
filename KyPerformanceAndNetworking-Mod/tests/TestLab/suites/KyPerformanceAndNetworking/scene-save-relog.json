@@ -11,6 +11,15 @@
     },
     {
       "do": "hook",
+      "name": "kmb.god",
+      "args": {
+        "onOrOff": "on"
+      },
+      "expect": true,
+      "label": "god mode by KyModBenchmark"
+    },
+    {
+      "do": "hook",
       "name": "KyPerformanceAndNetworking.buildBase",
       "args": {
         "towers": 100,
@@ -52,6 +61,15 @@
     {
       "do": "relog",
       "timeout": 120
+    },
+    {
+      "do": "hook",
+      "name": "kmb.god",
+      "args": {
+        "onOrOff": "on"
+      },
+      "expect": true,
+      "label": "god mode by KyModBenchmark"
     },
     {
       "do": "wait",

@@ -4,6 +4,7 @@
   "timeout": 600,
   "steps": [
     { "do": "hook", "name": "KyPerformanceAndNetworking.arena", "contains": "arena at", "label": "start on the arena spot" },
+    {"do": "hook", "name": "kmb.god", "args": {"onOrOff": "on"}, "expect": true, "label": "god mode by KyModBenchmark"},
     { "do": "hook", "name": "kc.f6ShotsStart", "args": { "outDir": "", "mod": "com.kydldev.KyPerformanceAndNetworking" }, "contains": "started", "label": "start the F6 pictures" },
     { "do": "wait", "seconds": 20 },
     { "do": "wait", "seconds": 20 },

@@ -122,7 +122,7 @@
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "DebugLog", "key": "Enable", "value": "true" },
     { "guid": "com.kydldev.KyPerformanceAndNetworking", "section": "DebugLog", "key": "Write Repeated Errors Once", "value": "true" }
   ],
-  "setup": { "timeOfDay": 0.5, "freezeTime": 1, "god": 1, "hideUnlockPopups": 1 },
+  "setup": { "timeOfDay": 0.5, "freezeTime": 1, "hideUnlockPopups": 1 },
   "resetBetweenTests": true,
   "tests": [
     "startup-clean",

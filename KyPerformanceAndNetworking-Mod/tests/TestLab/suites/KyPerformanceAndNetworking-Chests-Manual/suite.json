@@ -706,7 +706,6 @@
   "setup": {
     "timeOfDay": 0.5,
     "freezeTime": 1,
-    "god": 1,
     "hideUnlockPopups": 1
   },
   "resetBetweenTests": true,
