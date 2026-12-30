@@ -30,6 +30,16 @@
       "label": "four yellow mushrooms"
     },
     {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.pickableField",
+      "args": {
+        "prefab": "Pickable_Thistle",
+        "count": 4,
+        "first": 1.5
+      },
+      "label": "four thistles, they have a flare"
+    },
+    {
       "do": "sliderWhole",
       "key": "Glow Of Plants In Percent",
       "what": "plantLight",

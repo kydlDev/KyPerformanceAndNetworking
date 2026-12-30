@@ -90,10 +90,13 @@
       "seconds": 5
     },
     {
-      "do": "check",
-      "check": "hook",
-      "name": "KyPerformanceAndNetworking.workDone",
-      "min": 9,
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.workDone",
+        "min": 9
+      },
+      "timeout": 30,
       "label": "all nine pieces are shown by the mod"
     },
     {

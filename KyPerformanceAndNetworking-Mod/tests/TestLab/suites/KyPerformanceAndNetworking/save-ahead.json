@@ -74,6 +74,15 @@
     },
     {
       "do": "hook",
+      "name": "KyPerformanceAndNetworking.torches",
+      "args": {
+        "count": 1
+      },
+      "expect": 1,
+      "label": "something changes, so the next save writes"
+    },
+    {
+      "do": "hook",
       "name": "KyPerformanceAndNetworking.save"
     },
     {

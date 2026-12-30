@@ -19,6 +19,22 @@
       "label": "the ground can be changed by 8 m, as in the game"
     },
     {
+      "do": "hook",
+      "name": "kmb.ghost",
+      "args": {
+        "onOrOff": "off"
+      },
+      "label": "creatures see the player"
+    },
+    {
+      "do": "hook",
+      "name": "kmb.nocost",
+      "args": {
+        "onOrOff": "off"
+      },
+      "label": "building costs as in the game"
+    },
+    {
       "do": "wait",
       "until": {
         "check": "hook",

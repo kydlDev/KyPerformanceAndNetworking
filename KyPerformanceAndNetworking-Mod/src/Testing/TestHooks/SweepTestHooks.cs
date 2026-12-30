@@ -22,6 +22,7 @@ namespace KyPerformanceAndNetworking.Testing.TestHooks;
 /// </summary>
 internal static class SweepTestHooks
 {
+    private static readonly Dictionary<string, bool> Switched = new();
     // the same halves in every run, so that two versions of the mod can be compared
     private const int Seed = 20261229;
     private const double Half = 0.5d;
@@ -36,10 +37,27 @@ internal static class SweepTestHooks
     private static float _settle, _seconds;
 
     /// Switches one part, whatever the settings say. Returns its state.
+    /// <summary>Every part a test has switched is as before that test.</summary>
+    internal static void SwitchesBack()
+    {
+        foreach (KeyValuePair<string, bool> one in Switched.ToList())
+        {
+            UnitSwitch(one.Key, one.Value);
+        }
+
+        ModLog.Verbose($"SweepTestHooks.SwitchesBack: {Switched.Count} part(s)");
+        Switched.Clear();
+    }
+
     [TestHook("KyPerformanceAndNetworking.unitSwitch")]
     private static string UnitSwitch(string id, bool on)
     {
         var units = FeatureBook.All.Where(unit => unit.Id == id).ToList();
+        if (units.Count > 0 && !Switched.ContainsKey(id))
+        {
+            Switched[id] = units[0].Wanted;
+        }
+
         foreach (FeatureUnit unit in units)
         {
             unit.Wanted = on;

@@ -1,4 +1,4 @@
-// BigBaseTestHooks.cs - the DrakesTestLab hooks of a base with tens of thousands of pieces.
+﻿// BigBaseTestHooks.cs - the DrakesTestLab hooks of a base with tens of thousands of pieces.
 
 using System;
 using System.Collections;
@@ -90,10 +90,29 @@ internal static class BigBaseTestHooks
     [TestHook("KyPerformanceAndNetworking.bigBaseMissing")]
     private static int Missing()
     {
-        return Pieces.Count(id => ZNetScene.instance.FindInstance(id) == null);
+        var gone = Pieces.Where(id => ZNetScene.instance.FindInstance(id) == null).ToList();
+        if (RuleLog.Due("BigBaseTestHooks.Missing", RuleLog.DetailSeconds))
+        {
+            int destroyed = gone.Count(id => ZDOMan.instance.GetZDO(id) == null);
+            ModLog.Info($"BigBaseTestHooks.Missing: {gone.Count}, {destroyed} " +
+                        $"of them destroyed, such as {string.Join("; ", gone.Take(6).Select(Describe))}");
+        }
+
+        return gone.Count;
     }
 
     /// <summary>The pieces of the big base that are objects here now.</summary>
+    private static string Describe(ZDOID id)
+    {
+        ZDO record = ZDOMan.instance.GetZDO(id);
+        string text = record == null
+            ? "destroyed"
+            : $"{ZNetScene.instance.GetPrefab(record.GetPrefab())?.name} at {record.GetPosition()}, " +
+              $"{Vector3.Distance(Player.m_localPlayer.transform.position, record.GetPosition()):0} m away";
+        ModLog.Verbose($"BigBaseTestHooks.Describe: {text}");
+        return text;
+    }
+
     internal static List<GameObject> Objects()
     {
         return Pieces.Select(id => ZNetScene.instance.FindInstance(id)).Where(one => one != null).ToList();

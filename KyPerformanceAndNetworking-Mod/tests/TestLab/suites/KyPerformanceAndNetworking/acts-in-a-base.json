@@ -71,6 +71,12 @@
       "label": "night"
     },
     {
+      "do": "spawn",
+      "prefab": "Seagal",
+      "dz": 10,
+      "count": 4
+    },
+    {
       "do": "check",
       "check": "hook",
       "name": "KyPerformanceAndNetworking.partsBegin",

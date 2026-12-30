@@ -36,6 +36,7 @@ internal static class ModTestHooks
         StationTestHooks.Wind(-1f);
         WorldTestHooks.GoodLine();
         HostileTestHooks.Reset();
+        SweepTestHooks.SwitchesBack();
         int gone = WorldRecords.Clean();
         return $"{TestArena.MovePlayer()}, {gone} thing(s) of earlier tests taken away";
     }

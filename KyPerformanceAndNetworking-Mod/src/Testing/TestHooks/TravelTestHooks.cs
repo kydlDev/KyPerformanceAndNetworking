@@ -1,4 +1,4 @@
-// TravelTestHooks.cs - the DrakesTestLab hooks for ways through the world: on foot, at a portal, on a server.
+﻿// TravelTestHooks.cs - the DrakesTestLab hooks for ways through the world: on foot, at a portal, on a server.
 
 using System.Collections;
 using System.Collections.Generic;
@@ -25,9 +25,9 @@ internal static class TravelTestHooks
     private const float Jump = 100f;
     private const float MsPerSecond = 1000f;
     private const int ZonesPerSide = 3;
-    private const int Directions = 16;
-    private const int Rings = 6;
-    private const float RingMetres = 200f;
+    private const int Directions = 32;
+    private const int Rings = 30;
+    private const float RingMetres = 64f;
     private const float DryLand = 33f;
     private const float ZoneMetres = 64f;
 
@@ -63,7 +63,8 @@ internal static class TravelTestHooks
                 at.y = WorldGenerator.instance.GetHeight(at.x, at.z);
                 return at;
             })
-            .Where(IsWild).OrderBy(at => WoodsAt(at) == Heightmap.Biome.BlackForest ? 0 : 1).ToList();
+            .Where(IsWild).OrderBy(at => WoodsAt(at) == Heightmap.Biome.BlackForest ? 0 : 1)
+            .ThenBy(PlacesAround).ToList();
         bool goes = all.Count > 0 &&
                     Player.m_localPlayer.TeleportTo(all[0] + Vector3.up, Quaternion.identity, true);
         string text = goes ? $"wild land {WoodsAt(all[0])} at {all[0]}" : $"FAIL: {all.Count} place(s) fit";
@@ -186,16 +187,29 @@ internal static class TravelTestHooks
         return WorldGenerator.instance.GetBiome(at.x, at.z);
     }
 
-    private static bool IsWild(Vector3 at)
+    private static bool HasPlace(Vector2s zone)
+    {
+        return RuleLog.Decision("TravelTestHooks.HasPlace",
+            ZoneSystem.instance.m_locationInstances.ContainsKey(zone));
+    }
+
+    // how many of the zones around have a place of the game: the fewer, the better
+    private static int PlacesAround(Vector3 at)
     {
         Vector2s zone = ZoneSystem.GetZone(at);
-        bool free = Enumerable.Range(0, ZonesPerSide * (ZonesPerSide + 1)).All(i =>
-            !ZoneSystem.instance.m_locationInstances.ContainsKey(new Vector2s(zone.x + i / ZonesPerSide - 1,
-                zone.y + i % ZonesPerSide - 1)));
+        int places = Enumerable.Range(0, ZonesPerSide * (ZonesPerSide + 1)).Count(i =>
+            HasPlace(new Vector2s(zone.x + i / ZonesPerSide - 1, zone.y + i % ZonesPerSide - 1)));
+        return RuleLog.Decision("TravelTestHooks.PlacesAround", places);
+    }
+
+    private static bool IsWild(Vector3 at)
+    {
         Vector3 east = at + new Vector3(2f * ZoneMetres, 0f, 0f);
-        return free && at.y > DryLand && WorldGenerator.instance.GetHeight(east.x, east.z) > DryLand &&
-               WoodsAt(at) == WoodsAt(east) &&
-               (WoodsAt(at) == Heightmap.Biome.BlackForest || WoodsAt(at) == Heightmap.Biome.Meadows);
+        bool wild = at.y > DryLand && WorldGenerator.instance.GetHeight(east.x, east.z) > DryLand &&
+                    !HasPlace(ZoneSystem.GetZone(at)) && !HasPlace(ZoneSystem.GetZone(east)) &&
+                    WoodsAt(at) == WoodsAt(east) &&
+                    (WoodsAt(at) == Heightmap.Biome.BlackForest || WoodsAt(at) == Heightmap.Biome.Meadows);
+        return RuleLog.Decision("TravelTestHooks.IsWild", wild);
     }
 
     private static ZDO Record(string prefab, Vector3 at)

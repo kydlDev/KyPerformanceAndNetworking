@@ -192,6 +192,16 @@
     },
     {
       "do": "wait",
+      "seconds": 30
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.bigBaseFallen",
+      "expect": 0,
+      "label": "nothing breaks when the pieces come back"
+    },
+    {
+      "do": "wait",
       "until": {
         "check": "hook",
         "name": "KyPerformanceAndNetworking.bigBaseMissing",

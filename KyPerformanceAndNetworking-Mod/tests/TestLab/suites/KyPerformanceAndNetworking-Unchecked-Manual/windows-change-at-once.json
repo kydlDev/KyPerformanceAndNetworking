@@ -192,6 +192,14 @@
     },
     {
       "do": "hook",
+      "name": "kmb.nocost",
+      "args": {
+        "onOrOff": "on"
+      },
+      "label": "every piece can be chosen"
+    },
+    {
+      "do": "hook",
       "name": "KyPerformanceAndNetworking.pieceChoose",
       "args": {
         "prefab": "wood_floor"
@@ -303,6 +311,14 @@
       },
       "timeout": 1,
       "label": "its name shows"
+    },
+    {
+      "do": "hook",
+      "name": "kmb.nocost",
+      "args": {
+        "onOrOff": "off"
+      },
+      "label": "building costs as in the game again"
     },
     {
       "do": "hook",

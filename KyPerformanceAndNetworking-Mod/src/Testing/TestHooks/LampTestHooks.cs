@@ -36,9 +36,28 @@ internal static class LampTestHooks
     private static float[] _distances;
     private static RenderTexture _kept;
     private static Light _lamp;
+    private static LightLod _lod;
     private static int _size;
 
     /// Takes the nearest lamp with shadows; from now on its shadow picture is copied in each frame. Returns its place.
+    // the game's own distance rule of the light would take the shadows away again
+    private static void MakeShadowed(Light lamp)
+    {
+        _lod = lamp == null ? null : lamp.GetComponent<LightLod>();
+        if (_lod != null)
+        {
+            _lod.StopAllCoroutines();
+            _lod.enabled = false;
+        }
+
+        if (lamp != null)
+        {
+            lamp.shadows = LightShadows.Soft;
+        }
+
+        ModLog.Info($"LampTestHooks.MakeShadowed: lamp={lamp != null}, distance rule={_lod != null}");
+    }
+
     [TestHook("KyPerformanceAndNetworking.lampKeepBegin")]
     private static string LampKeepBegin()
     {
@@ -47,6 +66,14 @@ internal static class LampTestHooks
         _lamp = Object.FindObjectsByType<Light>(FindObjectsSortMode.None)
             .Where(one => one.isActiveAndEnabled && one.type == LightType.Point && one.shadows != LightShadows.None)
             .OrderBy(one => (one.transform.position - here).sqrMagnitude).FirstOrDefault();
+        if (_lamp == null)
+        {
+            _lamp = Object.FindObjectsByType<Light>(FindObjectsSortMode.None)
+                .Where(one => one.isActiveAndEnabled && one.type == LightType.Point)
+                .OrderBy(one => (one.transform.position - here).sqrMagnitude).FirstOrDefault();
+            MakeShadowed(_lamp);
+        }
+
         if (_lamp == null)
         {
             string all = string.Join("; ", Object.FindObjectsByType<Light>(FindObjectsSortMode.None)
@@ -98,6 +125,12 @@ internal static class LampTestHooks
     internal static string LampKeepEnd()
     {
         TakeAway();
+        if (_lod != null)
+        {
+            _lod.enabled = true;
+            _lod = null;
+        }
+
         if (_lamp != null)
         {
             _lamp.layerShadowCullDistances = _distances;
