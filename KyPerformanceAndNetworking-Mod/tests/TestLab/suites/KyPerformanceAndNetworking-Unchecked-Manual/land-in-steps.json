@@ -1,0 +1,259 @@
+{
+  "name": "land-in-steps",
+  "description": "Make New Land Step By Step: the same zone made by the game, again by the game, and in steps: the same things at the same places (STR-32)",
+  "timeout": 420,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.toWildLand",
+      "args": {
+        "metres": 1200.0
+      },
+      "contains": "wild land",
+      "stop": true,
+      "label": "to wild land, KyFlat has no trees"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "he is there"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Make New Land Step By Step": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.landIsMade",
+        "args": {
+          "away": 2
+        },
+        "expect": true
+      },
+      "timeout": 60,
+      "label": "the land two zones away is there"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.landRemember",
+      "args": {
+        "away": 2
+      },
+      "min": 5,
+      "stop": true,
+      "label": "something grows there"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.landClear",
+      "args": {
+        "away": 2
+      },
+      "min": 5,
+      "stop": true,
+      "label": "everything goes away, and there is no place of the game"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.landAgain",
+      "args": {
+        "away": 2
+      },
+      "expect": true,
+      "label": "the game makes it again in one frame"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.landIsMade",
+        "args": {
+          "away": 2
+        },
+        "expect": true
+      },
+      "timeout": 30,
+      "label": "it is made"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.landSame",
+      "args": {
+        "away": 2
+      },
+      "expect": "same",
+      "label": "control: the game itself makes the same land twice"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.landClear",
+      "args": {
+        "away": 2
+      },
+      "min": 5,
+      "label": "away again"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Make New Land Step By Step": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "STR-32"
+      },
+      "contains": "STR-32",
+      "label": "the part runs"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.landAgain",
+      "args": {
+        "away": 2
+      },
+      "expect": true,
+      "label": "now in steps"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.landIsMade",
+        "args": {
+          "away": 2
+        },
+        "expect": true
+      },
+      "timeout": 30,
+      "label": "it is made"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.workDone",
+      "min": 1,
+      "label": "it really was made in steps"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.landSame",
+      "args": {
+        "away": 2
+      },
+      "expect": "same",
+      "label": "the same things at the same places"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Make New Land Step By Step": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.portal",
+      "args": {
+        "dx": 0.0,
+        "dz": 0.0
+      },
+      "expect": true,
+      "label": "back to the test ground"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.arrived",
+        "expect": true
+      },
+      "timeout": 90,
+      "label": "he is back"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

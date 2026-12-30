@@ -1,0 +1,122 @@
+{
+  "name": "repeated-errors",
+  "description": "A warning that comes 50 times is written once and counted, another text is new, and with the setting off every line is written (FND-18)",
+  "timeout": 180,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Write Repeated Errors Once": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Write Repeated Errors Once": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.repeatWarning",
+      "args": {
+        "text": "a fault of a test",
+        "count": 50
+      },
+      "expect": 49,
+      "label": "the first of 50 is written"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.repeatWarning",
+      "args": {
+        "text": "a fault of a test",
+        "count": 50
+      },
+      "expect": 50,
+      "label": "none of 50 more"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.repeatWarning",
+      "args": {
+        "text": "another fault of a test",
+        "count": 10
+      },
+      "expect": 9,
+      "label": "another text is new"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Write Repeated Errors Once": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.repeatWarning",
+      "args": {
+        "text": "a fault of a test",
+        "count": 50
+      },
+      "expect": 0,
+      "label": "off: nothing is left out"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Write Repeated Errors Once": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

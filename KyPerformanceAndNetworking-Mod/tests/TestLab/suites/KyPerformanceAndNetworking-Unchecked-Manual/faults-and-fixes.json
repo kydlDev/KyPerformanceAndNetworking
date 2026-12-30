@@ -1,0 +1,298 @@
+{
+  "name": "faults-and-fixes",
+  "description": "Six faults of the game made on purpose, each with its fix off and on (FIX-01, 05, 07, 09, 14, 33)",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.fires",
+      "args": {
+        "prefab": "fire_pit",
+        "count": 1
+      },
+      "expect": 1,
+      "label": "a fire for its sound"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.firesBurning",
+        "expect": 1
+      },
+      "timeout": 30,
+      "label": "it burns"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.unitSwitch",
+      "args": {
+        "id": "FIX-05",
+        "on": false
+      },
+      "contains": "FIX-05 Off",
+      "label": "FIX-05 off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.faultMade",
+      "args": {
+        "name": "broken health"
+      },
+      "expect": "fault",
+      "label": "the game: broken health"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.unitSwitch",
+      "args": {
+        "id": "FIX-05",
+        "on": true
+      },
+      "contains": "FIX-05 On",
+      "label": "FIX-05 on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.faultMade",
+      "args": {
+        "name": "broken health"
+      },
+      "expect": "good",
+      "label": "mended: broken health"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.unitSwitch",
+      "args": {
+        "id": "FIX-09",
+        "on": false
+      },
+      "contains": "FIX-09 Off",
+      "label": "FIX-09 off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.faultMade",
+      "args": {
+        "name": "missing effect"
+      },
+      "expect": "fault",
+      "label": "the game: missing effect"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.unitSwitch",
+      "args": {
+        "id": "FIX-09",
+        "on": true
+      },
+      "contains": "FIX-09 On",
+      "label": "FIX-09 on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.faultMade",
+      "args": {
+        "name": "missing effect"
+      },
+      "expect": "good",
+      "label": "mended: missing effect"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.unitSwitch",
+      "args": {
+        "id": "FIX-07",
+        "on": false
+      },
+      "contains": "FIX-07 Off",
+      "label": "FIX-07 off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.faultMade",
+      "args": {
+        "name": "breeds but cannot be tamed"
+      },
+      "expect": "fault",
+      "label": "the game: breeds but cannot be tamed"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.unitSwitch",
+      "args": {
+        "id": "FIX-07",
+        "on": true
+      },
+      "contains": "FIX-07 On",
+      "label": "FIX-07 on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.faultMade",
+      "args": {
+        "name": "breeds but cannot be tamed"
+      },
+      "expect": "good",
+      "label": "mended: breeds but cannot be tamed"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.unitSwitch",
+      "args": {
+        "id": "FIX-14",
+        "on": false
+      },
+      "contains": "FIX-14 Off",
+      "label": "FIX-14 off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.faultMade",
+      "args": {
+        "name": "fire lit five times"
+      },
+      "expect": "fault",
+      "label": "the game: fire lit five times"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.unitSwitch",
+      "args": {
+        "id": "FIX-14",
+        "on": true
+      },
+      "contains": "FIX-14 On",
+      "label": "FIX-14 on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.faultMade",
+      "args": {
+        "name": "fire lit five times"
+      },
+      "expect": "good",
+      "label": "mended: fire lit five times"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.unitSwitch",
+      "args": {
+        "id": "FIX-01",
+        "on": false
+      },
+      "contains": "FIX-01 Off",
+      "label": "FIX-01 off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.faultMade",
+      "args": {
+        "name": "item below the ground"
+      },
+      "expect": "fault",
+      "label": "the game: item below the ground"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.unitSwitch",
+      "args": {
+        "id": "FIX-01",
+        "on": true
+      },
+      "contains": "FIX-01 On",
+      "label": "FIX-01 on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.faultMade",
+      "args": {
+        "name": "item below the ground"
+      },
+      "expect": "good",
+      "label": "mended: item below the ground"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.unitSwitch",
+      "args": {
+        "id": "FIX-33",
+        "on": false
+      },
+      "contains": "FIX-33 Off",
+      "label": "FIX-33 off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.faultMade",
+      "args": {
+        "name": "chest with old content"
+      },
+      "expect": "fault",
+      "label": "the game: chest with old content"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.unitSwitch",
+      "args": {
+        "id": "FIX-33",
+        "on": true
+      },
+      "contains": "FIX-33 On",
+      "label": "FIX-33 on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.faultMade",
+      "args": {
+        "name": "chest with old content"
+      },
+      "expect": "good",
+      "label": "mended: chest with old content"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

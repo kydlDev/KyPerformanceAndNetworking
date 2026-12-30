@@ -1,0 +1,143 @@
+{
+  "name": "new-world-places",
+  "description": "Faster First Visit Of A New World: all places of the world found by the game, by the game again, and with the change: every one at the same spot, in less time (STR-39)",
+  "timeout": 900,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Faster First Visit Of A New World": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.placesSearch",
+      "expect": true,
+      "label": "the game looks for all places"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.placesFound",
+        "expect": true
+      },
+      "timeout": 300,
+      "label": "all kinds are done"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.placesRemember",
+      "min": 100,
+      "stop": true,
+      "label": "there are places"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.placesSearch",
+      "expect": true,
+      "label": "the game does it again"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.placesFound",
+        "expect": true
+      },
+      "timeout": 300,
+      "label": "all kinds are done"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.placesDiffer",
+      "expect": 0,
+      "label": "the same dice give the same places"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.placesRemember"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Faster First Visit Of A New World": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.placesSearch",
+      "expect": true,
+      "label": "now with the change"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.placesFound",
+        "expect": true
+      },
+      "timeout": 300,
+      "label": "all kinds are done"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.placesDiffer",
+      "expect": 0,
+      "label": "every place is at the same spot"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.placesPercent",
+      "max": 90,
+      "label": "and it took less time"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Faster First Visit Of A New World": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

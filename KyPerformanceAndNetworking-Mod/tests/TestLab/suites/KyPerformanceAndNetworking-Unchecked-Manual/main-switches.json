@@ -1,0 +1,606 @@
+{
+  "name": "main-switches",
+  "description": "The ten large switches of [General]: each stops its feature with its parts at once and starts it again",
+  "timeout": 180,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Smoother Multiplayer": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "networking"
+        },
+        "expect": false
+      },
+      "timeout": 5,
+      "label": "Smoother Multiplayer: off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "NET-01"
+      },
+      "contains": "NET-01 Off",
+      "label": "its part NET-01 is off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Smoother Multiplayer": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "networking"
+        },
+        "expect": true
+      },
+      "timeout": 5,
+      "label": "Smoother Multiplayer: on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "NET-01"
+      },
+      "contains": "NET-01 On",
+      "label": "its part NET-01 is on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Smoother Area Loading": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "loading"
+        },
+        "expect": false
+      },
+      "timeout": 5,
+      "label": "Smoother Area Loading: off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "STR-01"
+      },
+      "contains": "STR-01 Off",
+      "label": "its part STR-01 is off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Smoother Area Loading": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "loading"
+        },
+        "expect": true
+      },
+      "timeout": 5,
+      "label": "Smoother Area Loading: on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "STR-01"
+      },
+      "contains": "STR-01 On",
+      "label": "its part STR-01 is on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Building Checks": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "buildings"
+        },
+        "expect": false
+      },
+      "timeout": 5,
+      "label": "Lighter Building Checks: off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SIM-01"
+      },
+      "contains": "SIM-01 Off",
+      "label": "its part SIM-01 is off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Building Checks": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "buildings"
+        },
+        "expect": true
+      },
+      "timeout": 5,
+      "label": "Lighter Building Checks: on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SIM-01"
+      },
+      "contains": "SIM-01 On",
+      "label": "its part SIM-01 is on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Creature Targeting": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "creatures"
+        },
+        "expect": false
+      },
+      "timeout": 5,
+      "label": "Lighter Creature Targeting: off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SIM-09"
+      },
+      "contains": "SIM-09 Off",
+      "label": "its part SIM-09 is off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Creature Targeting": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "creatures"
+        },
+        "expect": true
+      },
+      "timeout": 5,
+      "label": "Lighter Creature Targeting: on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SIM-09"
+      },
+      "contains": "SIM-09 On",
+      "label": "its part SIM-09 is on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Equipment And Animation": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "figures"
+        },
+        "expect": false
+      },
+      "timeout": 5,
+      "label": "Lighter Equipment And Animation: off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SIM-21"
+      },
+      "contains": "SIM-21 Off",
+      "label": "its part SIM-21 is off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Equipment And Animation": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "figures"
+        },
+        "expect": true
+      },
+      "timeout": 5,
+      "label": "Lighter Equipment And Animation: on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SIM-21"
+      },
+      "contains": "SIM-21 On",
+      "label": "its part SIM-21 is on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Movement And Water": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "movement"
+        },
+        "expect": false
+      },
+      "timeout": 5,
+      "label": "Lighter Movement And Water: off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SIM-14"
+      },
+      "contains": "SIM-14 Off",
+      "label": "its part SIM-14 is off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Movement And Water": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "movement"
+        },
+        "expect": true
+      },
+      "timeout": 5,
+      "label": "Lighter Movement And Water: on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SIM-14"
+      },
+      "contains": "SIM-14 On",
+      "label": "its part SIM-14 is on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Smoother Mass Actions": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "mass-actions"
+        },
+        "expect": false
+      },
+      "timeout": 5,
+      "label": "Smoother Mass Actions: off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "EXT-02"
+      },
+      "contains": "EXT-02 Off",
+      "label": "its part EXT-02 is off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Smoother Mass Actions": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "mass-actions"
+        },
+        "expect": true
+      },
+      "timeout": 5,
+      "label": "Smoother Mass Actions: on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "EXT-02"
+      },
+      "contains": "EXT-02 On",
+      "label": "its part EXT-02 is on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Menus And Build Mode": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "panels"
+        },
+        "expect": false
+      },
+      "timeout": 5,
+      "label": "Lighter Menus And Build Mode: off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SIM-24a"
+      },
+      "contains": "SIM-24a Off",
+      "label": "its part SIM-24a is off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Lighter Menus And Build Mode": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "panels"
+        },
+        "expect": true
+      },
+      "timeout": 5,
+      "label": "Lighter Menus And Build Mode: on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SIM-24a"
+      },
+      "contains": "SIM-24a On",
+      "label": "its part SIM-24a is on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Calmer Memory Cleanup": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "memory"
+        },
+        "expect": false
+      },
+      "timeout": 5,
+      "label": "Calmer Memory Cleanup: off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SAV-11"
+      },
+      "contains": "SAV-11 Off",
+      "label": "its part SAV-11 is off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Calmer Memory Cleanup": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "memory"
+        },
+        "expect": true
+      },
+      "timeout": 5,
+      "label": "Calmer Memory Cleanup: on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SAV-11"
+      },
+      "contains": "SAV-11 On",
+      "label": "its part SAV-11 is on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Game Bug Fixes": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "fixes"
+        },
+        "expect": false
+      },
+      "timeout": 5,
+      "label": "Game Bug Fixes: off"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "FIX-05"
+      },
+      "contains": "FIX-05 Off",
+      "label": "its part FIX-05 is off"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Game Bug Fixes": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.featureRunning",
+        "args": {
+          "id": "fixes"
+        },
+        "expect": true
+      },
+      "timeout": 5,
+      "label": "Game Bug Fixes: on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "FIX-05"
+      },
+      "contains": "FIX-05 On",
+      "label": "its part FIX-05 is on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

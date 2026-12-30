@@ -1,0 +1,27 @@
+{
+  "steps": [
+    {
+      "do": "hook",
+      "name": "kmb.god",
+      "args": {
+        "onOrOff": "on"
+      },
+      "expect": true,
+      "label": "god mode by KyModBenchmark"
+    },
+    {
+      "do": "peerJoin",
+      "name": "Bjornita",
+      "dx": 3,
+      "dz": 0,
+      "latency": 0.08,
+      "streamWorld": true
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.peersSee",
+      "expect": 1,
+      "label": "she sees as far as a real player"
+    }
+  ]
+}

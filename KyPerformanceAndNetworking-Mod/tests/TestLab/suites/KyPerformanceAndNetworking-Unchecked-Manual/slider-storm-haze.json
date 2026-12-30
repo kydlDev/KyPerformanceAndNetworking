@@ -1,0 +1,131 @@
+{
+  "name": "slider-storm-haze",
+  "description": "Storm Haze In Percent: so many clouds are really in the air, not only allowed (C24, C26)",
+  "timeout": 900,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Fewer Clouds Of Storm Haze": true,
+        "Drawing/Less Haze In Houses": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sky",
+      "args": {
+        "name": "SnowStorm"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "sliderWhole",
+      "key": "Storm Haze In Percent",
+      "what": "haze",
+      "settle": 25
+    },
+    {
+      "do": "sliderAmount",
+      "key": "Storm Haze In Percent",
+      "percent": 10,
+      "what": "haze",
+      "low": 7,
+      "high": 13,
+      "settle": 25
+    },
+    {
+      "do": "sliderAmount",
+      "key": "Storm Haze In Percent",
+      "percent": 20,
+      "what": "haze",
+      "low": 17,
+      "high": 23,
+      "settle": 25
+    },
+    {
+      "do": "sliderAmount",
+      "key": "Storm Haze In Percent",
+      "percent": 40,
+      "what": "haze",
+      "low": 37,
+      "high": 43,
+      "settle": 25
+    },
+    {
+      "do": "sliderAmount",
+      "key": "Storm Haze In Percent",
+      "percent": 60,
+      "what": "haze",
+      "low": 57,
+      "high": 63,
+      "settle": 25
+    },
+    {
+      "do": "sliderAmount",
+      "key": "Storm Haze In Percent",
+      "percent": 80,
+      "what": "haze",
+      "low": 77,
+      "high": 83,
+      "settle": 25
+    },
+    {
+      "do": "sliderAmount",
+      "key": "Storm Haze In Percent",
+      "percent": 100,
+      "what": "haze",
+      "low": 97,
+      "high": 103,
+      "settle": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sky",
+      "args": {
+        "name": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

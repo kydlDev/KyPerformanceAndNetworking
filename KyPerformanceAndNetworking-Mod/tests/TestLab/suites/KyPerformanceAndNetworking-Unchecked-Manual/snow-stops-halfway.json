@@ -1,0 +1,69 @@
+{
+  "name": "snow-stops-halfway",
+  "description": "Land disappears while snow settles on it: does the game warn about memory that lives too long?",
+  "timeout": 240,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.leaksBegin",
+      "expect": 0,
+      "label": "the warnings are counted"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.snowStops",
+      "expect": 200,
+      "label": "snow stops halfway"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.leaks",
+      "min": 0,
+      "label": "warnings of the game (written down in the log)"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

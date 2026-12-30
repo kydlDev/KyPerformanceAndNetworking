@@ -1,0 +1,100 @@
+{
+  "name": "fair-shields",
+  "description": "Fair Magic Shields: 30 against wood wear a shield down in the game, and not with the change (FIX-21)",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/I Understand That These Changes Affect Gameplay": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/Fair Magic Shields": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.shieldLoss",
+      "args": {
+        "slash": 10,
+        "wood": 30
+      },
+      "expect": 40,
+      "label": "the game: it loses both"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/Fair Magic Shields": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.shieldLoss",
+      "args": {
+        "slash": 10,
+        "wood": 30
+      },
+      "expect": 10,
+      "label": "now only what hurts"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/Fair Magic Shields": false
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/I Understand That These Changes Affect Gameplay": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

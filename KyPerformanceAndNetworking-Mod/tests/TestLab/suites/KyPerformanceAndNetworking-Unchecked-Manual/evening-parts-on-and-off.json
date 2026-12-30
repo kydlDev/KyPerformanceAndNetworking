@@ -1,0 +1,546 @@
+{
+  "name": "evening-parts-on-and-off",
+  "description": "Each part of the evening of 29 December: switched on beside a herd, no error, and off again",
+  "timeout": 420,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdHere",
+      "args": {
+        "prefab": "Boar",
+        "count": 20
+      },
+      "expect": 20,
+      "label": "20 tame boars"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Draw Far Figures From Ready Poses": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "CRW-03"
+      },
+      "contains": "CRW-03 On",
+      "label": "CRW-03 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Draw Far Figures From Ready Poses": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "CRW-03"
+      },
+      "contains": "CRW-03 Off",
+      "label": "CRW-03 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Draw Far Figures From Ready Poses": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Draw Far Fights From Ready Poses": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "CRW-03b"
+      },
+      "contains": "CRW-03b On",
+      "label": "CRW-03b runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Draw Far Fights From Ready Poses": false
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Draw Far Figures From Ready Poses": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "CRW-03b"
+      },
+      "contains": "CRW-03b Off",
+      "label": "CRW-03b is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Show Far Trees And Buildings": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Show Trees Of Unvisited Land": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-18b"
+      },
+      "contains": "REN-18b On",
+      "label": "REN-18b runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Show Trees Of Unvisited Land": false
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Show Far Trees And Buildings": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-18b"
+      },
+      "contains": "REN-18b Off",
+      "label": "REN-18b is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Simpler Models From Afar": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-33"
+      },
+      "contains": "REN-33 On",
+      "label": "REN-33 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Simpler Models From Afar": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "REN-33"
+      },
+      "contains": "REN-33 Off",
+      "label": "REN-33 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Rest Far Graves And Bodies": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "CRW-08"
+      },
+      "contains": "CRW-08 On",
+      "label": "CRW-08 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Rest Far Graves And Bodies": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "CRW-08"
+      },
+      "contains": "CRW-08 Off",
+      "label": "CRW-08 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Show Only The Nearest Names": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "CRW-06"
+      },
+      "contains": "CRW-06 On",
+      "label": "CRW-06 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Show Only The Nearest Names": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "CRW-06"
+      },
+      "contains": "CRW-06 Off",
+      "label": "CRW-06 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Even Ground At Tile Borders": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "FIX-31"
+      },
+      "contains": "FIX-31 On",
+      "label": "FIX-31 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Even Ground At Tile Borders": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "FIX-31"
+      },
+      "contains": "FIX-31 Off",
+      "label": "FIX-31 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Follow The Ground Between Messages": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "MOT-05"
+      },
+      "contains": "MOT-05 On",
+      "label": "MOT-05 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Follow The Ground Between Messages": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "MOT-05"
+      },
+      "contains": "MOT-05 Off",
+      "label": "MOT-05 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Skip Places That Are Easy To Guess": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "NET-35"
+      },
+      "contains": "NET-35 On",
+      "label": "NET-35 runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Skip Places That Are Easy To Guess": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "NET-35"
+      },
+      "contains": "NET-35 Off",
+      "label": "NET-35 is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Check Settings Files Less Often": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "C09-files"
+      },
+      "contains": "C09-files On",
+      "label": "C09-files runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Check Settings Files Less Often": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "C09-files"
+      },
+      "contains": "C09-files Off",
+      "label": "C09-files is off again"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Smaller Lists Of Grass": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "C09-grass"
+      },
+      "contains": "C09-grass On",
+      "label": "C09-grass runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Smaller Lists Of Grass": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "C09-grass"
+      },
+      "contains": "C09-grass Off",
+      "label": "C09-grass is off again"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

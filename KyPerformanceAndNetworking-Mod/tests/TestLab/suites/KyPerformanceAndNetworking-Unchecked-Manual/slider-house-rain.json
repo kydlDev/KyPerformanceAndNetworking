@@ -1,0 +1,143 @@
+{
+  "name": "slider-house-rain",
+  "description": "Rain And Snow In Houses In Percent: so many drops are there, counted in a closed house (C24)",
+  "timeout": 600,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Less Rain And Snow In Houses": true,
+        "Drawing/No Snow Or Rain Under Roofs": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.smallHouse",
+      "label": "a closed house"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sky",
+      "args": {
+        "name": "Rain"
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.inShelter",
+        "expect": true
+      },
+      "timeout": 30,
+      "label": "the game says shelter"
+    },
+    {
+      "do": "sliderWhole",
+      "key": "Rain And Snow In Houses In Percent",
+      "what": "rain"
+    },
+    {
+      "do": "sliderAmount",
+      "key": "Rain And Snow In Houses In Percent",
+      "percent": 10,
+      "what": "rain",
+      "low": 7,
+      "high": 13
+    },
+    {
+      "do": "sliderAmount",
+      "key": "Rain And Snow In Houses In Percent",
+      "percent": 20,
+      "what": "rain",
+      "low": 17,
+      "high": 23
+    },
+    {
+      "do": "sliderAmount",
+      "key": "Rain And Snow In Houses In Percent",
+      "percent": 40,
+      "what": "rain",
+      "low": 37,
+      "high": 43
+    },
+    {
+      "do": "sliderAmount",
+      "key": "Rain And Snow In Houses In Percent",
+      "percent": 60,
+      "what": "rain",
+      "low": 57,
+      "high": 63
+    },
+    {
+      "do": "sliderAmount",
+      "key": "Rain And Snow In Houses In Percent",
+      "percent": 80,
+      "what": "rain",
+      "low": 77,
+      "high": 83
+    },
+    {
+      "do": "sliderAmount",
+      "key": "Rain And Snow In Houses In Percent",
+      "percent": 100,
+      "what": "rain",
+      "low": 97,
+      "high": 103
+    },
+    {
+      "do": "sliderAmount",
+      "key": "Rain And Snow In Houses In Percent",
+      "percent": 0,
+      "what": "rain",
+      "low": 0,
+      "high": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sky",
+      "args": {
+        "name": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

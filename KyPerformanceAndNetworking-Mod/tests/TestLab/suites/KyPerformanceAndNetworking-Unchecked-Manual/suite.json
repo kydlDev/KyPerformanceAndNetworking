@@ -1,0 +1,784 @@
+{
+  "name": "KyPerformanceAndNetworking-Unchecked-Manual",
+  "description": "The lab tests of KyPerformanceAndNetworking with \"Compare Results With The Game\" off, as players have it. Made by a script from the main suite, never changed by hand",
+  "requireMods": [
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "minVersion": "1.0.0"
+    },
+    {
+      "guid": "com.kydldev.KydlCore",
+      "minVersion": "1.3.0"
+    }
+  ],
+  "configOverrides": [
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Enable Mod",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Enable Smoother Multiplayer",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Enable Lighter Building Checks",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Enable Lighter Equipment And Animation",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Enable Lighter Creature Targeting",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Enable Game Bug Fixes",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Enable Smoother Area Loading",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Write The Log On Another Core",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Keep World Map Pictures",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Read Changed Objects Faster",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Check Lamps Only When You Move",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Check Settings Files Less Often",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Smaller Lists Of Grass",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Even Ground At Tile Borders",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Follow The Ground Between Messages",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Skip Places That Are Easy To Guess",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Fresh Chests For Other Mods",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Let Still Animals Rest",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Make New Land Step By Step",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Lighter Villages And Dungeons",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Faster First Visit Of A New World",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "World saving",
+      "key": "Shorter Freeze During World Save",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "World saving",
+      "key": "Prepare The World Save Ahead",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Multiplayer",
+      "key": "Packets Without Extra Copies",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Multiplayer",
+      "key": "Small Messages First",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Multiplayer",
+      "key": "Cheaper Receiving",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Multiplayer",
+      "key": "Ground From The Server",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Multiplayer",
+      "key": "Best Player Runs Each Creature",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Multiplayer",
+      "key": "Server Runs Calm Creatures",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Multiplayer",
+      "key": "Try Extra Areas On The Server",
+      "value": "0"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Multiplayer",
+      "key": "Group Changes Of Far Buildings",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Multiplayer",
+      "key": "Prepare The Other Side Of Portals",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "DebugLog",
+      "key": "Compare Results With The Game",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "World saving",
+      "key": "Always Save Changes Of Other Players",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "World saving",
+      "key": "Save At A Calm Moment",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Enable Calmer Memory Cleanup",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Enable Lighter Mining",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Enable Smoother Mass Actions",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Multiplayer",
+      "key": "Even Movement Of Other Players",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Multiplayer",
+      "key": "Fast Lane For Movement",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Draw Buildings As Blocks",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "No Shadows Of Small Far Things",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Draw Equal Trees And Rocks Together",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Skip Things Too Small To See",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Even Mist At Any Frame Rate",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "No Text On Far Signs",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Start The Next Frame Earlier",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Skip Things Behind Walls",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Show Less Smoke",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Far Flames Burn Alike",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "No Snow Or Rain Under Roofs",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Less Haze In Houses",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Less Rain And Snow In Houses",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Rain And Snow In Houses In Percent",
+      "value": "20"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Fewer Clouds Of Storm Haze",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Storm Haze In Percent",
+      "value": "20"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Skip What Fog Hides",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Visible Smoke In Percent",
+      "value": "20"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Dim Glowing Plants",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Renew Rain Shelter When Needed",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Keep Building Blocks On The Disk",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Share The Material Of Equal Water",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Draw Textures Without Holes As Solid",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Take Mist Heights From The Map",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Far Buildings As Meshes Only",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Draw Heavy Equal Pieces As Copies",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Show Single Pieces While Building",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Draw Far Figures From Ready Poses",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Small Shadows Only From Near Lamps",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Show Far Trees And Buildings",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Let The Graphics Card Choose Pieces",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Very Far Players Without An Object",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Show Dug And Raised Ground From Afar",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Show Trees Of Unvisited Land",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Draw Far Fights From Ready Poses",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Rest Far Graves And Bodies",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Show Only The Nearest Names",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Simpler Models From Afar",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Soften Many Fires",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Glow Of Plants In Percent",
+      "value": "10"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Animate Far Creatures Less Often",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Fewer Particles Far Away",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Keep A Steady Frame Rate",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Drawing",
+      "key": "Frame Rate To Keep",
+      "value": "60"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Enable Lighter Menus And Build Mode",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Game start",
+      "key": "Write Settings Files Once",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Game start",
+      "key": "Keep Loading When A Mod Fails",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Step Aside For Other Mods",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Enable Lighter Movement And Water",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Memory",
+      "key": "Reserve Memory For Fewer Cleanups",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "World saving",
+      "key": "Keep Objects Of Missing Mods",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Server",
+      "key": "Find Out What Makes Slow Frames",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Enable Lighter Smelters And Chests",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "General",
+      "key": "Enable Lighter Lights And Sounds",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "I Understand That These Changes Affect Gameplay",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "Roofs Protect Within Seconds",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "Slow Motion Instead Of Freezes",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "Love Potion Attracts Creatures",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "No Fish Beyond The World Edge",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "Tamed Animals Forget Their Old Home",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "Harvested Crops Go Into Inventory",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "Raids End On Time",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "Merge Dropped Items",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "Keep High And Deep Ground",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "Keep High And Deep Ground Up To Meters",
+      "value": "32"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "Correct Objects Loaded From Too Far Away",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "Less Smoke And Building Dust",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "Glowing Plants Give No Light",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "Faster Ships",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "Fewer Bees Around Beehives",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "Fair Magic Shields",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Gameplay changes",
+      "key": "Fair Blocks And Dodges With Delay",
+      "value": "false"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "Multiplayer",
+      "key": "Upload Limit In KB Per Second",
+      "value": "4096"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "DebugLog",
+      "key": "Enable",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyPerformanceAndNetworking",
+      "section": "DebugLog",
+      "key": "Write Repeated Errors Once",
+      "value": "true"
+    }
+  ],
+  "setup": {
+    "timeOfDay": 0.5,
+    "freezeTime": 1,
+    "hideUnlockPopups": 1
+  },
+  "resetBetweenTests": true,
+  "tests": [
+    "startup-clean",
+    "hub-page",
+    "feature-toggle",
+    "gameplay-consent",
+    "repeated-errors",
+    "scene-base",
+    "scene-away-and-back",
+    "scene-save-relog",
+    "scene-mine-at-once",
+    "scene-items",
+    "scene-pickup",
+    "scene-creatures",
+    "scene-smelters",
+    "scene-field",
+    "scene-second-player",
+    "scene-second-player-chest",
+    "scene-windmills",
+    "scene-mills-and-smelters",
+    "scene-far-herd",
+    "scene-mushroom-light",
+    "scene-loxes",
+    "scene-far-animation",
+    "scene-mist",
+    "equal-sounds",
+    "smoke-crowd",
+    "simple-shadows",
+    "far-particles-return",
+    "far-meshes",
+    "new-parts-together",
+    "scene-signs",
+    "slider-smoke",
+    "slider-house-rain",
+    "slider-storm-haze",
+    "slider-plant-glow",
+    "fires-soften",
+    "land-in-steps",
+    "still-animals",
+    "rain-shelter",
+    "save-ahead",
+    "frame-rate-kept",
+    "item-piles",
+    "fewer-bees",
+    "small-shadows",
+    "calm-save",
+    "acts-in-a-base",
+    "acts-on-the-way",
+    "portal-ahead",
+    "acts-in-a-storm",
+    "acts-while-saving",
+    "new-parts-on-and-off",
+    "evening-parts-on-and-off",
+    "trees-guessed",
+    "one-lamp-keeps-its-shadow",
+    "action-names",
+    "every-part-off-and-on",
+    "closed-chest-both-ways",
+    "tar-pits-give-memory-back",
+    "snow-stops-halfway",
+    "heat-haze-costs",
+    "faults-and-fixes",
+    "windows-change-at-once",
+    "new-world-places",
+    "raid-ends",
+    "tame-home",
+    "harvest-to-bag",
+    "high-ground",
+    "fair-shields",
+    "far-marks",
+    "less-smoke",
+    "main-switches"
+  ]
+}

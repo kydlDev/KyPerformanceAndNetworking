@@ -1,0 +1,285 @@
+{
+  "name": "slider-smoke",
+  "description": "Visible Smoke In Percent draws exactly so many of a hundred puffs (C24)",
+  "timeout": 600,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Show Less Smoke": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.fires",
+      "args": {
+        "prefab": "fire_pit",
+        "count": 20
+      },
+      "label": "20 fires"
+    },
+    {
+      "do": "setConfig",
+      "section": "Drawing",
+      "key": "Visible Smoke In Percent",
+      "value": 10
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.smokeBegin"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.smokePuffs",
+        "min": 100
+      },
+      "timeout": 60,
+      "label": "a hundred new puffs"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.smokePercent",
+      "min": 7,
+      "max": 13,
+      "label": "smoke at 10 percent"
+    },
+    {
+      "do": "setConfig",
+      "section": "Drawing",
+      "key": "Visible Smoke In Percent",
+      "value": 20
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.smokeBegin"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.smokePuffs",
+        "min": 100
+      },
+      "timeout": 60,
+      "label": "a hundred new puffs"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.smokePercent",
+      "min": 17,
+      "max": 23,
+      "label": "smoke at 20 percent"
+    },
+    {
+      "do": "setConfig",
+      "section": "Drawing",
+      "key": "Visible Smoke In Percent",
+      "value": 40
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.smokeBegin"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.smokePuffs",
+        "min": 100
+      },
+      "timeout": 60,
+      "label": "a hundred new puffs"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.smokePercent",
+      "min": 37,
+      "max": 43,
+      "label": "smoke at 40 percent"
+    },
+    {
+      "do": "setConfig",
+      "section": "Drawing",
+      "key": "Visible Smoke In Percent",
+      "value": 60
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.smokeBegin"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.smokePuffs",
+        "min": 100
+      },
+      "timeout": 60,
+      "label": "a hundred new puffs"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.smokePercent",
+      "min": 57,
+      "max": 63,
+      "label": "smoke at 60 percent"
+    },
+    {
+      "do": "setConfig",
+      "section": "Drawing",
+      "key": "Visible Smoke In Percent",
+      "value": 80
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.smokeBegin"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.smokePuffs",
+        "min": 100
+      },
+      "timeout": 60,
+      "label": "a hundred new puffs"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.smokePercent",
+      "min": 77,
+      "max": 83,
+      "label": "smoke at 80 percent"
+    },
+    {
+      "do": "setConfig",
+      "section": "Drawing",
+      "key": "Visible Smoke In Percent",
+      "value": 100
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.smokeBegin"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.smokePuffs",
+        "min": 100
+      },
+      "timeout": 60,
+      "label": "a hundred new puffs"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.smokePercent",
+      "min": 97,
+      "max": 103,
+      "label": "smoke at 100 percent"
+    },
+    {
+      "do": "setConfig",
+      "section": "Drawing",
+      "key": "Visible Smoke In Percent",
+      "value": 0
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.smokeBegin"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.smokePuffs",
+        "min": 100
+      },
+      "timeout": 60,
+      "label": "a hundred new puffs"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.smokePercent",
+      "min": 0,
+      "max": 3,
+      "label": "smoke at 0 percent"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

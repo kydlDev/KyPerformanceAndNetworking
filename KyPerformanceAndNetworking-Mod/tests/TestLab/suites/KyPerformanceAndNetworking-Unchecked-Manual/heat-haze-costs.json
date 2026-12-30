@@ -1,0 +1,616 @@
+{
+  "name": "heat-haze-costs",
+  "description": "Heat haze of the Ashlands: shimmer, particles around the player, ash in the air, each alone on and off, ms of a frame (REN-41)",
+  "timeout": 600,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.timeOfDay",
+      "args": {
+        "share": 0.5
+      },
+      "label": "noon"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "ashlands-cool",
+        "side": "on"
+      },
+      "contains": "measures",
+      "label": "ashlands-cool on"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": "ashlands-cool",
+      "label": "ashlands-cool on: written down"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.heatHold",
+      "args": {
+        "percent": 65
+      },
+      "expect": 65,
+      "label": "hot, below what hurts"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "heat-all",
+        "side": "on"
+      },
+      "contains": "measures",
+      "label": "heat-all on"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": "heat-all",
+      "label": "heat-all on: written down"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.heatShimmer",
+      "args": {
+        "state": "off"
+      },
+      "label": "without the shimmer"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "heat-shimmer",
+        "side": "off"
+      },
+      "contains": "measures",
+      "label": "heat-shimmer off"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": "heat-shimmer",
+      "label": "heat-shimmer off: written down"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.heatShimmer",
+      "args": {
+        "state": "on"
+      },
+      "label": "with it"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.heatParticles",
+      "args": {
+        "state": "off"
+      },
+      "label": "without the particles"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "heat-particles",
+        "side": "off"
+      },
+      "contains": "measures",
+      "label": "heat-particles off"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": "heat-particles",
+      "label": "heat-particles off: written down"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.heatParticles",
+      "args": {
+        "state": "on"
+      },
+      "label": "with them"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.heatHold",
+      "args": {
+        "percent": 0
+      },
+      "expect": 0,
+      "label": "cool again"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "ashlands-cool",
+        "side": "on"
+      },
+      "contains": "measures",
+      "label": "ashlands-cool on"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": "ashlands-cool",
+      "label": "ashlands-cool on: written down"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.heatHold",
+      "args": {
+        "percent": 65
+      },
+      "expect": 65,
+      "label": "hot, below what hurts"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "heat-all",
+        "side": "on"
+      },
+      "contains": "measures",
+      "label": "heat-all on"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": "heat-all",
+      "label": "heat-all on: written down"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.heatShimmer",
+      "args": {
+        "state": "off"
+      },
+      "label": "without the shimmer"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "heat-shimmer",
+        "side": "off"
+      },
+      "contains": "measures",
+      "label": "heat-shimmer off"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": "heat-shimmer",
+      "label": "heat-shimmer off: written down"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.heatShimmer",
+      "args": {
+        "state": "on"
+      },
+      "label": "with it"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.heatParticles",
+      "args": {
+        "state": "off"
+      },
+      "label": "without the particles"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "heat-particles",
+        "side": "off"
+      },
+      "contains": "measures",
+      "label": "heat-particles off"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": "heat-particles",
+      "label": "heat-particles off: written down"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.heatParticles",
+      "args": {
+        "state": "on"
+      },
+      "label": "with them"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.heatHold",
+      "args": {
+        "percent": 0
+      },
+      "expect": 0,
+      "label": "cool again"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sky",
+      "args": {
+        "name": "Ashlands_ashrain"
+      },
+      "label": "Ashlands_ashrain"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.weatherLayers",
+      "contains": "layers of Ashlands",
+      "label": "layers of Ashlands_ashrain (log)"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "Ashlands_ashrain",
+        "side": "on"
+      },
+      "contains": "measures",
+      "label": "Ashlands_ashrain on"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": "Ashlands_ashrain",
+      "label": "Ashlands_ashrain on: written down"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.weatherDrawn",
+      "args": {
+        "state": "off"
+      },
+      "label": "without its layers"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "Ashlands_ashrain",
+        "side": "off"
+      },
+      "contains": "measures",
+      "label": "Ashlands_ashrain off"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": "Ashlands_ashrain",
+      "label": "Ashlands_ashrain off: written down"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.weatherDrawn",
+      "args": {
+        "state": "on"
+      },
+      "label": "with them"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sky",
+      "args": {
+        "name": "Ashlands_CinderRain"
+      },
+      "label": "Ashlands_CinderRain"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.weatherLayers",
+      "contains": "layers of Ashlands",
+      "label": "layers of Ashlands_CinderRain (log)"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "Ashlands_CinderRain",
+        "side": "on"
+      },
+      "contains": "measures",
+      "label": "Ashlands_CinderRain on"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": "Ashlands_CinderRain",
+      "label": "Ashlands_CinderRain on: written down"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.weatherDrawn",
+      "args": {
+        "state": "off"
+      },
+      "label": "without its layers"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "Ashlands_CinderRain",
+        "side": "off"
+      },
+      "contains": "measures",
+      "label": "Ashlands_CinderRain off"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": "Ashlands_CinderRain",
+      "label": "Ashlands_CinderRain off: written down"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.weatherDrawn",
+      "args": {
+        "state": "on"
+      },
+      "label": "with them"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sky",
+      "args": {
+        "name": "Ashlands_storm"
+      },
+      "label": "Ashlands_storm"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.weatherLayers",
+      "contains": "layers of Ashlands",
+      "label": "layers of Ashlands_storm (log)"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "Ashlands_storm",
+        "side": "on"
+      },
+      "contains": "measures",
+      "label": "Ashlands_storm on"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": "Ashlands_storm",
+      "label": "Ashlands_storm on: written down"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.weatherDrawn",
+      "args": {
+        "state": "off"
+      },
+      "label": "without its layers"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStart",
+      "args": {
+        "scene": "Ashlands_storm",
+        "side": "off"
+      },
+      "contains": "measures",
+      "label": "Ashlands_storm off"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.measureStop",
+      "contains": "Ashlands_storm",
+      "label": "Ashlands_storm off: written down"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.weatherDrawn",
+      "args": {
+        "state": "on"
+      },
+      "label": "with them"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sky",
+      "args": {
+        "name": ""
+      },
+      "label": "the weather of the world"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

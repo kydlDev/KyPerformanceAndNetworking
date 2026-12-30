@@ -1,0 +1,122 @@
+{
+  "name": "calm-save",
+  "description": "Save At A Calm Moment: the automatic save waits during a fight and comes after it (SAV-05)",
+  "timeout": 300,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "World saving/Save At A Calm Moment": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.save"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.savesDone",
+        "min": 1
+      },
+      "timeout": 60,
+      "label": "one save by hand is counted"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.fight",
+      "args": {
+        "on": true
+      },
+      "expect": true,
+      "label": "a fight begins"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.workBegin",
+      "args": {
+        "id": "SAV-05"
+      },
+      "contains": "SAV-05"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.saveSoon",
+      "args": {
+        "seconds": 2
+      },
+      "expect": 2,
+      "label": "the automatic save is due in 2 seconds"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.savesDone",
+      "max": 1,
+      "label": "it waits"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.fight",
+      "args": {
+        "on": false
+      },
+      "expect": false,
+      "label": "the fight is over"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.savesDone",
+        "min": 2
+      },
+      "timeout": 120,
+      "label": "now it saves"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "name": "scene-items",
+  "description": "300 items fall in one frame and are collected: none is lost, none is doubled (OWN-08b, SIM-19 off)",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "clearInventory"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.dropItems",
+      "args": {
+        "prefab": "Feathers",
+        "count": 300,
+        "radius": 1.5
+      },
+      "expect": 300,
+      "label": "300 single feathers",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.itemTotal",
+      "args": {
+        "prefab": "Feathers"
+      },
+      "expect": 300,
+      "label": "bag and ground together"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.inBag",
+        "min": 1,
+        "args": {
+          "prefab": "Feathers"
+        }
+      },
+      "timeout": 60,
+      "label": "some of it is collected"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.itemTotal",
+      "args": {
+        "prefab": "Feathers"
+      },
+      "expect": 300,
+      "label": "none is lost, none is doubled"
+    },
+    {
+      "do": "clearInventory"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

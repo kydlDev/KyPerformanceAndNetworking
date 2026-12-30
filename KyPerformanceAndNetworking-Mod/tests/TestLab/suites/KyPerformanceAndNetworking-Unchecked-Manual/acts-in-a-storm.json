@@ -1,0 +1,104 @@
+{
+  "name": "acts-in-a-storm",
+  "description": "Every part for weather acts in a thunderstorm in the open and in a house",
+  "timeout": 240,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Renew Rain Shelter When Needed": true
+      },
+      "label": "what this test needs"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.smallHouse",
+      "label": "a closed house"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sky",
+      "args": {
+        "name": "ThunderStorm"
+      },
+      "label": "a thunderstorm"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.partsBegin",
+      "min": 100,
+      "label": "all parts are counted"
+    },
+    {
+      "do": "wait",
+      "seconds": 30
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.partsIdle",
+      "args": {
+        "ids": "REN-12 REN-27 REN-28 REN-29 REN-34 REN-38"
+      },
+      "expect": "none",
+      "label": "weather"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sky",
+      "args": {
+        "name": ""
+      },
+      "label": "the weather goes on"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Renew Rain Shelter When Needed": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "params": [
+    "key",
+    "what",
+    {
+      "settle": 12
+    },
+    {
+      "seconds": 6
+    }
+  ],
+  "actions": [
+    {
+      "do": "setConfig",
+      "section": "Drawing",
+      "key": "{{key}}",
+      "value": 100
+    },
+    {
+      "do": "wait",
+      "seconds": "{{settle}}"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.amountBegin",
+      "args": {
+        "what": "{{what}}"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": "{{seconds}}"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.amountIsWhole",
+      "min": 0.05,
+      "stop": true,
+      "label": "there is something to compare: {{what}}"
+    }
+  ]
+}

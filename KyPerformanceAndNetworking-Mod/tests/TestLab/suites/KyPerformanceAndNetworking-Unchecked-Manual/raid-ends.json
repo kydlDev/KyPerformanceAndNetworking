@@ -1,0 +1,134 @@
+{
+  "name": "raid-ends",
+  "description": "Raids End On Time: the clock of a raid without players stands still in the game and runs with the change (FIX-24)",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/I Understand That These Changes Affect Gameplay": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/Raids End On Time": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.raidFarAway",
+      "args": {
+        "name": "army_eikthyr"
+      },
+      "expect": true,
+      "label": "a raid 600 m away"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.raidSeconds",
+      "min": 0,
+      "max": 1,
+      "label": "the game: its clock stands still"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.raidEnd",
+      "expect": false,
+      "label": "away with it"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/Raids End On Time": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.raidFarAway",
+      "args": {
+        "name": "army_eikthyr"
+      },
+      "expect": true,
+      "label": "a raid 600 m away"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.raidSeconds",
+      "min": 8,
+      "max": 16,
+      "label": "now it runs"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.raidEnd",
+      "expect": false,
+      "label": "away with it"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/Raids End On Time": false
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/I Understand That These Changes Affect Gameplay": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

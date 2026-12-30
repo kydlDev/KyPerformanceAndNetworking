@@ -1,0 +1,178 @@
+{
+  "name": "acts-in-a-base",
+  "description": "Every part for buildings, fires, animals and sounds acts in a base with a herd, fires, signs and a night",
+  "timeout": 420,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.buildBase",
+      "args": {
+        "towers": 64,
+        "storeys": 3
+      },
+      "expect": 384,
+      "stop": true,
+      "label": "64 towers of 3 storeys"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.fires",
+      "args": {
+        "prefab": "fire_pit",
+        "count": 30
+      },
+      "expect": 30,
+      "label": "30 fires"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.signs",
+      "args": {
+        "count": 40
+      },
+      "expect": 40,
+      "label": "40 signs"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.torches",
+      "args": {
+        "count": 20
+      },
+      "expect": 20,
+      "label": "20 torches"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.herdHere",
+      "args": {
+        "prefab": "Boar",
+        "count": 30
+      },
+      "expect": 30,
+      "label": "30 tame boars"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.timeOfDay",
+      "args": {
+        "share": 0.0
+      },
+      "label": "night"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.partsBegin",
+      "min": 100,
+      "label": "all parts are counted"
+    },
+    {
+      "do": "wait",
+      "seconds": 60
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.partsIdle",
+      "args": {
+        "ids": "REN-02 SIM-01 SIM-02 SIM-04 SIM-27 STR-01"
+      },
+      "expect": "none",
+      "label": "buildings"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.partsIdle",
+      "args": {
+        "ids": "SIM-07 SIM-09 SIM-10 SIM-21 SIM-26 CRW-02 MOT-09 NET-45 NET-46"
+      },
+      "expect": "none",
+      "label": "animals"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.partsIdle",
+      "args": {
+        "ids": "REN-09 SIM-20 SIM-29 NET-07b FIX-06"
+      },
+      "expect": "none",
+      "label": "fires, lamps and sounds"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sky",
+      "args": {
+        "name": "Rain"
+      },
+      "label": "it begins to rain"
+    },
+    {
+      "do": "wait",
+      "seconds": 40
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.partsIdle",
+      "args": {
+        "ids": "SIM-03"
+      },
+      "expect": "none",
+      "label": "roofs in the rain"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sky",
+      "args": {
+        "name": ""
+      },
+      "label": "the weather of the world again"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.timeOfDay",
+      "args": {
+        "share": -1.0
+      },
+      "label": "the day goes on"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

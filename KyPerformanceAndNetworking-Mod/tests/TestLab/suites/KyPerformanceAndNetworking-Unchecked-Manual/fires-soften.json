@@ -1,0 +1,199 @@
+{
+  "name": "fires-soften",
+  "description": "Soften Many Fires: ten fires shine as in the game, of 40 a middle one keeps half, the nearest more; off gives all of it back (REN-40)",
+  "timeout": 240,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Soften Many Fires": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.fires",
+      "args": {
+        "prefab": "fire_pit",
+        "count": 10
+      },
+      "expect": 10,
+      "label": "ten fires"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.firesBurning",
+        "expect": 10
+      },
+      "timeout": 30,
+      "label": "they burn"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.fireLeft",
+      "args": {
+        "part": "light",
+        "rank": 5
+      },
+      "min": 99,
+      "max": 100,
+      "label": "with ten fires each has all of its light"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.fireLeft",
+      "args": {
+        "part": "glow",
+        "rank": 5
+      },
+      "min": 99,
+      "max": 100,
+      "label": "and all of its glow"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "away with them"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.fires",
+      "args": {
+        "prefab": "fire_pit",
+        "count": 40
+      },
+      "expect": 40,
+      "label": "40 fires"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.firesBurning",
+        "expect": 40
+      },
+      "timeout": 30,
+      "label": "they burn"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.fireLeft",
+      "args": {
+        "part": "light",
+        "rank": 25
+      },
+      "min": 46,
+      "max": 54,
+      "label": "a middle one keeps half of its light"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.fireLeft",
+      "args": {
+        "part": "glow",
+        "rank": 25
+      },
+      "min": 40,
+      "max": 54,
+      "label": "and half of its glow"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.fireLeft",
+      "args": {
+        "part": "light",
+        "rank": 2
+      },
+      "min": 58,
+      "max": 72,
+      "label": "the nearest ones keep more"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.fireLeft",
+      "args": {
+        "part": "flame",
+        "rank": 25
+      },
+      "min": 99,
+      "max": 100,
+      "label": "the flames near you stay"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Drawing/Soften Many Fires": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.fireLeft",
+      "args": {
+        "part": "light",
+        "rank": 25
+      },
+      "min": 100,
+      "max": 100,
+      "label": "off: nothing is softened any more"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

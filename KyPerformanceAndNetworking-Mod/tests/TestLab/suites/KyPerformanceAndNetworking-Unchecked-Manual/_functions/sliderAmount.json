@@ -1,0 +1,46 @@
+{
+  "params": [
+    "key",
+    "percent",
+    "what",
+    "low",
+    "high",
+    {
+      "settle": 12
+    },
+    {
+      "seconds": 6
+    }
+  ],
+  "actions": [
+    {
+      "do": "setConfig",
+      "section": "Drawing",
+      "key": "{{key}}",
+      "value": "{{percent}}"
+    },
+    {
+      "do": "wait",
+      "seconds": "{{settle}}"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.amountBegin",
+      "args": {
+        "what": "{{what}}"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": "{{seconds}}"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.amountPercent",
+      "min": "{{low}}",
+      "max": "{{high}}",
+      "label": "{{key}} at {{percent}}: {{what}} from {{low}} to {{high}} percent"
+    }
+  ]
+}

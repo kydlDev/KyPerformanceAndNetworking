@@ -1,0 +1,120 @@
+{
+  "name": "every-part-off-and-on",
+  "description": "Every part of the mod goes off and on once in a base with animals and fires, and nothing fails",
+  "timeout": 1200,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "begin"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.buildingsMayFall",
+      "args": {
+        "on": true
+      },
+      "expect": "as in the game",
+      "label": "what nothing holds falls"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.buildBase",
+      "args": {
+        "towers": 100,
+        "storeys": 2
+      },
+      "expect": 400,
+      "label": "a base of 400 pieces"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.fires",
+      "args": {
+        "prefab": "fire_pit",
+        "count": 20
+      },
+      "expect": 20,
+      "label": "20 fires"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Boar",
+      "dz": 20,
+      "count": 10
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.sweepBegin",
+      "args": {
+        "scene": "every-part",
+        "parts": "all",
+        "mixed": false,
+        "rounds": 1,
+        "settle": 0.5,
+        "seconds": 0.5
+      },
+      "stop": true,
+      "label": "nearly all parts are on",
+      "regex": "^1[2-9][0-9]$"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.sweepLeft",
+        "expect": 0
+      },
+      "timeout": 900,
+      "label": "each was off and on again"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.standing",
+      "expect": 420,
+      "label": "the base and its 20 fires stand"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

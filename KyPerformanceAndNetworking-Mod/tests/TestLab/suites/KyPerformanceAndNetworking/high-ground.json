@@ -55,6 +55,16 @@
     },
     {
       "do": "hook",
+      "name": "KyPerformanceAndNetworking.groundLimitOfGame",
+      "args": {
+        "on": true
+      },
+      "expect": true,
+      "stop": true,
+      "label": "the limit of the game, the lab lifts it"
+    },
+    {
+      "do": "hook",
       "name": "KyPerformanceAndNetworking.groundRaise",
       "args": {
         "metres": 100
