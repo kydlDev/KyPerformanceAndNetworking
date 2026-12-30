@@ -45,3 +45,8 @@ of it runs again before a release.
 | Ashlands and Deep North (BIO-01, SIM-37) | SnowNotesTests | - | - | not done | Gap |
 | Weak PCs | - | - | - | not done | Gap |
 | KY-Items contributions | - | - | - | - | Not needed: the mod adds no pieces |
+| Trees of unvisited land (REN-18b): our replay and the game's own plant loop, both counted | - | - | trees-guessed | not done | Lab test not run yet; replay failed before (63 of 265) |
+| Sinking rock writes no error (FIX-36); sign text fades in (REN-14) | - | SettingSwitchTests | faults-and-fixes, scene-signs | sign fade: pictures not judged | Lab test not run yet |
+| Chests show all that is saved in them (KyModBenchmark storage check) | - | - | closed-chest-both-ways, scene-second-player-chest, save-ahead, scene-save-relog | not done | Lab test not run yet |
+| Same camera view in 27 picture tests (blocks viewSame, viewFree) | - | - | 27 tests | view not seen in game | Lab test not run yet |
+| Parts and settings with no lab test of their own: 209 of 239 parts, 75 of 115 settings | - | - | - | list in _agent\TEST-GAPS.md | Gap |

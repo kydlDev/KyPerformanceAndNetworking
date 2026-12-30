@@ -118,7 +118,7 @@ Every one has a switch of its own.
 - Mist is made by time, so it looks the same at every frame rate ("Even Mist At Any Frame Rate").
 - Mistlands: making mist asks for the places of all mist sources and wisp lights once and not for every single cloud.
 - Reflections in water and metal are drawn again only when you moved, the weather changed or nine seconds passed, and spread over several frames.
-- Signs more than 45 meters away show no text ("No Text On Far Signs").
+- The text of signs fades in from 55 meters on and is fully there from 35 meters on ("No Text On Far Signs").
 - Glowing plants glow much less and light up only what is near them and you ("Dim Glowing Plants", "Glow Of Plants In Percent").
 - Buildings: digging in one place no longer makes every building in sight check its support again.
 - Buildings: in a huge base the checks of all pieces are spread over up to five seconds instead of one (the game needs longer), which saves time in every frame.
@@ -238,6 +238,7 @@ Every one has a switch of its own.
 - Optional: with very many fires, far flames of the same kind share the picture of eight running ones ("Far Flames Burn Alike", off).
 
 ### Bugs of the game
+- A sinking rock (leviathan) writes no error while your character is dead, coming back or not there.
 - A saved world that holds an object twice opens again; the later one is kept and the log says how many there were.
 - Fix, not tried in the game yet: berries near the middle of the world can be picked on a dedicated server.
 - Fix, not tried in the game yet: letters that a font does not have come from another font of the game instead of being shown as boxes.
