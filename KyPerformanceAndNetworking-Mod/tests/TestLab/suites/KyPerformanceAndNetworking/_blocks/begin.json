@@ -10,6 +10,15 @@
       "label": "god mode by KyModBenchmark"
     },
     {
+      "do": "hook",
+      "name": "kmb.groundlimit",
+      "args": {
+        "onOrOff": "on"
+      },
+      "expect": true,
+      "label": "the ground can be changed by 8 m, as in the game"
+    },
+    {
       "do": "wait",
       "until": {
         "check": "hook",

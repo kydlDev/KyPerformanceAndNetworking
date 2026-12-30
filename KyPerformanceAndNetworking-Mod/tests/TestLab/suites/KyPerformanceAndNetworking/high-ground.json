@@ -55,16 +55,6 @@
     },
     {
       "do": "hook",
-      "name": "KyPerformanceAndNetworking.groundLimitOfGame",
-      "args": {
-        "on": true
-      },
-      "expect": true,
-      "stop": true,
-      "label": "the limit of the game, the lab lifts it"
-    },
-    {
-      "do": "hook",
       "name": "kmb.groundlimit",
       "args": {
         "onOrOff": "on"
@@ -100,6 +90,15 @@
       },
       "timeout": 10,
       "label": "the game: 8 m are there"
+    },
+    {
+      "do": "hook",
+      "name": "kmb.groundlimit",
+      "args": {
+        "onOrOff": "off"
+      },
+      "expect": true,
+      "label": "KyModBenchmark steps aside: only our change decides"
     },
     {
       "do": "setConfig",
@@ -395,6 +394,15 @@
     {
       "do": "wait",
       "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "kmb.groundlimit",
+      "args": {
+        "onOrOff": "on"
+      },
+      "expect": true,
+      "label": "the limit of the game again"
     },
     {
       "do": "hook",
