@@ -1,4 +1,4 @@
-﻿// BigBaseTestHooks.cs - the DrakesTestLab hooks of a base with tens of thousands of pieces.
+// BigBaseTestHooks.cs - the DrakesTestLab hooks of a base with tens of thousands of pieces.
 
 using System;
 using System.Collections;

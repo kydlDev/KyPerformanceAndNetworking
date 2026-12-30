@@ -22,13 +22,13 @@ namespace KyPerformanceAndNetworking.Testing.TestHooks;
 /// </summary>
 internal static class SweepTestHooks
 {
-    private static readonly Dictionary<string, bool> Switched = new();
     // the same halves in every run, so that two versions of the mod can be compared
     private const int Seed = 20261229;
     private const double Half = 0.5d;
 
     // everything else listens to them
     private const string Foundation = "FND-01";
+    private static readonly Dictionary<string, bool> Switched = new();
 
     private static readonly Queue<string[]> Turns = new();
     private static readonly HashSet<string> Off = new();

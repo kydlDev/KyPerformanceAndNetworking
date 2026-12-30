@@ -1,4 +1,4 @@
-﻿// RecordBlocks.cs - Far buildings are seen before their pieces exist (REN-36). Off until the pictures are approved.
+// RecordBlocks.cs - Far buildings are seen before their pieces exist (REN-36). Off until the pictures are approved.
 
 using System.Collections.Generic;
 using System.Diagnostics;

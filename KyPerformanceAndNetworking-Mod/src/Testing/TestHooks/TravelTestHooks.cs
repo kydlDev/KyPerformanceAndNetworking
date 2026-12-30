@@ -1,4 +1,4 @@
-﻿// TravelTestHooks.cs - the DrakesTestLab hooks for ways through the world: on foot, at a portal, on a server.
+// TravelTestHooks.cs - the DrakesTestLab hooks for ways through the world: on foot, at a portal, on a server.
 
 using System.Collections;
 using System.Collections.Generic;

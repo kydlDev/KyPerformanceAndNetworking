@@ -1,4 +1,4 @@
-﻿// MeshSwitch.cs - Far pieces stay a mesh only, where that is allowed (REN-17).
+// MeshSwitch.cs - Far pieces stay a mesh only, where that is allowed (REN-17).
 
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
