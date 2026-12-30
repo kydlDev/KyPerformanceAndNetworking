@@ -13,6 +13,7 @@
       "do": "use",
       "block": "begin"
     },
+    {"do": "setConfig", "values": {"Drawing/Dim Glowing Plants": false}},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.pickableField",
