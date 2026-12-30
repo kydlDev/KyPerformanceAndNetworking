@@ -94,8 +94,8 @@ internal static class BigBaseTestHooks
         if (RuleLog.Due("BigBaseTestHooks.Missing", RuleLog.DetailSeconds))
         {
             int destroyed = gone.Count(id => ZDOMan.instance.GetZDO(id) == null);
-            ModLog.Info($"BigBaseTestHooks.Missing: {gone.Count}, {destroyed} " +
-                        $"of them destroyed, such as {string.Join("; ", gone.Take(6).Select(Describe))}");
+            ModLog.Info($"BigBaseTestHooks.Missing: {gone.Count}, {destroyed} of them destroyed, such as " +
+                        $"{string.Join("; ", gone.Take(6).Select(Describe))}");
         }
 
         return gone.Count;
