@@ -25,6 +25,7 @@
   {"section": "General", "key": "Even Ground At Tile Borders", "kind": "switch", "mustShow": "a hoe on snow over a tile border: borderRidge with and without; pictures", "provenBy": []},
   {"section": "General", "key": "Follow The Ground Between Messages", "kind": "switch", "mustShow": "a recorded player runs over hills with 4 messages a second: metres below or above the ground with and without", "provenBy": []},
   {"section": "General", "key": "Skip Places That Are Easy To Guess", "kind": "switch", "mustShow": "a recorded player over a bad line: messages a second and cm between true and drawn place with and without", "provenBy": []},
+  {"section": "General", "key": "Fresh Chests For Other Mods", "kind": "switch", "mustShow": "lab test closed-chest-both-ways", "provenBy": []},
   {"section": "General", "key": "Let Still Animals Rest", "kind": "switch", "mustShow": "steps of the bodies of 30 still boars a second: about a quarter with it; hunger and breeding the same", "provenBy": ["still-animals"]},
   {"section": "General", "key": "Step Aside For Other Mods", "kind": "switch", "mustShow": "with another mod on the same method: on = our unit stands down, off = it works", "provenBy": []},
   {"section": "Multiplayer", "key": "Upload Limit In KB Per Second", "kind": "number 128-20480", "mustShow": "bytes a second to two pretend players that want everything: never above it; at 128, 512, 1024, 4096, 20480", "provenBy": []},

@@ -71,6 +71,7 @@ All of them are off by default, and nothing in this category works before "I Und
 - Servers: hundreds of open portals cost almost nothing while they wait for a partner.
 
 ### Networking, off until proven
+- New and off by default until it is proven: "Fresh Chests For Other Mods". Mods that take items from closed chests or stock items into them see what is in a chest now, so what another player just did in it is not undone. The log names a mod that stores old content all the same.
 Every one has a switch of its own.
 
 - "Server Runs Calm Creatures" for dedicated servers, with "Try Extra Areas On The Server" to see what a server can carry.

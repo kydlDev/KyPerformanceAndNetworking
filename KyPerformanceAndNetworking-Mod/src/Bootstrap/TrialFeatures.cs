@@ -3,6 +3,7 @@
 using KydlCore.Common;
 using KydlCore.Core;
 using KyPerformanceAndNetworking.Features.Ambience.Infrastructure;
+using KyPerformanceAndNetworking.Features.Fixes.Infrastructure;
 using KyPerformanceAndNetworking.Features.GameStart.Infrastructure;
 using KyPerformanceAndNetworking.Features.Land.Infrastructure;
 using KyPerformanceAndNetworking.Features.Loading.Infrastructure;
@@ -24,6 +25,7 @@ internal static class TrialFeatures
             new LampChecksFeature(),
             new FileWatchFeature(),
             new SmallGrassFeature(),
+            new ClosedChestsFeature(),
             new EvenBordersFeature(),
             new GroundFollowFeature(),
             new EasyGuessesFeature()

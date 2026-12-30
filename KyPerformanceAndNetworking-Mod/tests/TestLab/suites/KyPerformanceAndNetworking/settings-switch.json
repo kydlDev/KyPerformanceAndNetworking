@@ -187,6 +187,13 @@
     {
       "do": "switchSetting",
       "section": "General",
+      "key": "Fresh Chests For Other Mods",
+      "other": true,
+      "usual": false
+    },
+    {
+      "do": "switchSetting",
+      "section": "General",
       "key": "Let Still Animals Rest",
       "other": true,
       "usual": false

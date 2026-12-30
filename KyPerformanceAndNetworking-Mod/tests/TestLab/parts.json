@@ -130,6 +130,7 @@
   {"id": "C09-fields", "mustShow": "1,000 pieces with values of their own: ms with and without; every value is the same", "provenBy": []},
   {"id": "C09-files", "mustShow": "a pack of 50 mods: bytes of garbage a second with and without; a changed file counts within six seconds", "provenBy": []},
   {"id": "C09-grass", "mustShow": "a meadow: MB of the lists of grass with and without; the same number of plants", "provenBy": []},
+  {"id": "FIX-33b", "mustShow": "lab test closed-chest-both-ways: with it both changes stay, without it one is undone", "provenBy": []},
   {"id": "FIX-31", "mustShow": "a hoe on snow over a tile border: borderRidge with and without; pictures", "provenBy": []},
   {"id": "MOT-05", "mustShow": "a recorded player runs over hills with 4 messages a second: metres below or above the ground with and without", "provenBy": []},
   {"id": "NET-35", "mustShow": "a recorded player over a bad line: messages a second and cm between true and drawn place with and without", "provenBy": []},

@@ -11,11 +11,11 @@ internal sealed class Dice
     private const ulong Step = 0x9E3779B97F4A7C15UL;
     private const ulong FirstPrime = 0xBF58476D1CE4E5B9UL;
     private const ulong SecondPrime = 0x94D049BB133111EBUL;
-    private const int FirstShift = 30;
-    private const int SecondShift = 27;
-    private const int LastShift = 31;
-    private const int UnusedBits = 11;
-    private const double Range = 1UL << (64 - UnusedBits);
+    private const ulong FirstPart = 1UL << 30;
+    private const ulong SecondPart = 1UL << 27;
+    private const ulong LastPart = 1UL << 31;
+    private const ulong UnusedPart = 1UL << 11;
+    private const double Range = 1UL << 53;
     private ulong _state;
 
     internal Dice(int start)
@@ -30,10 +30,10 @@ internal sealed class Dice
         unchecked
         {
             _state += Step;
-            ulong mixed = (_state ^ (_state >> FirstShift)) * FirstPrime;
-            mixed = (mixed ^ (mixed >> SecondShift)) * SecondPrime;
-            mixed ^= mixed >> LastShift;
-            return RuleLog.Decision("Dice.Throw", (mixed >> UnusedBits) / Range);
+            ulong mixed = (_state ^ (_state / FirstPart)) * FirstPrime;
+            mixed = (mixed ^ (mixed / SecondPart)) * SecondPrime;
+            mixed ^= mixed / LastPart;
+            return RuleLog.Decision("Dice.Throw", mixed / UnusedPart / Range);
         }
     }
 }

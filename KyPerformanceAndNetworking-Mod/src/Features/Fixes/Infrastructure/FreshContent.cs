@@ -15,6 +15,12 @@ internal static class FreshContent
     private static readonly Func<Container, bool> Load =
         AccessTools.MethodDelegate<Func<Container, bool>>(AccessTools.Method(typeof(Container), "Load"));
 
+    /// <summary>Expected outcome: true when there was something new to read.</summary>
+    internal static bool Renew(Container chest)
+    {
+        return RuleLog.Decision("FreshContent.Renew", Load(chest));
+    }
+
     /// <summary>Nothing happens when the last content that was read is still the newest.</summary>
     internal static void Read(Container chest)
     {

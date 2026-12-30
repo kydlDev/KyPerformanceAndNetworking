@@ -78,6 +78,7 @@ internal static class ModSettings
     internal static ConfigEntry<bool> EvenTileBorders { get; private set; }
     internal static ConfigEntry<bool> FollowGround { get; private set; }
     internal static ConfigEntry<bool> SkipEasyGuesses { get; private set; }
+    internal static ConfigEntry<bool> FreshClosedChests { get; private set; }
     internal static ConfigEntry<bool> LogOnAnotherCore { get; private set; }
     internal static ConfigEntry<bool> SaveAhead { get; private set; }
 
@@ -307,6 +308,11 @@ internal static class ModSettings
             "Who runs straight on is told about four times a second instead of twenty, and at once when he turns or " +
             "stops. Only with Fast Lane For Movement. Not proven yet.",
             "less traffic in a crowd."));
+        FreshClosedChests = c.Bind("General", "Fresh Chests For Other Mods", false, SettingText.Of(
+            "Mods that craft from chests or stock into them use a chest without opening it, and what they see can be " +
+            "a second old. With this on they get what is in it now, whichever mod it is. When a chest is stored with " +
+            "old content all the same, the log names the mod. Not proven yet.",
+            "what another player just took out or put in is not undone."));
         LogOnAnotherCore = c.Bind("General", "Write The Log On Another Core", false, SettingText.Of(
             "Ordinary lines of LogOutput.log are written every two seconds by another processor core instead of at " +
             "once by the game. Warnings and errors are still written at once. After a crash the last two seconds of " +
