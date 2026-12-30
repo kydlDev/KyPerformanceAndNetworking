@@ -52,6 +52,12 @@ internal sealed class StoreEdgesTests
         return notes;
     }
 
+    // something that takes a while; nothing can be waited for here
+    private static void Work(int ms)
+    {
+        SpinWait.SpinUntil(() => false, ms);
+    }
+
     private string PathOf(string key)
     {
         return Path.Combine(_folder, key + ".kyb");
@@ -102,7 +108,7 @@ internal sealed class StoreEdgesTests
     {
         var store = new DiskStore(_folder, 1000000, () => Now);
         Assert.That(SpinWait.SpinUntil(() => Directory.Exists(_folder), Patience), Is.True);
-        Thread.Sleep(100);
+        Work(100);
         store.Write("block", new byte[10]);
         Assert.That(SpinWait.SpinUntil(() => File.Exists(PathOf("block")), Patience), Is.True);
         store.Dispose();
@@ -298,7 +304,7 @@ internal sealed class StoreEdgesTests
             }
 
             Assert.That(done.Wait(Patience), Is.True, $"round {round}");
-            Thread.Sleep(50);
+            Work(50);
         }
 
         Assert.That(most, Is.EqualTo(1));
@@ -310,7 +316,7 @@ internal sealed class StoreEdgesTests
                 most = Math.Max(most, ++now);
             }
 
-            Thread.Sleep(10);
+            Work(10);
             lock (_gate)
             {
                 now--;
