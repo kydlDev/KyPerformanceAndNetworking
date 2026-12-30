@@ -17,6 +17,9 @@ internal static class WorldRecords
 {
     // the number in every copy of KyFlat, whatever the lab calls it
     private const long KyFlat = 5427466104L;
+
+    // KyFlat grows nothing inside this circle around the middle of the world
+    private const float FlatMetres = 600f;
     private const float QuietSeconds = 1f;
     private const float LongestSeconds = 30f;
 
@@ -51,7 +54,8 @@ internal static class WorldRecords
         _first ??= new HashSet<(int, Vector3Int)>(all.Select(Key));
         bool flat = ZNet.World != null && ZNet.World.m_uid == KyFlat;
         var gone = all
-            .Where(one => SceneTestHooks.IsMarked(one) || (flat && !_first.Contains(Key(one)))).ToList();
+            .Where(one => SceneTestHooks.IsMarked(one) || (flat && !_first.Contains(Key(one)) && !GrewThere(one)))
+            .ToList();
         string kinds = string.Join(", ", gone.GroupBy(one => one.GetPrefab()).OrderByDescending(kind => kind.Count())
             .Take(5).Select(kind => $"{kind.Count()} {ZNetScene.instance.GetPrefab(kind.Key).name}"));
         gone.ForEach(Remove);
@@ -86,6 +90,16 @@ internal static class WorldRecords
     private static (int Kind, Vector3Int Place) Key(ZDO record)
     {
         return (record.GetPrefab(), Vector3Int.RoundToInt(record.GetPosition()));
+    }
+
+    // what the game let grow outside the flat circle stays: a zone that was filled once is never filled again
+    private static bool GrewThere(ZDO record)
+    {
+        Vector3 place = record.GetPosition();
+        GameObject model = ZNetScene.instance.GetPrefab(record.GetPrefab());
+        bool grew = new Vector2(place.x, place.z).magnitude > FlatMetres &&
+                    ZoneSystem.instance.m_vegetation.Exists(one => one.m_prefab == model);
+        return RuleLog.Decision("WorldRecords.GrewThere", grew);
     }
 
     // players, and what the game keeps for each zone, stay

@@ -1,9 +1,11 @@
 // HostileTestHooks.cs - the DrakesTestLab hook that lets creatures be as in the game.
 
+using System.Linq;
 using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using KydlCore.Common;
+using UnityEngine;
 
 namespace KyPerformanceAndNetworking.Testing.TestHooks;
 
@@ -28,6 +30,25 @@ internal static class HostileTestHooks
         }
 
         return Set(Attack, on) && on;
+    }
+
+    /// Creatures of one kind hunt the player, as in a raid: they need not see or hear him first. Returns how many do.
+    [TestHook("KyPerformanceAndNetworking.creaturesHunt")]
+    private static int CreaturesHunt(string prefab)
+    {
+        Player me = Player.m_localPlayer;
+        var hunters = Character.GetAllCharacters()
+            .Where(one => one != null && !one.IsDead() && one.name.StartsWith(prefab))
+            .Select(one => one.GetComponent<MonsterAI>()).Where(one => one != null).ToList();
+        hunters.ForEach(one => one.SetHuntPlayer(true));
+        MonsterAI near = hunters.OrderBy(one => Vector3.Distance(one.transform.position, me.transform.position))
+            .FirstOrDefault();
+        string nearest = near == null
+            ? "none"
+            : $"{Vector3.Distance(near.transform.position, me.transform.position):0.0} m, " +
+              $"senses={near.CanSenseTarget(me)}";
+        ModLog.Info($"HostileTestHooks.CreaturesHunt: {hunters.Count} hunt, nearest {nearest}");
+        return hunters.Count;
     }
 
     /// <summary>A new test begins: peaceful again.</summary>

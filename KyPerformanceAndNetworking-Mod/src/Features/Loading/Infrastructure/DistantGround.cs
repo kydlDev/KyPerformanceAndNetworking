@@ -71,6 +71,8 @@ internal static class DistantGround
             Object.Destroy(old);
         }
 
+        ModLog.Verbose($"DistantGround.Show: the piece at {ground.transform.position}");
+
         if (RuleLog.Due("DistantGround.Show", RuleLog.DetailSeconds))
         {
             RuleLog.Every("DistantGround.Show", RuleLog.DetailSeconds, $"DistantGround.Show: {mesh.vertexCount} " +
@@ -85,10 +87,15 @@ internal static class DistantGround
         bool fits = known && ready.Mesh != null && ready.Place == ground.transform.position &&
                     ready.Heights.SequenceEqual(Heights(ground));
         bool show = fits && !CheckMode.On;
-        if (!show)
+        if (known && !show)
         {
-            ModLog.Verbose($"DistantGround.TryShow: not from the prepared, known={known}, fits={fits}, " +
-                           $"mesh={ready.Mesh != null}, at {ground.transform.position}, prepared at {ready.Place}");
+            List<float> now = Heights(ground);
+            float worst = ready.Heights == null
+                ? -1f
+                : ready.Heights.Zip(now, (one, other) => Mathf.Abs(one - other)).DefaultIfEmpty(-1f).Max();
+            ModLog.Verbose($"DistantGround.TryShow: left to the game, fits={fits}, mesh={ready.Mesh != null}, at " +
+                           $"{ground.transform.position}, prepared at {ready.Place}, {now.Count} height(s) against " +
+                           $"{ready.Heights?.Count ?? 0}, worst difference {worst:0.000}");
         }
 
         if (show)
