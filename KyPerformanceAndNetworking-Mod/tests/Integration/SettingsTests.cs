@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using KyPerformanceAndNetworking.Tests.Common;
@@ -168,5 +169,24 @@ public class SettingsTests
                 Regex.IsMatch(m.Groups["d"].Value, @"\b(previous|formerly|renamed|old value|used to|before version)\b",
                     RegexOptions.IgnoreCase), Is.False, m.Groups["d"].Value);
         }
+    }
+
+    [Test]
+    public void NoCategory_HoldsMoreThanTwentySettings()
+    {
+        var folder = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        while (folder != null && !Directory.Exists(Path.Combine(folder.FullName, "src", "Configuration")))
+        {
+            folder = folder.Parent;
+        }
+
+        Assert.That(folder, Is.Not.Null);
+        var places = Directory.GetFiles(Path.Combine(folder.FullName, "src", "Configuration"), "*Settings.cs")
+            .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"c\.Bind\(\s*(""[^""]+""|Category)\s*,")
+                .Cast<Match>())
+            .GroupBy(found => found.Groups[1].Value)
+            .ToDictionary(group => group.Key, group => group.Count());
+        Assert.That(places, Is.Not.Empty);
+        Assert.That(places.Where(place => place.Value > 20), Is.Empty);
     }
 }

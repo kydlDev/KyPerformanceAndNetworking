@@ -73,8 +73,8 @@ public class DrawingEdgeTests
         Assert.That(HazeRules.IsHaze(8f, 300), Is.True);
         Assert.That(RoofRules.Covers(true, false, (RoofRules.FloorSide, RoofRules.FloorThickness, RoofRules.FloorSide)),
             Is.True);
-        Assert.That(SignReach.MayGo(false, SignReach.Goes), Is.False);
-        Assert.That(SignReach.MayGo(true, SignReach.Comes), Is.False);
+        Assert.That(SignReach.Strength(SignReach.Full), Is.EqualTo(1f));
+        Assert.That(SignReach.Strength(SignReach.Gone), Is.Zero);
     }
 
     [Test]

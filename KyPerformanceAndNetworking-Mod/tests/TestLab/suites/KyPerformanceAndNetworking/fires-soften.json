@@ -19,7 +19,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Soften Many Fires": true
+        "Lights And Fires/Soften Many Fires": true
       }
     },
     {
@@ -150,7 +150,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Soften Many Fires": false
+        "Lights And Fires/Soften Many Fires": false
       }
     },
     {

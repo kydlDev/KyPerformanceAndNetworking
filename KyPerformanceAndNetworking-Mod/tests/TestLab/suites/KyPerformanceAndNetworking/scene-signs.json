@@ -38,7 +38,7 @@
       "until": {
         "check": "hook",
         "name": "KyPerformanceAndNetworking.signsHidden",
-        "min": 4
+        "min": 3
       },
       "timeout": 15,
       "label": "the far ones show no text"
@@ -75,7 +75,7 @@
       "until": {
         "check": "hook",
         "name": "KyPerformanceAndNetworking.signsHidden",
-        "min": 4
+        "min": 3
       },
       "timeout": 15,
       "label": "now the first ones show none, the last ones do again"

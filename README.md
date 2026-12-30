@@ -73,7 +73,7 @@ Coming back through a portal into a base of 100,000 pieces: the loading screen t
 | Skip Things Too Small To See | Far things that would be only a point or two on your screen are not drawn, also each single stone of a ruin. | no clear result yet |
 | Even Mist At Any Frame Rate | The mist of the Mistlands is made by time, so it costs and looks the same at every frame rate. | runs, gain not measured |
 | Animate Far Creatures Less Often | In a crowd, creatures and players more than 20 meters away are animated 10 to 20 times a second instead of in every step. | measured |
-| No Text On Far Signs | The text of signs more than 45 meters away is not drawn. | runs, gain not measured |
+| No Text On Far Signs | The text of signs fades in from 55 meters on and is fully there from 35 meters on. | runs, gain not measured |
 | Dim Glowing Plants | Thistles, yellow mushrooms and other glowing plants glow much less, near and far. | measured |
 | Glow Of Plants In Percent | How much of their glow the plants keep with Dim Glowing Plants (0-100). | belongs to the line above |
 | Fewer Particles Far Away | Embers, smoke, sparks and drifting snow of far objects rest while they are only a small spot on your screen. | no clear result yet |

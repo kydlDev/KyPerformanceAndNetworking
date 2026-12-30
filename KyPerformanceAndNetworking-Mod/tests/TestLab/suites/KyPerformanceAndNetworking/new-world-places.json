@@ -17,7 +17,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Faster First Visit Of A New World": false
+        "General Experiments/Faster First Visit Of A New World": false
       }
     },
     {
@@ -73,7 +73,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Faster First Visit Of A New World": true
+        "General Experiments/Faster First Visit Of A New World": true
       }
     },
     {
@@ -110,7 +110,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Faster First Visit Of A New World": false
+        "General Experiments/Faster First Visit Of A New World": false
       }
     },
     {

@@ -17,7 +17,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Renew Rain Shelter When Needed": true
+        "Weather/Renew Rain Shelter When Needed": true
       }
     },
     {
@@ -83,7 +83,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Renew Rain Shelter When Needed": false
+        "Weather/Renew Rain Shelter When Needed": false
       }
     },
     {

@@ -19,7 +19,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Show Less Smoke": true
+        "Lights And Fires/Show Less Smoke": true
       }
     },
     {
@@ -33,7 +33,7 @@
     },
     {
       "do": "setConfig",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Visible Smoke In Percent",
       "value": 10
     },
@@ -65,7 +65,7 @@
     },
     {
       "do": "setConfig",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Visible Smoke In Percent",
       "value": 20
     },
@@ -97,7 +97,7 @@
     },
     {
       "do": "setConfig",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Visible Smoke In Percent",
       "value": 40
     },
@@ -129,7 +129,7 @@
     },
     {
       "do": "setConfig",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Visible Smoke In Percent",
       "value": 60
     },
@@ -161,7 +161,7 @@
     },
     {
       "do": "setConfig",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Visible Smoke In Percent",
       "value": 80
     },
@@ -193,7 +193,7 @@
     },
     {
       "do": "setConfig",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Visible Smoke In Percent",
       "value": 100
     },
@@ -225,7 +225,7 @@
     },
     {
       "do": "setConfig",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Visible Smoke In Percent",
       "value": 0
     },

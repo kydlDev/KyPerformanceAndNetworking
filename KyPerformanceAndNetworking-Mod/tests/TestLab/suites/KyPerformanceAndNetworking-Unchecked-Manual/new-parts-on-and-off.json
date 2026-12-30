@@ -62,7 +62,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Share The Material Of Equal Water": true
+        "Drawing Experiments/Share The Material Of Equal Water": true
       }
     },
     {
@@ -85,7 +85,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Share The Material Of Equal Water": false
+        "Drawing Experiments/Share The Material Of Equal Water": false
       }
     },
     {
@@ -104,7 +104,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Textures Without Holes As Solid": true
+        "Drawing Experiments/Draw Textures Without Holes As Solid": true
       }
     },
     {
@@ -127,7 +127,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Textures Without Holes As Solid": false
+        "Drawing Experiments/Draw Textures Without Holes As Solid": false
       }
     },
     {
@@ -146,7 +146,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Buildings As Meshes Only": true
+        "Drawing Experiments/Far Buildings As Meshes Only": true
       }
     },
     {
@@ -169,7 +169,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Far Buildings As Meshes Only": false
+        "Drawing Experiments/Far Buildings As Meshes Only": false
       }
     },
     {
@@ -188,7 +188,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Heavy Equal Pieces As Copies": true
+        "Drawing Experiments/Draw Heavy Equal Pieces As Copies": true
       }
     },
     {
@@ -211,7 +211,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Heavy Equal Pieces As Copies": false
+        "Drawing Experiments/Draw Heavy Equal Pieces As Copies": false
       }
     },
     {
@@ -230,7 +230,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Show Single Pieces While Building": true
+        "Drawing Experiments/Show Single Pieces While Building": true
       }
     },
     {
@@ -253,7 +253,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Show Single Pieces While Building": false
+        "Drawing Experiments/Show Single Pieces While Building": false
       }
     },
     {
@@ -272,7 +272,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Far Figures From Ready Poses": true
+        "Drawing Experiments/Draw Far Figures From Ready Poses": true
       }
     },
     {
@@ -295,7 +295,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Far Figures From Ready Poses": false
+        "Drawing Experiments/Draw Far Figures From Ready Poses": false
       }
     },
     {
@@ -314,7 +314,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Small Shadows Only From Near Lamps": true
+        "Drawing Experiments/Small Shadows Only From Near Lamps": true
       }
     },
     {
@@ -337,7 +337,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Small Shadows Only From Near Lamps": false
+        "Drawing Experiments/Small Shadows Only From Near Lamps": false
       }
     },
     {
@@ -356,7 +356,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Show Far Trees And Buildings": true
+        "Drawing Experiments/Show Far Trees And Buildings": true
       }
     },
     {
@@ -379,7 +379,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Show Far Trees And Buildings": false
+        "Drawing Experiments/Show Far Trees And Buildings": false
       }
     },
     {
@@ -398,7 +398,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Check Lamps Only When You Move": true
+        "General Experiments/Check Lamps Only When You Move": true
       }
     },
     {
@@ -421,7 +421,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Check Lamps Only When You Move": false
+        "General Experiments/Check Lamps Only When You Move": false
       }
     },
     {
@@ -440,7 +440,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Write The Log On Another Core": true
+        "General Experiments/Write The Log On Another Core": true
       }
     },
     {
@@ -463,7 +463,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Write The Log On Another Core": false
+        "General Experiments/Write The Log On Another Core": false
       }
     },
     {
@@ -482,7 +482,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Read Changed Objects Faster": true
+        "General Experiments/Read Changed Objects Faster": true
       }
     },
     {
@@ -505,7 +505,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Read Changed Objects Faster": false
+        "General Experiments/Read Changed Objects Faster": false
       }
     },
     {

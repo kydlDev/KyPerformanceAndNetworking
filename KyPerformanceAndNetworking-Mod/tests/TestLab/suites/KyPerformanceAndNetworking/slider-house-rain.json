@@ -17,8 +17,8 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Less Rain And Snow In Houses": true,
-        "Drawing/No Snow Or Rain Under Roofs": false
+        "Weather/Less Rain And Snow In Houses": true,
+        "Weather/No Snow Or Rain Under Roofs": false
       }
     },
     {

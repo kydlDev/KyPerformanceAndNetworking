@@ -31,7 +31,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Far Figures From Ready Poses": true
+        "Drawing Experiments/Draw Far Figures From Ready Poses": true
       }
     },
     {
@@ -54,7 +54,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Far Figures From Ready Poses": false
+        "Drawing Experiments/Draw Far Figures From Ready Poses": false
       }
     },
     {
@@ -73,13 +73,13 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Far Figures From Ready Poses": true
+        "Drawing Experiments/Draw Far Figures From Ready Poses": true
       }
     },
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Far Fights From Ready Poses": true
+        "Drawing Experiments/Draw Far Fights From Ready Poses": true
       }
     },
     {
@@ -102,13 +102,13 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Far Fights From Ready Poses": false
+        "Drawing Experiments/Draw Far Fights From Ready Poses": false
       }
     },
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Draw Far Figures From Ready Poses": false
+        "Drawing Experiments/Draw Far Figures From Ready Poses": false
       }
     },
     {
@@ -127,13 +127,13 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Show Far Trees And Buildings": true
+        "Drawing Experiments/Show Far Trees And Buildings": true
       }
     },
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Show Trees Of Unvisited Land": true
+        "Drawing Experiments/Show Trees Of Unvisited Land": true
       }
     },
     {
@@ -156,13 +156,13 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Show Trees Of Unvisited Land": false
+        "Drawing Experiments/Show Trees Of Unvisited Land": false
       }
     },
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Show Far Trees And Buildings": false
+        "Drawing Experiments/Show Far Trees And Buildings": false
       }
     },
     {
@@ -181,7 +181,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Simpler Models From Afar": true
+        "Drawing Experiments/Simpler Models From Afar": true
       }
     },
     {
@@ -204,7 +204,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Simpler Models From Afar": false
+        "Drawing Experiments/Simpler Models From Afar": false
       }
     },
     {
@@ -223,7 +223,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Rest Far Graves And Bodies": true
+        "Drawing Experiments/Rest Far Graves And Bodies": true
       }
     },
     {
@@ -246,7 +246,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Rest Far Graves And Bodies": false
+        "Drawing Experiments/Rest Far Graves And Bodies": false
       }
     },
     {
@@ -265,7 +265,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Show Only The Nearest Names": true
+        "Drawing Experiments/Show Only The Nearest Names": true
       }
     },
     {
@@ -288,7 +288,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Show Only The Nearest Names": false
+        "Drawing Experiments/Show Only The Nearest Names": false
       }
     },
     {
@@ -307,7 +307,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Even Ground At Tile Borders": true
+        "General Experiments/Even Ground At Tile Borders": true
       }
     },
     {
@@ -330,7 +330,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Even Ground At Tile Borders": false
+        "General Experiments/Even Ground At Tile Borders": false
       }
     },
     {
@@ -349,7 +349,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Follow The Ground Between Messages": true
+        "General Experiments/Follow The Ground Between Messages": true
       }
     },
     {
@@ -372,7 +372,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Follow The Ground Between Messages": false
+        "General Experiments/Follow The Ground Between Messages": false
       }
     },
     {
@@ -391,7 +391,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Skip Places That Are Easy To Guess": true
+        "General Experiments/Skip Places That Are Easy To Guess": true
       }
     },
     {
@@ -414,7 +414,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Skip Places That Are Easy To Guess": false
+        "General Experiments/Skip Places That Are Easy To Guess": false
       }
     },
     {
@@ -433,7 +433,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Check Settings Files Less Often": true
+        "General Experiments/Check Settings Files Less Often": true
       }
     },
     {
@@ -456,7 +456,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Check Settings Files Less Often": false
+        "General Experiments/Check Settings Files Less Often": false
       }
     },
     {
@@ -475,7 +475,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Smaller Lists Of Grass": true
+        "General Experiments/Smaller Lists Of Grass": true
       }
     },
     {
@@ -498,7 +498,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Smaller Lists Of Grass": false
+        "General Experiments/Smaller Lists Of Grass": false
       }
     },
     {

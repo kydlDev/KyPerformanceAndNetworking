@@ -107,98 +107,98 @@
     },
     {
       "do": "switchSetting",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Make New Land Step By Step",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Lighter Villages And Dungeons",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Faster First Visit Of A New World",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Write The Log On Another Core",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Keep World Map Pictures",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Read Changed Objects Faster",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Check Lamps Only When You Move",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Check Settings Files Less Often",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Smaller Lists Of Grass",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Even Ground At Tile Borders",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Follow The Ground Between Messages",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Skip Places That Are Easy To Guess",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Fresh Chests For Other Mods",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Let Still Animals Rest",
       "other": true,
       "usual": false
@@ -394,161 +394,161 @@
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Keep Building Blocks On The Disk",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Share The Material Of Equal Water",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Draw Textures Without Holes As Solid",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Take Mist Heights From The Map",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Far Buildings As Meshes Only",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Draw Heavy Equal Pieces As Copies",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Show Single Pieces While Building",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Draw Far Figures From Ready Poses",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Small Shadows Only From Near Lamps",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Show Far Trees And Buildings",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Let The Graphics Card Choose Pieces",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Very Far Players Without An Object",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Show Dug And Raised Ground From Afar",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Show Trees Of Unvisited Land",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Draw Far Fights From Ready Poses",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Rest Far Graves And Bodies",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Show Only The Nearest Names",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Simpler Models From Afar",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Soften Many Fires",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Weather",
       "key": "Renew Rain Shelter When Needed",
       "other": true,
       "usual": false
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Dim Glowing Plants",
       "other": false,
       "usual": true
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Fewer Particles Far Away",
       "other": false,
       "usual": true
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Far Flames Burn Alike",
       "other": true,
       "usual": false
@@ -562,35 +562,35 @@
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Show Less Smoke",
       "other": false,
       "usual": true
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Weather",
       "key": "No Snow Or Rain Under Roofs",
       "other": false,
       "usual": true
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Weather",
       "key": "Less Haze In Houses",
       "other": false,
       "usual": true
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Weather",
       "key": "Less Rain And Snow In Houses",
       "other": false,
       "usual": true
     },
     {
       "do": "switchSetting",
-      "section": "Drawing",
+      "section": "Weather",
       "key": "Fewer Clouds Of Storm Haze",
       "other": false,
       "usual": true

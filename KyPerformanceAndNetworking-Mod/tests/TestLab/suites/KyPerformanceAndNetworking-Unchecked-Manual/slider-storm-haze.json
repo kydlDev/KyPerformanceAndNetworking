@@ -17,8 +17,8 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Fewer Clouds Of Storm Haze": true,
-        "Drawing/Less Haze In Houses": false
+        "Weather/Fewer Clouds Of Storm Haze": true,
+        "Weather/Less Haze In Houses": false
       }
     },
     {

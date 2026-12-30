@@ -45,7 +45,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Make New Land Step By Step": false
+        "General Experiments/Make New Land Step By Step": false
       }
     },
     {
@@ -148,7 +148,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Make New Land Step By Step": true
+        "General Experiments/Make New Land Step By Step": true
       }
     },
     {
@@ -207,7 +207,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Make New Land Step By Step": false
+        "General Experiments/Make New Land Step By Step": false
       }
     },
     {

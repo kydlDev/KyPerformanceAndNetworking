@@ -41,6 +41,8 @@ internal static class HostileTestHooks
             .Where(one => one != null && !one.IsDead() && one.name.StartsWith(prefab))
             .Select(one => one.GetComponent<MonsterAI>()).Where(one => one != null).ToList();
         hunters.ForEach(one => one.SetHuntPlayer(true));
+        // hunting alone left all of them calm in five runs, so they are woken, too
+        hunters.ForEach(one => one.Alert());
         MonsterAI near = hunters.OrderBy(one => Vector3.Distance(one.transform.position, me.transform.position))
             .FirstOrDefault();
         string nearest = near == null
@@ -54,6 +56,11 @@ internal static class HostileTestHooks
                     $"{hunters.Count(one => one.IsAlerted())}, with a target " +
                     $"{hunters.Count(one => one.GetTargetCreature() != null)}, switched on " +
                     $"{hunters.Count(one => one.enabled)}");
+        string targets = string.Join(", ", hunters.GroupBy(one => one.GetTargetCreature() == null
+            ? "none"
+            : one.GetTargetCreature().name).Select(group => $"{group.Count()} x {group.Key}"));
+        ModLog.Info($"HostileTestHooks.CreaturesHunt: targets {targets}; player flies={me.IsDebugFlying()}, " +
+                    $"unseen={me.InGhostMode()}");
         return hunters.Count;
     }
 

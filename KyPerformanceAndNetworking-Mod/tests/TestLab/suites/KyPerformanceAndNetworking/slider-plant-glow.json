@@ -19,7 +19,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": true
+        "Lights And Fires/Dim Glowing Plants": true
       }
     },
     {

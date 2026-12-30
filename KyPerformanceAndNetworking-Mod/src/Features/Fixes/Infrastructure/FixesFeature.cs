@@ -24,7 +24,7 @@ internal sealed class FixesFeature : IFeature
             CreatureFixes.Warmth, CreatureFixes.Tails, WorldFixes.Growth, WorldFixes.Effects, WorldFixes.Zones,
             WorldFixes.Sounds, CreatureFixes.Ice, WorldFixes.Chests, WorldFixes.Contents,
             WorldFixes.PathRoom, WorldFixes.Doubles,
-            WorldFixes.Lines, CreatureFixes.Boats, WorldFixes.Fonts);
+            WorldFixes.Lines, CreatureFixes.Boats, CreatureFixes.Sinking, WorldFixes.Fonts);
         ModLog.Verbose($"FixesFeature: made, id={Id}");
     }
 

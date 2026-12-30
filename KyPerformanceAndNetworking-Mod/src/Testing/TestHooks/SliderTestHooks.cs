@@ -195,11 +195,16 @@ internal static class SliderTestHooks
     }
 
     // near enough that the light of a plant is not faded by the distance
+    /// <summary>Around the player, not the camera: that one can stand metres behind the plants.</summary>
     private static IEnumerable<Pickable> Plants()
     {
-        Vector3 eye = Utils.GetMainCamera().transform.position;
-        return Object.FindObjectsByType<Pickable>(FindObjectsSortMode.None)
-            .Where(one => Vector3.Distance(one.transform.position, eye) < NearPlant);
+        Vector3 me = Player.m_localPlayer.transform.position;
+        var near = Object.FindObjectsByType<Pickable>(FindObjectsSortMode.None)
+            .Where(one => Vector3.Distance(one.transform.position, me) < NearPlant).ToList();
+        ModLog.Verbose($"SliderTestHooks.Plants: {near.Count} within {NearPlant} m, " +
+                       $"{near.Sum(one => one.GetComponentsInChildren<Light>().Count(light => light.enabled))} lit " +
+                       $"light(s), camera {Vector3.Distance(Utils.GetMainCamera().transform.position, me):0.0} m");
+        return near;
     }
 
     private static void Wall(Vector3 at, float height, float angle)

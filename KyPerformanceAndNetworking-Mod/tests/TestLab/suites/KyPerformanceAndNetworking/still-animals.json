@@ -35,7 +35,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Let Still Animals Rest": true
+        "General Experiments/Let Still Animals Rest": true
       }
     },
     {
@@ -88,7 +88,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Let Still Animals Rest": false
+        "General Experiments/Let Still Animals Rest": false
       }
     },
     {

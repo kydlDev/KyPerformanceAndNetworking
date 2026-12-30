@@ -28,7 +28,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Fresh Chests For Other Mods": false
+        "General Experiments/Fresh Chests For Other Mods": false
       }
     },
     {
@@ -60,7 +60,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Fresh Chests For Other Mods": true
+        "General Experiments/Fresh Chests For Other Mods": true
       }
     },
     {
@@ -123,7 +123,7 @@
     {
       "do": "setConfig",
       "values": {
-        "General/Fresh Chests For Other Mods": false
+        "General Experiments/Fresh Chests For Other Mods": false
       }
     },
     {

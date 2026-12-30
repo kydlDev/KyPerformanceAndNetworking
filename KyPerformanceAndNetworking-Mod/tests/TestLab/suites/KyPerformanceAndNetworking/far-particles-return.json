@@ -59,7 +59,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Fewer Particles Far Away": false
+        "Lights And Fires/Fewer Particles Far Away": false
       }
     },
     {
@@ -78,7 +78,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Fewer Particles Far Away": true
+        "Lights And Fires/Fewer Particles Far Away": true
       }
     },
     {
@@ -97,7 +97,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Fewer Particles Far Away": false
+        "Lights And Fires/Fewer Particles Far Away": false
       }
     },
     {
@@ -107,7 +107,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Fewer Particles Far Away": true
+        "Lights And Fires/Fewer Particles Far Away": true
       }
     },
     {

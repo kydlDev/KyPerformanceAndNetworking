@@ -84,7 +84,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": true
+        "Lights And Fires/Dim Glowing Plants": true
       }
     },
     {
@@ -118,7 +118,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": false
+        "Lights And Fires/Dim Glowing Plants": false
       }
     },
     {
@@ -152,7 +152,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": false
+        "Lights And Fires/Dim Glowing Plants": false
       }
     },
     {
@@ -186,7 +186,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": true
+        "Lights And Fires/Dim Glowing Plants": true
       }
     },
     {
@@ -220,7 +220,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": true
+        "Lights And Fires/Dim Glowing Plants": true
       }
     },
     {
@@ -254,7 +254,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": false
+        "Lights And Fires/Dim Glowing Plants": false
       }
     },
     {
@@ -296,7 +296,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": false
+        "Lights And Fires/Dim Glowing Plants": false
       }
     },
     {
@@ -318,7 +318,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": true
+        "Lights And Fires/Dim Glowing Plants": true
       }
     },
     {
@@ -340,7 +340,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": false
+        "Lights And Fires/Dim Glowing Plants": false
       }
     },
     {
@@ -384,7 +384,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": true
+        "Lights And Fires/Dim Glowing Plants": true
       }
     },
     {
@@ -418,7 +418,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": false
+        "Lights And Fires/Dim Glowing Plants": false
       }
     },
     {
@@ -452,7 +452,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": false
+        "Lights And Fires/Dim Glowing Plants": false
       }
     },
     {
@@ -486,7 +486,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": true
+        "Lights And Fires/Dim Glowing Plants": true
       }
     },
     {
@@ -520,7 +520,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": true
+        "Lights And Fires/Dim Glowing Plants": true
       }
     },
     {
@@ -554,7 +554,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": false
+        "Lights And Fires/Dim Glowing Plants": false
       }
     },
     {
@@ -596,7 +596,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Drawing/Dim Glowing Plants": false
+        "Lights And Fires/Dim Glowing Plants": false
       }
     }
   ],

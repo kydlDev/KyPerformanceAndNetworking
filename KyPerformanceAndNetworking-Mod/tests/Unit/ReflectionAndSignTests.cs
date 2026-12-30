@@ -32,12 +32,13 @@ public class ReflectionAndSignTests
         Assert.That(need.IsDue(now, (5f, 5f, 5f), "Clear"), Is.True);
     }
 
-    [TestCase(false, 44f, false)]
-    [TestCase(false, 46f, true)]
-    [TestCase(true, 42f, true)]
-    [TestCase(true, 39f, false)]
-    public void SignText_DoesNotBlinkAtTheBorder(bool isGone, float distance, bool expected)
+    [TestCase(10f, 1f)]
+    [TestCase(35f, 1f)]
+    [TestCase(45f, 0.5f)]
+    [TestCase(55f, 0f)]
+    [TestCase(80f, 0f)]
+    public void SignText_FadesInOnTheWayToIt(float distance, float strength)
     {
-        Assert.That(SignReach.MayGo(isGone, distance), Is.EqualTo(expected));
+        Assert.That(SignReach.Strength(distance), Is.EqualTo(strength).Within(0.001f));
     }
 }

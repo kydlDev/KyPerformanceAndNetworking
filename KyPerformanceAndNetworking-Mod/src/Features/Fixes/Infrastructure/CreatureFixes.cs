@@ -57,6 +57,11 @@ internal static class CreatureFixes
         new HarmonyPatchPart("FIX-19", typeof(BoatImpactPatch), "boats take damage on calm water",
             "Ship.UpdateWaterForce"));
 
+    /// <summary>FIX-36: a sinking rock writes no error.</summary>
+    internal static FeatureUnit Sinking { get; } = FeatureUnits.Make("FIX-36", () => { },
+        new HarmonyPatchPart("FIX-36", typeof(LeviathanLeftPatch), "a sinking rock can write an error",
+            "Leviathan.RPC_Left"));
+
     private static FeatureUnit WithStart(FeatureUnit unit, Action start)
     {
         unit.EnterWorld = start;

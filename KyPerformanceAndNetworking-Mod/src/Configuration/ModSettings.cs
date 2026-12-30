@@ -1,7 +1,9 @@
 // ModSettings.cs - the player config entries and the dev-only Tunable values of the mod.
 
+using System.Linq;
 using BepInEx.Configuration;
 using KydlCore.Common;
+using KyPerformanceAndNetworking.Features.Foundation.Domain;
 
 namespace KyPerformanceAndNetworking.Configuration;
 
@@ -159,6 +161,7 @@ internal static class ModSettings
         GameplayConsent.Use(GameplaySettings.GameplayUnderstood, c);
 
         ConfigTools.ApplyCommaFix(c, savedLines); // after every Bind: "3,5" typed by hand means 3.5, not 35
+        KeepMovedValues(c);
         ConfigTools.DropRemoved(c);
 
         EnableMod.SettingChanged += (s, e) => ModLog.Info("Config: Enable Mod = " + EnableMod.Value +
@@ -172,6 +175,14 @@ internal static class ModSettings
     }
 
     // thousands of lines ask in every frame whether they are written: without a switch the answer is there at once
+    /// <summary>Settings that moved into another category keep the value the player gave them.</summary>
+    private static void KeepMovedValues(ConfigFile c)
+    {
+        int kept = c.Keys.ToList().Count(place => SettingSections.Before(place.Section) is { } old &&
+                                                  KyMovedSettings.Move(c, old, place.Key, c[place]));
+        ModLog.Verbose($"ModSettings.KeepMovedValues: {kept} value(s) taken over");
+    }
+
     private static void FollowDebugLog()
     {
         RuleLog.DebugOn = DebugLog.Value ? () => true : null;
@@ -255,76 +266,76 @@ internal static class ModSettings
 
     private static void BindTrials(ConfigFile c)
     {
-        NewLandInSteps = c.Bind("General", "Make New Land Step By Step", false, SettingText.Of(
+        NewLandInSteps = c.Bind("General Experiments", "Make New Land Step By Step", false, SettingText.Of(
             "Land nobody has been to gets all of its trees, bushes and stones in one frame. With this on they come " +
             "kind by kind within a tenth of a second, at exactly the same places. Land close to you is finished at " +
             "once. Works alone and for the player who hosts. Not proven yet, so try it in a world of its own first.",
             "fewer stutters while you explore."));
-        FasterNewWorlds = c.Bind("General", "Faster First Visit Of A New World", false, SettingText.Of(
+        FasterNewWorlds = c.Bind("General Experiments", "Faster First Visit Of A New World", false, SettingText.Of(
             "When a world is entered for the first time, the game looks for the spots of about 180 kinds of " +
             "villages, ruins and caves, one after the other. With this on it leaves out work that cannot change the " +
             "result. The same seed gives exactly the same world. Works for the player who hosts and on a server. Not " +
             "proven yet.",
             "a shorter wait the first time a new world is opened."));
-        LightPlaces = c.Bind("General", "Lighter Villages And Dungeons", false, SettingText.Of(
+        LightPlaces = c.Bind("General Experiments", "Lighter Villages And Dungeons", false, SettingText.Of(
             "Every village, ruin and dungeon room carries hidden copies of all its chests, doors and creatures that " +
             "the game never uses. With this on they are left out from the third one of a kind on, and the files of " +
             "places on your way are read a minute before you are there. It looks the same. Not proven yet.",
             "shorter freezes at villages and dungeons, and less memory."));
-        KeepWorldMaps = c.Bind("General", "Keep World Map Pictures", false, SettingText.Of(
+        KeepWorldMaps = c.Bind("General Experiments", "Keep World Map Pictures", false, SettingText.Of(
             "The picture of the world map stays in a cache folder, about 50 MB for each world and 512 MB at most, " +
             "and is read on your next visit instead of being calculated again. The log tells how long it took. " +
             "Deleting the folder is always safe. Not proven yet.",
             "a shorter wait when you join a world that you know."));
-        FasterOwnFields = c.Bind("General", "Read Changed Objects Faster", false, SettingText.Of(
+        FasterOwnFields = c.Bind("General Experiments", "Read Changed Objects Faster", false, SettingText.Of(
             "Building tools give pieces other values, such as more health. The game searches through every field of " +
             "such a piece when it appears; with this on each kind of piece is searched once. The values stay the " +
             "same. Not proven yet.",
             "bases that were made with building tools appear faster."));
-        LampsByTravel = c.Bind("General", "Check Lamps Only When You Move", false, SettingText.Of(
+        LampsByTravel = c.Bind("General Experiments", "Check Lamps Only When You Move", false, SettingText.Of(
             "In the game every lamp and fire asks once a second how far away you are. With this on it asks again " +
             "only when you went far enough to change the answer. Lamps fade in and out as before. Works while the " +
             "graphics settings do not limit the number of lamps. Not proven yet.",
             "less work in bases with many lamps, most of all while you stand still."));
-        WatchFilesLessOften = c.Bind("General", "Check Settings Files Less Often", false, SettingText.Of(
+        WatchFilesLessOften = c.Bind("General Experiments", "Check Settings Files Less Often", false, SettingText.Of(
             "Many mods watch their settings file for changes, and each of these folders is listed more than once a " +
             "second. With this on every five seconds. A change that you make in a settings file while the game runs " +
             "counts up to five seconds later. Not proven yet.",
             "less garbage with many mods."));
-        SmallGrassLists = c.Bind("General", "Smaller Lists Of Grass", false, SettingText.Of(
+        SmallGrassLists = c.Bind("General Experiments", "Smaller Lists Of Grass", false, SettingText.Of(
             "Every kind of grass in every small patch of land has a list with room for 1,024 plants, 64 KB each. " +
             "With this on a list begins with room for 64 and grows when it is needed. The grass is the same. Not " +
             "proven yet.",
             "less memory in meadows and forests."));
-        EvenTileBorders = c.Bind("General", "Even Ground At Tile Borders", false, SettingText.Of(
+        EvenTileBorders = c.Bind("General Experiments", "Even Ground At Tile Borders", false, SettingText.Of(
             "Hoe and pickaxe treat the points at the border of two pieces of land twice, which leaves a small ridge " +
             "in snow. With this each point is treated once. Not proven yet.",
             "no straight lines in dug and cleared ground."));
-        FollowGround = c.Bind("General", "Follow The Ground Between Messages", false, SettingText.Of(
+        FollowGround = c.Bind("General Experiments", "Follow The Ground Between Messages", false, SettingText.Of(
             "Players and creatures of others that are told about rarely go over hills and through valleys instead of " +
             "in a straight line. Only with Even Movement Of Other Players. Not proven yet.",
             "nobody sinks into a hill or floats above a valley."));
-        SkipEasyGuesses = c.Bind("General", "Skip Places That Are Easy To Guess", false, SettingText.Of(
+        SkipEasyGuesses = c.Bind("General Experiments", "Skip Places That Are Easy To Guess", false, SettingText.Of(
             "Who runs straight on is told about four times a second instead of twenty, and at once when he turns or " +
             "stops. Only with Fast Lane For Movement. Not proven yet.",
             "less traffic in a crowd."));
-        FreshClosedChests = c.Bind("General", "Fresh Chests For Other Mods", false, SettingText.Of(
+        FreshClosedChests = c.Bind("General Experiments", "Fresh Chests For Other Mods", false, SettingText.Of(
             "Mods that craft from chests or stock into them use a chest without opening it, and what they see can be " +
             "a second old. With this on they get what is in it now, whichever mod it is. When a chest is stored with " +
             "old content all the same, the log names the mod. Not proven yet.",
             "what another player just took out or put in is not undone."));
-        LogOnAnotherCore = c.Bind("General", "Write The Log On Another Core", false, SettingText.Of(
+        LogOnAnotherCore = c.Bind("General Experiments", "Write The Log On Another Core", false, SettingText.Of(
             "Ordinary lines of LogOutput.log are written every two seconds by another processor core instead of at " +
             "once by the game. Warnings and errors are still written at once. After a crash the last two seconds of " +
             "ordinary lines can be missing, so leave it off when you want to report a crash. Not proven yet.",
             "fewer short freezes when mods write many lines or your disk is slow."));
-        StillAnimalsRest = c.Bind("General", "Let Still Animals Rest", false, SettingText.Of(
+        StillAnimalsRest = c.Bind("General Experiments", "Let Still Animals Rest", false, SettingText.Of(
             "With 20 or more creatures around you, those that have stood still for three seconds are looked after 12 " +
             "instead of 50 times a second. They are fully awake when a player comes within 8 metres, and at once " +
             "when they move, are pushed, hit, called or alerted. Hunger, healing and breeding stay the same. Not " +
             "proven yet.",
             "more FPS near large herds of tame animals."));
-        StepAside = c.Bind("General", "Step Aside For Other Mods", false, SettingText.Of(
+        StepAside = c.Bind("General Experiments", "Step Aside For Other Mods", false, SettingText.Of(
             "Off: this mod does all of its work, and when another performance mod changes the same part of the game, " +
             "that part of the other mod is switched off while you play. Its files and settings are not touched. " +
             "Where that could damage a world, such as saving, this mod steps aside. On: every part that another mod " +

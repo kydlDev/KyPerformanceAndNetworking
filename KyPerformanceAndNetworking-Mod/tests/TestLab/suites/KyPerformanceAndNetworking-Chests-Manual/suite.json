@@ -56,85 +56,85 @@
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Write The Log On Another Core",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Keep World Map Pictures",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Read Changed Objects Faster",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Check Lamps Only When You Move",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Check Settings Files Less Often",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Smaller Lists Of Grass",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Even Ground At Tile Borders",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Follow The Ground Between Messages",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Skip Places That Are Easy To Guess",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Fresh Chests For Other Mods",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Let Still Animals Rest",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Make New Land Step By Step",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Lighter Villages And Dungeons",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Faster First Visit Of A New World",
       "value": "false"
     },
@@ -302,49 +302,49 @@
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Show Less Smoke",
       "value": "true"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Far Flames Burn Alike",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Weather",
       "key": "No Snow Or Rain Under Roofs",
       "value": "true"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Weather",
       "key": "Less Haze In Houses",
       "value": "true"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Weather",
       "key": "Less Rain And Snow In Houses",
       "value": "true"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Weather",
       "key": "Rain And Snow In Houses In Percent",
       "value": "20"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Weather",
       "key": "Fewer Clouds Of Storm Haze",
       "value": "true"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Weather",
       "key": "Storm Haze In Percent",
       "value": "20"
     },
@@ -356,139 +356,139 @@
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Visible Smoke In Percent",
       "value": "20"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Dim Glowing Plants",
       "value": "true"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Weather",
       "key": "Renew Rain Shelter When Needed",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Keep Building Blocks On The Disk",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Share The Material Of Equal Water",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Draw Textures Without Holes As Solid",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Take Mist Heights From The Map",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Far Buildings As Meshes Only",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Draw Heavy Equal Pieces As Copies",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Show Single Pieces While Building",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Draw Far Figures From Ready Poses",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Small Shadows Only From Near Lamps",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Show Far Trees And Buildings",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Let The Graphics Card Choose Pieces",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Very Far Players Without An Object",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Show Dug And Raised Ground From Afar",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Show Trees Of Unvisited Land",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Draw Far Fights From Ready Poses",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Rest Far Graves And Bodies",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Show Only The Nearest Names",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Drawing Experiments",
       "key": "Simpler Models From Afar",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Soften Many Fires",
       "value": "false"
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Glow Of Plants In Percent",
       "value": "10"
     },
@@ -500,7 +500,7 @@
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "Drawing",
+      "section": "Lights And Fires",
       "key": "Fewer Particles Far Away",
       "value": "true"
     },
@@ -536,7 +536,7 @@
     },
     {
       "guid": "com.kydldev.KyPerformanceAndNetworking",
-      "section": "General",
+      "section": "General Experiments",
       "key": "Step Aside For Other Mods",
       "value": "false"
     },

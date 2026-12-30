@@ -102,7 +102,7 @@ public class SuiteRulesTests
                 : new List<object>();
             // a log line only writes which test starts here, so it may stand before the arena step
             Dictionary<string, object> first = steps.OfType<Dictionary<string, object>>()
-                .FirstOrDefault(step => !(step.ContainsKey("do") && (step["do"] as string) == "log"));
+                .FirstOrDefault(step => !(step.ContainsKey("do") && step["do"] as string == "log"));
             Assert.That(first != null && Equals(first["do"], "hook") && Equals(first["name"], "KyPerformanceAndNetwor" +
                     "king.aren" +
                     "a"), Is.True,

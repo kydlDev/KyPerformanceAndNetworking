@@ -9,14 +9,14 @@ using UnityEngine;
 namespace KyPerformanceAndNetworking.Features.Drawing.Infrastructure;
 
 /// <summary>
-///     The text of far signs is not drawn (REN-14). Every sign has a surface of its own for its text, which the engine
-///     draws by itself, however small it is.
+///     The text of far signs is not drawn and fades in on the way to them (REN-14). Every sign has a surface of its own
+///     for its text, which the engine draws by itself, however small it is.
 /// </summary>
 internal static class SignTexts
 {
     private const float ListSeconds = 4f;
     private const int PerFrame = 40;
-    private const double RoundSeconds = 1d;
+    private const double RoundSeconds = 0.25d;
 
     private static readonly List<Canvas> Texts = new();
     private static readonly HashSet<Canvas> Off = new();
@@ -68,10 +68,36 @@ internal static class SignTexts
             text.enabled = true;
         }
 
+        foreach (Canvas text in Texts.Where(text => text != null))
+        {
+            Fade(text, 1f);
+        }
+
         Off.Clear();
         Texts.Clear();
         Signs.Forget();
         _nextList = 0f;
+    }
+
+    /// <summary>A surface that was never faded gets no part for it while its text is fully there.</summary>
+    private static void Fade(Canvas text, float strength)
+    {
+        bool has = text.TryGetComponent(out CanvasGroup group);
+        if (!has && strength < 1f)
+        {
+            group = text.gameObject.AddComponent<CanvasGroup>();
+            has = true;
+        }
+
+        if (has)
+        {
+            group.alpha = strength;
+        }
+
+        if (RuleLog.Due("SignTexts.Fade", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("SignTexts.Fade", RuleLog.DetailSeconds, $"SignTexts.Fade: strength={strength:0.00}");
+        }
     }
 
     private static void Add(ZNetView thing)
@@ -94,8 +120,9 @@ internal static class SignTexts
     private static void Look(Canvas text, Vector3 eye)
     {
         bool here = text != null;
+        float strength = here ? SignReach.Strength(Vector3.Distance(text.transform.position, eye)) : 0f;
+        bool goes = here && strength <= 0f;
         bool off = here && Off.Contains(text);
-        bool goes = here && SignReach.MayGo(off, Vector3.Distance(text.transform.position, eye));
         if (goes && !off && text.enabled)
         {
             text.enabled = false;
@@ -109,6 +136,11 @@ internal static class SignTexts
         else
         {
             // as it should be
+        }
+
+        if (here && !goes)
+        {
+            Fade(text, strength);
         }
 
         if (RuleLog.Due("SignTexts.Look", RuleLog.DetailSeconds))

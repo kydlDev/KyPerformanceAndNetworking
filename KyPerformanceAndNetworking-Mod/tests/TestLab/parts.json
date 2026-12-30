@@ -23,6 +23,7 @@
   {"id": "FIX-14", "mustShow": "a fire is lit five times: one sound loop plays; off: five", "provenBy": ["faults-and-fixes"]},
   {"id": "FIX-17", "mustShow": "a pretend player who stands still keeps his facing; off: he turns away", "provenBy": []},
   {"id": "FIX-19", "mustShow": "the wave clock jumps by 60 s: the health of a boat stays; off: it falls", "provenBy": []},
+  {"id": "FIX-36", "mustShow": "a flametal spire sinks while the player is dead: no error in the log; off: one error", "provenBy": []},
   {"id": "FIX-20", "mustShow": "a feast that is half eaten shows half after a reload", "provenBy": []},
   {"id": "FIX-21", "mustShow": "a shield loses 10 of a hit with 10 and 30 against wood; off: 40", "provenBy": ["fair-shields"]},
   {"id": "FIX-23", "mustShow": "a chest is closed while its list is scrolled down, the next one opens at its first row", "provenBy": []},
