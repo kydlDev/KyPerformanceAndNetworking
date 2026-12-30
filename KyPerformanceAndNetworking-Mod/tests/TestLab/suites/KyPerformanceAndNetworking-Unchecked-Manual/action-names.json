@@ -46,6 +46,7 @@
       "timeout": 20,
       "label": "all of them are there"
     },
+      { "do": "wait", "until": { "check": "hook", "name": "KyPerformanceAndNetworking.creaturesHunt", "args": { "prefab": "Greydwarf" }, "min": 20 }, "timeout": 10, "label": "they hunt him, as in a raid" },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.messagesBegin",
