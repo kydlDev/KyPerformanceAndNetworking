@@ -64,6 +64,11 @@
       "do": "wait",
       "seconds": 3
     },
+    { "do": "check", "check": "hook", "name": "KyPerformanceAndNetworking.landClear", "args": { "away": 2 }, "min": 5, "stop": true, "label": "away once, so that both sides are made with the same land around" },
+    { "do": "wait", "seconds": 2 },
+    { "do": "hook", "name": "KyPerformanceAndNetworking.landAgain", "args": { "away": 2 }, "expect": true, "label": "made with its neighbours there" },
+    { "do": "wait", "until": { "check": "hook", "name": "KyPerformanceAndNetworking.landIsMade", "args": { "away": 2 }, "expect": true }, "timeout": 30, "label": "that one is made" },
+    { "do": "wait", "seconds": 3 },
     {
       "do": "check",
       "check": "hook",

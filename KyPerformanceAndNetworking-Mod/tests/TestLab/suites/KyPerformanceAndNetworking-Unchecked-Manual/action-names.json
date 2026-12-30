@@ -57,6 +57,7 @@
       "do": "wait",
       "seconds": 60
     },
+    { "do": "hook", "name": "KyPerformanceAndNetworking.creaturesHunt", "args": { "prefab": "Greydwarf" }, "label": "where they are after the minute, see the log" },
     {
       "do": "check",
       "check": "hook",
