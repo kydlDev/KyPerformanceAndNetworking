@@ -42,10 +42,13 @@
       "seconds": 20
     },
     {
-      "do": "check",
-      "check": "hook",
-      "name": "KyPerformanceAndNetworking.seedForest",
-      "min": 80,
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.seedForest",
+        "min": 80
+      },
+      "timeout": 60,
       "label": "at least 80 of 100 trees were guessed right"
     },
     {

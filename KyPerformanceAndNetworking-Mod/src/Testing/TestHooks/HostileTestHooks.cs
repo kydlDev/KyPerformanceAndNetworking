@@ -20,6 +20,13 @@ internal static class HostileTestHooks
     [TestHook("KyPerformanceAndNetworking.creaturesAttack")]
     private static bool CreaturesAttack(bool on)
     {
+        Player me = Player.m_localPlayer;
+        ModLog.Info($"HostileTestHooks.CreaturesAttack: {on}, unseen={me.InGhostMode()}, flies={me.IsDebugFlying()}");
+        if (on)
+        {
+            me.SetGhostMode(false);
+        }
+
         return Set(Attack, on) && on;
     }
 

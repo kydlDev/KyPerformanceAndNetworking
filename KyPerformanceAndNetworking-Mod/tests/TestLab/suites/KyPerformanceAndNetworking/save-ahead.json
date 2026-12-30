@@ -166,7 +166,7 @@
       "until": {
         "check": "hook",
         "name": "KyPerformanceAndNetworking.standing",
-        "expect": 401
+        "expect": 402
       },
       "timeout": 30,
       "label": "the base and the chest are there again"

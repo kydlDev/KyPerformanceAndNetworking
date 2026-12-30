@@ -91,6 +91,12 @@ internal static class TileTestHooks
         int hits = trees.Count(tree => guessed.Exists(one =>
             one.Kind == tree.Kind && (one.At.GetPosition() - tree.At).sqrMagnitude < SquaredReach));
         ModLog.Info($"TileTestHooks.SeedForestHits: {hits} of {trees.Count} tree(s), {guessed.Count} guessed");
+        if (trees.Count == 0)
+        {
+            ModLog.Info($"TileTestHooks.SeedForestHits: no tree beside {middle.x} {middle.y}, " +
+                        $"{Object.FindObjectsByType<TreeBase>(FindObjectsSortMode.None).Length} tree(s) stand at all");
+        }
+
         return trees.Count == 0 ? -1 : Percent * hits / trees.Count;
     }
 

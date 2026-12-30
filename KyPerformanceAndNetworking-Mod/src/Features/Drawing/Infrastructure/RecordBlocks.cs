@@ -1,4 +1,4 @@
-// RecordBlocks.cs - Far buildings are seen before their pieces exist (REN-36). Off until the pictures are approved.
+﻿// RecordBlocks.cs - Far buildings are seen before their pieces exist (REN-36). Off until the pictures are approved.
 
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -73,10 +73,31 @@ internal static class RecordBlocks
         Arrival.LacksPicture = on ? Lacks : null;
         if (!on)
         {
+            GiveBack();
             Forget();
         }
 
         ModLog.Info($"RecordBlocks.Switch: on={on}");
+    }
+
+    // what only a mesh stands for, and what waits for it, becomes real objects again, whoever switches it off
+    private static void GiveBack()
+    {
+        int held = 0, later = 0;
+        foreach (RecordBlock block in InTurn)
+        {
+            if (block.State == BlockState.Held)
+            {
+                HeldBlocks.Release(block);
+                held++;
+            }
+
+            List<ZDO> waited = block.TakeLater();
+            waited.ForEach(SceneBook.Again);
+            later += waited.Count;
+        }
+
+        ModLog.Info($"RecordBlocks.GiveBack: {held} block(s) released, {later} thing(s) that waited for one");
     }
 
     internal static void Round(float now)

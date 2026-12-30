@@ -314,14 +314,6 @@
     },
     {
       "do": "hook",
-      "name": "kmb.nocost",
-      "args": {
-        "onOrOff": "off"
-      },
-      "label": "building costs as in the game again"
-    },
-    {
-      "do": "hook",
       "name": "KyPerformanceAndNetworking.bagOpen",
       "args": {
         "open": true

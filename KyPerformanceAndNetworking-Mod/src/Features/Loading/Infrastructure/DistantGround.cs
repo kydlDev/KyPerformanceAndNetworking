@@ -85,6 +85,12 @@ internal static class DistantGround
         bool fits = known && ready.Mesh != null && ready.Place == ground.transform.position &&
                     ready.Heights.SequenceEqual(Heights(ground));
         bool show = fits && !CheckMode.On;
+        if (!show)
+        {
+            ModLog.Verbose($"DistantGround.TryShow: not from the prepared, known={known}, fits={fits}, " +
+                           $"mesh={ready.Mesh != null}, at {ground.transform.position}, prepared at {ready.Place}");
+        }
+
         if (show)
         {
             Show(ground, ready.Mesh);

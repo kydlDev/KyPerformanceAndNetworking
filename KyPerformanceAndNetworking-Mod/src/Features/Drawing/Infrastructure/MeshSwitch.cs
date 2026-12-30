@@ -1,6 +1,5 @@
-// MeshSwitch.cs - Far pieces stay a mesh only, where that is allowed (REN-17).
+﻿// MeshSwitch.cs - Far pieces stay a mesh only, where that is allowed (REN-17).
 
-using System.Linq;
 using KydlCore.Common;
 using KyPerformanceAndNetworking.Features.Drawing.Domain;
 using KyPerformanceAndNetworking.Features.Networking.Infrastructure;
@@ -59,11 +58,6 @@ internal static class MeshSwitch
         if (on != _on)
         {
             _on = on;
-            if (!on)
-            {
-                RecordBlocks.All.Where(block => block.State == BlockState.Held).ToList().ForEach(HeldBlocks.Release);
-            }
-
             HeldBlocks.On = on;
             RecordBlocks.Switch(on);
         }

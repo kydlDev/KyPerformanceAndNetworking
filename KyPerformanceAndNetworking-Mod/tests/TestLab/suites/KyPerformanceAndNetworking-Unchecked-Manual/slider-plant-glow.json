@@ -35,7 +35,7 @@
       "args": {
         "prefab": "Pickable_Thistle",
         "count": 4,
-        "first": 1.5
+        "first": -2.25
       },
       "label": "four thistles, they have a flare"
     },
