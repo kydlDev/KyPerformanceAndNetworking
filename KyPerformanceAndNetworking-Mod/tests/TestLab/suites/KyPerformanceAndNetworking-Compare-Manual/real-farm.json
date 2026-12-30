@@ -3,6 +3,7 @@
   "description": "The user's own farm on the dedicated server (only with lab_server99.ps1), as it is and with 80 loxes, three pairs each",
   "timeout": 1200,
   "steps": [
+    {"do": "log", "message": "=== TEST 33/52: real-farm ==="},
     {
       "do": "setConfig",
       "values": {

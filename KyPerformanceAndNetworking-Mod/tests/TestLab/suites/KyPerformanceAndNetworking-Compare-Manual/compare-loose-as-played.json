@@ -3,6 +3,7 @@
   "description": "Loose animals and full chests. A base of 4032 pieces, 100 loxes, 50 wolves, 200 mushrooms; this PC runs the animals, five pairs; with the full picture",
   "timeout": 900,
   "steps": [
+    {"do": "log", "message": "=== TEST 16/52: compare-loose-as-played ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

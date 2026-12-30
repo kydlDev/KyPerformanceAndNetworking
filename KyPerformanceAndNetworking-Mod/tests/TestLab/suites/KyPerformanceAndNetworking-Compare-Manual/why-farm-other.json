@@ -3,6 +3,7 @@
   "description": "What of the farm costs the time while another player runs the animals: the mod is off, one part after the other too",
   "timeout": 1200,
   "steps": [
+    {"do": "log", "message": "=== TEST 45/52: why-farm-other ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

@@ -3,6 +3,7 @@
   "description": "60 torches at night at a furnished house of 6390 pieces, with the mod: what do the lights cost, and which way of saving looks as good?",
   "timeout": 1200,
   "steps": [
+    {"do": "log", "message": "=== TEST 39/52: torch-ways ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

@@ -3,6 +3,7 @@
   "description": "In front of a base of 25200 pieces: which parts of the mod bring how much (130 pairs of random halves)",
   "timeout": 4800,
   "steps": [
+    {"do": "log", "message": "=== TEST 1/8: sweep-base-25k ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

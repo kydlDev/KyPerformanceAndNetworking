@@ -3,6 +3,7 @@
   "description": "The base of 50k pieces with blocks: what does each part of the game still cost?",
   "timeout": 1200,
   "steps": [
+    {"do": "log", "message": "=== TEST 42/52: why-blocks-50k ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

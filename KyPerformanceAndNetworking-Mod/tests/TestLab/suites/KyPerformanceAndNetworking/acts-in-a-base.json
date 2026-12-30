@@ -3,6 +3,7 @@
   "description": "Every part for buildings, fires, animals and sounds acts in a base with a herd, fires, signs and a night",
   "timeout": 420,
   "steps": [
+    {"do": "log", "message": "=== TEST 47/73: acts-in-a-base ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

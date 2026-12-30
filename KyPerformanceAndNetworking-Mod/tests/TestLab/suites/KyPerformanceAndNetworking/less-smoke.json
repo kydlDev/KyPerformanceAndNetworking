@@ -3,6 +3,7 @@
   "description": "Less Smoke And Building Dust: of ten fires in the open about a third of the smoke is made (OPT-06)",
   "timeout": 120,
   "steps": [
+    {"do": "log", "message": "=== TEST 71/73: less-smoke ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

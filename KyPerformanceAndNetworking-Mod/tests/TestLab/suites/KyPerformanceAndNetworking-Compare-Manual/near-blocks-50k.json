@@ -3,6 +3,7 @@
   "description": "The base of 50k pieces: blocks that begin at 20 and at 12 m against 30 m, and the middle of the base",
   "timeout": 2400,
   "steps": [
+    {"do": "log", "message": "=== TEST 32/52: near-blocks-50k ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

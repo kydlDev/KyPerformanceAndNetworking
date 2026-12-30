@@ -3,6 +3,7 @@
   "description": "Each part of the evening of 29 December: switched on beside a herd, no error, and off again",
   "timeout": 420,
   "steps": [
+    {"do": "log", "message": "=== TEST 51/69: evening-parts-on-and-off ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

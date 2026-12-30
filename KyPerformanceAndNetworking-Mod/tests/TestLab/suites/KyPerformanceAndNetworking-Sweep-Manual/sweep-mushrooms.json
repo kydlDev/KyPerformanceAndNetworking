@@ -3,6 +3,7 @@
   "description": "200 yellow mushrooms and 200 carrots at night; \"on\" is the mod with \"Glowing Plants Give No Light\": which parts of the mod bring how much (130 pairs of random halves)",
   "timeout": 4800,
   "steps": [
+    {"do": "log", "message": "=== TEST 6/8: sweep-mushrooms ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

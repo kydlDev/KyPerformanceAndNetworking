@@ -3,6 +3,7 @@
   "description": "Coming back through a portal to a base of 50577 pieces, until all of it is there, with and without the mod, three pairs",
   "timeout": 2400,
   "steps": [
+    {"do": "log", "message": "=== TEST 15/52: compare-load-50k ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

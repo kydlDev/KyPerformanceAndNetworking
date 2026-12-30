@@ -3,6 +3,7 @@
   "description": "The empty arena, with and without the mod, five pairs: what the mod costs where it has nothing to do",
   "timeout": 420,
   "steps": [
+    {"do": "log", "message": "=== TEST 8/52: compare-empty ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

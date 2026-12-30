@@ -3,6 +3,7 @@
   "description": "Text under the crosshair, status icons, build window and recipe: filled in at most a third of the frames while nothing changes, and a change shows within a second (SIM-24a to d)",
   "timeout": 120,
   "steps": [
+    {"do": "log", "message": "=== TEST 63/73: windows-change-at-once ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

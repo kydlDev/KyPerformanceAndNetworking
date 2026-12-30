@@ -3,6 +3,7 @@
   "description": "Do walls flicker? Bursts of pictures from the same spot: the plain game, single pieces, while blocks are built, blocks, and the small picture",
   "timeout": 900,
   "steps": [
+    {"do": "log", "message": "=== TEST 29/52: flicker-blocks ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

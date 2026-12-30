@@ -3,6 +3,7 @@
   "description": "Mist from 60 sources with 12 wisp lights: it appears, and every answer about it is the same as in the game (REN-11)",
   "timeout": 120,
   "steps": [
+    {"do": "log", "message": "=== TEST 25/73: scene-mist ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

@@ -3,6 +3,7 @@
   "description": "With the mod switched off, to prove the scene itself: Through a portal 1500 m away and back: the loading screens end, the base is complete (STR-01, STR-04, STR-17)",
   "timeout": 240,
   "steps": [
+    {"do": "log", "message": "=== TEST 1/16: without-scene-away-and-back ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

@@ -3,6 +3,7 @@
   "description": "15 signs in a row: the far ones lose their text and get it back when you come near and when the option goes off (REN-14); also looks for doubled plants (FIX-11)",
   "timeout": 240,
   "steps": [
+    {"do": "log", "message": "=== TEST 30/69: scene-signs ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

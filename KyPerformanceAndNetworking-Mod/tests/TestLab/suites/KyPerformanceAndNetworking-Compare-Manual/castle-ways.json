@@ -3,6 +3,7 @@
   "description": "The big building: walls in blocks, furniture too, one shadow model",
   "timeout": 2700,
   "steps": [
+    {"do": "log", "message": "=== TEST 1/52: castle-ways ==="},
     {
       "do": "setConfig",
       "values": {

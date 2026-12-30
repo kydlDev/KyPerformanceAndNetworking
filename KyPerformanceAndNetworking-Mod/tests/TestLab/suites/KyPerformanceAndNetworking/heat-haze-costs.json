@@ -3,6 +3,7 @@
   "description": "Heat haze of the Ashlands: shimmer, particles around the player, ash in the air, each alone on and off, ms of a frame (REN-41)",
   "timeout": 600,
   "steps": [
+    {"do": "log", "message": "=== TEST 61/73: heat-haze-costs ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

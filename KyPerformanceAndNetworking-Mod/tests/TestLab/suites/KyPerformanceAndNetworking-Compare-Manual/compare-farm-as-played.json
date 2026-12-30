@@ -3,6 +3,7 @@
   "description": "A base of 4032 pieces, 80 loxes, 50 wolves, 200 mushrooms; this PC runs the animals, five pairs; with the full picture",
   "timeout": 900,
   "steps": [
+    {"do": "log", "message": "=== TEST 10/52: compare-farm-as-played ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

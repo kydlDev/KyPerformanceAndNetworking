@@ -3,6 +3,7 @@
   "description": "Glow Of Plants In Percent: light and flare of a plant beside you shine so strong (C24)",
   "timeout": 600,
   "steps": [
+    {"do": "log", "message": "=== TEST 36/73: slider-plant-glow ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

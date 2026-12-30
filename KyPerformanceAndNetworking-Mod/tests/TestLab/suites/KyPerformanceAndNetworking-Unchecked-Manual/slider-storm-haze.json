@@ -3,6 +3,7 @@
   "description": "Storm Haze In Percent: so many clouds are really in the air, not only allowed (C24, C26)",
   "timeout": 900,
   "steps": [
+    {"do": "log", "message": "=== TEST 33/69: slider-storm-haze ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

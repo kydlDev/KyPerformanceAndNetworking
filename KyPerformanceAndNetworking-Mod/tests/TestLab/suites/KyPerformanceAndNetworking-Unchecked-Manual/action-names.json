@@ -3,6 +3,7 @@
   "description": "How much of the traffic are the names of creature actions? 20 greydwarfs fight beside a second player for a minute; a number for the decision, 10 of 1000 or more = names become numbers (MOT-09)",
   "timeout": 240,
   "steps": [
+    {"do": "log", "message": "=== TEST 53/69: action-names ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

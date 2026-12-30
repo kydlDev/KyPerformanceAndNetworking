@@ -3,6 +3,7 @@
   "description": "Save At A Calm Moment: the automatic save waits during a fight and comes after it (SAV-05)",
   "timeout": 300,
   "steps": [
+    {"do": "log", "message": "=== TEST 44/69: calm-save ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

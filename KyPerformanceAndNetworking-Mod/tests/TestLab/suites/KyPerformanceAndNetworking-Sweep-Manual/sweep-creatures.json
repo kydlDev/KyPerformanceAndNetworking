@@ -3,6 +3,7 @@
   "description": "60 boars beside a base of 400 pieces: which parts of the mod bring how much (130 pairs of random halves)",
   "timeout": 4800,
   "steps": [
+    {"do": "log", "message": "=== TEST 2/8: sweep-creatures ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

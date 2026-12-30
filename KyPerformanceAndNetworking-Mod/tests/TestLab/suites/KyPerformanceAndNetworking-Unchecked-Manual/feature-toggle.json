@@ -3,6 +3,7 @@
   "description": "Enable Mod off stops every feature, on starts them again; the switch of one feature stops only that one (PROJECT_RULES 11, spec 4)",
   "timeout": 60,
   "steps": [
+    {"do": "log", "message": "=== TEST 3/69: feature-toggle ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

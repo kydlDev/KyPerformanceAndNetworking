@@ -3,6 +3,7 @@
   "description": "150 fires in the open make more smoke than there is room for: new puffs fade from the start, and no fire goes out (SIM-28)",
   "timeout": 180,
   "steps": [
+    {"do": "log", "message": "=== TEST 27/73: smoke-crowd ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

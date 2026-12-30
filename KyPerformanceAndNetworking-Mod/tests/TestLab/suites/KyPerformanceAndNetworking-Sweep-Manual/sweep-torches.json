@@ -3,6 +3,7 @@
   "description": "60 burning torches at night: which parts of the mod bring how much (130 pairs of random halves)",
   "timeout": 4800,
   "steps": [
+    {"do": "log", "message": "=== TEST 8/8: sweep-torches ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

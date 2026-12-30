@@ -3,6 +3,7 @@
   "description": "The base of 25,000 pieces, \"on\" is the mod with \"Draw Buildings As Blocks\", five pairs",
   "timeout": 1500,
   "steps": [
+    {"do": "log", "message": "=== TEST 6/52: compare-blocks-25k ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

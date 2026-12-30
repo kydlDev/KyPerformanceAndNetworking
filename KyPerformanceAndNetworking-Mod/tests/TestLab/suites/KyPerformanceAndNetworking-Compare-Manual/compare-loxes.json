@@ -3,6 +3,7 @@
   "description": "80 tame loxes close together in a pen, with and without the mod, five pairs",
   "timeout": 600,
   "steps": [
+    {"do": "log", "message": "=== TEST 20/52: compare-loxes ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

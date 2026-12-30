@@ -3,6 +3,7 @@
   "description": "A mod crafts from a closed chest and another stocks into it while a second player uses the same chest: nothing is lost or doubled",
   "timeout": 180,
   "steps": [
+    {"do": "log", "message": "=== TEST 1/1: closed-chest-with-mods ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

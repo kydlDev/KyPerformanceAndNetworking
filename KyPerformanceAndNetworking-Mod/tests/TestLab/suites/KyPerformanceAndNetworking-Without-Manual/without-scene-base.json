@@ -3,6 +3,7 @@
   "description": "With the mod switched off, to prove the scene itself: A base of 400 pieces stands; without its lowest posts exactly the parts above them fall (SIM-01, SIM-03)",
   "timeout": 120,
   "steps": [
+    {"do": "log", "message": "=== TEST 2/16: without-scene-base ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

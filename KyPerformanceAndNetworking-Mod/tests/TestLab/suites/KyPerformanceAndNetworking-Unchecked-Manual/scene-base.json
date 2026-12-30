@@ -3,6 +3,7 @@
   "description": "A base of 400 pieces stands; without its lowest posts exactly the parts above them fall (SIM-01, SIM-03)",
   "timeout": 120,
   "steps": [
+    {"do": "log", "message": "=== TEST 6/69: scene-base ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

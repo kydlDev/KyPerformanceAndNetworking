@@ -3,6 +3,7 @@
   "description": "200 yellow mushrooms and 200 carrots at night; \"on\" is the mod with \"Glowing Plants Give No Light\", five pairs",
   "timeout": 480,
   "steps": [
+    {"do": "log", "message": "=== TEST 22/52: compare-mushrooms ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

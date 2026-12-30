@@ -3,6 +3,7 @@
   "description": "40 tame boars far away whose land is kept alive, five pairs",
   "timeout": 600,
   "steps": [
+    {"do": "log", "message": "=== TEST 9/52: compare-far-herd ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

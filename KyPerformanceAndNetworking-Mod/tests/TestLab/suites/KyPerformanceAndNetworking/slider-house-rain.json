@@ -3,6 +3,7 @@
   "description": "Rain And Snow In Houses In Percent: so many drops are there, counted in a closed house (C24)",
   "timeout": 600,
   "steps": [
+    {"do": "log", "message": "=== TEST 34/73: slider-house-rain ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

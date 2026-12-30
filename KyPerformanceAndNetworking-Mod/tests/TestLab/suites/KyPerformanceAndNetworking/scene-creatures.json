@@ -3,6 +3,7 @@
   "description": "40 creatures appear at once and die at once (SIM-06, SIM-09, SIM-11)",
   "timeout": 120,
   "steps": [
+    {"do": "log", "message": "=== TEST 14/73: scene-creatures ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

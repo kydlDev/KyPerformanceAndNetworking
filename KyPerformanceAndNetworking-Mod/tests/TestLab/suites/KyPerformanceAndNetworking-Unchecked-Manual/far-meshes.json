@@ -3,6 +3,7 @@
   "description": "Far blocks only as a mesh: nothing falls, the floor is there where the player comes, and switched off every piece is an object again (REN-36, off for players)",
   "timeout": 420,
   "steps": [
+    {"do": "log", "message": "=== TEST 28/69: far-meshes ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

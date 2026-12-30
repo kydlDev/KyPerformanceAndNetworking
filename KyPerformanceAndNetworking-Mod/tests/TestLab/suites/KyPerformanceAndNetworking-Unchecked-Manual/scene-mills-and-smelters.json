@@ -3,6 +3,7 @@
   "description": "10 windmills and 10 smelters together after 50 minutes away: everything is worked up, nothing is lost or doubled (SIM-17)",
   "timeout": 240,
   "steps": [
+    {"do": "log", "message": "=== TEST 18/69: scene-mills-and-smelters ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

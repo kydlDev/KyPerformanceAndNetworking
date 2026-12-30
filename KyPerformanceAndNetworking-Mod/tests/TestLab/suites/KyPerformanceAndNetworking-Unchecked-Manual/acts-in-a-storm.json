@@ -3,6 +3,7 @@
   "description": "Every part for weather acts in a thunderstorm in the open and in a house",
   "timeout": 240,
   "steps": [
+    {"do": "log", "message": "=== TEST 48/69: acts-in-a-storm ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

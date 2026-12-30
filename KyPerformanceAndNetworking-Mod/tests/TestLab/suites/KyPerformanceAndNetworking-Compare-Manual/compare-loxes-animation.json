@@ -3,6 +3,7 @@
   "description": "80 tame loxes, \"on\" is the mod with \"Animate Far Creatures Less Often\", five pairs",
   "timeout": 600,
   "steps": [
+    {"do": "log", "message": "=== TEST 19/52: compare-loxes-animation ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

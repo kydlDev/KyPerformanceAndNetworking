@@ -3,6 +3,7 @@
   "description": "60 boars beside a base of 400 pieces, with and without the mod, five pairs",
   "timeout": 420,
   "steps": [
+    {"do": "log", "message": "=== TEST 7/52: compare-creatures ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

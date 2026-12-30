@@ -3,6 +3,7 @@
   "description": "Every part for saving acts in a save and a relog",
   "timeout": 300,
   "steps": [
+    {"do": "log", "message": "=== TEST 49/69: acts-while-saving ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

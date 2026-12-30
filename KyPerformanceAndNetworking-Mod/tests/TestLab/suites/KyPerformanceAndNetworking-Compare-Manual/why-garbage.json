@@ -3,6 +3,7 @@
   "description": "Which group of features makes memory for the collector while another player runs the farm: one group off after the other",
   "timeout": 1700,
   "steps": [
+    {"do": "log", "message": "=== TEST 48/52: why-garbage ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

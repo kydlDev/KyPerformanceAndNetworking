@@ -3,6 +3,7 @@
   "description": "80 tame loxes close together in a pen: all of them stay alive, tame and awake, and they go on moving (SIM-06, SIM-09, SIM-11)",
   "timeout": 240,
   "steps": [
+    {"do": "log", "message": "=== TEST 21/69: scene-loxes ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

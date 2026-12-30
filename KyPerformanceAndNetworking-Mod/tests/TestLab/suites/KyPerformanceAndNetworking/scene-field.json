@@ -3,6 +3,7 @@
   "description": "200 carrots whose time was over long ago grow up beside 200 yellow mushrooms: each plant once, no mushroom is lost (SIM-16)",
   "timeout": 300,
   "steps": [
+    {"do": "log", "message": "=== TEST 16/73: scene-field ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

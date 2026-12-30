@@ -3,6 +3,7 @@
   "description": "Mist from 60 sources with 12 wisp lights: which parts of the mod bring how much (130 pairs of random halves)",
   "timeout": 4800,
   "steps": [
+    {"do": "log", "message": "=== TEST 5/8: sweep-mist ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

@@ -3,6 +3,7 @@
   "description": "Standing in a base of 1600 pieces, with and without the mod, five pairs",
   "timeout": 420,
   "steps": [
+    {"do": "log", "message": "=== TEST 5/52: compare-base ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

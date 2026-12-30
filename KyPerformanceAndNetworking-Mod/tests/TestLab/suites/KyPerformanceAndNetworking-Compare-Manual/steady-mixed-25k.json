@@ -3,6 +3,7 @@
   "description": "A mixed building of 25k pieces (wood, stone, black marble, iron, with furniture, banners, rugs and lights); \"on\" is with \"Draw Buildings As Blocks\" after all blocks are built",
   "timeout": 1200,
   "steps": [
+    {"do": "log", "message": "=== TEST 36/52: steady-mixed-25k ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

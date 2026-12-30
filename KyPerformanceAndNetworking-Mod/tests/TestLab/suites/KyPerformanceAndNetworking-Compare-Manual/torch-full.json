@@ -3,6 +3,7 @@
   "description": "60 torches at night at a furnished house with the full picture: what do the lights cost the graphics card, and how do torches with a shorter reach and without halo look?",
   "timeout": 1200,
   "steps": [
+    {"do": "log", "message": "=== TEST 38/52: torch-full ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

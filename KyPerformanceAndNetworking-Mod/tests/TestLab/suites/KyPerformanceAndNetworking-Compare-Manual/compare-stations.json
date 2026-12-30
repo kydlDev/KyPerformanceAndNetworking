@@ -3,6 +3,7 @@
   "description": "10 windmills and 10 smelters at work, five pairs",
   "timeout": 480,
   "steps": [
+    {"do": "log", "message": "=== TEST 23/52: compare-stations ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

@@ -3,6 +3,7 @@
   "description": "Land disappears while snow settles on it: does the game warn about memory that lives too long?",
   "timeout": 240,
   "steps": [
+    {"do": "log", "message": "=== TEST 57/69: snow-stops-halfway ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

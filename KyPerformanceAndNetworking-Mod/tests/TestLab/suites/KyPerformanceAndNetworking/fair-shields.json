@@ -3,6 +3,7 @@
   "description": "Fair Magic Shields: 30 against wood wear a shield down in the game, and not with the change (FIX-21)",
   "timeout": 60,
   "steps": [
+    {"do": "log", "message": "=== TEST 69/73: fair-shields ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

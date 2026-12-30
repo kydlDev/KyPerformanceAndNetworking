@@ -3,6 +3,7 @@
   "description": "Keep High And Deep Ground and its metres: ground is raised by 200 m with the game's own method. It stops at 8 m in the game and at exactly the chosen height with the change; less chosen later shows less (OPT-09)",
   "timeout": 420,
   "steps": [
+    {"do": "log", "message": "=== TEST 65/69: high-ground ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

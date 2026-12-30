@@ -3,6 +3,7 @@
   "description": "Mist from 60 sources with 12 wisp lights, with and without the mod, five pairs",
   "timeout": 420,
   "steps": [
+    {"do": "log", "message": "=== TEST 21/52: compare-mist ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

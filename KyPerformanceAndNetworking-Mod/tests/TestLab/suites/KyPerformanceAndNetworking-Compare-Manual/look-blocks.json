@@ -3,6 +3,7 @@
   "description": "Pictures of every kind of piece, new and worn, in blocks and as single pieces",
   "timeout": 400,
   "steps": [
+    {"do": "log", "message": "=== TEST 31/52: look-blocks ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

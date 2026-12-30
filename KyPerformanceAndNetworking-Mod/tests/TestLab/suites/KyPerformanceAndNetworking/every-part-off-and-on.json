@@ -3,6 +3,7 @@
   "description": "Every part of the mod goes off and on once in a base with animals and fires, and nothing fails",
   "timeout": 1200,
   "steps": [
+    {"do": "log", "message": "=== TEST 57/73: every-part-off-and-on ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

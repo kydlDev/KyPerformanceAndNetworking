@@ -3,6 +3,7 @@
   "description": "Harvested Crops Go Into Inventory: ten carrots fall to the ground in the game, and are in the bag with the change (OPT-05)",
   "timeout": 180,
   "steps": [
+    {"do": "log", "message": "=== TEST 67/73: harvest-to-bag ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

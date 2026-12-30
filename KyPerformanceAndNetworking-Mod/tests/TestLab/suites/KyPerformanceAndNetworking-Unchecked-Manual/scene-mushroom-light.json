@@ -3,6 +3,7 @@
   "description": "The option takes the light of 200 yellow mushrooms away and gives it back, for those that are there and those that come later (OPT-07)",
   "timeout": 120,
   "steps": [
+    {"do": "log", "message": "=== TEST 20/69: scene-mushroom-light ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

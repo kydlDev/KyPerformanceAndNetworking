@@ -3,6 +3,7 @@
   "description": "With the mod switched off, to prove the scene itself: 80 tame loxes close together in a pen: all of them stay alive, tame and awake, and they go on moving (SIM-06, SIM-09, SIM-11)",
   "timeout": 240,
   "steps": [
+    {"do": "log", "message": "=== TEST 7/16: without-scene-loxes ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

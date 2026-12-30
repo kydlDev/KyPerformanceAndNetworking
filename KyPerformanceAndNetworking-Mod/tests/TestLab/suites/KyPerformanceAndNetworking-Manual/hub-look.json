@@ -4,6 +4,7 @@
   "manualOnly": true,
   "timeout": 300,
   "steps": [
+    {"do": "log", "message": "=== TEST 1/1: hub-look ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

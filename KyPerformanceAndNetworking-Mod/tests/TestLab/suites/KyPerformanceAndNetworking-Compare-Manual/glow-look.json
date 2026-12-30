@@ -3,6 +3,7 @@
   "description": "Pictures of 920 glowing plants from 4 to 62 metres at night and at noon: the game, 30 % and 10 % of the glow, and the game again",
   "timeout": 300,
   "steps": [
+    {"do": "log", "message": "=== TEST 30/52: glow-look ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

@@ -3,6 +3,7 @@
   "description": "A second player without the mod gets every piece of a base, every change of it, and everything new after a trip far away (NET-05, NET-06)",
   "timeout": 300,
   "steps": [
+    {"do": "log", "message": "=== TEST 17/73: scene-second-player ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

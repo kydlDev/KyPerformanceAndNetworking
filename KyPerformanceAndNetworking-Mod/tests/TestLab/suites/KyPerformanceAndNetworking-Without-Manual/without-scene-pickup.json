@@ -3,6 +3,7 @@
   "description": "With the mod switched off, to prove the scene itself: 40 items fall around the player and are collected, none is lost, three times (OWN-08b)",
   "timeout": 150,
   "steps": [
+    {"do": "log", "message": "=== TEST 11/16: without-scene-pickup ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

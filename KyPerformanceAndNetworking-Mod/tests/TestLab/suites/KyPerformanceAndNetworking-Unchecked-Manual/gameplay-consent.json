@@ -3,6 +3,7 @@
   "description": "D-020: nothing of [Gameplay changes] runs while the checkbox above the category is off, whatever is switched on there",
   "timeout": 60,
   "steps": [
+    {"do": "log", "message": "=== TEST 4/69: gameplay-consent ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

@@ -3,6 +3,7 @@
   "description": "10 windmills in the strongest wind make up for the time nobody was there: all the barley after long, a tenth part per second after 102 s (SIM-17)",
   "timeout": 240,
   "steps": [
+    {"do": "log", "message": "=== TEST 17/69: scene-windmills ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

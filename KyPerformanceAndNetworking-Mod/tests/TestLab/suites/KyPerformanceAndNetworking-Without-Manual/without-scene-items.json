@@ -3,6 +3,7 @@
   "description": "With the mod switched off, to prove the scene itself: 300 items fall in one frame and are collected: none is lost, none is doubled (OWN-08b, SIM-19 off)",
   "timeout": 120,
   "steps": [
+    {"do": "log", "message": "=== TEST 6/16: without-scene-items ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

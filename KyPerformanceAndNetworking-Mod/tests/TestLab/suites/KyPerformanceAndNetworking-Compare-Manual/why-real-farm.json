@@ -3,6 +3,7 @@
   "description": "The user's own farm on the dedicated server without the mod: what does each part cost?",
   "timeout": 1500,
   "steps": [
+    {"do": "log", "message": "=== TEST 52/52: why-real-farm ==="},
     {
       "do": "setConfig",
       "values": {

@@ -3,6 +3,7 @@
   "description": "For GameProbe's cost meter (Run-TestLab -CostSeconds): the mod stays on. Loose animals and full chests. A base of 4032 pieces",
   "timeout": 700,
   "steps": [
+    {"do": "log", "message": "=== TEST 26/52: cost-loose ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

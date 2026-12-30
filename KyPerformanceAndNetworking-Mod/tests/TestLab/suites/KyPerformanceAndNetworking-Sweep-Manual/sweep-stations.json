@@ -3,6 +3,7 @@
   "description": "10 windmills and 10 smelters at work: which parts of the mod bring how much (130 pairs of random halves)",
   "timeout": 4800,
   "steps": [
+    {"do": "log", "message": "=== TEST 7/8: sweep-stations ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

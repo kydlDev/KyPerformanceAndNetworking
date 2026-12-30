@@ -3,6 +3,7 @@
   "description": "What of a big base (50k pieces) costs the time: the mod is off, one part after the other too",
   "timeout": 1500,
   "steps": [
+    {"do": "log", "message": "=== TEST 41/52: why-base-50k ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

@@ -3,6 +3,7 @@
   "description": "With the mod switched off, to prove the scene itself: A second player without the mod opens a chest, it is hers, and it comes back when she leaves (OWN-07, OWN-11)",
   "timeout": 120,
   "steps": [
+    {"do": "log", "message": "=== TEST 13/16: without-scene-second-player-chest ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

@@ -3,6 +3,7 @@
   "description": "Fewer Bees Around Beehives: about a quarter of the bees fly around ten hives, and off gives all of them back (OPT-08)",
   "timeout": 240,
   "steps": [
+    {"do": "log", "message": "=== TEST 42/69: fewer-bees ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

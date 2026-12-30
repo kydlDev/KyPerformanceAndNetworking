@@ -3,6 +3,7 @@
   "description": "What of 80 tame loxes costs the time: the mod is off, and one part of the herd after the other is switched off, three turns",
   "timeout": 720,
   "steps": [
+    {"do": "log", "message": "=== TEST 51/52: why-loxes ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

@@ -3,6 +3,7 @@
   "description": "The building of 25,000 pieces without the mod, with far blocks only and with near blocks too; then what is left",
   "timeout": 2400,
   "steps": [
+    {"do": "log", "message": "=== TEST 43/52: why-castle ==="},
     {
       "do": "setConfig",
       "values": {

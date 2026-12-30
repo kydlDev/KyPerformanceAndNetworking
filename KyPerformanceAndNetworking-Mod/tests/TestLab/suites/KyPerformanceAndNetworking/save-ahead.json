@@ -3,6 +3,7 @@
   "description": "Prepare The World Save Ahead: most of the third save was copied before it, and the base and chest are the same after a relog (SAV-02)",
   "timeout": 420,
   "steps": [
+    {"do": "log", "message": "=== TEST 41/73: save-ahead ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

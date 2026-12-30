@@ -3,6 +3,7 @@
   "description": "Six faults of the game made on purpose, each with its fix off and on (FIX-01, 05, 07, 09, 14, 33)",
   "timeout": 120,
   "steps": [
+    {"do": "log", "message": "=== TEST 59/69: faults-and-fixes ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

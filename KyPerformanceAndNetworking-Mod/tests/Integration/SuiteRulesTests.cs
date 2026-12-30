@@ -100,7 +100,9 @@ public class SuiteRulesTests
             List<object> steps = test.ContainsKey("steps")
                 ? ((ArrayList)test["steps"]).Cast<object>().ToList()
                 : new List<object>();
-            Dictionary<string, object> first = steps.Count > 0 ? steps[0] as Dictionary<string, object> : null;
+            // a log line only writes which test starts here, so it may stand before the arena step
+            Dictionary<string, object> first = steps.OfType<Dictionary<string, object>>()
+                .FirstOrDefault(step => !(step.ContainsKey("do") && (step["do"] as string) == "log"));
             Assert.That(first != null && Equals(first["do"], "hook") && Equals(first["name"], "KyPerformanceAndNetwor" +
                     "king.aren" +
                     "a"), Is.True,

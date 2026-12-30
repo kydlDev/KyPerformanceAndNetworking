@@ -3,6 +3,7 @@
   "description": "The base of 50k pieces with the mod; \"on\" is with \"Draw Buildings As Blocks\" after all blocks are built",
   "timeout": 1200,
   "steps": [
+    {"do": "log", "message": "=== TEST 35/52: steady-blocks-50k ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

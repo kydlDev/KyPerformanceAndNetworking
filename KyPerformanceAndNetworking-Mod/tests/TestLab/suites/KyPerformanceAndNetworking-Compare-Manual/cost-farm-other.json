@@ -3,6 +3,7 @@
   "description": "For GameProbe's cost meter (Run-TestLab -CostSeconds): the mod stays on. A base of 4032 pieces",
   "timeout": 700,
   "steps": [
+    {"do": "log", "message": "=== TEST 25/52: cost-farm-other ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

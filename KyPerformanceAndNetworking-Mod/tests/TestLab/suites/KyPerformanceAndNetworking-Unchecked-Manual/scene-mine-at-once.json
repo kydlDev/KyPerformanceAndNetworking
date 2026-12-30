@@ -3,6 +3,7 @@
   "description": "Every part of a copper deposit is hit in one frame, as with a mod for whole veins (EXT-01, EXT-02)",
   "timeout": 120,
   "steps": [
+    {"do": "log", "message": "=== TEST 9/69: scene-mine-at-once ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

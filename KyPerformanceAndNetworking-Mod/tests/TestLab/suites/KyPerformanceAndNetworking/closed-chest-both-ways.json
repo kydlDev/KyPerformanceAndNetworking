@@ -3,6 +3,7 @@
   "description": "A mod takes from and stocks into a closed chest in the moment another player does the same (FIX-33b)",
   "timeout": 120,
   "steps": [
+    {"do": "log", "message": "=== TEST 58/73: closed-chest-both-ways ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

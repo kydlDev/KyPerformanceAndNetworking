@@ -3,6 +3,7 @@
   "description": "A base of 4032 pieces, 80 loxes, 50 wolves, 200 mushrooms; another player runs the animals: which parts of the mod bring how much (130 pairs of random halves)",
   "timeout": 4800,
   "steps": [
+    {"do": "log", "message": "=== TEST 3/8: sweep-farm-other ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

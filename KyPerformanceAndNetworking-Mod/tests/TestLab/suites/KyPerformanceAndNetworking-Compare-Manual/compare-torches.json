@@ -3,6 +3,7 @@
   "description": "60 burning torches at night, with and without the mod, five pairs",
   "timeout": 420,
   "steps": [
+    {"do": "log", "message": "=== TEST 24/52: compare-torches ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

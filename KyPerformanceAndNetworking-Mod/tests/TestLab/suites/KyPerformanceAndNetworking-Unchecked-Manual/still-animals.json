@@ -3,6 +3,7 @@
   "description": "Let Still Animals Rest: 30 tame boars rest while they stand, wake when the player comes, and stay alive and tame (SIM-06b)",
   "timeout": 300,
   "steps": [
+    {"do": "log", "message": "=== TEST 37/69: still-animals ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

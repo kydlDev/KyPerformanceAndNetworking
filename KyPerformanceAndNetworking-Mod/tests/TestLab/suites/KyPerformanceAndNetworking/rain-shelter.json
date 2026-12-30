@@ -3,6 +3,7 @@
   "description": "Renew Rain Shelter When Needed: few pictures from above while standing, a new one at once after building (REN-38)",
   "timeout": 180,
   "steps": [
+    {"do": "log", "message": "=== TEST 40/73: rain-shelter ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

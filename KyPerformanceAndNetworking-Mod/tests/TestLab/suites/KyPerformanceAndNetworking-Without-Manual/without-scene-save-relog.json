@@ -3,6 +3,7 @@
   "description": "With the mod switched off, to prove the scene itself: Save, log out and load: the base and the chest are the same (SAV-03 to SAV-06, SAV-10)",
   "timeout": 240,
   "steps": [
+    {"do": "log", "message": "=== TEST 12/16: without-scene-save-relog ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

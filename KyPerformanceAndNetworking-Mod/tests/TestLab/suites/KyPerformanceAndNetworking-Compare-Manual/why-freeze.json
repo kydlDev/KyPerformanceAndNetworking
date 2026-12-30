@@ -3,6 +3,7 @@
   "description": "Which group of features makes the long frame of 0.1 s: the empty arena, one group off after the other",
   "timeout": 1500,
   "steps": [
+    {"do": "log", "message": "=== TEST 47/52: why-freeze ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",

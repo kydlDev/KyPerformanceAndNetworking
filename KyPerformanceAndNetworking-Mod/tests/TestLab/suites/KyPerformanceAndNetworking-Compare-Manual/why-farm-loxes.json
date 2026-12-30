@@ -3,6 +3,7 @@
   "description": "The user's own farm with 80 loxes and the mod, far plants without light: what does each part still cost?",
   "timeout": 1500,
   "steps": [
+    {"do": "log", "message": "=== TEST 44/52: why-farm-loxes ==="},
     {
       "do": "setConfig",
       "values": {

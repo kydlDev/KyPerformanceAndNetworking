@@ -3,6 +3,7 @@
   "description": "The mod's own InGameTests pass in a TestLab world and nothing logged an error",
   "timeout": 60,
   "steps": [
+    {"do": "log", "message": "=== TEST 1/69: startup-clean ==="},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.arena",
