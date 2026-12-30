@@ -16,6 +16,10 @@
     },
     {"do": "hook", "name": "kmb.arrive", "args": {"place": "50 53 1"}, "expect": true, "label": "to the middle of KyFlat, where no grass grows"},
     {"do": "wait", "until": {"check": "hook", "name": "kmb.idle"}, "timeout": 120, "label": "he is there"},
+    {"do": "hook", "name": "KyPerformanceAndNetworking.unitSwitch", "args": {"id": "FIX-36", "on": false}, "contains": "FIX-36 Off", "label": "FIX-36 off"},
+    {"do": "hook", "name": "KyPerformanceAndNetworking.sinkWithoutPlayer", "expect": "NullReferenceException", "label": "the game: a spire sinks while there is no player"},
+    {"do": "hook", "name": "KyPerformanceAndNetworking.unitSwitch", "args": {"id": "FIX-36", "on": true}, "contains": "FIX-36 On", "label": "FIX-36 on"},
+    {"do": "hook", "name": "KyPerformanceAndNetworking.sinkWithoutPlayer", "expect": "quiet", "label": "with the fix: no error"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.fires",

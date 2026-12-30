@@ -43,6 +43,7 @@
       "timeout": 15,
       "label": "the far ones show no text"
     },
+    {"do": "wait", "until": {"check": "hook", "name": "KyPerformanceAndNetworking.signsFading", "min": 2}, "timeout": 15, "label": "between 35 and 55 m the text is partly there"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.portal",

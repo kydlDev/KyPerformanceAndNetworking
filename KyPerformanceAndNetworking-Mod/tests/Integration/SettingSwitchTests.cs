@@ -223,4 +223,25 @@ public class SettingSwitchTests
     {
         return _file.Select(pair => pair.Value);
     }
+
+    [Test]
+    public void AValueOfTheOldCategory_IsKept()
+    {
+        string path = Path.Combine(TestContext.CurrentContext.WorkDirectory, "moved-setting-test.cfg");
+        File.WriteAllText(path, "[Drawing]\nShow Less Smoke = false\n\n[General]\nLet Still Animals Rest = true\n");
+        var file = new ConfigFile(path, false);
+        try
+        {
+            ModAssembly.Call(Settings, "Bind", file);
+            var values = file.Select(pair => pair.Value).OfType<ConfigEntry<bool>>()
+                .ToDictionary(entry => $"{entry.Definition.Section}/{entry.Definition.Key}", entry => entry.Value);
+            Assert.That(values["Lights And Fires/Show Less Smoke"], Is.False);
+            Assert.That(values["General Experiments/Let Still Animals Rest"], Is.True);
+        }
+        finally
+        {
+            // the mod keeps its entries in static fields: give them back to the file of the other tests
+            ModAssembly.Call(Settings, "Bind", _file);
+        }
+    }
 }

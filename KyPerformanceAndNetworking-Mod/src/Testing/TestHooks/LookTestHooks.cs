@@ -156,6 +156,16 @@ internal static class LookTestHooks
     }
 
     /// How many signs show no text now.
+    /// <summary>How many signs have a text that is only partly there.</summary>
+    [TestHook("KyPerformanceAndNetworking.signsFading")]
+    private static int SignsFading()
+    {
+        int fading = Object.FindObjectsByType<Sign>(FindObjectsSortMode.None)
+            .Count(sign => sign.GetComponentInChildren<CanvasGroup>(true) is { alpha: > 0f and < 1f });
+        ModLog.Verbose($"LookTestHooks.SignsFading: {fading}");
+        return fading;
+    }
+
     [TestHook("KyPerformanceAndNetworking.signsHidden")]
     private static int SignsHidden()
     {

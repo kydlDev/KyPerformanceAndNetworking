@@ -14,6 +14,8 @@
       "do": "use",
       "block": "begin"
     },
+    {"do": "hook", "name": "kmb.arrive", "args": {"place": "50 53 1"}, "expect": true, "label": "to the middle of KyFlat, where no grass grows"},
+    {"do": "wait", "until": {"check": "hook", "name": "kmb.idle"}, "timeout": 120, "label": "he is there"},
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.timeOfDay",
