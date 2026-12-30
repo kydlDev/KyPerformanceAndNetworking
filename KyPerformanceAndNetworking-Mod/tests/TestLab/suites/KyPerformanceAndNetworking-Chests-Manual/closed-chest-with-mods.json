@@ -1,0 +1,161 @@
+{
+  "name": "closed-chest-with-mods",
+  "description": "A mod crafts from a closed chest and another stocks into it while a second player uses the same chest: nothing is lost or doubled",
+  "timeout": 180,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "spawn",
+      "prefab": "piece_chest_wood",
+      "dz": 3,
+      "owner": "me",
+      "as": "chest"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "clearInventory"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Fresh Chests For Other Mods": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.chestFill",
+      "expect": 50,
+      "label": "50 wood"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.chestBothCraft",
+      "args": {
+        "prefab": "Club"
+      },
+      "label": "without it: what is left, 44 when the other player is undone"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Fresh Chests For Other Mods": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "clearInventory"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.chestFill",
+      "expect": 50,
+      "label": "50 wood"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.chestBothCraft",
+      "args": {
+        "prefab": "Club"
+      },
+      "expect": 34,
+      "label": "with it: 10 taken by the other player and 6 for the club"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.dropItems",
+      "args": {
+        "prefab": "Wood",
+        "count": 5,
+        "radius": 2
+      },
+      "expect": 5,
+      "label": "5 wood on the ground beside the chest"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.chestAllWood",
+      "expect": 39,
+      "label": "all wood is still there once"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.chestOverwritten",
+      "expect": 0,
+      "label": "nothing was stored on old content"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Fresh Chests For Other Mods": false
+      }
+    },
+    {
+      "do": "destroy",
+      "target": "chest"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.clearScene",
+      "label": "the scene is taken away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "KyPerformanceAndNetworking.broken",
+      "expect": "none",
+      "label": "no feature failed"
+    },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyPerformanceAndNetworking"
+    },
+    {
+      "check": "noErrors",
+      "source": "KydlCore"
+    }
+  ]
+}

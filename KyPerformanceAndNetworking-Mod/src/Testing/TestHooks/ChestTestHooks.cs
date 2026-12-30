@@ -60,6 +60,35 @@ internal static class ChestTestHooks
         return Stored(chest).CountItems("$item_stone");
     }
 
+    /// In one frame another player takes 10 wood out of the stored chest, and then the player here crafts something of
+    /// wood with an empty bag, which only works with a mod that crafts from chests. Returns the wood that is stored, or
+    /// -1 when it could not be crafted.
+    [TestHook("KyPerformanceAndNetworking.chestBothCraft")]
+    private static int ChestBothCraft(string prefab)
+    {
+        Container chest = Nearest();
+        Recipe recipe = ObjectDB.instance.m_recipes.First(one => one.m_item != null && one.m_item.name == prefab);
+        Player player = Player.m_localPlayer;
+        int left = -1;
+        if (player.HaveRequirements(recipe, false, 1))
+        {
+            Inventory other = Stored(chest);
+            other.RemoveItem("$item_wood", Taken);
+            Store(chest, other);
+            player.ConsumeResources(recipe.m_resources, 1);
+            left = Stored(chest).CountItems("$item_wood");
+        }
+
+        return left;
+    }
+
+    /// The wood in the stored chest, in the bag and on the ground together: nothing may be lost or doubled.
+    [TestHook("KyPerformanceAndNetworking.chestAllWood")]
+    private static int ChestAllWood()
+    {
+        return Stored(Nearest()).CountItems("$item_wood") + SceneTestHooks.ItemTotal("Wood");
+    }
+
     /// How often a chest was stored on old content since the world was opened.
     [TestHook("KyPerformanceAndNetworking.chestOverwritten")]
     private static int ChestOverwritten()
