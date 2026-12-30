@@ -85,6 +85,8 @@
       "expect": "none",
       "label": "portals"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "acts-on-the-way" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

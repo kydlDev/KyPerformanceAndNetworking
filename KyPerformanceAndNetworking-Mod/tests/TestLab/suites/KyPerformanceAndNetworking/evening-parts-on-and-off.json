@@ -513,6 +513,8 @@
       "contains": "C09-grass Off",
       "label": "C09-grass is off again"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "evening-parts-on-and-off" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

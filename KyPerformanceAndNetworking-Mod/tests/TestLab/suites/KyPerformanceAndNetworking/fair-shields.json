@@ -55,6 +55,8 @@
       "expect": 10,
       "label": "now only what hurts"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "fair-shields" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "setConfig",
       "values": {

@@ -41,6 +41,8 @@
       "do": "wait",
       "seconds": 20
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "trees-guessed" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "wait",
       "until": {

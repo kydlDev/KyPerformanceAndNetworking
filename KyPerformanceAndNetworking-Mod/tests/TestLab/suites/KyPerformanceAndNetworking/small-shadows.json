@@ -86,6 +86,8 @@
       "expect": 10,
       "label": "the near ones keep theirs"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "small-shadows" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "setConfig",
       "values": {

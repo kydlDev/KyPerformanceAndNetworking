@@ -46,6 +46,7 @@
       "timeout": 20,
       "label": "all of them are there"
     },
+      { "do": "hook", "name": "kmb.flymode", "args": { "onOrOff": "off" }, "label": "on foot, or no creature goes for him" },
       { "do": "wait", "until": { "check": "hook", "name": "KyPerformanceAndNetworking.creaturesHunt", "args": { "prefab": "Greydwarf" }, "min": 20 }, "timeout": 10, "label": "they hunt him, as in a raid" },
     {
       "do": "hook",
@@ -78,6 +79,8 @@
       "min": 0,
       "label": "the share of the names in thousandths, see the log"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "action-names" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "console",
       "command": "killall"

@@ -525,6 +525,8 @@
       "min": 144,
       "label": "all pieces are still there"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "new-parts-on-and-off" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

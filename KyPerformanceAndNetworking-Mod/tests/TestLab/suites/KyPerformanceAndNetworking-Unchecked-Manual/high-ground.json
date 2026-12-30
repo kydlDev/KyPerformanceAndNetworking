@@ -442,6 +442,8 @@
       "name": "KyPerformanceAndNetworking.groundBack",
       "label": "the ground is as before"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "high-ground" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "setConfig",
       "values": {

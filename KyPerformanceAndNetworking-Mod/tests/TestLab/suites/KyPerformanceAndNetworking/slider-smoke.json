@@ -252,6 +252,8 @@
       "max": 3,
       "label": "smoke at 0 percent"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "slider-smoke" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

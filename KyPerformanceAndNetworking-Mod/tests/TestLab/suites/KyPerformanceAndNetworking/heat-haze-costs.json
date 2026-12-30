@@ -583,6 +583,8 @@
       },
       "label": "the weather of the world"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "heat-haze-costs" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

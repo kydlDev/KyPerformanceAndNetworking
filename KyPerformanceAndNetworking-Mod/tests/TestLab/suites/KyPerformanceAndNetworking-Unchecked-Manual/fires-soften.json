@@ -166,6 +166,8 @@
       "max": 100,
       "label": "off: nothing is softened any more"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "fires-soften" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

@@ -62,6 +62,8 @@
       "do": "hook",
       "name": "kc.hubClose"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "f6-shots" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "wait",
       "until": {

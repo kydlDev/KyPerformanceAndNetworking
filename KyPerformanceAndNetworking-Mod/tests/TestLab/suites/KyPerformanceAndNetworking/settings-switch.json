@@ -730,6 +730,8 @@
       "other": true,
       "usual": false
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "settings-switch" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "setConfig",
       "values": {

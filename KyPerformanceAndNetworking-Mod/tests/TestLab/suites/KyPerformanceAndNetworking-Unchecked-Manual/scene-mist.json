@@ -60,6 +60,8 @@
       "name": "KyPerformanceAndNetworking.mistOff",
       "expect": 72
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "scene-mist" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

@@ -201,6 +201,8 @@
       "expect": "same",
       "label": "the same things at the same places"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "land-in-steps" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "setConfig",
       "values": {

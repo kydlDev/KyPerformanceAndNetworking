@@ -265,6 +265,8 @@
       "expect": "good",
       "label": "mended: chest with old content"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "faults-and-fixes" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

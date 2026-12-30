@@ -48,6 +48,8 @@
       "do": "hook",
       "name": "kc.hubClose"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "hub-page" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "wait",
       "until": {

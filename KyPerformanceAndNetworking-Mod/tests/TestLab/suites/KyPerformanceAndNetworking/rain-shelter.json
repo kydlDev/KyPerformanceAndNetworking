@@ -67,6 +67,8 @@
       "expect": 4,
       "label": "something is built"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "rain-shelter" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "wait",
       "until": {

@@ -50,6 +50,8 @@
       "expect": "General",
       "label": "section name in English before a translation"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "config-text" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "console",
       "command": "killall"

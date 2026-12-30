@@ -158,6 +158,8 @@
       },
       "contains": "shadows=on"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "simple-shadows" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "wait",
       "seconds": 8

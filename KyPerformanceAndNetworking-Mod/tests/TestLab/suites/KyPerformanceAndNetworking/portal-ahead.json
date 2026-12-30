@@ -118,6 +118,8 @@
       "expect": 3,
       "label": "both portals and the floor are taken away"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "portal-ahead" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

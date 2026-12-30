@@ -18,6 +18,7 @@
       "expect": true,
       "label": "the ground can be changed by 8 m, as in the game"
     },
+    { "do": "hook", "name": "kmb.flymode", "args": { "onOrOff": "off" }, "label": "the player is on foot" },
     {
       "do": "hook",
       "name": "kmb.ghost",

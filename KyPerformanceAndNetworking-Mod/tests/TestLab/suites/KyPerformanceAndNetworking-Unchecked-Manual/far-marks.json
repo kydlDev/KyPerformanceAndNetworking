@@ -51,6 +51,8 @@
       "expect": 20,
       "label": "off: nothing corrects them"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "far-marks" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "setConfig",
       "values": {

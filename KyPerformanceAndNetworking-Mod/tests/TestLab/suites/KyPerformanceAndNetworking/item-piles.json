@@ -58,6 +58,8 @@
       "expect": 300,
       "label": "none is lost"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "item-piles" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "setConfig",
       "values": {

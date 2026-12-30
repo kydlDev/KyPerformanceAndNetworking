@@ -67,6 +67,8 @@
       "expect": 40,
       "label": "none got lost"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "scene-creatures" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "console",
       "command": "killall"

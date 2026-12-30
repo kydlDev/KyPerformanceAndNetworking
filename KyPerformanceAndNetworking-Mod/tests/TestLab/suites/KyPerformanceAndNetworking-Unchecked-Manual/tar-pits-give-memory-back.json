@@ -239,6 +239,8 @@
       "expect": 0,
       "label": "no warning"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "tar-pits-give-memory-back" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

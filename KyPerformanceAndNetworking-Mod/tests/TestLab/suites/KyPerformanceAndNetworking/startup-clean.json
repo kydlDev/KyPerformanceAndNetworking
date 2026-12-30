@@ -24,6 +24,8 @@
       "notContains": "FAIL",
       "label": "InGameTests"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "startup-clean" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "cleanArena"
     }

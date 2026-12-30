@@ -100,6 +100,8 @@
       "label": "the mod shows them, but for a piece whose ground the game changed"
     },
     { "do": "check", "check": "hook", "name": "KyPerformanceAndNetworking.workSeen", "min": 9, "label": "all nine pieces were prepared and looked at" },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "acts-far-land" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "setConfig",
       "values": {

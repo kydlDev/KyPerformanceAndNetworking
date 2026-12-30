@@ -111,6 +111,8 @@
       "max": 115,
       "label": "all of them are back"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "fewer-bees" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "setConfig",
       "values": {

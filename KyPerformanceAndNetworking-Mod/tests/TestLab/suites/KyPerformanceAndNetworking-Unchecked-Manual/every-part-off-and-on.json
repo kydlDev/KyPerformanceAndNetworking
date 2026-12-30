@@ -83,6 +83,8 @@
       "expect": 420,
       "label": "the base and its 20 fires stand"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "every-part-off-and-on" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "console",
       "command": "killall"

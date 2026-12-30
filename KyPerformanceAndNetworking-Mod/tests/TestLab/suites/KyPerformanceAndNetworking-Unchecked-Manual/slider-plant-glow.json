@@ -200,6 +200,8 @@
         "grown": "Pickable_Mushroom_yellow"
       }
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "slider-plant-glow" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "hook",
       "name": "KyPerformanceAndNetworking.clearScene",

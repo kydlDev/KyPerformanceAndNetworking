@@ -29,6 +29,8 @@
       "expect": 40,
       "label": "40 lamps"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "equal-sounds" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "wait",
       "until": {

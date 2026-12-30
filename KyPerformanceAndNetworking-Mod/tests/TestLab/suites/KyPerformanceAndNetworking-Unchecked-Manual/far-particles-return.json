@@ -51,6 +51,8 @@
       "min": 50,
       "label": "so many"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "far-particles-return" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "setConfig",
       "values": {

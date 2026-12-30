@@ -79,6 +79,8 @@
       "max": 45,
       "label": "about a third of the puffs"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "less-smoke" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "setConfig",
       "values": {

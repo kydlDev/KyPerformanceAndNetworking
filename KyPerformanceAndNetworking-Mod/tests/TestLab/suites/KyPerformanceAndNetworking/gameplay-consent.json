@@ -83,6 +83,8 @@
       "expect": false,
       "label": "what is not switched on stays off"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "gameplay-consent" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "setConfig",
       "values": {

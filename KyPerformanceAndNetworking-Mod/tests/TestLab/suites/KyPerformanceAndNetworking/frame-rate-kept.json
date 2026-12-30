@@ -222,6 +222,8 @@
       "expect": 0,
       "label": "frames as fast as they can"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "frame-rate-kept" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "setConfig",
       "values": {

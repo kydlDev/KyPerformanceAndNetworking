@@ -89,6 +89,8 @@
       "expect": false,
       "label": "away with it"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "raid-ends" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "setConfig",
       "values": {

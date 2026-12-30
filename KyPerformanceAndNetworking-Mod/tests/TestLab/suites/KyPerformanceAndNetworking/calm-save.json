@@ -79,6 +79,8 @@
       "expect": false,
       "label": "the fight is over"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "calm-save" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "wait",
       "until": {

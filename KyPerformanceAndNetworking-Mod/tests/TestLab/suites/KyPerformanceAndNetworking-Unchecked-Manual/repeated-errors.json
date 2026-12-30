@@ -83,6 +83,8 @@
       "expect": 0,
       "label": "off: nothing is left out"
     },
+    { "do": "hook", "name": "kmb.picture", "args": { "label": "repeated-errors" }, "label": "one picture of it" },
+    { "do": "wait", "seconds": 1 },
     {
       "do": "setConfig",
       "values": {
