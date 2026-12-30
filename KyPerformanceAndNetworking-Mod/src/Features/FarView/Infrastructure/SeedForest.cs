@@ -173,11 +173,36 @@ internal sealed class SeedForest
                     ? Quaternion.LookRotation(Vector3.Cross(up, Quaternion.Euler(0f, turn, 0f) * Vector3.forward), up)
                     : Quaternion.Euler(x, turn, z);
                 Put(kind, Matrix4x4.TRS(at, turned, Vector3.one * size));
+                Spend(DiceOfAwake(kind.m_prefab));
                 any = true;
             }
         }
 
         return RuleLog.Decision("SeedForest.Group", any);
+    }
+
+    /// <summary>
+    ///     The game creates the plant while its sequence of the zone runs, and some parts throw dice as they wake: the
+    ///     fading in of far models, a pickable that grows back, a rock of many parts. Without the same throws only the
+    ///     first plant of a kind stands where it is guessed. The fading throws only further than 20 m from the camera,
+    ///     as all unvisited land is.
+    /// </summary>
+    private static int DiceOfAwake(GameObject prefab)
+    {
+        int fading = prefab.GetComponentsInChildren<LodFadeInOut>().Count(one => one.GetComponent<LODGroup>() != null);
+        int growing = prefab.GetComponentsInChildren<Pickable>().Count(one => one.m_respawnTimeMinutes > 0f);
+        return RuleLog.Decision("SeedForest.DiceOfAwake",
+            fading + growing + prefab.GetComponentsInChildren<MineRock5>().Length);
+    }
+
+    private static void Spend(int dice)
+    {
+        for (int i = 0; i < dice; i++)
+        {
+            _ = Random.value;
+        }
+
+        RuleLog.Verbose($"SeedForest.Spend: {dice}");
     }
 
     private bool IsTaken(ZoneSystem.ZoneVegetation kind, Vector3 at)
