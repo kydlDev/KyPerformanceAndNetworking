@@ -1,8 +1,41 @@
 {
   "params": [],
   "actions": [
-    { "do": "console", "command": "removedrops" },
-    { "do": "console", "command": "killall" }
+    {
+      "do": "console",
+      "command": "removedrops"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    },
+    {
+      "do": "hook",
+      "name": "kmb.placed.end",
+      "label": "what was built since the test began"
+    },
+    {
+      "do": "hook",
+      "name": "kmb.placed", "args": {"end": true},
+      "label": "it is taken away",
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "kmb.idle"
+      },
+      "timeout": 180,
+      "label": "it is gone"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "kmb.placed.left",
+      "expect": 0,
+      "label": "nothing of a test is left"
+    }
   ],
   "asserts": []
 }

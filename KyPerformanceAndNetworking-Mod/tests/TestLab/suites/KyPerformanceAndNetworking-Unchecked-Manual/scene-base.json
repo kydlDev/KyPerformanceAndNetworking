@@ -76,7 +76,7 @@
     },
     { "do": "hook", "name": "kmb.picture", "args": { "label": "scene-base" }, "label": "one picture of it" },
     { "do": "wait", "seconds": 1 },
-    {"do": "hook", "name": "kmb.placed.remove", "expect": true, "label": "taken away with what broken pieces dropped"},
+    {"do": "hook", "name": "kmb.placed", "args": {"end": true}, "expect": true, "label": "taken away with what broken pieces dropped"},
     {"do": "wait", "until": {"check": "hook", "name": "kmb.idle"}, "timeout": 120},
     {"do": "check", "check": "hook", "name": "kmb.placed.left", "expect": 0, "label": "nothing of it is left"},
     {

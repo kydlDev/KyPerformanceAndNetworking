@@ -2,6 +2,33 @@
   "steps": [
     {
       "do": "hook",
+      "name": "kmb.placed.end",
+      "label": "what was built since the test began"
+    },
+    {
+      "do": "hook",
+      "name": "kmb.placed", "args": {"end": true},
+      "label": "it is taken away",
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "kmb.idle"
+      },
+      "timeout": 180,
+      "label": "it is gone"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "kmb.placed.left",
+      "expect": 0,
+      "label": "nothing of a test is left"
+    },
+    {
+      "do": "hook",
       "name": "kmb.god",
       "args": {
         "onOrOff": "on"
@@ -18,7 +45,14 @@
       "expect": true,
       "label": "the ground can be changed by 8 m, as in the game"
     },
-    { "do": "hook", "name": "kmb.flymode", "args": { "onOrOff": "off" }, "label": "the player is on foot" },
+    {
+      "do": "hook",
+      "name": "kmb.flymode",
+      "args": {
+        "onOrOff": "off"
+      },
+      "label": "the player is on foot"
+    },
     {
       "do": "hook",
       "name": "kmb.ghost",
@@ -44,6 +78,12 @@
       },
       "timeout": 45,
       "label": "nothing of the test before is left"
+    },
+    {
+      "do": "hook",
+      "name": "kmb.placed.begin",
+      "label": "what is built from now on belongs to this test",
+      "expect": true
     }
   ]
 }

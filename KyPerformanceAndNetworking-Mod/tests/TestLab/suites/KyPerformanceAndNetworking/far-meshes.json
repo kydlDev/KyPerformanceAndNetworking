@@ -224,7 +224,7 @@
     },
     { "do": "hook", "name": "kmb.picture", "args": { "label": "far-meshes" }, "label": "one picture of it" },
     { "do": "wait", "seconds": 1 },
-    {"do": "hook", "name": "kmb.placed.remove", "expect": true, "label": "the hall is taken away"},
+    {"do": "hook", "name": "kmb.placed", "args": {"end": true}, "expect": true, "label": "the hall is taken away"},
     {"do": "wait", "until": {"check": "hook", "name": "kmb.idle"}, "timeout": 180},
     {"do": "check", "check": "hook", "name": "kmb.placed.left", "expect": 0, "label": "nothing of it is left"},
     {
