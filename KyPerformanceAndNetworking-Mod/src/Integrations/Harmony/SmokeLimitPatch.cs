@@ -79,6 +79,9 @@ internal static class SmokeLimitPatch
             {
                 puff.StartFadeOut();
 
+                // as in the game each new puff pushes the oldest one out, or the first hundred rise as bright balls
+                Smoke.FadeOldest();
+
                 // nothing is above it, so it may rise while it fades
                 puff.GetComponent<Rigidbody>().isKinematic = false;
             }

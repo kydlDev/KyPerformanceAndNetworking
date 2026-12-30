@@ -1,6 +1,6 @@
 {
   "name": "f6-shots",
-  "description": "Release gate G24: every F6 hub tab of this mod is opened, scrolled and photographed (only the hub window); pictures and texts land in BepInEx\\f6shots\\com.kydldev.KyPerformanceAndNetworking",
+  "description": "Release gate G24: KyModBenchmark takes a picture of each whole page of this mod in the F6 window; an agent looks at them",
   "timeout": 600,
   "steps": [
     {
@@ -14,32 +14,63 @@
       "block": "begin"
     },
     {
+      "do": "hubPicture",
+      "tab": "settings\u001fGeneral",
+      "picture": "f6-general"
+    },
+    {
+      "do": "hubPicture",
+      "tab": "settings\u001fMultiplayer",
+      "picture": "f6-multiplayer"
+    },
+    {
+      "do": "hubPicture",
+      "tab": "settings\u001fDrawing",
+      "picture": "f6-drawing"
+    },
+    {
+      "do": "hubPicture",
+      "tab": "settings\u001fGame start",
+      "picture": "f6-game-start"
+    },
+    {
+      "do": "hubPicture",
+      "tab": "settings\u001fMemory",
+      "picture": "f6-memory"
+    },
+    {
+      "do": "hubPicture",
+      "tab": "settings\u001fWorld saving",
+      "picture": "f6-world-saving"
+    },
+    {
+      "do": "hubPicture",
+      "tab": "settings\u001fServer",
+      "picture": "f6-server"
+    },
+    {
+      "do": "hubPicture",
+      "tab": "settings\u001fGameplay changes",
+      "picture": "f6-gameplay-changes"
+    },
+    {
+      "do": "hubPicture",
+      "tab": "settings\u001fDebugLog",
+      "picture": "f6-debuglog"
+    },
+    {
       "do": "hook",
-      "name": "kc.f6ShotsStart",
-      "args": {
-        "outDir": "",
-        "mod": "com.kydldev.KyPerformanceAndNetworking"
+      "name": "kc.hubClose"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "kc.hubIsOpen",
+        "expect": false
       },
-      "contains": "started",
-      "label": "start the F6 pictures"
-    },
-    {
-      "do": "wait",
-      "seconds": 20
-    },
-    {
-      "do": "wait",
-      "seconds": 20
-    },
-    {
-      "do": "wait",
-      "seconds": 20
-    },
-    {
-      "do": "hook",
-      "name": "kc.f6ShotsStatus",
-      "contains": "done",
-      "label": "all pages photographed"
+      "timeout": 5,
+      "label": "the window is closed"
     },
     {
       "do": "console",

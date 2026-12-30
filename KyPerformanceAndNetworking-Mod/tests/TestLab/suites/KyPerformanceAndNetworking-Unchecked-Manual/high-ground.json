@@ -1,6 +1,6 @@
 {
   "name": "high-ground",
-  "description": "Keep High And Deep Ground and its metres: ground raised by 100 m is cut to 8 m in the game and to exactly the chosen height with the change (OPT-09)",
+  "description": "Keep High And Deep Ground and its metres: ground is raised by 200 m with the game's own method. It stops at 8 m in the game and at exactly the chosen height with the change; less chosen later shows less (OPT-09)",
   "timeout": 420,
   "steps": [
     {
@@ -65,12 +65,31 @@
     },
     {
       "do": "hook",
+      "name": "kmb.groundlimit",
+      "args": {
+        "onOrOff": "on"
+      },
+      "expect": true,
+      "label": "the limit of the game by KyModBenchmark"
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.groundChoose",
+      "expect": true,
+      "label": "the middle of the next zone"
+    },
+    {
+      "do": "hook",
       "name": "KyPerformanceAndNetworking.groundRaise",
       "args": {
-        "metres": 100
+        "metres": 200
       },
-      "expect": 100,
-      "label": "the next zone is raised by 100 m"
+      "expect": 200,
+      "label": "the game: raised by 200 m"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
     },
     {
       "do": "wait",
@@ -80,7 +99,13 @@
         "expect": 8
       },
       "timeout": 10,
-      "label": "the game: 8 m are left"
+      "label": "the game: 8 m are there"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/Keep High And Deep Ground Up To Meters": 8
+      }
     },
     {
       "do": "setConfig",
@@ -100,13 +125,30 @@
     },
     {
       "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.groundRaise",
+      "args": {
+        "metres": 200
+      },
+      "expect": 200,
+      "label": "up to 8 m: raised by 200 m"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
       "until": {
         "check": "hook",
         "name": "KyPerformanceAndNetworking.groundHigher",
         "expect": 8
       },
       "timeout": 10,
-      "label": "up to 8 m"
+      "label": "up to 8 m: 8 m are there"
     },
     {
       "do": "setConfig",
@@ -116,13 +158,30 @@
     },
     {
       "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.groundRaise",
+      "args": {
+        "metres": 200
+      },
+      "expect": 200,
+      "label": "up to 20 m: raised by 200 m"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
       "until": {
         "check": "hook",
         "name": "KyPerformanceAndNetworking.groundHigher",
         "expect": 20
       },
       "timeout": 10,
-      "label": "up to 20 m"
+      "label": "up to 20 m: 20 m are there"
     },
     {
       "do": "setConfig",
@@ -132,13 +191,162 @@
     },
     {
       "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.groundRaise",
+      "args": {
+        "metres": 200
+      },
+      "expect": 200,
+      "label": "up to 40 m: raised by 200 m"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
       "until": {
         "check": "hook",
         "name": "KyPerformanceAndNetworking.groundHigher",
         "expect": 40
       },
       "timeout": 10,
-      "label": "up to 40 m"
+      "label": "up to 40 m: 40 m are there"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/Keep High And Deep Ground Up To Meters": 60
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.groundRaise",
+      "args": {
+        "metres": 200
+      },
+      "expect": 200,
+      "label": "up to 60 m: raised by 200 m"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.groundHigher",
+        "expect": 60
+      },
+      "timeout": 10,
+      "label": "up to 60 m: 60 m are there"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/Keep High And Deep Ground Up To Meters": 80
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.groundRaise",
+      "args": {
+        "metres": 200
+      },
+      "expect": 200,
+      "label": "up to 80 m: raised by 200 m"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.groundHigher",
+        "expect": 80
+      },
+      "timeout": 10,
+      "label": "up to 80 m: 80 m are there"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/Keep High And Deep Ground Up To Meters": 100
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.groundRaise",
+      "args": {
+        "metres": 200
+      },
+      "expect": 200,
+      "label": "up to 100 m: raised by 200 m"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.groundHigher",
+        "expect": 100
+      },
+      "timeout": 10,
+      "label": "up to 100 m: 100 m are there"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Gameplay changes/Keep High And Deep Ground Up To Meters": 128
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.groundRaise",
+      "args": {
+        "metres": 200
+      },
+      "expect": 200,
+      "label": "up to 128 m: raised by 200 m"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyPerformanceAndNetworking.groundHigher",
+        "expect": 128
+      },
+      "timeout": 10,
+      "label": "up to 128 m: 128 m are there"
     },
     {
       "do": "setConfig",
@@ -154,12 +362,12 @@
         "expect": 60
       },
       "timeout": 10,
-      "label": "up to 60 m"
+      "label": "less is chosen: 60 m of the 128 are shown"
     },
     {
       "do": "setConfig",
       "values": {
-        "Gameplay changes/Keep High And Deep Ground Up To Meters": 80
+        "Gameplay changes/Keep High And Deep Ground Up To Meters": 20
       }
     },
     {
@@ -167,42 +375,10 @@
       "until": {
         "check": "hook",
         "name": "KyPerformanceAndNetworking.groundHigher",
-        "expect": 80
+        "expect": 20
       },
       "timeout": 10,
-      "label": "up to 80 m"
-    },
-    {
-      "do": "setConfig",
-      "values": {
-        "Gameplay changes/Keep High And Deep Ground Up To Meters": 100
-      }
-    },
-    {
-      "do": "wait",
-      "until": {
-        "check": "hook",
-        "name": "KyPerformanceAndNetworking.groundHigher",
-        "expect": 100
-      },
-      "timeout": 10,
-      "label": "up to 100 m"
-    },
-    {
-      "do": "setConfig",
-      "values": {
-        "Gameplay changes/Keep High And Deep Ground Up To Meters": 128
-      }
-    },
-    {
-      "do": "wait",
-      "until": {
-        "check": "hook",
-        "name": "KyPerformanceAndNetworking.groundHigher",
-        "expect": 100
-      },
-      "timeout": 10,
-      "label": "up to 128 m"
+      "label": "less is chosen: 20 m of the 128 are shown"
     },
     {
       "do": "setConfig",
@@ -218,13 +394,40 @@
     },
     {
       "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.groundAgain",
+      "expect": true,
+      "label": "the ground is as before"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyPerformanceAndNetworking.groundRaise",
+      "args": {
+        "metres": 200
+      },
+      "expect": 200,
+      "label": "off again: raised by 200 m"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "wait",
       "until": {
         "check": "hook",
         "name": "KyPerformanceAndNetworking.groundHigher",
         "expect": 8
       },
       "timeout": 10,
-      "label": "off: 8 m again"
+      "label": "off again: 8 m are there"
     },
     {
       "do": "hook",

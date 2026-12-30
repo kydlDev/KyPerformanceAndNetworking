@@ -1,0 +1,45 @@
+{
+  "params": [
+    "tab",
+    "picture"
+  ],
+  "actions": [
+    {
+      "do": "hook",
+      "name": "kc.hubOpen",
+      "args": {
+        "mod": "com.kydldev.KyPerformanceAndNetworking",
+        "tab": "{{tab}}"
+      },
+      "expect": true,
+      "label": "{{picture}}: the page opens"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "kmb.picturehubfull",
+      "args": {
+        "label": "{{picture}}"
+      },
+      "expect": true,
+      "label": "{{picture}}: the whole page"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "kmb.idle",
+        "expect": true
+      },
+      "timeout": 60,
+      "label": "{{picture}}: the picture is written"
+    }
+  ]
+}

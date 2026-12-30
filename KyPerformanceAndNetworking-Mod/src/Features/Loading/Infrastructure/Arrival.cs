@@ -24,6 +24,10 @@ internal static class Arrival
 
     // the game moves the player there two seconds after the screen came up
     private const float NearTarget = 10f;
+    private const double MovedAfter = 2d;
+
+    private static readonly AccessTools.FieldRef<Player, Vector3> TeleportTarget =
+        AccessTools.FieldRefAccess<Player, Vector3>("m_teleportTargetPos");
 
     private static readonly Func<Game, Vector3, float, Bed> BedNear =
         AccessTools.MethodDelegate<Func<Game, Vector3, float, Bed>>(AccessTools.Method(typeof(Game), "FindBedNearby"));
@@ -123,6 +127,27 @@ internal static class Arrival
         }
 
         return ready;
+    }
+
+    /// <summary>
+    ///     The game asks whether the area is ready. Expected outcome: a short teleport, as through the door of a
+    ///     dungeon, is looked after like a portal. The game asks for it without our word, and waited for ever for far
+    ///     buildings that are only a mesh (test far-meshes, 2026-12-30).
+    /// </summary>
+    internal static void Notice(Vector3 place)
+    {
+        Player player = Player.m_localPlayer;
+        bool unknown = player != null && player.IsTeleporting() && Vector3.Distance(place, _target) > 1f &&
+                       Vector3.Distance(place, TeleportTarget(player)) < 1f;
+        if (unknown)
+        {
+            Begin(place, MovedAfter);
+        }
+
+        if (RuleLog.Due("Arrival.Notice", RuleLog.DetailSeconds))
+        {
+            RuleLog.Every("Arrival.Notice", RuleLog.DetailSeconds, $"Arrival.Notice: {place}, begins={unknown}");
+        }
     }
 
     /// <summary>The server has sent everything near the place of our last question.</summary>

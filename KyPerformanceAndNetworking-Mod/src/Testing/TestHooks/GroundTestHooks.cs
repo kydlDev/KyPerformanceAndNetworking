@@ -13,7 +13,7 @@ namespace KyPerformanceAndNetworking.Testing.TestHooks;
 internal static class GroundTestHooks
 {
     // so many points around the middle, so that the middle itself is flat
-    private const int Around = 3;
+    private const float Around = 4f;
 
     private static readonly AccessTools.FieldRef<TerrainComp, float[]> Raised =
         AccessTools.FieldRefAccess<TerrainComp, float[]>("m_levelDelta");
@@ -21,8 +21,10 @@ internal static class GroundTestHooks
     private static readonly AccessTools.FieldRef<TerrainComp, bool[]> Changed =
         AccessTools.FieldRefAccess<TerrainComp, bool[]>("m_modifiedHeight");
 
-    private static readonly AccessTools.FieldRef<TerrainComp, int> Width =
-        AccessTools.FieldRefAccess<TerrainComp, int>("m_width");
+    // the game's own method for a hoe: where, how wide, how much, square, how steep
+    private static readonly Action<TerrainComp, Vector3, float, float, bool, float> Raise =
+        AccessTools.MethodDelegate<Action<TerrainComp, Vector3, float, float, bool, float>>(
+            AccessTools.Method(typeof(TerrainComp), "RaiseTerrain"));
 
     private static Heightmap _land;
     private static TerrainComp _changes;
@@ -31,9 +33,9 @@ internal static class GroundTestHooks
     private static float _heightBefore;
     private static bool _made;
 
-    /// The middle of the next zone is raised by so many metres, as if a player had done it. Returns them.
-    [TestHook("KyPerformanceAndNetworking.groundRaise")]
-    private static int GroundRaise(int metres)
+    /// The middle of the next zone is chosen and remembered as it is. Returns whether it can be raised.
+    [TestHook("KyPerformanceAndNetworking.groundChoose")]
+    private static bool GroundChoose()
     {
         Vector3 place = Player.m_localPlayer.transform.position + new Vector3(0f, 0f, ZoneSystem.c_ZoneSize);
         _land = Heightmap.FindHeightmap(place) ?? throw new InvalidOperationException($"no land at {place}");
@@ -42,17 +44,16 @@ internal static class GroundTestHooks
         _changes = _land.GetAndCreateTerrainCompiler();
         _raisedBefore = (float[])Raised(_changes).Clone();
         _changedBefore = (bool[])Changed(_changes).Clone();
-        int points = Width(_changes) + 1;
-        int middle = points / 2;
-        for (int north = middle - Around; north <= middle + Around; north++)
-        {
-            for (int east = middle - Around; east <= middle + Around; east++)
-            {
-                Raised(_changes)[north * points + east] = metres;
-                Changed(_changes)[north * points + east] = true;
-            }
-        }
+        return _raisedBefore.Length > 0;
+    }
 
+    /// It is raised by up to so many metres from where it is now, by the game's own method. Returns them.
+    [TestHook("KyPerformanceAndNetworking.groundRaise")]
+    private static int GroundRaise(int metres)
+    {
+        Vector3 place = _land.transform.position;
+        place.y = Height();
+        Raise(_changes, place, Around, metres, true, 0f);
         _land.Poke(1);
         return metres;
     }
@@ -68,13 +69,21 @@ internal static class GroundTestHooks
         return higher;
     }
 
-    /// The ground is as it was. Returns whether our object for it had to be taken away.
-    [TestHook("KyPerformanceAndNetworking.groundBack")]
-    private static bool GroundBack()
+    /// The ground is as it was, and may be raised again. Returns whether it can be.
+    [TestHook("KyPerformanceAndNetworking.groundAgain")]
+    private static bool GroundAgain()
     {
         Array.Copy(_raisedBefore, Raised(_changes), _raisedBefore.Length);
         Array.Copy(_changedBefore, Changed(_changes), _changedBefore.Length);
         _land.Poke(1);
+        return Raised(_changes).Length > 0;
+    }
+
+    /// The ground is as it was. Returns whether our object for it had to be taken away.
+    [TestHook("KyPerformanceAndNetworking.groundBack")]
+    private static bool GroundBack()
+    {
+        GroundAgain();
         if (_made)
         {
             _changes.GetComponent<ZNetView>().ClaimOwnership();
